@@ -1,0 +1,33 @@
+name: Decision request
+description: Request an ADR or material project decision
+title: "[DECISION] "
+labels: ["decision"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What problem requires a decision?
+    validations:
+      required: true
+  - type: textarea
+    id: drivers
+    attributes:
+      label: Decision drivers
+      description: Statistical, product, engineering, operational, or governance constraints.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: List viable alternatives and meaningful trade-offs.
+    validations:
+      required: true
+  - type: textarea
+    id: deadline
+    attributes:
+      label: Needed by
+      description: Identify the milestone or blocked work item.
+    validations:
+      required: true

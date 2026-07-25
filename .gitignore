@@ -1,0 +1,23 @@
+.DS_Store
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+__pycache__/
+build/
+dist/
+htmlcov/
+*.egg-info/
+
+# Local or licensed data
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Runtime artifacts
+artifacts/*
+!artifacts/.gitkeep
+reports/generated/*
+!reports/generated/.gitkeep

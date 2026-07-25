@@ -1,0 +1,38 @@
+project:
+  base_currency: USD
+  timezone: America/New_York
+
+risk:
+  horizon_days: 1
+  confidence_levels: [0.95, 0.975, 0.99]
+  expected_shortfall_levels: [0.975, 0.99]
+  drift_policy: zero
+  return_type: log
+  pnl_sign: signed_gain_positive
+  reported_var_sign: positive_loss
+
+simulation:
+  development_scenarios: 10000
+  final_scenarios: 100000
+  seed: 20260724
+  batch_size: 10000
+
+backtest:
+  pnl_type: hypothetical_frozen_position
+  rolling_window_days: 1250
+  minimum_evaluation_days: 250
+
+models:
+  delta_normal:
+    enabled: true
+  historical_simulation:
+    enabled: true
+  filtered_historical_simulation:
+    enabled: false
+  parametric_student_t:
+    enabled: false
+
+outputs:
+  summary_format: json
+  table_format: parquet
+  report_format: html
