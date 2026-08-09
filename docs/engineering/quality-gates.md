@@ -67,6 +67,11 @@ A faithful foundation with no material conflict passes without separate owner ap
 and becomes the active execution baseline. A genuine change-controlled conflict or
 missing decision blocks entry pending owner disposition under D112.
 
+During an open milestone, do not repeat repository-wide source discovery. The
+foundation and its mapped sources remain the working set unless code, tests, or audit
+evidence reveals a genuine inconsistency. The milestone prospectively exempted from
+D112 uses its existing accepted plans and mapped sources in the same way.
+
 ## Gate 0 — Requirement readiness
 
 - scope is explicit;

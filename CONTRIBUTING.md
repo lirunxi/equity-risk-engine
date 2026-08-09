@@ -37,6 +37,10 @@ discriminating tests.
 ## During work
 
 - keep the change bounded;
+- do not repeat repository-wide source discovery during an open milestone; use the
+  foundation and its mapped sources unless code, tests, or audit evidence reveals a
+  genuine inconsistency, and use the existing accepted plans/source maps for the
+  milestone prospectively exempted from D112;
 - preserve public conventions;
 - add tests with behavior;
 - do not use future information;

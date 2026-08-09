@@ -39,6 +39,10 @@
   D111 is already allocated to separate active M2 work and remains outside this
   governance change. D112 applies after the milestone already in progress closes and
   therefore does not interrupt or retroactively re-plan that milestone.
+- D112 also fixes the open-milestone working set: do not repeat repository-wide source
+  discovery; use the foundation and its mapped sources unless code, tests, or audit
+  evidence reveals a genuine inconsistency. The prospectively exempted milestone uses
+  its existing accepted plans and mapped sources equivalently.
 
 ## Accepted decisions
 
@@ -209,5 +213,9 @@ executable public schema or M1-003+ bounded item has started.
 6. During a Milestone Foundation Entry Gate, record non-material implementation choices
    and rationale in the foundation. Escalate a genuine conflict or missing decision in
    a D112 change-controlled area for owner disposition before implementation.
-7. Do not propagate routine implementation status. Align only a directly affected
+7. During an open milestone, use the foundation and its mapped sources instead of
+   repeating repository-wide source discovery unless code, tests, or audit evidence
+   reveals a genuine inconsistency. Use existing accepted plans/source maps for the
+   milestone prospectively exempted from D112.
+8. Do not propagate routine implementation status. Align only a directly affected
    authoritative source when final code intentionally differs from accepted design.

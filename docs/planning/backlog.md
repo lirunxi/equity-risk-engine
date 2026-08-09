@@ -55,6 +55,11 @@ provider policy, backtesting target, model promotion or fallback policy, materia
 dependencies, data source or corporate-action treatment, storage contract, or release
 threshold requires owner disposition under D112 before implementation.
 
+During an open milestone, do not repeat repository-wide source discovery. Execute from
+the foundation and its mapped sources unless code, tests, or audit evidence reveals a
+genuine inconsistency. The milestone prospectively exempted from D112 uses its existing
+accepted plans and mapped sources as the equivalent working set.
+
 Future milestone entries use these compact fields:
 
 | Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |

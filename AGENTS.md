@@ -109,6 +109,10 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   conflict, it becomes the active execution baseline under standing owner authorization.
   Update the backlog and proceed directly to the first bounded item without requesting
   separate foundation approval.
+- During an open milestone, do not repeat repository-wide source discovery; use the
+  foundation and its mapped sources unless code, tests, or audit evidence reveals a
+  genuine inconsistency. For the milestone prospectively exempted from D112, use its
+  existing accepted plans and mapped sources as the equivalent working set.
 
 ## Permanent milestone delivery policy
 

@@ -91,6 +91,13 @@ Do not perform routine per-item foundation or backlog status updates. At milesto
 closure, record in the backlog only the final milestone outcome, audit result, and
 checkpoint. The next milestone may not begin implementation until its own gate passes.
 
+During an open milestone, do not repeat repository-wide source discovery. Use the
+foundation and its mapped sources unless code, tests, or audit evidence reveals a
+genuine inconsistency. For the milestone prospectively exempted from D112, its existing
+accepted plans and mapped sources are the equivalent bounded working set. A targeted
+read needed to resolve a concrete implementation question is not repository-wide
+rediscovery.
+
 ## Work-item lifecycle inside an open milestone
 
 1. **Ready** — decision-complete, accepted criteria, dependencies available.

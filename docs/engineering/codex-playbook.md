@@ -74,6 +74,11 @@ owner authorization. Codex proceeds directly to its first bounded item without a
 for separate foundation approval. Passing technical checks without predecessor
 evidence or a complete foundation is not implementation authorization.
 
+During an open milestone, Codex does not repeat repository-wide source discovery. It
+uses the foundation and its mapped sources unless code, tests, or audit evidence reveals
+a genuine inconsistency. For the milestone prospectively exempted from D112, its
+existing accepted plans and mapped sources serve as the equivalent working set.
+
 Under the accepted DR-09 sequence, the first implementation milestone is the contract
 spine, followed by governed acquisition/valuation/local-workflow evidence. Market
 models do not begin until those boundaries are accepted and verified.
