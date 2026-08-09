@@ -140,10 +140,11 @@ operations:
 # closure on 2026-08-08, recorded by
 # 4c5e47693f6482d781bb1bbb23886044d5606b65. Dependency technical checks and the
 # mandatory independent audit pass; the dedicated qualification commit records the
-# formal PASS. M1-001 internal domain primitives and tests now exist; no executable
-# public schema or later application behavior has started.
+# formal PASS. M1-001 internal domain primitives and tests are complete after final
+# gates, synchronization, and focused independent re-audit; M1-002 has not started and
+# no executable public schema or later application behavior exists.
 accepted_dr09_nonexecutable_shape:
-  status: OWNER_CONFIRMED_GATE_CLOSED_M1_001_FINAL_REVIEW
+  status: OWNER_CONFIRMED_GATE_CLOSED_M1_001_COMPLETE
   owner_accepted_date: "2026-08-08"
   candidate_design_baseline_commit: b4aed678ebe3ca518fb6676eb991702894fe9047
   candidate_design_baseline_owner_confirmed_date: "2026-08-08"
@@ -155,8 +156,8 @@ accepted_dr09_nonexecutable_shape:
   dependency_qualification_technical_checks: PASS
   dependency_qualification_independent_audit: PASS
   dependency_qualification_formal_status: PASSED_RECORDED_BY_QUALIFICATION_COMMIT
-  milestone_1_entry_status: M1_001_IN_FINAL_REVIEW
-  first_milestone_1_item: M1-001_IMPLEMENTED_AND_TESTED
+  milestone_1_entry_status: M1_001_COMPLETE_M1_002_NOT_STARTED
+  first_milestone_1_item: M1-001_COMPLETE
   application_implementation_started: true
   executable_application_schema_started: false
   application_tests_started: true
