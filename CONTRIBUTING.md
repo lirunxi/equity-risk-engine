@@ -3,9 +3,16 @@
 ## Before working
 
 1. Read `AGENTS.md`.
-2. Identify the accepted backlog item.
-3. Read applicable definitions, architecture documents, and ADRs.
+2. Identify the accepted backlog item and, when D112 applies, its milestone foundation.
+3. Read applicable definitions, architecture documents, ADRs, current code, and tests.
 4. Confirm that acceptance criteria and failure behavior are explicit.
+
+For the milestone after the one already in progress when D112 was accepted, and every
+later milestone, its first item may begin only after the permanent Milestone Foundation
+Entry Gate passes. The predecessor full suite, audit, and checkpoint must be complete;
+the required `docs/planning/milestone-NN-<descriptive-slug>.md` and compact backlog
+entry must exist; and the foundation must contain no unresolved change-controlled
+conflict. A faithful foundation needs no separate approval.
 
 DR-09/D087–D107 and ADR-0005–ADR-0007 were accepted on 2026-08-08. The owner confirmed
 candidate design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on that date,
@@ -74,7 +81,8 @@ checkpoint. There is no item-level audit or checkpoint and no routine re-audit. 
 the milestone checkpoint, confirm that:
 
 - any intentional code/design difference is recorded in the directly affected
-  authoritative source after automatic D110 disposition;
+  authoritative source; a change-controlled difference has owner disposition under
+  D112;
 - no stale generated artifact or superseded contract remains in the worktree.
 - provider, API, browser, accessibility, local-security, deterministic-FHS, and
   one-/ten-session backtesting evidence is included when the changed behavior touches

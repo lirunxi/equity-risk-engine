@@ -10,6 +10,11 @@ body:
       description: State the externally observable result.
     validations:
       required: true
+  - type: input
+    id: foundation
+    attributes:
+      label: Milestone foundation (D112-governed milestones)
+      description: Link the READY foundation; for the milestone active when D112 was accepted, cite its existing plan or prospective exemption.
   - type: textarea
     id: scope
     attributes:
@@ -42,6 +47,6 @@ body:
     id: verification
     attributes:
       label: Verification plan
-      description: Focused tests, broader tests, and artifact inspection.
+      description: Focused item tests and artifact inspection; reserve the full suite for milestone closure.
     validations:
       required: true

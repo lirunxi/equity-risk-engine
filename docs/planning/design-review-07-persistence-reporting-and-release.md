@@ -844,7 +844,7 @@ The manifest records:
 - report reconciliation hash;
 - risk-register review;
 - independent audit recommendation;
-- D110 decision records and Main-Agent-accepted permitted limitations.
+- D110/D112 decision records and Main-Agent-accepted permitted limitations.
 
 Rollback:
 

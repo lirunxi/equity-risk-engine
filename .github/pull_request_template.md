@@ -10,6 +10,7 @@ What user or system outcome does this change deliver?
 ## Requirement and decisions
 
 - Backlog item:
+- Milestone foundation and entry status:
 - Relevant decision/ADR:
 - Relevant acceptance criteria:
 
@@ -34,7 +35,7 @@ Summarize the design and material trade-offs.
 
 ## Documentation
 
-- [ ] Relevant documentation updated
+- [ ] Required foundation/backlog or directly affected authoritative documentation updated
 - [ ] Decision log or ADR updated where required
 - [ ] Known limitations stated
 

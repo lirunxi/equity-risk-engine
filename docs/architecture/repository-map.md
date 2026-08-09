@@ -200,14 +200,16 @@ Contains the human-readable project system of record:
 - `definition/` defines what the product means and what Release 1 promises;
 - `architecture/` defines module boundaries and public contracts;
 - `engineering/` defines how changes are built, tested, reviewed, and released;
-- `planning/` contains the roadmap, backlog, milestones, and design-review record;
+- `planning/` contains the roadmap, authoritative compact backlog index, detailed
+  milestone foundations, and design-review record;
 - `adr/` records material choices, consequences, and reversals.
 
 `docs/equity-risk-engine-design.html` is an intentional, self-contained, derived Design
 & Engineering Reference. Markdown and ADR sources remain normative. The HTML must be
-synchronized in every affected accepted change, show its source baseline/status, load
-no external runtime resource, and pass link, anchor, parsing, and rendered-layout
-checks.
+synchronized when an accepted design or governance change directly affects it, show
+its source baseline/status, load no external runtime resource, and pass link, anchor,
+parsing, and rendered-layout checks. Routine item or milestone status does not update
+it.
 
 ### `release-evidence` — planned
 

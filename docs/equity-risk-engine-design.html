@@ -2384,14 +2384,15 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <p>The owner accepts product intent and material financial decisions. Codex teaches, plans, architects, implements, and coordinates verification without silently changing conventions.</p>
       </div>
       <div class="grid-3">
-        <article class="card"><h3>Start a milestone</h3><p>Read the active milestone, applicable definitions, architecture contracts, tests, and code. Produce a decision-complete plan before implementation.</p></article>
+        <article class="card"><h3>Pass the foundation gate</h3><p>Verify predecessor suite, audit, and checkpoint evidence; synthesize every relevant accepted source, completed interface, current code, and test; then create the milestone foundation and compact backlog entry.</p></article>
         <article class="card"><h3>Implement one item</h3><p>Name one backlog item, exact outcome, boundaries, tests, and exclusions. Avoid broad “build the layer” requests.</p></article>
         <article class="card"><h3>Teach first</h3><p>Explain the financial concept, software design, failure modes, and what tests will prove before writing code.</p></article>
         <article class="card"><h3>Review</h3><p>Compare the implementation with original criteria and report correctness, leakage, numerical, interface, and test gaps by severity.</p></article>
         <article class="card"><h3>Debug</h3><p>Establish observed behavior, isolate causes with discriminating evidence, and separate diagnosis from repair.</p></article>
         <article class="card"><h3>Decide</h3><p>Compare real alternatives, tradeoffs, consequences, verification, and reversal; record material choices in an ADR.</p></article>
       </div>
-      <div class="source">Source: <a href="engineering/codex-playbook.md">engineering/codex-playbook.md</a></div>
+      <div class="callout"><strong>Permanent Milestone Foundation Entry Gate (D112)</strong><p>This rule applies after the milestone already in progress on 2026-08-09 closes and before the first item of every later milestone. Create <code>docs/planning/milestone-NN-&lt;descriptive-slug&gt;.md</code> with the objective, authoritative mapping, scope/non-goals, predecessor evidence, numbered order, ownership/interfaces, financial/data/identity/lineage/security/failure conventions, focused verification per item, milestone close criteria, and classified risks, assumptions, uncertainties, and limitations. Add the foundation and compact item records to the authoritative backlog. A faithful, conflict-free foundation becomes the active baseline without separate approval. Record the safest established practice and rationale for non-material details; stop for owner disposition when a genuine conflict or missing decision affects a change-controlled area. Continue D109's focused tests per item, one full suite, one audit, and one checkpoint.</p></div>
+      <div class="source">Sources: <a href="engineering/codex-playbook.md">engineering/codex-playbook.md</a> · <a href="engineering/development-workflow.md">engineering/development-workflow.md</a> · <a href="planning/backlog.md">planning/backlog.md</a></div>
     </section>
 
     <section id="roadmap" data-search="roadmap phase milestones baseline garch fhs student t backtesting reporting">
@@ -2542,7 +2543,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     <section id="backlog" data-search="backlog dependencies m1 m2 work items">
       <div class="section-head">
         <div><div class="kicker">Work decomposition</div><h2>Backlog dependencies</h2></div>
-        <p>Milestones 3–7 are deliberately elaborated only after predecessor acceptance, avoiding false precision before interfaces stabilize.</p>
+        <p>Milestones 3–7 are elaborated through the D112 Foundation Entry Gate only after predecessor suite, audit, and checkpoint evidence is complete, avoiding false precision before interfaces stabilize.</p>
       </div>
       <div class="callout warn"><strong>M1-001 and M1-002 complete; M1-003+ unstarted</strong><p>Exact baseline confirmation, design-gate closure, and pre-M1 qualification are complete. M1-001 and owner-accepted D108 pass final gates and focused audit. M1-002's two first-audit findings are corrected; 25 focused/64 full tests, synchronization, local gates, and focused re-audit pass with no findings. Commit <code>49115104898abb2258b9badb02cda79b0528d42e</code> records M1-002. M1-003 is next and remains unstarted pending its decision-complete plan.</p></div>
       <div class="table-wrap">

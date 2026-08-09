@@ -1,4 +1,4 @@
-# Initial Backlog
+# Accepted Milestone Backlog
 
 - Status: **Accepted Release 1 backlog; Phase 0 complete 2026-08-08**
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
@@ -17,6 +17,53 @@ pass, and qualification commit `15c96cc4388564868fe15abee900616dc870b490` record
 the package. One bounded accepted M1 item may be active at a time; M1-001 and M1-002
 are complete. Checkpoint commit `49115104898abb2258b9badb02cda79b0528d42e`
 records M1-002. M1-003 is next and remains unstarted pending its decision-complete plan.
+
+## Permanent Milestone Foundation Entry Gate
+
+This file is the authoritative compact index of accepted milestone work. Detailed
+implementation instructions belong in each milestone foundation, not here. D112 applies
+prospectively and does not interrupt or require a retrofit of the milestone already in
+progress on 2026-08-09. After that milestone closes, every later milestone must pass
+the Foundation Entry Gate before its first item begins.
+
+At entry:
+
+1. confirm the predecessor milestone's required full suite, independent audit, and
+   checkpoint;
+2. synthesize all relevant accepted governance, roadmap, definition, architecture,
+   decision, engineering, predecessor-interface, code, and test sources;
+3. create `milestone-NN-<descriptive-slug>.md` in this directory;
+4. add a milestone index entry containing the foundation link, entry status, and
+   predecessor evidence; and
+5. add each numbered item with only its outcome, dependencies, focused verification,
+   and foundation link.
+
+The foundation records the objective, authoritative mapping, scope/non-goals, entry
+evidence, ordered work, ownership/interfaces, governing conventions, verification,
+milestone-close criteria, and classified risks/assumptions/uncertainties/limitations.
+Do not duplicate those instructions here and do not perform routine per-item status
+updates. At closure, update only the milestone's final outcome, independent-audit
+result, and checkpoint.
+
+A faithful foundation with no material conflict becomes the active execution baseline
+under standing owner authorization and its first bounded item starts without a separate
+approval. A non-material implementation uncertainty uses the safest established
+industry practice recorded with rationale in the foundation. A genuine conflict or
+missing decision affecting a financial convention, public interface/schema,
+architecture boundary, security/privacy control, supported instrument/currency,
+provider policy, backtesting target, model promotion or fallback policy, material
+dependencies, data source or corporate-action treatment, storage contract, or release
+threshold requires owner disposition under D112 before implementation.
+
+Future milestone entries use these compact fields:
+
+| Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |
+|---|---|---|---|
+| `MNN` | link to `milestone-NN-<descriptive-slug>.md` | `BLOCKED`, `READY`, or exact missing evidence | recorded once at closure |
+
+| Item | Outcome | Dependencies | Focused verification | Foundation |
+|---|---|---|---|---|
+| `MNN-001` | compact accepted outcome | predecessor items/contracts | smallest discriminating checks | milestone foundation link |
 
 ## Milestone 1 — Contract spine
 

@@ -12,7 +12,10 @@
 
 This sequence is the accepted Release 1 roadmap. DR-01–DR-07 remain accepted historical
 records; their unaffected controls are carried forward. Every milestone begins only
-after its accepted predecessor evidence is preserved. The design gate is closed. Exact
+after its accepted predecessor evidence is preserved. Prospectively under D112, the
+milestone after the one already in progress and every later milestone also requires a
+conflict-free `docs/planning/milestone-NN-<descriptive-slug>.md` foundation and compact
+backlog index entry before its first item. The design gate is closed. Exact
 dependency versions and deterministic locks are formally qualified: technical checks
 and the mandatory independent audit pass, and the dedicated qualification commit
 records the package. M1-001 is complete. D108 removes the clock-relative calendar
@@ -20,12 +23,14 @@ range and version-identifies fixed bounds. M1-002 is complete after correcting i
 first-audit findings and passing focused re-audit. No executable public schema or
 M1-003+ item has started.
 
-Under D110 standing authorization, no conversational approval gate separates the
-remaining milestones. After each milestone's focused item tests, one full suite, audit,
-automatic finding disposition, and checkpoint, the Main Agent immediately begins the
-next accepted milestone and continues through the roadmap. Only an external-authority,
-credential/data, destructive-action, publication, scope, or system-approval blocker may
-pause execution.
+Under D110 standing authorization, a faithful milestone foundation, non-material
+implementation choices, compliant audit remedies, and milestone acceptance need no
+conversational approval. After each milestone's focused item tests, one full suite,
+audit, and checkpoint, the Main Agent completes the next milestone's D112 Foundation
+Entry Gate and immediately begins its first item if the gate passes. A genuine conflict
+or missing decision in a D112 change-controlled area requires owner disposition;
+external-authority, credential/data, destructive-action, publication, scope, and
+system-approval blockers also pause execution when applicable.
 
 ## Phase 0 — Completed design baseline
 

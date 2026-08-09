@@ -40,37 +40,52 @@ one independent audit, and one checkpoint.
 
 ## How to start a milestone
 
-Ask Codex to inspect:
+For every future milestone, Codex first completes the permanent Milestone Foundation
+Entry Gate. The rule is prospective and does not interrupt the milestone already in
+progress when D112 was accepted.
 
-- the active milestone;
-- relevant definition documents;
-- relevant architecture contracts;
-- current tests and code.
+Codex verifies the predecessor milestone's required full suite, independent audit, and
+checkpoint, then reads and synthesizes every relevant accepted source: `AGENTS.md`, the
+roadmap and backlog, definitions, architecture contracts, ADRs and decision records,
+engineering workflow, testing strategy, quality gates, completed predecessor
+interfaces, current code, and tests. It creates
+`docs/planning/milestone-NN-<descriptive-slug>.md` with the objective, source mapping,
+scope, entry evidence, numbered execution plan, ownership and interfaces, governing
+conventions, per-item focused verification, milestone-close criteria, and classified
+risks, assumptions, uncertainties, and limitations.
 
-Then request a decision-complete plan before implementation.
+Codex then adds the milestone, foundation link, entry status, and compact numbered
+items to the backlog. Each item records its outcome, dependencies, focused verification,
+and foundation link; detailed instructions stay in the foundation. The backlog receives
+no routine per-item status updates and records the final milestone outcome, audit, and
+checkpoint only at closure.
 
-Codex must also verify the accepted design-baseline commit, clean worktree, supported
-locked environment, exact qualification commit, independent-audit result, and
-predecessor milestone evidence before changing application behavior. Passing technical
-qualification checks without those formal controls is not implementation
-authorization.
+For a non-material implementation detail, Codex selects the safest established industry
+practice and records the choice and rationale in the foundation. If an uncertainty is a
+genuine conflict or missing decision affecting an accepted financial convention,
+public interface/schema, architecture boundary, security/privacy control, supported
+instrument/currency, provider policy, backtesting target, model promotion or fallback
+policy, material dependencies, data source or corporate-action treatment, storage
+contract, or release threshold, Codex stops for owner disposition under D112. It must
+not disguise that decision as an implementation detail.
+
+A faithful, conflict-free foundation is the active execution baseline under standing
+owner authorization. Codex proceeds directly to its first bounded item without asking
+for separate foundation approval. Passing technical checks without predecessor
+evidence or a complete foundation is not implementation authorization.
 
 Under the accepted DR-09 sequence, the first implementation milestone is the contract
 spine, followed by governed acquisition/valuation/local-workflow evidence. Market
 models do not begin until those boundaries are accepted and verified.
 
-Example:
+Example for the first post-D112 milestone:
 
 ```text
-After the pre-M1 qualification's independent audit passes and the audited package is
-preserved in its dedicated qualification commit, start only accepted work item M1-001
-for confirmed design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` and gate-
-closure commit `4c5e47693f6482d781bb1bbb23886044d5606b65`. Read the project charter, conventions,
-data/acquisition/result/API contracts,
-acceptance criteria, ADR-0005–ADR-0007, architecture, and active milestone. Inspect
-the repository. Explain the concepts I need to understand, identify any remaining
-ambiguity, and propose a bounded implementation plan. Do not implement until the plan
-is decision-complete.
+After the active milestone's suite, audit, and checkpoint are complete, execute the
+Milestone Foundation Entry Gate for the next milestone. Create the required foundation,
+update the compact backlog index, classify every uncertainty, and proceed directly to
+the first bounded item if no material conflict exists. Stop only for owner disposition
+of a genuine change-controlled conflict or missing decision.
 ```
 
 ## How to request implementation — M1-001 example completed
@@ -137,12 +152,16 @@ explainability, and fallback behavior. Recommend one but do not implement it.
 
 ## Continuous autonomous execution
 
-D110 is standing owner authorization. Once implementation starts, Codex does not pause
-for approval of plans, proposed audit remedies, design-conflict resolutions, ADRs,
-permitted limitations, milestone acceptance, or the transition to the next accepted
-milestone. It records change-controlled choices, applies the smallest compliant fix,
-runs affected verification and any higher-level required focused re-audit, creates the
-milestone checkpoint, and continues through the roadmap.
+D110 is standing owner authorization for faithful foundation consolidation,
+non-material implementation choices, compliant audit remedies, permitted limitations,
+milestone acceptance, and conflict-free transitions. Codex applies the smallest
+compliant fix, runs affected verification and any higher-level required focused
+re-audit, creates the milestone checkpoint, performs the next Foundation Entry Gate,
+and continues through the roadmap.
+
+D112 narrows that authorization for genuine conflicts or missing decisions affecting a
+change-controlled area. Those require owner disposition; ordinary implementation
+details and faithful consolidation do not.
 
 Codex still stops for a blocker that needs authority D110 does not grant: credentials or
 external data only the owner can supply, destructive/irreversible action, external

@@ -40,6 +40,33 @@ to apply separately to every later bounded item. M1-002 passed exact-token/trans
 precedence fixtures, the full deterministic Python gates, cross-document/offline-
 reference synchronization, and mandatory focused independent re-audit.
 
+## Gate -1 — Milestone Foundation Entry
+
+D112 applies this gate prospectively after the milestone already in progress on
+2026-08-09 closes. Before the first item of every later milestone:
+
+- predecessor full-suite, independent-audit, and checkpoint evidence is complete;
+- every relevant accepted governance, roadmap, backlog, definition, architecture,
+  ADR/decision, workflow, testing, quality, predecessor-interface, code, and test source
+  has been synthesized;
+- `docs/planning/milestone-NN-<descriptive-slug>.md` contains the objective and outcome,
+  source mapping, scope/non-goals, predecessor evidence, numbered order, ownership and
+  interfaces, financial/data/identity/lineage/security/failure conventions, focused
+  verification per item, milestone close criteria, and classified risks, assumptions,
+  uncertainties, and residual limitations;
+- the backlog contains the milestone, foundation link, entry status, and compact items
+  with outcome, dependencies, focused verification, and foundation link;
+- non-material details use the safest established industry practice with recorded
+  rationale; and
+- no genuine conflict or missing decision remains in a change-controlled financial,
+  public-interface/schema, architecture, security/privacy, instrument/currency,
+  provider, backtesting-target, model-promotion/fallback, material-dependency,
+  data-source/corporate-action, storage, or release-threshold area.
+
+A faithful foundation with no material conflict passes without separate owner approval
+and becomes the active execution baseline. A genuine change-controlled conflict or
+missing decision blocks entry pending owner disposition under D112.
+
 ## Gate 0 — Requirement readiness
 
 - scope is explicit;
@@ -120,8 +147,10 @@ complete, not after each item.
 Obtain exactly one independent read-only audit of the entire milestone after the one
 full-suite run. Fix material implementation findings and rerun affected focused tests;
 do not run a routine second full suite. Under D110, the Main Agent chooses and accepts
-the remedy, records any required design/decision change, and continues without owner
-interaction. Run any focused re-audit required by higher-level policy automatically.
+the smallest compliant non-material remedy and continues without owner interaction. If
+the finding exposes a genuine change-controlled conflict or missing decision, D112
+requires owner disposition before the change. Run any focused re-audit required by
+higher-level policy automatically.
 
 Required review package:
 
@@ -149,7 +178,8 @@ Material findings are fixed and affected verification rerun.
 - all milestone criteria pass;
 - accepted evidence is bound to the exact milestone candidate and `REQUIRE_ALL_MODELS`;
 - any intentional code/design difference is recorded only in the directly affected
-  authoritative source after automatic D110 disposition;
+  authoritative source; a change-controlled difference has owner disposition under
+  D112;
 - exactly one checkpoint commit records the completed milestone;
 - known limitations accepted by the Main Agent under D110;
 - reconstructed/static-target-weight evidence is labeled and ineligible for promotion
@@ -157,8 +187,9 @@ Material findings are fixed and affected verification rerun.
 - acquisition, calculation, dashboard, backtest, and report evidence reconcile without
   exposing credentials or licensed raw payloads;
 - rollback or last-known-good state exists;
-- the Main Agent records automatic milestone acceptance under D110 and immediately
-  starts the next accepted milestone.
+- the Main Agent records automatic milestone acceptance under D110, completes the next
+  milestone's Foundation Entry Gate, and starts its first item only after that gate
+  passes.
 
 ## Release blockers
 

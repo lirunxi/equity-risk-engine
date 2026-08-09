@@ -245,8 +245,12 @@ See the [repository map](docs/architecture/repository-map.md).
 Routine implementation progress does not trigger documentation synchronization. Each
 item gets focused tests; each milestone gets one full suite, one independent audit, and
 one checkpoint. If final code intentionally differs from accepted design, update only
-the directly affected authoritative source after automatic D110 disposition. D110
-removes conversational implementation and milestone-approval gates.
+the directly affected authoritative source. D110 removes conversational approval for
+faithful foundations, non-material implementation choices, audit remedies, and
+milestone acceptance. Under D112, every future milestone after the one already in
+progress requires a foundation and compact backlog entry before its first item; a
+genuine change-controlled conflict or missing decision still requires owner
+disposition.
 
 ## Important limitation
 

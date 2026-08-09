@@ -200,10 +200,15 @@ scenario-capable production method:
   benchmark, reconciled report, limitations, checksums, and independent audit form one
   immutable release-evidence bundle.
 - No unresolved critical/high audit finding or release blocker remains.
+- For every milestone entering after D112, predecessor suite/audit/checkpoint evidence,
+  the required conflict-free milestone foundation, and its compact backlog index entry
+  exist before the first item begins.
 - Any intentional code/design difference is recorded in the directly affected
   authoritative source; routine progress and the offline reference are not synchronized.
 - The Main Agent records automatic milestone/release acceptance and permitted
-  limitations under D110; no conversational owner approval is required.
+  limitations under D110 without conversational approval. A genuine conflict or
+  missing decision in a D112 change-controlled area requires owner disposition before
+  implementation.
 
 ## Accepted DR-09 acceptance addendum
 

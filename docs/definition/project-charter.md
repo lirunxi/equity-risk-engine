@@ -98,8 +98,11 @@ session. The application produces:
 
 ### Project owner
 
-- grants D110 standing authorization for autonomous implementation, audit-remediation,
-  design/ADR, limitation, and milestone decisions without per-decision approval;
+- grants D110 standing authorization for faithful foundation consolidation,
+  non-material implementation and audit-remediation choices, permitted limitations,
+  and milestone acceptance without per-decision approval;
+- retains disposition of genuine conflicts or missing decisions in D112
+  change-controlled areas;
 - provides representative portfolio or data fixtures only when external information is
   genuinely required;
 - retains the product-runtime decision to promote a model; implementation of the
@@ -108,13 +111,17 @@ session. The application produces:
 ### Codex
 
 - teaches the relevant concepts;
-- converts approved milestones into bounded plans;
+- completes the prospective D112 Milestone Foundation Entry Gate, maintains the backlog
+  as the compact accepted-work index, and converts each conflict-free foundation into
+  bounded items without requesting separate approval;
 - implements and verifies scoped work;
 - updates only the directly affected authoritative design/decision source when final
   code intentionally differs from accepted design;
-- chooses and accepts the smallest compliant solution to every audit finding or design
-  conflict, records change-controlled decisions, and continues under D110;
-- closes each verified milestone and immediately starts the next accepted milestone.
+- chooses and accepts the smallest compliant non-material solution to audit findings
+  under D110, but requests owner disposition for genuine D112 change-controlled
+  conflicts or missing decisions;
+- closes each verified milestone, completes the next milestone's Foundation Entry Gate,
+  and immediately starts its first item when that gate passes.
 
 ### Independent reviewer
 

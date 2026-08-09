@@ -99,3 +99,9 @@ Run focused tests per item, then one full suite, one independent audit, and one
 checkpoint for the completed milestone. Routine progress does not synchronize this
 index or the derived offline reference. If final code intentionally differs from
 accepted design, update only the directly affected authoritative source.
+
+Prospectively under D112, after the milestone already in progress closes, every later
+milestone begins with `docs/planning/milestone-NN-<descriptive-slug>.md` and a compact
+entry in the authoritative backlog index. A faithful foundation proceeds without
+approval; a genuine conflict or missing decision in a change-controlled area requires
+owner disposition.

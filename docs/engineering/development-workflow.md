@@ -42,6 +42,55 @@ Every change should state:
 - verification evidence;
 - residual limitations.
 
+## Milestone Foundation Entry Gate
+
+This permanent gate applies before the first item of every future milestone. D112 is
+prospective: it does not interrupt the milestone already in progress on 2026-08-09.
+When that milestone closes, the next milestone and every milestone after it use this
+gate.
+
+1. Confirm that the predecessor milestone's required full suite, independent audit,
+   and checkpoint are complete.
+2. Read and synthesize every relevant accepted source: `AGENTS.md`, roadmap, backlog,
+   definition documents, architecture contracts, ADRs, decision records, this workflow,
+   testing strategy, quality gates, completed predecessor interfaces, current code, and
+   tests. Resolve current behavior from code and tests rather than status prose.
+3. Create `docs/planning/milestone-NN-<descriptive-slug>.md` as the detailed milestone
+   foundation.
+4. Include all of the following in the foundation:
+   - objective and intended outcome;
+   - authoritative source and decision mapping;
+   - scope and non-goals;
+   - predecessor dependencies and exact entry evidence;
+   - numbered implementation items and execution order;
+   - module ownership and interface boundaries;
+   - financial, data, identity, lineage, security, and failure conventions;
+   - focused verification for every item;
+   - milestone-level full-suite, audit, and checkpoint criteria; and
+   - risks, assumptions, classified uncertainties, and residual limitations.
+5. Classify every uncertainty. For a non-material implementation detail that does not
+   alter an accepted financial convention, public interface/schema, architecture
+   boundary, security/privacy control, supported instrument/currency, provider policy,
+   backtesting target, model promotion or fallback policy, material dependencies, data
+   source or corporate-action treatment, storage contract, or release threshold,
+   select the safest established industry practice, record the choice and rationale in
+   the foundation, and proceed. A genuine conflict or missing decision affecting any
+   of those change-controlled areas requires owner disposition under D112 before
+   implementation. Do not disguise a material design decision as an implementation
+   detail.
+6. Update the authoritative compact index in `docs/planning/backlog.md` with the
+   milestone, foundation link, entry status, and numbered items. Each item records only
+   its outcome, dependencies, focused verification, and foundation link; detailed
+   instructions remain in the foundation.
+7. If the foundation faithfully consolidates accepted design and contains no material
+   conflict, mark its entry status ready. It is the active execution baseline under
+   standing owner authorization, so begin the first bounded item without requesting a
+   separate foundation approval.
+
+Do not perform routine per-item foundation or backlog status updates. At milestone
+closure, record in the backlog only the final milestone outcome, audit result, and
+checkpoint. The next milestone may not begin implementation until its own gate passes.
+
 ## Work-item lifecycle inside an open milestone
 
 1. **Ready** — decision-complete, accepted criteria, dependencies available.
@@ -70,14 +119,15 @@ After every item in the milestone is locally complete:
 
 1. run the full project suite exactly once;
 2. obtain exactly one independent read-only audit of the entire milestone;
-3. for every audit finding, choose and automatically accept the smallest compliant
+3. for every audit finding, choose and apply the smallest compliant non-material
    solution under D110, implement it, and rerun affected focused tests;
-4. record and automatically accept any required decision/ADR or directly affected
-   design update, and run a focused re-audit automatically if higher-level policy
-   requires one;
+4. if a finding exposes a genuine change-controlled conflict or missing decision, stop
+   for owner disposition under D112; otherwise record any directly affected design
+   update and run a focused re-audit only when higher-level policy requires one;
 5. record automatic milestone acceptance and create exactly one milestone checkpoint
    commit; and
-6. immediately begin the next accepted milestone without asking for approval.
+6. immediately perform the next milestone's Foundation Entry Gate and, if it passes,
+   begin its first bounded item without asking for approval.
 
 ## Commit guidance
 
@@ -108,9 +158,10 @@ Prevent future observations in rolling return queries
 Exactly one independent read-only audit is required for the completed milestone, not
 for each item. Ordinary implementation findings are fixed and affected focused tests
 rerun without a routine second full suite. The Main Agent's proposed remedy is deemed
-accepted under D110; record any change-controlled resolution before applying it. If
-higher-level policy requires a focused re-audit after the fix, run it automatically
-without asking the owner.
+accepted under D110 when it does not alter a change-controlled area. A finding that
+exposes a genuine change-controlled conflict or missing decision follows D112 and
+requires owner disposition. If higher-level policy requires a focused re-audit after a
+fix, run it automatically without asking the owner.
 
 ## Documentation rule
 
@@ -119,8 +170,9 @@ code intentionally differs from accepted design, update only the directly affect
 authoritative design or decision record so it matches the code before the milestone
 audit. Do not perform a broad impact scan or synchronize README, trackers, status prose,
 configuration examples, the index, or the derived offline HTML. Change-controlled
-differences first require the applicable recorded decision or ADR, which the Main Agent
-may accept under D110 without separate owner approval.
+differences first require owner disposition and the applicable recorded decision or ADR
+under D112. Creating a future milestone foundation and its compact backlog entry is a
+required gate record, not a routine implementation-status update.
 
 ## Dependency policy
 

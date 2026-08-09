@@ -8,9 +8,10 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
 
 - Read the relevant definition, architecture, and decision records before editing code.
 - Work on one accepted milestone or bounded backlog item at a time.
-- Do not change financial conventions implicitly. Record the change in the decision log
-  or an ADR first; D110 standing authorization lets the Main Agent accept that recorded
-  choice without a separate owner interaction.
+- Do not change financial conventions implicitly. A genuine conflict or missing
+  decision in a change-controlled area requires owner disposition under D112 before
+  implementation; D110 standing authorization applies only where D112 does not reserve
+  the decision to the owner.
 - Do not add options, global assets, intraday data, regulatory capital, dashboards, or live trading unless the scope is explicitly expanded.
 - Preserve frozen-position hypothetical P&L as the primary backtesting target.
 - Prevent look-ahead bias in every data query, cache, fit, and backtest.
@@ -71,6 +72,44 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   reported to the owner. M1-003 is the next accepted bounded item and remains not
   started until its decision-complete plan and smallest discriminating tests are set.
 
+## Permanent Milestone Foundation Entry Gate
+
+- D112 applies prospectively. It does not interrupt the milestone that was already in
+  progress when D112 was accepted. After that milestone closes, and before the first
+  item of every later milestone, complete this gate.
+- Confirm that the predecessor milestone's required full suite, independent audit, and
+  checkpoint are complete. Then read and synthesize every relevant accepted source:
+  `AGENTS.md`, the roadmap, backlog, definition documents, architecture contracts,
+  ADRs, decision records, development workflow, testing strategy, quality gates,
+  completed predecessor interfaces, current code, and tests.
+- Create `docs/planning/milestone-NN-<descriptive-slug>.md`. It must record the
+  objective and intended outcome; authoritative source/decision mapping; scope and
+  non-goals; predecessor dependencies and entry evidence; numbered implementation
+  items and execution order; module ownership and interface boundaries; financial,
+  data, identity, lineage, security, and failure conventions; focused verification for
+  every item; milestone-level full-suite, audit, and checkpoint criteria; and risks,
+  assumptions, uncertainties, and residual limitations.
+- Make `docs/planning/backlog.md` the authoritative compact index of accepted milestone
+  work. When a foundation is created, add its milestone, foundation link, entry status,
+  and numbered work items. For each item record its outcome, dependencies, focused
+  verification, and foundation link. Keep detailed implementation instructions in the
+  foundation, do not perform routine per-item status updates, and at milestone closure
+  record only the final outcome, audit result, and checkpoint.
+- Classify every uncertainty in the foundation. For a non-material implementation
+  detail that changes none of the protected areas below, choose the safest established
+  industry practice, record the choice and rationale, and proceed under standing
+  authorization. For a genuine conflict or missing decision affecting a financial
+  convention, public interface/schema, architecture boundary, security/privacy
+  control, supported instrument/currency, provider policy, backtesting target, model
+  promotion or fallback policy, material dependencies, data source or corporate-action
+  treatment, storage contract, or release threshold, stop and request owner disposition
+  under change control. Never relabel a material design decision as an implementation
+  detail.
+- If the foundation faithfully consolidates accepted design and exposes no material
+  conflict, it becomes the active execution baseline under standing owner authorization.
+  Update the backlog and proceed directly to the first bounded item without requesting
+  separate foundation approval.
+
 ## Permanent milestone delivery policy
 
 - This policy applies prospectively to the remaining work in the current milestone and
@@ -91,18 +130,17 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   `docs/equity-risk-engine-design.html` updates.
 - If final code intentionally differs from accepted design, update only the directly
   affected authoritative design or decision record to match the code before the
-  milestone audit. Record a change-controlled financial, public-contract, or
-  architecture difference in the applicable decision log or ADR first, then accept it
-  under D110 standing authorization.
-- D110 is the owner's standing authorization for the Main Agent to choose and accept
-  implementation plans, design-conflict resolutions, ADRs/decision entries, audit-
-  finding remedies, permitted limitations, and milestone outcomes needed to complete
-  the accepted roadmap. Do not pause for conversational approval. For each audit
-  finding, choose the smallest compliant solution, record it when change-controlled,
-  implement it, rerun affected verification, and continue.
-- After a milestone checkpoint, immediately start the next accepted milestone without
-  asking. Continue sequentially until the accepted roadmap is complete or an external
-  blocker prevents progress.
+  milestone audit. A change-controlled difference requires owner disposition under
+  D112 before implementation.
+- D110 remains standing authorization for non-material implementation plans, audit-
+  finding remedies, permitted limitations, milestone outcomes, and faithful foundation
+  consolidation. For each audit finding, choose and apply the smallest compliant
+  solution, rerun affected verification, and continue unless the finding exposes a
+  genuine change-controlled conflict or missing decision; that case follows D112.
+- After a milestone checkpoint, immediately perform the next milestone's Foundation
+  Entry Gate. If it passes, begin the first bounded item without asking. Continue
+  sequentially until the accepted roadmap is complete or a D112 or external blocker
+  prevents progress.
 - Standing authorization does not waive tests, audits, lineage, release blockers, or
   scope limits; automate product-runtime model promotion; authorize credentials,
   destructive/irreversible actions, or external publication; or override system-level
@@ -122,8 +160,8 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
 ## Change control
 
 Changes to any of the following require an Architecture Decision Record (ADR) or
-decision-log entry. The Main Agent may create and accept it under D110 without separate
-owner approval:
+decision-log entry. A genuine conflict or missing decision affecting one of them
+requires owner disposition under D112; D110 does not auto-accept it:
 
 - public schemas or interfaces;
 - return, P&L, VaR, or ES conventions;
