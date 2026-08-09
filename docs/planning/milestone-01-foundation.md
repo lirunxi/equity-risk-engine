@@ -4,14 +4,17 @@
 
 - Design: **Accepted under DR-09/D087–D107 and ADR-0005–ADR-0007 on 2026-08-08.**
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Design-finalization gate: **CLOSED 2026-08-08** through the separate closure record
+- Design-finalization gate: **CLOSED 2026-08-08** by commit
+  `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Historical baseline: DR-01–DR-07 remain accepted records; their unaffected controls
   are incorporated here without rewriting those reviews.
-- Implementation: **not authorized; pre-M1 dependency qualification has not passed.**
+- Implementation: **not started; M1-001 remains first and is not in progress.**
 - Entry status: synchronization, audit, exact-hash confirmation, and design-gate
-  closure are complete; exact dependencies/locks, licenses, wheels/builds, tooling,
-  supported environments, clean-worktree evidence, and baseline checks remain the
-  required pre-M1 qualification.
+  closure are complete. Exact dependencies and locks are formally qualified: technical
+  checks and the mandatory independent audit pass, and the dedicated qualification
+  commit records the package. M1 entry is ready; M1-001 has not started. Native Linux
+  hosted CI remains pending its first run for later Linux behavioral and release
+  claims; it is not an additional M1 entry condition.
 
 ## Objective
 
@@ -56,9 +59,9 @@ than input or orchestration accidents.
   source-cell-reconciliation contracts;
 - synthetic/shareable fixtures and deterministic in-memory fake adapters.
 
-These are documented implementation contracts. Exact executable schemas are generated
-only after pre-M1 dependency qualification passes and the bounded implementation item
-authorizes them.
+These are documented implementation contracts. No executable schema has started. Exact
+executable schemas are generated only after formal pre-M1 qualification closes and the
+bounded implementation item authorizes them.
 
 ## Out of scope
 
@@ -69,9 +72,8 @@ authorizes them.
 - current/scenario/HPL valuation, returns, VaR, ES, covariance, model fitting,
   Historical Simulation, Monte Carlo, GARCH, FHS, Student-t, backtest inference,
   promotion, report rendering, or dashboard charts;
-- unqualified dependency activation or executable public schemas before pre-M1
-  qualification passes; dependency/lock qualification itself is a separate pre-M1
-  action;
+- dependency changes outside ADR-0003's qualified update procedure, or executable
+  public schemas outside a separately accepted bounded M1 item;
 - DR-08 regulatory or direct-HS management-risk profiles.
 
 ## Accepted synthetic fixture catalog
@@ -131,7 +133,7 @@ payload may enter the repository.
     synchronization, and the required public-interface/security audit pass after
     implementation is authorized.
 
-## Recommended implementation sequence after pre-M1 qualification
+## Recommended implementation sequence after formal pre-M1 qualification
 
 1. M1-001 calendar/decimal/identifier/canonicalization primitives.
 2. M1-002 status/finding/error/capability/evidence vocabulary.
@@ -144,12 +146,14 @@ payload may enter the repository.
 9. M1-009 presentation/accessibility/reconciliation contracts.
 10. M1-010 complete synthetic fixture and fake-adapter package.
 
-## First Codex instruction after pre-M1 qualification passes
+## First Codex instruction after formal pre-M1 qualification passes
 
 ```text
 Start M1-001 only after verifying confirmed design baseline
-`b4aed678ebe3ca518fb6676eb991702894fe9047`, the separate gate-closure commit, and a
-passing pre-M1 dependency qualification. Read AGENTS.md, the accepted
+`b4aed678ebe3ca518fb6676eb991702894fe9047`, gate-closure commit
+`4c5e47693f6482d781bb1bbb23886044d5606b65`, the passing dependency independent audit,
+and the exact qualification commit. Confirm M1-001 is still first and not in progress.
+Read AGENTS.md, the accepted
 definition/architecture contracts, testing strategy, backlog, and this milestone.
 Teach me the primitives and failure modes, inspect the clean baseline, and propose the
 exact bounded interfaces/tests/files. Do not implement until the work-item plan is

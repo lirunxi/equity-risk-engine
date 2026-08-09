@@ -5,9 +5,10 @@
 - Design-finalization items: DF-016, DF-304-DF-307
 - Existing decisions addressed: D010, D021
 - Accepted decision records: D066-D073
-- Current implementation state: Not authorized pending pre-M1 dependency qualification;
-  design gate closed 2026-08-08 for confirmed baseline
-  `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Current implementation state: Pre-M1 dependency qualification PASS; no application
+  code, executable schema, or application test started; M1-001 ready, not in progress
+- Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
+- Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
 > **Historical record and accepted supersession notice:** This file preserves the
 > owner-accepted 2026-07-25 persistence/report/release decisions. Owner-accepted
@@ -15,8 +16,9 @@
 > presentation, refines D071 so only governed acquisition may use the network while
 > sealed calculation/report paths remain network-disabled, and requalifies D069 for exact FHS,
 > the local API/dashboard, provider, accessibility, and security evidence. The
-> immutable artifact and sealed-cell reconciliation controls remain. Implementation
-> remains prohibited pending pre-M1 dependency qualification; the design gate is
+> immutable artifact and sealed-cell reconciliation controls remain. Pre-M1 dependency
+> qualification passes its technical checks and mandatory independent audit; the
+> dedicated commit records it. M1-001 is ready but not started; the design gate is
 > closed.
 
 ## Review outcome
@@ -741,7 +743,9 @@ The dependency ADR must record:
 - vulnerability/update procedure;
 - reversal cost.
 
-The lock is created after that ADR and before M1 implementation begins.
+The lock was created after that ADR during pre-M1 qualification. Technical checks and
+the mandatory independent audit pass, and the dedicated qualification commit records
+the package. M1-001 is ready but not in progress.
 
 ## Decision 6: Local security and privacy boundary
 
@@ -923,7 +927,7 @@ The accepted D066–D073 design contract is synchronized through:
 - define the table/JSON schemas and version compatibility rules;
 - update reporting, security/privacy, release, rollback, and hotfix documentation;
 - ADR-0003, with exact `pyproject.toml` dependency activation and `uv.lock` generation
-  deliberately deferred to the post-gate/pre-M1 qualification before Milestone 1
+  deliberately assigned to the post-gate/pre-M1 qualification before Milestone 1
   implementation;
 - replace the ambiguous five-minute criterion with the calculation/report thresholds
   and add benchmark fixture/harness definitions;
@@ -932,7 +936,9 @@ The accepted D066–D073 design contract is synchronized through:
 - resolve DF-016 and DF-304-DF-307.
 
 That design-document synchronization was complete for the reviewed package. Exact
-dependency activation and lock generation remain the accepted post-gate/pre-M1 action.
+dependency activation and lock generation subsequently completed their technical
+checks; the mandatory independent audit returned PASS with no findings, and the
+dedicated qualification commit records the package.
 The owner subsequently authorized the nested-site disposition; it was completed on
 2026-08-08 by removing the starter intact from the worktree and quarantining it outside
 the worktree while retaining the offline HTML reference.
@@ -1018,5 +1024,8 @@ D066–D073. Separate authorization for the artifact disposition was later provi
 executed on 2026-08-08: `engineering-docs-site/` was removed intact from the worktree
 and quarantined outside it, while `docs/equity-risk-engine-design.html` was retained.
 The design-finalization gate is now closed for confirmed baseline
-`b4aed678ebe3ca518fb6676eb991702894fe9047`, but application implementation remains
-unauthorized while pre-M1 dependency qualification is pending.
+`b4aed678ebe3ca518fb6676eb991702894fe9047` by
+`4c5e47693f6482d781bb1bbb23886044d5606b65`. Pre-M1 dependency qualification passes:
+technical checks and the mandatory independent audit pass, and the dedicated
+qualification commit records the package. Application implementation has not started;
+M1-001 is ready but not in progress.

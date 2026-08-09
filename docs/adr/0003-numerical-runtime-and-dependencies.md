@@ -2,36 +2,40 @@
 
 - Status: Accepted
 - Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Activation: Deferred pending successful pre-M1 dependency qualification
+- Qualification: PASS — technical checks and mandatory independent audit pass; dedicated qualification commit records the package
+- Activation: Qualified for bounded Milestone 1 work; M1-001 is ready but not in progress
 - Date: 2026-07-25
-- Amended: 2026-08-08 by accepted DR-09
+- Amended: 2026-08-08 by accepted DR-09 and formal pre-M1 qualification
 - Decisions: D049, D050, D067–D071
 - Owners: Project owner and Codex
 
-> **Accepted DR-09 qualification amendment (2026-08-08):** DR-09 / D087–D107 selects
-> a bundled React/TypeScript browser client and FastAPI/Python loopback architecture.
-> The statement below that a web framework, Pydantic, and browser runtime are outside
-> Release 1 is superseded only for this local-retail boundary. D050 and D067–D071 are
+> **Accepted DR-09 amendment (2026-08-08):** DR-09 / D087–D107 selects a bundled
+> React/TypeScript browser client and FastAPI/Python loopback architecture. The former
+> statement below excluding a web framework, Pydantic, and browser runtime from
+> Release 1 is superseded for that local-retail boundary. D050 and D067–D071 are also
 > refined: FHS leaves stochastic runtime/replication ownership, while the prior
-> CLI-only dependency posture is replaced. This acceptance does not select or activate
-> a package manager, exact dependency version, lock, executable schema, or application
-> asset. Gate closure was confirmed on 2026-08-08, but closure alone does not activate
-> dependencies. ADR-0003 must next be amended through a separate successful pre-M1
-> dependency-qualification package covering the Python, Node, build, browser-test,
-> accessibility, API-schema, and security surfaces before any bounded milestone
-> implementation. The accepted numerical profile and numerical-library boundaries
-> remain unchanged. See [DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md)
+> CLI-only dependency posture is replaced. See
+> [DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md)
 > and [ADR-0005](0005-local-retail-dashboard-and-api-boundary.md).
+>
+> **Pre-M1 qualification PASS (2026-08-08):** Exact Python and Node manifests,
+> universal/frozen locks, supported-runtime selectors, browser builds, security
+> controls, and pinned CI now exist and pass the technical checks recorded below.
+> The mandatory independent read-only audit returned PASS with no findings, and the
+> dedicated qualification commit records the package. This package creates no
+> application module, executable public schema, application test, or runtime asset.
+> M1-001 is ready but not in progress. The detailed evidence and formal controls are in
+> the [pre-M1 dependency qualification record](../engineering/pre-m1-dependency-qualification.md).
 
 ## Context
 
 Covariance, random streams, optimization, distributions, Parquet, calendars, strict
 YAML, deterministic reporting, and benchmark measurement require mature libraries.
 These dependencies can change numerical results, serialization, random sequences,
-platform support, security exposure, and artifact bytes. Before the design gate
-closed, installing packages or generating a lock would have
-prematurely changed the executable project. Gate closure now satisfies only that first
-condition; qualification and bounded implementation authorization are still required.
+platform support, security exposure, and artifact bytes. The design gate closed before
+the bounded pre-M1 qualification selected exact versions and produced the locks. Those
+technical artifacts passed their mandatory independent audit and are recorded by the
+dedicated qualification commit before bounded implementation begins.
 
 ## Decision drivers
 
@@ -45,7 +49,7 @@ condition; qualification and bounded implementation authorization are still requ
 ## Runtime and platform decision
 
 Release 1 targets standard GIL-enabled CPython 3.11, 3.12, 3.13, and 3.14 with the
-eventual project bound `>=3.11,<3.15`. Pre-release, free-threaded, PyPy, GraalPy, and
+exact project bound `>=3.11,<3.15`. Pre-release, free-threaded, PyPy, GraalPy, and
 Python 3.15 runtimes are unsupported until separately qualified.
 
 Platform status is:
@@ -63,13 +67,17 @@ and excluded fields and worker-invariance requirement.
 
 ## Project-management and lock decision
 
-Use `uv` as project/dependency manager:
+Use exact `uv` 0.12.1 as project/dependency manager:
 
 - `pyproject.toml` is the direct dependency/build metadata source;
-- one committed universal `uv.lock` is the authoritative resolution;
-- an exact `uv` version will be pinned in `[tool.uv].required-version`;
-- `.python-version` will select CPython 3.13 for ordinary development;
-- `.python-versions` will list 3.11–3.14 for compatibility automation;
+- the qualified universal `uv.lock` is the single authoritative Python resolution;
+- `[tool.uv].required-version = "==0.12.1"` rejects another manager version;
+- `.python-version` selects CPython 3.13 for ordinary development;
+- `.python-versions` lists 3.11–3.14 for compatibility automation;
+- the resolver is limited to CPython on macOS arm64 and Linux x86_64 and requires all
+  eight supported Python/platform environments;
+- the qualified resolution uses the reviewed PyPI index, a fixed exclusion date, and
+  the `fewest` fork strategy;
 - qualification uses `uv lock --check`, `uv sync --locked`, and
   `uv run --locked`;
 - direct Git-branch dependencies, editable third-party dependencies, prereleases, and
@@ -77,33 +85,71 @@ Use `uv` as project/dependency manager:
 - lock changes require an explicit dependency update, verification, license review,
   and ADR amendment when material.
 
-Hatchling remains the build backend.
+Hatchling 1.31.0 is the exact build backend.
+
+Node 24.18.1 and npm 11.16.0 are the exact browser build runtime and package manager.
+`package.json` is the direct Node metadata source and `package-lock.json` is the frozen
+resolution. `.node-version`, `packageManager`, and `engines` agree on those versions.
+The npm registry is HTTPS-only, exact saves and strict peers/engines are required,
+directory/file/Git/remote dependency sources are denied, ordinary packages have a
+seven-day release-age floor, and lifecycle scripts are allowlisted strictly. The only
+locked packages declaring install scripts are optional `fsevents` 2.3.2 and 2.3.3,
+and both scripts are denied.
 
 ## Bounded dependency responsibilities
 
-The approved responsibility map is:
+The qualified baseline pins this approved Python runtime responsibility map:
 
-| Dependency | Exclusive bounded responsibility |
+| Dependency | Exact version | Exclusive bounded responsibility |
+|---|---:|---|
+| Jinja2 | 3.1.6 | auto-escaped static report templates |
+| exchange-calendars | 4.13.2 | wrapped US-equity sessions and early-close source |
+| FastAPI | 0.141.1 | versioned loopback API translation and orchestration surface |
+| keyring | 25.7.0 | OS credential-store access with explicit unavailable-backend handling |
+| Matplotlib | 3.11.1 | non-interactive deterministic static SVG charts |
+| NumPy | 2.4.6 | arrays, linear-algebra interface, `Generator`, `PCG64DXSM`, and `SeedSequence` |
+| PyArrow | 25.0.0 | explicit Parquet schemas and I/O |
+| Pydantic | 2.13.4 | strict API request/response validation and schema generation |
+| Requests | 2.34.2 | allowlisted provider HTTPS transport only |
+| ruamel.yaml | 0.19.1 | strict YAML-node parsing, duplicate-key, and alias controls |
+| SciPy | 1.17.1 | distributions, optimization, matrix/statistical reference functions |
+| Starlette | 1.3.1 | explicit ASGI/middleware security behavior used by the loopback service |
+| Uvicorn | 0.52.1 | loopback ASGI serving only |
+
+The exact non-runtime groups are:
+
+| Surface | Exact packages |
 |---|---|
-| NumPy | arrays, linear-algebra interface, `Generator`, `PCG64DXSM`, and `SeedSequence` |
-| SciPy | distributions, optimization, matrix/statistical reference functions |
-| PyArrow | explicit Parquet schemas and I/O |
-| exchange-calendars | wrapped US-equity sessions and early-close source |
-| ruamel.yaml | strict YAML-node parsing, duplicate-key, and alias controls |
-| Jinja2 | auto-escaped static report templates |
-| Matplotlib | non-interactive deterministic static SVG charts |
-| psutil | benchmark-only descendant-process CPU/RSS/exit sampling |
+| Build | Hatchling 1.31.0 |
+| Test | coverage 7.15.2 with TOML support; HTTPX 0.28.1; pytest 9.1.1; pytest-cov 7.1.0 |
+| Quality | mypy 2.3.0; Ruff 0.16.1 |
+| Benchmark | psutil 7.2.2 |
+| Audit | pip-audit 2.10.1; pip-licenses 5.5.5 |
 
 `psutil` is isolated in the benchmark dependency group and is not an engine runtime
-import. Standard-library `argparse`, `dataclasses`, `decimal`, `hashlib`, `json`, and
-`csv` cover CLI/core domain utilities.
-
-Pandas, Pydantic, a web framework, database ORM, browser chart runtime, and cloud SDK
-are not direct Release 1 dependencies absent a later accepted ADR.
+import. HTTPX is test-only and is not the provider transport. Standard-library
+`argparse`, `dataclasses`, `decimal`, `hashlib`, `json`, and `csv` cover CLI/core domain
+utilities. The pre-DR-09 exclusion of Pydantic and a web framework is superseded;
+Pandas remains transitive to exchange-calendars and must not become a project import.
+A database ORM, provider SDK, browser chart runtime, and cloud SDK remain excluded.
 
 Third-party calls are wrapped behind project-owned module contracts. No library default
 may silently determine a financial convention, quantile, matrix repair, RNG, YAML
 behavior, schema inference, calendar rule, or report security behavior.
+
+The exact Node direct graph is:
+
+| Surface | Exact packages |
+|---|---|
+| Runtime | `react` 19.2.8; `react-dom` 19.2.8 |
+| Language/build/test | TypeScript 6.0.3; Vite 8.2.0; Vitest 4.1.10; `@vitejs/plugin-react` 6.0.5; `@vitest/coverage-v8` 4.1.10; jsdom 30.0.1 |
+| Browser/accessibility | `@playwright/test` and `playwright-core` 1.62.1; `@axe-core/playwright` 4.12.1; `@testing-library/dom` 10.4.1, `@testing-library/jest-dom` 7.0.0, `@testing-library/react` 16.3.2, and `@testing-library/user-event` 14.6.1 |
+| Lint/types | `eslint` 10.8.0; `@eslint/js` 10.0.1; `typescript-eslint` 8.65.0; `eslint-plugin-react-hooks` 7.1.1; `eslint-plugin-react-refresh` 0.5.3; `globals` 17.8.0; `@types/node` 24.13.3; `@types/react` 19.2.18; `@types/react-dom` 19.2.4 |
+
+The lock forces `nanoid` 3.3.17 as the documented security override. There is no chart
+dependency: later bounded implementation will use a project-owned accessible SVG with
+table/text equivalents. Exact Playwright browser payloads are Chromium 151 revision
+1234, Firefox 153 revision 1538, and WebKit 26.5 revision 2336.
 
 ## Numerical and serialization constraints
 
@@ -128,32 +174,38 @@ financial calculations and reports; only the separate pre-calculation
 and nondeterministic `MARKET_DATA_ACQUISITION` request/attempt boundary may use an
 allowlisted provider network before content-addressed inputs seal.
 
-## Deferred activation and qualification gate
+## Formal qualification record
 
-This ADR accepts the architecture, responsibility boundaries, runtime range, platform
-policy, and `uv` strategy. It deliberately does **not** yet:
+This bounded qualification change selects exact versions, updates the Python and Node
+manifests, creates the universal/frozen locks and runtime selectors, and pins CI. It
+deliberately creates no executable schema, wrapper, application code, application test,
+or browser asset. Its formal state is **PASS**: technical checks and the mandatory
+independent read-only audit pass, and this dedicated qualification commit records the
+package.
 
-- select exact package versions or version bounds;
-- edit `pyproject.toml`;
-- create or change `uv.lock`, `.python-version`, or `.python-versions`;
-- install or import a dependency;
-- create executable schemas, wrappers, application code, or tests.
-
-Those actions occur only in a separate pre-M1 dependency-qualification change after
-the confirmed gate closure and before M1 implementation begins. Gate closure itself is
-not activation. The qualification change must pass and provide, for every direct
-dependency:
+The completed qualification evidence covers:
 
 - exact initial version/bounds and lock resolution;
 - license and maintenance evidence;
 - wheel availability across supported Python/platform targets;
 - wrapper/module boundary and transitive-dependency review;
 - affected determinism/numerical/serialization behavior;
-- synthetic, independent-reference, and regression evidence;
+- import, build-tool, browser-launch, and frozen-install canaries appropriate before
+  application behavior exists;
 - vulnerability/update procedure and reversal cost.
 
-Failure to qualify any package reopens this ADR before application code is written; it
-does not authorize an unreviewed substitute.
+All eight required Python/platform cells have wheel-only resolution/install evidence.
+Native macOS arm64 checks pass. The pinned Linux x86_64 CI enforcement exists, but its
+first hosted native run remains outstanding. That run is mandatory before Linux
+behavioral, statistical, performance, or release claims, but is not a prerequisite for
+formal manifest qualification. Frozen Node recreation,
+peer/import/tool checks, advisory/signature/license evidence, and all three exact
+browser launch/render canaries pass locally.
+
+The independent audit reviewed the immutable candidate package and returned PASS with
+no findings. This dedicated qualification commit records the accepted result before
+Milestone 1 starts. A future failed qualification update returns that package for
+correction; it never authorizes an unreviewed substitute or application work.
 
 ## Consequences
 
@@ -162,28 +214,39 @@ does not authorize an unreviewed substitute.
 - dependencies have narrow auditable responsibilities;
 - runtime and platform claims are explicit;
 - numerical profile and lock changes cannot hide behind the same calculation ID;
-- installation is postponed until architecture approval while the design remains
-  decision-complete.
+- Python and Node resolution are explicit, reproducible, and reviewable before
+  application implementation.
 
 ### Negative or limiting
 
-- M1 cannot start until exact versions and wheels are qualified and locked;
+- M1 entry is ready, but M1-001 remains not in progress and must follow its bounded
+  test-first plan;
 - cross-profile results are compared under accepted tolerances, not promised
   byte-identical;
 - upgrades require evidence and may create new calculation identities.
 
 ## Verification
 
-Before activation:
+The qualified baseline has passed lock consistency, wheel-only coverage for the supported
+matrix, frozen environment recreation, dependency-graph checks, import canaries,
+license/advisory scans, Node signature/peer/tool checks, lifecycle-script review, and
+local exact-browser launch/render canaries. Pinned CI enforces the eight native Python
+cells and Linux browser recreation. The first hosted Linux run is still outstanding
+and gates Linux behavioral, statistical, performance, and release claims rather than
+manifest qualification.
 
-- verify every supported environment can resolve/install the future qualified universal lock;
-- run license, maintenance, vulnerability, and wheel checks;
-- prove RNG streams, batching, worker invariance, covariance/matrix health, optimizer
-  fixtures, schema bytes/logical rows, calendar fixtures, YAML rejection, HTML
-  escaping/resource isolation, and benchmark process-tree tracking;
-- record exact library/build/BLAS identities in the numerical profile;
-- run calculations and report generation with network access disabled;
-- independently audit the dependency change before M1.
+Formal dependency qualification evidence includes:
+
+- the passed mandatory independent audit and this separate qualification commit;
+- retention of the exact qualified locks, wheel identities, and build identities.
+
+After qualification, later bounded implementation must provide tests for RNG streams,
+batching, worker invariance, covariance/matrix health, optimizer references, explicit
+Parquet schemas, calendar fixtures, YAML rejection, HTML escaping/resource isolation,
+loopback security, credential handling, benchmark process-tree tracking, and
+network-disabled calculation/report execution once those behaviors exist. Separately,
+hosted native Linux evidence is mandatory before Linux behavioral, statistical,
+performance, or release claims.
 
 ## Reversal plan
 

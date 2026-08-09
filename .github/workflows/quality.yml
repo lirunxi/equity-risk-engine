@@ -5,22 +5,143 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  verify:
-    runs-on: ubuntu-latest
+  python:
+    name: Python ${{ matrix.python-version }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    env:
+      MPLCONFIGDIR: ${{ runner.temp }}/matplotlib
+      UV_CACHE_DIR: ${{ runner.temp }}/uv-cache
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Check out the qualified source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the matrix interpreter
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
-          python-version: "3.11"
-          cache: pip
-      - name: Install project
-        run: python -m pip install -e ".[dev]"
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install the qualified project manager
+        run: python -m pip install uv==0.12.1
+
+      - name: Verify runtime and universal lock
+        run: |
+          python --version
+          uv --version
+          uv lock --check
+
+      - name: Prove dependency wheels exist
+        run: uv sync --locked --all-groups --no-install-project --no-build
+
+      - name: Install the project non-editably
+        run: uv sync --locked --all-groups --no-editable
+
+      - name: Check the installed dependency graph
+        run: uv pip check
+
+      - name: Import the qualified Python surfaces
+        run: >-
+          uv run --locked --no-sync python -c
+          "import exchange_calendars, fastapi, jinja2, keyring, matplotlib,
+          numpy, pyarrow, pydantic, requests, ruamel.yaml, scipy, starlette,
+          uvicorn; print('python import canary: pass')"
+
       - name: Lint
-        run: ruff check .
-      - name: Format check
-        run: ruff format --check .
+        run: uv run --locked --no-sync ruff check .
+
+      - name: Check formatting
+        run: uv run --locked --no-sync ruff format --check .
+
       - name: Type check
-        run: mypy
-      - name: Test
-        run: pytest --cov=equity_risk_engine --cov-report=term-missing
+        run: uv run --locked --no-sync mypy
+
+      - name: Test with coverage
+        run: >-
+          uv run --locked --no-sync pytest
+          --cov=equity_risk_engine --cov-report=term-missing
+
+  node-and-browsers:
+    name: Node and browser toolchain / Linux x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
+    steps:
+      - name: Check out the qualified source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the qualified Node runtime
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.18.1
+          cache: npm
+
+      - name: Verify the exact runtime and package manager
+        run: |
+          test "$(node --version)" = "v24.18.1"
+          test "$(npm --version)" = "11.16.0"
+
+      - name: Recreate the frozen Node graph
+        run: npm ci
+
+      - name: Verify lifecycle-script policy
+        run: >-
+          node --input-type=module -e
+          "import fs from 'node:fs';
+          const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const scripts=Object.entries(lock.packages)
+          .filter(([,value])=>value.hasInstallScript)
+          .map(([path,value])=>[path,value.version]);
+          const expected=[['node_modules/fsevents','2.3.2'],
+          ['node_modules/vite/node_modules/fsevents','2.3.3']];
+          if (JSON.stringify(scripts)!==JSON.stringify(expected))
+          throw new Error(JSON.stringify(scripts));
+          console.log('install scripts: reviewed optional fsevents only; both denied')"
+
+      - name: Scan registry advisories
+        run: npm audit --audit-level=moderate
+
+      - name: Verify registry signatures and attestations
+        # The zero-day minimum is limited to signature verification because the
+        # exact nanoid 3.3.17 override is a documented security-fix exception.
+        run: npm audit signatures --min-release-age=0
+
+      - name: Check peers, imports, and tool entry points
+        run: |
+          npm ls --all
+          node --input-type=module -e "await Promise.all(['react','react-dom','vite','vitest','jsdom','@playwright/test','@axe-core/playwright','typescript','typescript-eslint','eslint'].map(name=>import(name))); console.log('node import canary: pass')"
+          node_modules/.bin/tsc --version
+          node_modules/.bin/eslint --version
+          node_modules/.bin/vitest --version
+          node_modules/.bin/vite --version
+
+      - name: Generate the dependency SBOM
+        run: npm sbom --sbom-format cyclonedx > "${RUNNER_TEMP}/node-lock.cdx.json"
+
+      - name: Install exact browser builds and host libraries
+        run: node_modules/.bin/playwright install --with-deps chromium firefox webkit
+
+      - name: Launch and render in all browser engines
+        run: >-
+          node --input-type=module -e
+          "import { chromium, firefox, webkit } from 'playwright';
+          for (const [name,kind] of Object.entries({chromium,firefox,webkit})) {
+          const browser=await kind.launch({headless:true});
+          const page=await browser.newPage();
+          await page.setContent('<!doctype html><title>qualification</title><main>pass</main>');
+          if (await page.title()!=='qualification' ||
+          await page.locator('main').textContent()!=='pass') throw new Error(name);
+          console.log(name+': launch/render pass'); await browser.close(); }"
+
+      - name: Prove the frozen install did not rewrite the lock
+        run: git diff --exit-code -- package-lock.json

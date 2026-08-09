@@ -4,7 +4,7 @@
 - Date: 2026-08-03
 - Accepted: 2026-08-08
 - Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Activation: Deferred pending successful pre-M1 dependency qualification and bounded milestone authorization
+- Activation: Dependency prerequisites formally qualified; activates only through applicable bounded milestone items; M1-001 not started
 - Deciders: Project owner, Codex
 - Related decisions: D089–D093, D104–D105
 
@@ -65,6 +65,13 @@ attributes Tiingo, and does not redistribute raw market data. A hosted product o
 shared credential requires new licensing, privacy, security, and architecture review.
 Public distribution also requires the documented developer-program notification and a
 fresh terms/plan/field/limit review retained as release evidence.
+
+The ADR-0003 qualified pre-M1 baseline exactly pins Requests 2.34.2 for allowlisted provider
+HTTPS transport and keyring 25.7.0 for OS credential-store access, together with their
+universal locked graph. Those dependency prerequisites pass technical checks and the
+mandatory independent audit; the dedicated qualification commit records them. This does not
+implement a provider adapter, credential flow, executable schema, or application test;
+all acquisition behavior remains deferred to separately authorized bounded work.
 
 ## Alternatives considered
 

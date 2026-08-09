@@ -3,11 +3,33 @@
 The DR-09/D087–D107 retail Release 1 replacement and ADR-0005–ADR-0007 are **accepted**
 as of 2026-08-08. The owner confirmed candidate design baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` on that date, and the separate closure
-record closed the design-finalization gate and Phase 0. These gates describe required
-future evidence. Application code, executable schemas, and application tests remain
-unauthorized until the pre-M1 dependency qualification of exact versions, licenses,
-wheels/builds, Node/browser stack, locks, tooling, supported environments, and baseline
-checks passes.
+commit `4c5e47693f6482d781bb1bbb23886044d5606b65` closed the design-finalization gate
+and Phase 0. The [pre-M1 dependency qualification](pre-m1-dependency-qualification.md)
+is **PASS** for the exact versions, licenses, wheels/builds, Node/browser stack, locks,
+tooling, supported environments, and baseline checks. Its mandatory independent
+read-only audit returned PASS with no findings; the dedicated qualification commit
+records the package. Application code, executable schemas, and application tests have
+not started. M1-001 is ready but not in progress.
+
+## Pre-M1 qualification gate
+
+- Technical checks: **PASS**.
+- Formal independent audit: **PASS — no findings**.
+- Dedicated qualification commit: **PASS — this qualification baseline**.
+- Milestone 1 entry: **READY FOR M1-001**.
+- Application implementation: **NOT STARTED**.
+- Linux x86_64 native execution: enforced by pinned CI; it was not available in the
+  local macOS qualification environment. Eight-cell wheel-only resolution/install
+  satisfies this dependency-manifest gate; a successful native CI run is mandatory
+  before claiming Linux behavioral or release evidence, not formal pre-M1
+  qualification.
+- M1 semantic/statistical wrapper tests: required during bounded M1 implementation,
+  not missing pre-M1 qualification evidence, because application tests were prohibited
+  before qualification.
+
+The pre-M1 qualification gate passes. Gate 0 still applies separately to each bounded
+implementation item; M1-001 must satisfy its decision-complete, test-first entry
+conditions before application behavior is created.
 
 ## Gate 0 — Requirement readiness
 
@@ -15,7 +37,7 @@ checks passes.
 - acceptance criteria are testable;
 - conventions are settled;
 - dependencies and risks are identified, with material responsibilities accepted by
-  ADR and exact versions/lock qualified before application implementation;
+  ADR and exact versions/locks formally qualified before application implementation;
 - no material ambiguity is delegated to implementation;
 - proposed-versus-accepted state is explicit, DR-08 remains conflict-isolated, and the
   contract-spine/acquisition/local-workflow sequence precedes market-model work;
@@ -96,6 +118,13 @@ Required review package:
 - provider/license/credential, local API/security, browser/accessibility,
   deterministic-FHS/direct-HS, and overlap-aware backtest evidence when applicable;
 - unverified limitations.
+
+For pre-M1 qualification, the package must additionally contain the exact manifests
+and locks, the resolution cutoff, eight-cell wheel evidence, macOS native checks,
+pinned Linux CI enforcement and its disclosed local-execution limitation, Python/Node
+vulnerability and license inventories, lifecycle-script and security-override
+dispositions, SBOM limitations, browser build/launch evidence, and the proposed
+qualification diff/commit identity.
 
 Material findings are fixed and affected verification rerun.
 

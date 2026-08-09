@@ -350,11 +350,14 @@ binaries.
 
 **Status: OWNER-ACCEPTED; exact baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and design-finalization
-gate CLOSED on 2026-08-08.** This section is the current Release 1 retail/online-data
-design and supersedes or refines conflicting D001–D075 language. The accepted quantity-
-snapshot path remains available to the secondary research CLI. This contract remains
-non-executable until the gate-closure commit exists and pre-Milestone-1 dependency
-qualification passes; only accepted bounded Milestone 1 work may follow that pass.
+gate CLOSED on 2026-08-08 by
+`4c5e47693f6482d781bb1bbb23886044d5606b65`.** This section is the current Release 1
+retail/online-data design and supersedes or refines conflicting D001–D075 language. The
+accepted quantity-snapshot path remains available to the secondary research CLI.
+Dependency manifests and locks are formally qualified: technical checks and the
+mandatory independent audit pass, and the dedicated qualification commit records the
+package. This contract remains a design target until accepted bounded Milestone 1
+implementation; M1-001 is ready but not in progress.
 
 ### Retail portfolio intent
 

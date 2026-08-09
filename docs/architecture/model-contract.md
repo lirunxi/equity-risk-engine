@@ -5,9 +5,11 @@
 > semantic-major replacement accepted 2026-08-08. Pre-v2 randomized FHS remains
 > historical truth only for artifacts carrying its original identifiers.
 > **Design-finalization gate: CLOSED** on 2026-08-08 against the owner-confirmed exact
-> baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. Executable schema and code work
-> remain deferred until pre-M1 dependency qualification passes and bounded milestone
-> implementation is authorized.
+> baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. Dependency prerequisites are
+> formally qualified: technical checks and the mandatory independent audit pass, and
+> the dedicated qualification commit records the package. Executable schema, model
+> code, and application-test work remain deferred to bounded milestone implementation;
+> M1-001 is ready but not in progress.
 
 ## Purpose and boundary
 

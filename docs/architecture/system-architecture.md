@@ -4,10 +4,11 @@
 > where DR-09 does not replace or refine it. The final section records the
 > owner-approved DR-09 / D087–D107 Release 1 design, accepted 2026-08-08.
 > **Design-finalization gate: CLOSED** on 2026-08-08 against the owner-confirmed exact
-> baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. Gate closure alone does not
-> activate runtime code, executable schemas, dependencies, or assets. Those remain
-> deferred until the separate pre-M1 dependency qualification passes and bounded
-> milestone work is authorized.
+> baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. Exact dependency manifests,
+> locks, runtime selectors, browsers, and CI are formally qualified: technical checks
+> and the mandatory independent read-only audit pass, and the dedicated qualification
+> commit records the package. Runtime code, executable schemas, application tests, and
+> assets remain deferred to bounded milestone work; M1-001 is ready but not started.
 
 ## Architectural objective
 
@@ -154,6 +155,38 @@ Higher layers may orchestrate lower layers; lower layers never import user inter
 reports, backtesting policy, or model implementations. Machine-readable schemas under
 the planned `schemas/` tree define physical interchange. Markdown explains those
 schemas but is not a second executable schema implementation.
+
+## Qualified dependency architecture
+
+The bounded pre-M1 qualified baseline uses exact `uv` 0.12.1, CPython `>=3.11,<3.15`, ordinary
+development CPython 3.13, and one universal `uv.lock` covering macOS arm64 and Linux
+x86_64 for all four supported Python minors. Its detailed technical evidence and
+formal controls are in the
+[pre-M1 dependency qualification](../engineering/pre-m1-dependency-qualification.md).
+Hatchling 1.31.0 is the build backend.
+The direct runtime graph is Jinja2 3.1.6, exchange-calendars 4.13.2, FastAPI 0.141.1,
+keyring 25.7.0, Matplotlib 3.11.1, NumPy 2.4.6, PyArrow 25.0.0, Pydantic 2.13.4,
+Requests 2.34.2, ruamel.yaml 0.19.1, SciPy 1.17.1, Starlette 1.3.1, and Uvicorn
+0.52.1. Exact test, quality, audit, and benchmark groups remain non-runtime surfaces;
+psutil is benchmark-only and HTTPX is test-only.
+
+The browser build uses exact Node 24.18.1, npm 11.16.0, and one frozen
+`package-lock.json`. React/React DOM 19.2.8 are the only direct browser runtime
+libraries. Exact TypeScript 6.0.3, Vite 8.2.0, Vitest 4.1.10, Playwright 1.62.1,
+ESLint 10.8.0, Testing Library, axe, jsdom, and type/lint plugins are build/test
+surfaces. There is no chart library; a later bounded implementation will own an
+accessible SVG plus table/text equivalents. The lock forces `nanoid` 3.3.17 as the
+reviewed security override, and npm policy denies unreviewed lifecycle scripts and
+non-registry dependency sources.
+
+All eight Python/platform cells have wheel-only coverage, native macOS checks pass,
+and pinned Linux x86_64 CI enforcement exists. The first hosted native Linux run is
+still outstanding and is mandatory before Linux behavioral, statistical, performance,
+or release claims, but it does not block formal manifest qualification.
+Exact Chromium 151 revision 1234, Firefox 153 revision 1538, and WebKit 26.5 revision
+2336 launch/render canaries pass locally. Formal qualification is **PASS**. This is
+dependency evidence, not application implementation or schema activation; M1-001 has
+not started.
 
 ## Artifact publication boundary
 
@@ -372,11 +405,11 @@ Neither the provider nor any outward-facing layer is reachable from calculation 
 The accepted primary surface is a bundled React/TypeScript client and a FastAPI/Python
 service bound only to `127.0.0.1`, behind strict Host/Origin checks and a random
 per-launch anti-CSRF/session token, with cross-origin resource sharing disabled. Assets
-are bundled without a CDN, telemetry, remote
-error collection, LAN exposure, accounts, or hosted service. Exact versions and all
-new Python/Node/browser dependencies remain unselected and unactivated until the
-separate ADR-0003 pre-M1 dependency qualification passes. This gate-closure package
-does not select or activate them.
+are bundled without a CDN, telemetry, remote error collection, LAN exposure, accounts,
+or hosted service. ADR-0003 records the exact formally qualified Python, Node, and
+browser baseline: technical checks and the mandatory independent audit pass, and the
+dedicated qualification commit records the package. No service, client, executable
+schema, application test, or runtime asset has been implemented by qualification.
 
 ### Accepted portfolio and workflow boundary
 

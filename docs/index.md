@@ -11,8 +11,10 @@
 - Current Phase 0 status: **design finalization complete**. The owner confirmed exact
   candidate design-baseline commit
   `b4aed678ebe3ca518fb6676eb991702894fe9047` on 2026-08-08, and the separate
-  gate-closure record closes the design-finalization gate. Application implementation
-  remains unauthorized until the ADR-0003 pre-M1 dependency qualification passes.
+  gate-closure commit `4c5e47693f6482d781bb1bbb23886044d5606b65` closes the
+  design-finalization gate. The ADR-0003 pre-M1 dependency package passed its
+  technical checks and mandatory independent read-only audit with no findings; its
+  dedicated qualification commit records the PASS. M1-001 is ready but not started.
   Under accepted D106, DR-08 D076/D080–D083 are withdrawn as superseded; only
   D077–D079/D084–D086 remain as a narrowed **proposed post-Release-1** track with no
   retail implementation effect.
@@ -42,6 +44,8 @@
 - [Quality gates](engineering/quality-gates.md)
 - [Release process](engineering/release-process.md)
 - [Codex playbook](engineering/codex-playbook.md)
+- [Pre-M1 dependency qualification](engineering/pre-m1-dependency-qualification.md)
+  — **PASS**; audited dependency/toolchain evidence and M1 entry baseline
 
 ## Planning
 

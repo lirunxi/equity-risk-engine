@@ -5,9 +5,11 @@
 - DR-09 disposition applied: 2026-08-08
 - Regulatory source date: 2026-07-29
 - Controlling regulatory baseline: OSFI CAR 2026, Chapter 9 — Market Risk
-- Implementation authorization: **None; DR-08 remains proposed and Release 1 pre-M1
-  dependency qualification is pending after gate closure**
+- Implementation authorization: **None; DR-08 remains proposed. Release 1 pre-M1
+  dependency qualification passes, but that does not authorize this post-Release-1
+  proposal**
 - Confirmed Release 1 design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Design gate closure commit: `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Accepted Release 1 effect: **None; retained decisions remain post-Release-1 proposals**
 
 > **Accepted D106 disposition:** Owner acceptance of DR-09 on 2026-08-08 withdrew

@@ -2,21 +2,23 @@
 
 - Status: **Accepted Release 1 backlog; Phase 0 complete 2026-08-08**
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Design-finalization gate: **CLOSED 2026-08-08** through the separate closure record
-- Implementation authorization: **None pending pre-M1 dependency qualification**
+- Design-finalization gate: **CLOSED 2026-08-08** by commit
+  `4c5e47693f6482d781bb1bbb23886044d5606b65`
+- Dependency qualification: **PASS — technical checks and mandatory independent audit
+  pass; dedicated qualification commit records the package**
+- Milestone 1 entry: **READY FOR M1-001; no application code, executable schema, or
+  application test has started**
 
 The items below are the accepted replacement backlog. They preserve the unaffected
 DR-01–DR-07 controls and put the contract spine, acquisition, valuation, local API,
-and minimal accessible workflow ahead of market-model work. Acceptance does not make
-an item implementation-ready before exact dependency versions, licenses, wheels,
-Node/browser stack, locks, tooling, environments, and baseline checks pass pre-M1
-qualification. After that pass, only one bounded accepted M1 item may be active at a
-time.
+and minimal accessible workflow ahead of market-model work. Exact dependency manifests
+and locks are formally qualified: technical checks and the mandatory independent audit
+pass, and the dedicated qualification commit records the package. One bounded accepted
+M1 item may be active at a time; none is active yet.
 
 ## Milestone 1 — Contract spine
 
-Entry status: **Blocked pending pre-M1 dependency qualification; no item is in
-implementation.**
+Entry status: **READY. M1-001 remains first and is not in progress.**
 
 | ID | Accepted work item and ownership | Depends on | Required verification |
 |---|---|---|---|

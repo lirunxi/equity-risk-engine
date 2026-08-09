@@ -6,8 +6,12 @@
 - Decisions: D087–D107
 - Architecture records: accepted ADR-0005, ADR-0006, and ADR-0007
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Design-finalization gate: Closed 2026-08-08 through the separate closure record
-- Application implementation: Not authorized pending pre-M1 dependency qualification
+- Design-finalization gate: Closed by
+  `4c5e47693f6482d781bb1bbb23886044d5606b65`
+- Dependency qualification: **PASS** — technical checks and mandatory independent
+  audit pass; dedicated qualification commit records the package
+- Application implementation: No application code, executable schema, or application
+  test started; M1-001 ready, not in progress
 
 ## Owner acceptance
 
@@ -18,8 +22,10 @@ acquisition, deterministic rather than resampled FHS, ten-session 99% VaR,
 ten-session 97.5% ES, and professional backtesting boundaries below. It authorizes
 cross-document synchronization and audit, not application implementation. The owner
 later confirmed candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on
-2026-08-08 and directed the separate gate closure. Application implementation remains
-blocked until pre-M1 dependency qualification passes.
+2026-08-08 and directed the separate gate closure, recorded by
+`4c5e47693f6482d781bb1bbb23886044d5606b65`. Pre-M1 dependency qualification passes:
+technical checks and the mandatory independent audit pass, and the dedicated
+qualification commit records the package. M1-001 is ready but not in progress.
 
 Owner acceptance supersedes or refines the conflicting portions of D001, D004, D008,
 D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058, D061–D064,
@@ -349,10 +355,15 @@ Browser on 127.0.0.1
 ```
 
 The recommended surface stack is a bundled React/TypeScript single-page client and a
-FastAPI/Python loopback service. Exact versions and all runtime dependencies remain
-unactivated until ADR-0003 pre-M1 qualification passes; that qualification is the next
-action after design-gate closure. Browser assets are bundled; there is no CDN. The
-backend binds to `127.0.0.1`, uses a random
+FastAPI/Python loopback service. The ADR-0003 technical qualification now records exact
+direct dependencies in `pyproject.toml` and `package.json`, `uv` 0.12.1 with one
+universal `uv.lock` for standard GIL-enabled CPython 3.11–3.14 on macOS arm64/Linux
+x86_64, and Node 24.18.1 with npm 11.16.0 and `package-lock.json`. The browser baseline
+is Playwright 1.62.1 with Chromium 151 revision 1234, Firefox 153 revision 1538, and
+WebKit 26.5 revision 2336. Formal qualification passes: technical checks and the
+mandatory independent audit pass, and the dedicated commit records the package.
+Browser assets are bundled; there is no
+CDN. The backend binds to `127.0.0.1`, uses a random
 per-launch anti-CSRF/session token, restricts Host/Origin, and does not expose a LAN or
 hosted service.
 
@@ -946,12 +957,14 @@ No implementation is acceptable without all of the following:
    verify the completed worktree-artifact disposition, create and confirm the exact
    design-baseline commit `b4aed678ebe3ca518fb6676eb991702894fe9047`, then close the
    gate in this separate closure record.
-2. **Next — clean engineering baseline:** qualify Python/Node/browser dependencies, create the
-   lock, run the existing smoke/lint/type/test checks, record platform versions, and
-   tag the clean starting point. Application implementation remains unauthorized until
-   this qualification passes.
-3. **After qualification — Milestone 1 contract spine:** implement one bounded accepted
-   M1 item at a time, beginning with calendar/decimal/identity/status/error
+2. **Complete — formally qualified clean engineering baseline:** exact manifests and
+   locks exist; wheel, advisory, license, signature, install-script, native macOS, and
+   local three-browser checks pass. The mandatory independent audit returned PASS with
+   no findings, and the dedicated qualification commit records the package. Native
+   Linux hosted CI awaits its first run for later Linux evidence claims only.
+3. **Ready, not started — Milestone 1 contract spine:** implement one bounded
+   accepted M1 item at a time, beginning with M1-001
+   calendar/decimal/identity/status/error
    primitives, portfolio intent, provider-neutral acquisition interfaces, sealed
    snapshot/result envelopes, synthetic fixtures, and in-memory fake adapters. No
    production provider or market model yet.

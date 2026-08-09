@@ -17,14 +17,16 @@ Codex must not silently decide public financial conventions or expand scope.
 DR-09/D087–D107 and ADR-0005–ADR-0007 were owner-accepted on 2026-08-08. The owner
 confirmed candidate design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on that
 date, and the separate gate-closure record closed the design-finalization gate and
-Phase 0. Application code, executable schemas, application tests, and implementation
-work remain unauthorized until pre-M1 dependency qualification establishes the exact
-Python/Node/browser/tooling versions, licenses, wheels/builds, deterministic locks,
-supported environments, and passing baseline checks.
+Phase 0 at commit `4c5e47693f6482d781bb1bbb23886044d5606b65`. The
+[pre-M1 dependency qualification](pre-m1-dependency-qualification.md) is **PASS**:
+technical checks passed and the mandatory independent read-only audit returned PASS
+with no findings. Its dedicated qualification commit is the next development
+baseline. No application code, executable schema, application test, or implementation
+work has started; M1-001 is ready but not in progress.
 
 DR-01–DR-07 remain historical accepted records; D076/D080–D083 are
 withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
-After dependency qualification passes, Codex must still satisfy the exact accepted
+After formal dependency qualification, Codex must still satisfy the exact accepted
 milestone gate and work on only one bounded accepted M1 item at a time.
 
 ## How to start a milestone
@@ -39,8 +41,10 @@ Ask Codex to inspect:
 Then request a decision-complete plan before implementation.
 
 Codex must also verify the accepted design-baseline commit, clean worktree, supported
-locked environment, and predecessor milestone evidence before changing application
-behavior.
+locked environment, exact qualification commit, independent-audit result, and
+predecessor milestone evidence before changing application behavior. Passing technical
+qualification checks without those formal controls is not implementation
+authorization.
 
 Under the accepted DR-09 sequence, the first implementation milestone is the contract
 spine, followed by governed acquisition/valuation/local-workflow evidence. Market
@@ -49,9 +53,10 @@ models do not begin until those boundaries are accepted and verified.
 Example:
 
 ```text
-After pre-M1 dependency qualification passes for confirmed design baseline
-`b4aed678ebe3ca518fb6676eb991702894fe9047` and its separate gate-closure commit, start
-only accepted work item M1-001. Read the project charter, conventions,
+After the pre-M1 qualification's independent audit passes and the audited package is
+preserved in its dedicated qualification commit, start only accepted work item M1-001
+for confirmed design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` and gate-
+closure commit `4c5e47693f6482d781bb1bbb23886044d5606b65`. Read the project charter, conventions,
 data/acquisition/result/API contracts,
 acceptance criteria, ADR-0005–ADR-0007, architecture, and active milestone. Inspect
 the repository. Explain the concepts I need to understand, identify any remaining

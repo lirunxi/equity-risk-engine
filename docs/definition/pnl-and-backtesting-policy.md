@@ -469,12 +469,15 @@ primary model is selected and Release 1 remains a research preview.
 
 **Status: OWNER-ACCEPTED; exact baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and design-finalization
-gate CLOSED on 2026-08-08.** D095–D101 and the following policy are the current Release
-1 design. They replace random FHS point estimation, add the narrow FHS/direct-HS ten-
-session horizon, and add retail static-target-weight evidence without weakening the
-accepted strict quantity-snapshot HPL path. This policy remains non-executable until
-the gate-closure commit exists and pre-Milestone-1 dependency qualification passes;
-only accepted bounded Milestone 1 work may follow that pass.
+gate CLOSED on 2026-08-08 by
+`4c5e47693f6482d781bb1bbb23886044d5606b65`.** D095–D101 and the following policy are
+the current Release 1 design. They replace random FHS point estimation, add the narrow
+FHS/direct-HS ten-session horizon, and add retail static-target-weight evidence without
+weakening the accepted strict quantity-snapshot HPL path. Dependency manifests and
+locks are formally qualified: technical checks and the mandatory independent audit
+pass, and the dedicated qualification commit records the package. This policy remains
+a design target until accepted bounded Milestone 1 implementation; M1-001 is ready
+but not in progress.
 
 ### Accepted retail P&L target
 

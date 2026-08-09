@@ -4,7 +4,7 @@
 - Date: 2026-08-03
 - Accepted: 2026-08-08
 - Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Activation: Deferred pending successful pre-M1 dependency qualification and bounded milestone authorization
+- Activation: Dependency prerequisites formally qualified; activates only through applicable bounded milestone items; M1-001 not started
 - Deciders: Project owner, Codex
 - Related decisions: D087, D088, D089, D094, D102–D105
 
@@ -65,9 +65,15 @@ network-isolated calculation, dashboard projection/read, initial render and ordi
 interaction responsiveness, and report rendering. Live-provider timing is
 observational only.
 
-This ADR does not select or activate exact dependency versions. Gate closure alone is
-not activation; the separate ADR-0003 pre-M1 qualification must pass before bounded
-milestone implementation is authorized.
+The ADR-0003 pre-M1 candidate now exactly locks React 19.2.8, React DOM 19.2.8,
+FastAPI 0.141.1, Pydantic 2.13.4, Starlette 1.3.1, Uvicorn 0.52.1, Node 24.18.1,
+npm 11.16.0, the TypeScript/Vite/Vitest/Playwright/testing/accessibility toolchain,
+and their frozen Python/Node graphs. It selects no chart dependency; later bounded
+implementation owns an accessible project SVG with table/text equivalents. The
+dependency prerequisites are formally qualified: technical checks and the mandatory
+independent read-only audit pass, and the dedicated qualification commit records the
+package. No dashboard, API, schema, application test, or runtime asset has been
+implemented. M1-001 is ready but not in progress.
 
 ## Alternatives considered
 

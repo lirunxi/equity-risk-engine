@@ -5,18 +5,19 @@
 - Design-finalization items: DF-201–DF-204
 - Existing decisions addressed: D016, D017, D018
 - Accepted decision records: D053–D057
-- Current implementation state: Not authorized pending pre-M1 dependency qualification;
-  design gate closed 2026-08-08 for confirmed baseline
-  `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Current implementation state: Pre-M1 dependency qualification PASS; no application
+  code, executable schema, or application test started; M1-001 ready, not in progress
+- Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
+- Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
 > **Historical record and accepted supersession notice:** This file preserves the
 > owner-accepted 2026-07-25 model decisions. Owner-accepted DR-09/D087–D107
 > (2026-08-08) supersedes D056's random complete-row FHS resampling with
 > `DETERMINISTIC_FILTERED_HISTORICAL_1D` and
 > `DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D` under accepted ADR-0007. The
-> GJR/GARCH fit and sole symmetric fallback remain. This historical record does not
-> authorize implementation; current implementation remains blocked by pre-M1
-> dependency qualification after gate closure.
+> GJR/GARCH fit and sole symmetric fallback remain. Pre-M1 dependency qualification
+> passes its technical checks and mandatory independent audit; the dedicated commit
+> records it. M1-001 is ready but not started.
 
 ## Review outcome
 
@@ -566,5 +567,6 @@ The project owner accepted DR-05 as recommended on 2026-07-25, including decisio
 D053–D057. This acceptance authorizes synchronization of the design documents; it does
 not by itself authorize application implementation. The design gate was later closed
 on 2026-08-08 for confirmed baseline
-`b4aed678ebe3ca518fb6676eb991702894fe9047`; pre-M1 dependency qualification still
-precedes implementation.
+`b4aed678ebe3ca518fb6676eb991702894fe9047` by
+`4c5e47693f6482d781bb1bbb23886044d5606b65`; independent dependency audit and the
+qualification commit still precede implementation.

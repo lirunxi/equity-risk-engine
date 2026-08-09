@@ -5,9 +5,10 @@
 - Design-finalization items: DF-301, DF-302, DF-303
 - Existing decisions addressed: D012, D020, D022
 - Accepted decision records: D058-D065
-- Current implementation state: Not authorized pending pre-M1 dependency qualification;
-  design gate closed 2026-08-08 for confirmed baseline
-  `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Current implementation state: Pre-M1 dependency qualification PASS; no application
+  code, executable schema, or application test started; M1-001 ready, not in progress
+- Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
+- Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
 > **Historical record and accepted Release 1 overlay:** This file preserves the
 > owner-accepted 2026-07-25 one-session walk-forward and promotion framework.
@@ -17,8 +18,9 @@
 > ten-session ledger for deterministic FHS and its mandatory direct-HS control,
 > segment-preserving stationary bootstrap, ten sensitivity-only staggered cohorts, and
 > predeclared evidence tiers; pooled iid tests, ES pass/fail, and automated promotion
-> remain prohibited. Current implementation remains blocked by pre-M1 dependency
-> qualification.
+> remain prohibited. Pre-M1 dependency qualification passes its technical checks and
+> mandatory independent audit; the dedicated commit records it. M1-001 is ready but
+> not started.
 
 ## Review outcome
 
@@ -992,5 +994,6 @@ The project owner accepted DR-06 as recommended on 2026-07-25, including decisio
 D058–D065. This acceptance authorizes synchronization of the design documents; it does
 not by itself authorize application implementation. The design gate was later closed
 on 2026-08-08 for confirmed baseline
-`b4aed678ebe3ca518fb6676eb991702894fe9047`; pre-M1 dependency qualification still
-precedes implementation.
+`b4aed678ebe3ca518fb6676eb991702894fe9047` by
+`4c5e47693f6482d781bb1bbb23886044d5606b65`; independent dependency audit and the
+qualification commit still precede implementation.

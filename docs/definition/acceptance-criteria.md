@@ -203,10 +203,13 @@ scenario-capable production method:
 
 **Status: OWNER-ACCEPTED; exact baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and design-finalization
-gate CLOSED on 2026-08-08.** These are the current Release 1 acceptance criteria where
-DR-09 supersedes or refines D001–D075. They remain non-executable until the separate
-gate-closure commit exists and pre-Milestone-1 dependency qualification passes; after
-that pass, they authorize only accepted bounded Milestone 1 work.
+gate CLOSED on 2026-08-08 by
+`4c5e47693f6482d781bb1bbb23886044d5606b65`.** These are the current Release 1
+acceptance criteria where DR-09 supersedes or refines D001–D075. Dependency manifests
+and locks are formally qualified: technical checks and the mandatory independent audit
+pass, and the dedicated qualification commit records the package. These criteria
+remain design targets until implemented through accepted bounded Milestone 1 work;
+M1-001 is ready but not in progress.
 
 ### Accepted retail portfolio and dashboard evidence
 
@@ -369,9 +372,9 @@ that pass, they authorize only accepted bounded Milestone 1 work.
   response/row/symbol/retry/time/bandwidth limits, and loopback-only binding pass
   adversarial and end-to-end tests.
 - Browser assets are bundled; there is no CDN, telemetry, remote persistence, hosted or
-  LAN service, browser financial storage, or inline untrusted HTML. Dependency versions
-  remain unactivated. Qualification under ADR-0003 occurs only after the gate-closure
-  commit, and application work remains blocked until that qualification passes.
+  LAN service, browser financial storage, or inline untrusted HTML. Exact dependency
+  versions and locks are formally qualified under ADR-0003. Product application work
+  has not started; M1-001 is the first ready bounded item.
 - The 100-position benchmark measures acquisition separately from network-isolated risk
   calculation. Source, lock, candidate config, synthetic fixtures, artifacts, reports,
   licenses, security scans, accessibility evidence, Markdown/ADR/config/diagram/roadmap/

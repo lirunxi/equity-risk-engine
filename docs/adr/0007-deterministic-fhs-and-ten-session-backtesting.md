@@ -4,7 +4,7 @@
 - Date: 2026-08-03
 - Accepted: 2026-08-08
 - Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Activation: Deferred pending successful pre-M1 dependency qualification and bounded milestone authorization
+- Activation: Dependency prerequisites formally qualified; activates only through applicable bounded milestone items; M1-001 not started
 - Deciders: Project owner, Codex
 - Related decisions: D095–D101, D106
 
@@ -62,6 +62,13 @@ contracts.
 The retail ten-session methods are not a regulatory capital measure. Under accepted
 DR-09/D106, DR-08's D076 and D080–D083 are withdrawn as superseded; D077–D079 and
 D084–D086 remain a narrowed, separate post-Release-1 Canadian regulatory proposal.
+
+The ADR-0003 qualified pre-M1 baseline exactly pins NumPy 2.4.6 and SciPy 1.17.1 across
+the supported CPython 3.11–3.14 matrix. Those dependency prerequisites pass technical
+checks and the mandatory independent audit; the dedicated qualification commit records
+them. No FHS, ten-session model, result schema, backtest behavior, or application
+test has been implemented; all such work remains deferred to a separately authorized
+bounded milestone.
 
 ## Alternatives considered
 

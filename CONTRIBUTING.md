@@ -9,11 +9,11 @@
 
 DR-09/D087–D107 and ADR-0005–ADR-0007 were accepted on 2026-08-08. The owner confirmed
 candidate design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on that date,
-and the separate gate-closure record closed Phase 0. Application implementation is
-still not authorized: do not implement the dashboard, provider, local API,
-deterministic FHS, ten-session risk, or any accepted backlog item until pre-M1
-dependency qualification passes. After it passes, work on only one bounded accepted
-M1 item at a time.
+and separate commit `4c5e47693f6482d781bb1bbb23886044d5606b65` closed Phase
+0. The pre-M1 dependency qualification passed its technical checks and mandatory
+independent audit with no findings. Its dedicated qualification commit is the next
+development baseline. M1-001 is ready but not in progress; begin only one bounded,
+accepted M1 item at a time and preserve its test-first entry controls.
 
 ## During work
 
@@ -36,19 +36,29 @@ and release qualification.
 
 ## Before review
 
-Run:
+Run the exact locked baseline:
 
 ```text
-ruff check .
-mypy
-pytest
+uv lock --check
+uv sync --locked --all-groups --no-install-project --no-build
+uv sync --locked --all-groups --no-editable
+uv pip check
+uv run --locked --no-sync ruff check .
+uv run --locked --no-sync ruff format --check .
+uv run --locked --no-sync mypy
+uv run --locked --no-sync pytest --cov=equity_risk_engine --cov-report=term-missing
+npm ci
+npm audit --audit-level=moderate
+npm audit signatures --min-release-age=0
+npm ls --all
 ```
 
 Then complete the pull-request evidence template.
 
-After browser/provider dependency qualification passes, use the exact locked
-commands recorded by the project rather than inventing local frontend or provider
-checks. Review evidence must distinguish provider acquisition from
+Use the exact locked commands and versions in the qualification record rather than
+inventing local frontend or provider checks. The signature command's zero-day release
+age is only the documented `nanoid` security-fix exception; ordinary resolution keeps
+the seven-day cooldown. Review evidence must distinguish provider acquisition from
 network-disabled calculation/report execution and must never contain real tokens or
 licensed raw market-data fixtures.
 

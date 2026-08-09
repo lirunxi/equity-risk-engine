@@ -36,11 +36,17 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
 - Complete, independently audit, and record that qualification package before any M1
   application code, executable public schema, or application test is created or
   changed, or before dependencies are used to implement application behavior.
-- Until that qualification passes, permitted work remains gate-closure verification,
-  dependency/toolchain diagnostics and qualification, documentation synchronization,
-  and read-only audits. Do not begin M1 behavior early.
-- After qualification passes, work on one accepted bounded M1 item at a time, starting
-  with a decision-complete M1-001 plan and its smallest discriminating tests.
+- Current qualification state: **PASS**. Exact manifests, locks, versions,
+  platform/wheel checks, security/license evidence, browser launch canaries, and
+  pinned CI passed; the mandatory independent read-only audit returned **PASS** with
+  no findings. The dedicated qualification commit records the audited package and
+  becomes the next development baseline; its exact hash is reported to the owner
+  after Git creates it.
+- Milestone 1 entry is ready, but M1-001 is **NOT IN PROGRESS** and no application
+  code, executable public schema, or application test has started in the
+  qualification package.
+- Work on one accepted bounded M1 item at a time, starting with a decision-complete
+  M1-001 plan and its smallest discriminating tests.
 
 ## Cross-document synchronization rule
 

@@ -1,18 +1,20 @@
 # Product Roadmap
 
-- Status: **Phase 0 design finalization complete; pre-M1 dependency qualification next**
+- Status: **Phase 0 complete; pre-M1 dependency qualification PASS; M1-001 ready and
+  not started**
 - Controlling decisions: DR-09/D087–D107 and ADR-0005–ADR-0007, accepted 2026-08-08
 - Confirmed candidate baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Design-finalization gate: **CLOSED 2026-08-08** through the separate closure record
-- Application implementation: **NOT AUTHORIZED** until pre-M1 dependency
-  qualification passes
+- Design-finalization gate: **CLOSED 2026-08-08** by commit
+  `4c5e47693f6482d781bb1bbb23886044d5606b65`
+- Application implementation: **NOT STARTED; M1-001 is the first ready bounded item**
 
 This sequence is the accepted Release 1 roadmap. DR-01–DR-07 remain accepted historical
 records; their unaffected controls are carried forward. Every milestone begins only
-after its accepted predecessor evidence is preserved. The design gate is closed, but no
-application implementation begins until exact dependency versions, licenses, wheels,
-Node/browser stack, locks, tooling, supported environments, and baseline checks pass
-pre-M1 qualification.
+after its accepted predecessor evidence is preserved. The design gate is closed. Exact
+dependency versions and deterministic locks are formally qualified: technical checks
+and the mandatory independent audit pass, and the dedicated qualification commit
+records the package. No application code, executable schema, or application test has
+started; M1-001 is ready but not in progress.
 
 ## Phase 0 — Completed design baseline
 
@@ -38,22 +40,36 @@ Completed evidence:
 - verified candidate design-baseline commit
   `b4aed678ebe3ca518fb6676eb991702894fe9047`, confirmed by the owner on 2026-08-08;
   and
-- this separate gate-closure record closing the design-finalization gate.
+- gate-closure commit `4c5e47693f6482d781bb1bbb23886044d5606b65`.
 
-No code, executable schema or interface, application test, runtime dependency, or lock
-is activated in Phase 0.
+No application code, executable schema or interface, or application test was activated
+in Phase 0. Dependency manifests and locks were created later during the separate
+pre-M1 qualification work.
 
-## Pre-M1 dependency qualification — Next action
+## Pre-M1 dependency qualification — Complete; PASS
 
-Qualify exact Python, Node, browser, and tooling versions; licenses; supported wheels
-and builds; supported environments; deterministic locks; installation and baseline
-commands; and reversal/update procedures under ADR-0003. Application implementation
-remains unauthorized until this qualification passes. After it passes, only one
-bounded accepted M1 item may enter implementation at a time.
+The technical qualification selected `uv` 0.12.1 with one universal `uv.lock` for
+standard GIL-enabled CPython 3.11–3.14 on macOS arm64 and Linux x86_64, and Node
+24.18.1 with npm 11.16.0 and `package-lock.json`. Exact direct dependencies are pinned
+in `pyproject.toml` and `package.json`. Playwright 1.62.1 is paired with Chromium 151
+revision 1234, Firefox 153 revision 1538, and WebKit 26.5 revision 2336.
+
+Technical evidence is PASS: all eight Python/platform wheel-only resolution cells,
+native macOS checks, full-lock Python audit of 90 of 90 third-party packages with 0
+vulnerabilities, npm audit with 0 vulnerabilities, no unknown licenses, zero invalid
+or missing registry signatures, and local launch/render checks for all three browsers.
+The explicit `nanoid` 3.3.17 security override remains recorded; the only install-
+script-bearing packages are the two locked `fsevents` versions and both are denied.
+Native Linux hosted CI remains pending its first run for later Linux behavioral and
+release claims; it is not a formal dependency-qualification blocker.
+
+Formal qualification is **PASS**: the mandatory independent audit returned PASS with
+no findings, and the dedicated qualification commit records the exact package. Only
+one bounded accepted M1 item may enter implementation at a time; none has started.
 
 ## Milestone 1 — Contract spine
 
-Status: **Accepted, not started; blocked pending pre-M1 dependency qualification.**
+Status: **READY and not started. M1-001 remains first and is not in progress.**
 
 Deliver:
 

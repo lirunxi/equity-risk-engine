@@ -126,12 +126,14 @@ Simple verified models remain in the system after advanced models are added. The
 
 **Status: OWNER-ACCEPTED; exact baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and the
-design-finalization gate CLOSED on 2026-08-08.** D087–D107 and this replacement section
+design-finalization gate CLOSED on 2026-08-08 by
+`4c5e47693f6482d781bb1bbb23886044d5606b65`.** D087–D107 and this replacement section
 are the current Release 1 design. The charter above remains historical authority only
-where DR-09 did not supersede or refine it. Executable schema, runtime/application, and
-dependency work remains blocked until the separate gate-closure commit exists and
-pre-Milestone-1 dependency qualification passes; only accepted bounded Milestone 1
-work may follow that pass.
+where DR-09 did not supersede or refine it. Exact dependency manifests and locks are
+formally qualified: technical checks and the mandatory independent audit pass, and the
+dedicated qualification commit records the package. Executable schema and
+runtime/application work has not started; only accepted bounded Milestone 1 work may
+follow, beginning with ready, not-yet-started M1-001.
 
 Accepted DR-09 changes the primary user from an owner/quantitative reviewer to
 a self-directed retail investor while retaining progressively disclosed reviewer

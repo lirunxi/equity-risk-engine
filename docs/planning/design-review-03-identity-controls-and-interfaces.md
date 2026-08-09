@@ -4,9 +4,10 @@
 - Owner approval: Accepted 2026-07-25
 - Design-finalization items: DF-006, DF-009, DF-010, DF-011, DF-012
 - Accepted decision records: D039–D044
-- Current implementation state: Not authorized pending pre-M1 dependency qualification;
-  design gate closed 2026-08-08 for confirmed baseline
-  `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Current implementation state: Pre-M1 dependency qualification PASS; no application
+  code, executable schema, or application test started; M1-001 ready, not in progress
+- Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
+- Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
 > **Historical record and accepted Release 1 overlay:** This file preserves the
 > owner-accepted 2026-07-25 identity, control, and CLI decisions. Owner-accepted
@@ -14,7 +15,8 @@
 > surface, extends the retained controls with nondeterministic acquisition
 > request/attempt and workflow identities distinct from financial calculation/attempt
 > identities, and makes the versioned loopback API/dashboard the primary adapter.
-> Current implementation remains prohibited pending pre-M1 dependency qualification;
+> Pre-M1 dependency qualification passes its technical checks and mandatory
+> independent audit; the dedicated commit records it. M1-001 is ready but not started;
 > the design gate is closed.
 
 ## Review outcome
@@ -632,5 +634,6 @@ The project owner accepted DR-03 as recommended on 2026-07-25, including decisio
 D039–D044. This acceptance authorizes synchronization of the design documents; it does
 not by itself authorize application implementation. The design gate was later closed
 on 2026-08-08 for confirmed baseline
-`b4aed678ebe3ca518fb6676eb991702894fe9047`; pre-M1 dependency qualification still
-precedes implementation.
+`b4aed678ebe3ca518fb6676eb991702894fe9047` by
+`4c5e47693f6482d781bb1bbb23886044d5606b65`; independent dependency audit and the
+qualification commit still precede implementation.

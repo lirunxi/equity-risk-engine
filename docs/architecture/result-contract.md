@@ -4,9 +4,11 @@
 > does not replace or refine it. The final section is the owner-approved DR-09
 > major-version contract accepted 2026-08-08. **Design-finalization gate: CLOSED** on
 > 2026-08-08 against the owner-confirmed exact baseline
-> `b4aed678ebe3ca518fb6676eb991702894fe9047`. Executable schemas, code, dependencies,
-> and migrations remain deferred until pre-M1 dependency qualification passes and
-> bounded milestone work is authorized.
+> `b4aed678ebe3ca518fb6676eb991702894fe9047`. Dependency prerequisites are formally
+> qualified: technical checks and the mandatory independent audit pass, and the
+> dedicated qualification commit records the package. Executable schemas, code,
+> application tests, and migrations remain deferred to bounded milestone work;
+> M1-001 is ready but not in progress.
 
 ## Purpose
 

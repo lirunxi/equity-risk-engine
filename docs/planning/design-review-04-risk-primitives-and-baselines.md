@@ -5,9 +5,10 @@
 - Design-finalization items: DF-101–DF-109
 - Existing decisions addressed: D013, D015, D019
 - Accepted decision records: D045–D052, D074–D075
-- Current implementation state: Not authorized pending pre-M1 dependency qualification;
-  design gate closed 2026-08-08 for confirmed baseline
-  `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Current implementation state: Pre-M1 dependency qualification PASS; no application
+  code, executable schema, or application test started; M1-001 ready, not in progress
+- Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
+- Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
 > **Historical record and accepted Release 1 overlay:** This file preserves the
 > owner-accepted 2026-07-25 risk primitives. Owner-accepted DR-09/D087–D107
@@ -15,7 +16,8 @@
 > stochastic-stream controls, makes FHS exact deterministic enumeration with no RNG,
 > replication, or requested scenario count, and adds the narrower ten-session grid for
 > deterministic FHS plus a mandatory separately identified direct-HS control.
-> Current implementation remains blocked by pre-M1 dependency qualification.
+> Pre-M1 dependency qualification passes its technical checks and mandatory
+> independent audit; the dedicated commit records it. M1-001 is ready but not started.
 
 ## Review outcome
 
@@ -865,5 +867,6 @@ The project owner accepted DR-04 as recommended on 2026-07-25, including decisio
 D045–D052 and D074–D075. This acceptance authorizes synchronization of the design
 documents; at that historical review point it did not by itself authorize application
 implementation. The design gate was later closed on 2026-08-08 for confirmed baseline
-`b4aed678ebe3ca518fb6676eb991702894fe9047`; pre-M1 dependency qualification still
-precedes implementation.
+`b4aed678ebe3ca518fb6676eb991702894fe9047` by
+`4c5e47693f6482d781bb1bbb23886044d5606b65`; independent dependency audit and the
+qualification commit still precede implementation.

@@ -24,11 +24,14 @@ design-finalization gate CLOSED on 2026-08-08.**
 
 DR-01 through DR-07 and decisions D028–D075 are owner-accepted. On 2026-08-08 the
 owner confirmed exact candidate design baseline
-`b4aed678ebe3ca518fb6676eb991702894fe9047` and directed this separate gate-closure
-record. No executable schema, runtime/application work, or dependency activation is
-authorized until the gate-closure commit exists and pre-Milestone-1 dependency
-qualification passes. After that pass, only accepted bounded Milestone 1 work is
-authorized. Normative documents and the offline HTML are
+`b4aed678ebe3ca518fb6676eb991702894fe9047` and directed the separate, verified
+gate-closure commit `4c5e47693f6482d781bb1bbb23886044d5606b65`. The bounded
+pre-Milestone-1 dependency package passed its technical checks and mandatory
+independent read-only audit with no findings; this dedicated qualification commit
+records that PASS as the next development baseline. M1-001 is ready but not in
+progress, and no executable schema or runtime/application work has started. Only
+accepted bounded Milestone 1 work may follow. Normative documents
+and the offline HTML are
 synchronized for the historical pre-DR-08 baseline; that package's source/browser
 checks passed, and the corrected 39-file package received a focused independent
 **PASS** with no remaining finding. D107 replaces that package's former candidate-
@@ -43,9 +46,11 @@ D084–D086 plus
 **Proposed post-Release-1** Canadian regulatory research with no retail implementation
 effect.
 
-The repository currently contains only foundation package metadata and a smoke test;
-the CLI and model protocols below are accepted interface targets, not implemented
-behavior.
+The repository currently contains foundation package metadata, formally qualified
+Python and Node manifests/locks, pinned CI, and a smoke test. It still contains no
+dashboard, API, provider adapter, executable public schema, valuation, risk model, or
+backtest implementation; the interfaces below remain accepted targets rather than
+implemented behavior.
 
 [DR-09](docs/planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md)
 is the **owner-accepted Release 1 design**, approved on 2026-08-08. D087–D107 and
@@ -55,8 +60,8 @@ is the **owner-accepted Release 1 design**, approved on 2026-08-08. D087–D107 
 retail dashboard primary, add governed Tiingo EOD acquisition, and replace random FHS
 resampling with deterministic one- and ten-session FHS. The owner-confirmed baseline
 finalizes that design and the separate closure record closes the design gate; the
-remaining dependency-qualification hold above still prohibits executable schema,
-runtime, and application work. DR-09 supersedes or refines the conflicting portions of
+pre-M1 dependency qualification now passes. M1-001 remains the first, not-yet-started
+application item. DR-09 supersedes or refines the conflicting portions of
 D001, D004, D008, D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058,
 D061–D064, D066–D071, D074, and D075 while preserving unaffected D001–D075 controls.
 
@@ -71,8 +76,10 @@ D061–D064, D066–D071, D074, and D075 while preserving unaffected D001–D075
    [result contract](docs/architecture/result-contract.md).
 4. Follow the [development workflow](docs/engineering/development-workflow.md) and
    [Codex playbook](docs/engineering/codex-playbook.md).
-5. After the gate-closure commit exists and pre-Milestone-1 dependency qualification
-   passes, begin only the accepted bounded work in
+5. Read the
+   [pre-M1 dependency qualification record](docs/engineering/pre-m1-dependency-qualification.md),
+   whose technical checks and independent audit pass. Begin only the accepted bounded
+   work in
    [Milestone 1](docs/planning/milestone-01-foundation.md).
 
 ## Accepted historical CLI targets; accepted secondary adapter
@@ -100,17 +107,18 @@ adapters.
 See [`config/development.example.yaml`](config/development.example.yaml) for the
 accepted configuration shape. It is deliberately research-labeled and is not accepted
 production or promotion evidence. Its accepted DR-09 mapping remains documentation-
-only outside executable schema 1.0. Closing the design gate does not activate it;
-dependency qualification must pass before separately accepted bounded Milestone 1
-schema or application work may begin.
+only outside executable schema 1.0. Closing the design gate did not activate it;
+the separately recorded pre-M1 dependency qualification now passes, so M1-001 is
+ready as the first bounded implementation item but has not started.
 
 ## Accepted DR-09 retail product design
 
 The owner accepted this design and confirmed exact baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` on 2026-08-08. The design-finalization
-gate is closed, but this design remains non-executable until the gate-closure commit
-exists and pre-Milestone-1 dependency qualification passes. The accepted Release 1
-design defines exactly three kinds of ordinary business input for a self-directed
+gate is closed, and the separately audited pre-M1 dependency qualification passes.
+The design itself remains a target until bounded milestone implementation occurs;
+M1-001 is ready but not in progress. The accepted Release 1 design defines exactly
+three kinds of ordinary business input for a self-directed
 retail investor:
 
 - a positive USD portfolio amount;
@@ -182,8 +190,13 @@ than reproducible release evidence.
 ## Runtime and operating boundary
 
 Release 1 targets standard GIL-enabled CPython 3.11–3.14 on macOS arm64 and Linux
-x86_64. The exact dependency bounds and universal `uv.lock` must be qualified under
-the accepted dependency ADR before Milestone 1 implementation.
+x86_64. The qualified toolchain pins `uv` 0.12.1, Node 24.18.1, and npm 11.16.0,
+with one universal `uv.lock` and one `package-lock.json`. All eight Python/platform
+wheel cells, the native macOS checks, frozen offline Node recreation, advisory and
+license scans, and exact Chromium/Firefox/WebKit launch canaries pass. Native Linux
+execution is enforced by the pinned CI and remains evidence to collect on its first
+hosted run for later Linux behavioral and release claims. Formal pre-M1 dependency
+qualification passes and is recorded in the linked engineering evidence.
 
 Release 1 is a single-user local application:
 

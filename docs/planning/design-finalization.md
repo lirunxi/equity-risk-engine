@@ -3,10 +3,12 @@
 - Status: **COMPLETE — Release 1 design finalized and Phase 0 closed 2026-08-08**
 - Owner: Project owner
 - Facilitator: Codex
-- Design-finalization gate: **CLOSED 2026-08-08** through this separate gate-closure record
+- Design-finalization gate: **CLOSED 2026-08-08** by commit
+  `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Confirmed candidate baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Application implementation: **NOT AUTHORIZED** until the pre-M1 dependency
-  qualification passes
+- Dependency qualification: **PASS — technical checks and mandatory independent audit
+  pass; dedicated qualification commit records the package**
+- Milestone 1 entry: **READY FOR M1-001; application implementation not started**
 - Historical owner acceptance: DR-01 through DR-07 accepted 2026-07-25
 - Release 1 replacement acceptance: DR-09/D087–D107 and ADR-0005–ADR-0007 accepted 2026-08-08
 - Separate post-Release-1 proposal: D077–D079/D084–D086 and ADR-0004; D076/D080–D083 withdrawn/superseded
@@ -23,8 +25,10 @@ DR-09/D087–D107 and ADR-0005–ADR-0007 as the Release 1 replacement for confl
 product, interface, data-acquisition, FHS, horizon, presentation, and sequencing
 decisions. Synchronization, deterministic validation, independent audit, candidate
 baseline creation and verification, and exact-hash owner confirmation are complete.
-The next action is pre-M1 dependency qualification; application implementation remains
-prohibited until that qualification passes.
+The dependency manifests, locks, and technical qualification evidence pass. The
+mandatory independent audit returned PASS with no findings, and the dedicated
+qualification commit records the package as the next development baseline. M1-001 is
+ready but not in progress.
 
 Accepted D106 withdrew D076 and D080–D083 as superseded. Only
 D077–D079/D084–D086 remain as a narrowed proposed post-Release-1 Canadian regulatory
@@ -121,14 +125,15 @@ by approval or by this synchronization alone.
 | Phase 0 and milestone resequencing | DR-09 / D107 | Accepted; Phase 0 completed and design gate closed 2026-08-08 |
 | Canadian regulatory research | DR-08 / D077–D079, D084–D086 / ADR-0004 | Narrowed post-R1 proposal; D076/D080–D083 withdrawn/superseded 2026-08-08 |
 | Worktree artifact disposition | DR-07 / D073 | Complete 2026-08-08: starter removed intact and quarantined outside worktree; offline HTML retained |
-| Final baseline acceptance | exit criteria 10–14 | Complete 2026-08-08; owner confirmed `b4aed678ebe3ca518fb6676eb991702894fe9047`; this separate record closes the gate |
+| Final baseline acceptance | exit criteria 10–14 | Complete 2026-08-08; owner confirmed `b4aed678ebe3ca518fb6676eb991702894fe9047`; gate closed by `4c5e47693f6482d781bb1bbb23886044d5606b65` |
 
 ## Safely outcome-deferred decisions
 
 - D022 primary-model selection remains an owner decision only after the applicable
   locked holdout is spent; no automated promotion is permitted.
-- Exact Python/Node/browser dependency versions and locks remain deferred to ADR-0003
-  pre-M1 qualification and must pass before application implementation.
+- Exact Python/Node/browser dependency versions and locks are formally qualified under
+  ADR-0003: technical checks and the mandatory independent audit pass, and the
+  dedicated qualification commit records the package.
 - Additional provider adapters require a decision update, contract/security/licensing
   evidence, and new provider-policy identity; they are never silent fallback.
 - Hosted, LAN, multi-user, authenticated, telemetry, or shared-provider-token operation
@@ -152,8 +157,9 @@ by approval or by this synchronization alone.
 
 Package acceptance authorized synchronized design-document updates. The owner's later
 confirmation of candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` closed
-the design-finalization gate through this separate record, but did not authorize
-application implementation.
+the design-finalization gate through commit
+`4c5e47693f6482d781bb1bbb23886044d5606b65`, but did not authorize application
+implementation.
 
 ## Accepted current package and retained post-R1 proposal
 
@@ -190,13 +196,30 @@ current approval.
 6. **Complete in this separate record** — closed the design-finalization gate and
    Phase 0 without authorizing application implementation.
 
-## Next action before Milestone 1
+## Current dependency qualification and next action before Milestone 1
 
-Qualify the exact Python, Node, browser, and tooling dependency versions, licenses,
-wheels/build availability, supported environments, and deterministic locks under
-ADR-0003. Application implementation remains unauthorized until that pre-M1
-qualification passes. After it passes, start only one bounded accepted M1 item at a
-time, beginning with M1-001 and its decision-complete plan.
+The technical qualification selected:
+
+- `uv` 0.12.1, one universal `uv.lock`, and standard GIL-enabled CPython 3.11–3.14
+  across macOS arm64 and Linux x86_64;
+- Node 24.18.1, npm 11.16.0, and `package-lock.json`;
+- exact direct Python and Node dependencies in `pyproject.toml` and `package.json`; and
+- Playwright 1.62.1 with Chromium 151 revision 1234, Firefox 153 revision 1538, and
+  WebKit 26.5 revision 2336.
+
+Technical evidence is PASS: all eight required Python/platform wheel-only cells,
+native macOS checks, full-lock Python audit of 90 of 90 third-party packages with 0
+vulnerabilities, npm audit with 0 vulnerabilities, no unknown licenses, zero invalid
+or missing registry signatures, and successful local launch/render checks for all
+three browsers. The `nanoid` 3.3.17 override is an explicit security exception. The
+only two install-script-bearing packages are the locked `fsevents` versions and both
+scripts are denied. Native Linux hosted CI remains pending its first run for later
+Linux behavioral and release claims, not for this manifest qualification.
+
+Formal status is **PASS**. The mandatory independent audit returned PASS with no
+findings, and the dedicated qualification commit records the package. No application
+code, executable schema, or application test has started. M1 entry is ready; start
+only M1-001 with a decision-complete plan. It is not currently in progress.
 
 ## Owner confirmation record
 
@@ -205,4 +228,6 @@ requirements in candidate baseline commit
 `b4aed678ebe3ca518fb6676eb991702894fe9047` are finalized and directed this separate
 gate closure. The confirmation does not waive pre-M1 dependency qualification,
 milestone boundaries, testing, review, ADR, cross-document synchronization, or
-change-control requirements.
+change-control requirements. Gate closure is recorded by commit
+`4c5e47693f6482d781bb1bbb23886044d5606b65`; formal dependency qualification now
+passes and is recorded by its dedicated commit.

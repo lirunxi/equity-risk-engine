@@ -11,9 +11,20 @@ Application tests are added only after implementation is authorized. This docume
 preserves the evidence catalog accepted in D031–D075 and adds the **accepted** future
 catalog from DR-09/D087–D107 and ADR-0005–ADR-0007, approved 2026-08-08. Design
 baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` was owner-confirmed on 2026-08-08,
-and the separate closure record closed the design-finalization gate and Phase 0.
-Executable application tests remain unauthorized until pre-M1 dependency qualification
-passes and one bounded accepted M1 item enters implementation.
+and separate commit `4c5e47693f6482d781bb1bbb23886044d5606b65` closed the
+design-finalization gate and Phase 0. The
+[pre-M1 dependency qualification](pre-m1-dependency-qualification.md) is **PASS**:
+technical checks passed and the mandatory independent read-only audit returned PASS
+with no findings. Its dedicated qualification commit is the M1 entry baseline.
+Executable application tests have not started; M1-001 is ready but not in progress.
+
+The pre-M1 checks prove locked wheel availability, installation, dependency-graph and
+import health, the existing package smoke baseline, supply-chain state, and browser-
+engine launch/render capability. They do not prove accepted application semantics.
+Financial, data, lineage, API, accessibility, security, and statistical wrapper tests
+remain M1 items because application tests were prohibited before qualification. This
+deliberate deferral is not a pre-M1 qualification failure and must not be converted
+into a claim that the future behavior is already verified.
 
 ## Evidence layers
 

@@ -105,10 +105,12 @@ proposed for the repository itself.
 gate CLOSED on 2026-08-08; still non-executable.** D087–D107 supersede or refine the
 conflicting portions of D001, D004, D008, D010, D011, D030–D031, D035, D039–D040,
 D044, D050, D056, D058, D061–D064, D066–D071, D074, and D075 while preserving
-unaffected accepted controls. Executable schema, dependency, runtime, and application
-work remains blocked until the separate gate-closure commit exists and pre-Milestone-1
-dependency qualification passes; only accepted bounded Milestone 1 work may follow
-that pass.
+unaffected accepted controls. Gate closure is recorded by
+`4c5e47693f6482d781bb1bbb23886044d5606b65`. Exact dependency manifests and locks are
+formally qualified: technical checks and the mandatory independent audit pass, and the
+dedicated qualification commit records the package. Executable schema, runtime, and
+application work has not started; only accepted bounded Milestone 1 work may follow,
+beginning with ready, not-yet-started M1-001.
 
 The accepted ordinary retail workflow design adds:
 

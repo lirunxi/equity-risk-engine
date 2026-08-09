@@ -9,6 +9,12 @@ build/
 dist/
 htmlcov/
 *.egg-info/
+node_modules/
+.npm/
+coverage/
+playwright-report/
+test-results/
+web/dist/
 
 # Local or licensed data
 data/raw/*

@@ -671,7 +671,7 @@
         <span>Design &amp; engineering reference</span>
       </div>
     </div>
-    <div class="sidebar-status"><span class="status-dot"></span> Phase 0 complete · gate closed 2026-08-08</div>
+    <div class="sidebar-status"><span class="status-dot"></span> Formal qualification PASS · M1-001 ready</div>
     <input class="search" id="navSearch" type="search" placeholder="Filter sections…" aria-label="Filter navigation">
 
     <nav aria-label="Document sections">
@@ -729,6 +729,7 @@
         <a href="#testing">Testing strategy</a>
         <a href="#quality-gates">Quality gates</a>
         <a href="#release-process">Release process</a>
+        <a href="#dependency-qualification">Pre-M1 dependency qualification</a>
         <a href="#runtime-security">Runtime, security &amp; benchmark</a>
         <a href="#risk-register">Risk register</a>
         <a href="#codex-playbook">Working with Codex</a>
@@ -751,7 +752,7 @@
     </div>
   </aside>
 
-  <div class="proposal-banner">Design-finalization gate closed 2026-08-08 · confirmed baseline b4aed678ebe3ca518fb6676eb991702894fe9047 · application work awaits pre-M1 dependency qualification</div>
+  <div class="proposal-banner">Design gate closed by 4c5e47693f6482d781bb1bbb23886044d5606b65 · pre-M1 qualification PASS · independent audit PASS with no findings · M1-001 ready, not started</div>
 
   <main>
     <section class="hero" id="overview" data-search="overview objective product release">
@@ -771,7 +772,8 @@
         <span class="badge open">D077–D079 / D084–D086 proposed post-R1</span>
         <span class="badge accepted">Accepted replacement for Release 1</span>
         <span class="badge accepted">Phase 0 complete · gate closed</span>
-        <span class="badge current">Pre-M1 dependency qualification pending</span>
+        <span class="badge accepted">Pre-M1 qualification PASS</span>
+        <span class="badge current">M1-001 ready · not started</span>
         <span class="badge warning">Educational · non-advisory · non-regulatory</span>
       </div>
       <div class="stat-grid">
@@ -855,7 +857,7 @@
         <article class="card">
           <span class="badge accepted">Accepted</span>
           <h3>DR-09 Release 1 design</h3>
-          <p>D087–D107 and ADR-0005/6/7 were owner-approved on 2026-08-08 and the design-finalization gate is closed. Application work remains blocked until pre-M1 dependency qualification passes.</p>
+          <p>D087–D107 and ADR-0005/6/7 were owner-approved on 2026-08-08; commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate. Pre-M1 dependency qualification passes its technical checks and mandatory independent audit, and the dedicated qualification commit records the package. M1-001 is ready but not started.</p>
         </article>
         <article class="card">
           <span class="badge open">Separate proposal</span>
@@ -864,18 +866,20 @@
         </article>
         <article class="card">
           <span class="badge current">Current</span>
-          <h3>Verified code state</h3>
-          <p>Package version <code>0.0.0</code>, one exported version symbol, and one smoke test.</p>
+          <h3>Verified repository state</h3>
+          <p>Package version <code>0.0.0</code>, one exported version symbol, one baseline smoke test, and exact Python/Node manifests and locks with passing technical qualification evidence. No application module, executable schema, or application test has started.</p>
         </article>
       </div>
       <div class="callout critical">
         <strong>Design-finalization gate CLOSED · Phase 0 complete</strong>
-        <p>The owner confirmed candidate baseline
-        <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> on 2026-08-08 and directed the
-        separate gate closure. This closes design finalization; it does not claim or authorize
-        application implementation. No dashboard, API, acquisition adapter, executable schema,
-        qualified dependency lock, FHS runtime change, or operating risk engine exists yet.
-        Pre-M1 dependency qualification must pass before any application work begins.</p>
+        <p>The owner confirmed candidate design baseline
+        <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> on 2026-08-08; separate commit
+        <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the gate. Exact dependency
+        manifests, universal/frozen locks, runtime selectors, browser payloads, and pinned CI now
+        exist and are formally qualified. Technical checks and the mandatory independent audit
+        pass, and the dedicated qualification commit records the package. No dashboard, API, provider
+        adapter, executable schema, application test, FHS runtime change, or operating risk engine
+        has started or been authorized.</p>
       </div>
       <div class="diagram">
         <div class="diagram-title">Phase 0 completion record and next authorization boundary</div>
@@ -888,12 +892,12 @@
           <div class="arrow">→</div>
           <div class="flow-node violet">Candidate baseline<small>b4aed678ebe3…fe9047</small></div>
           <div class="arrow">→</div>
-          <div class="flow-node amber">Owner confirmed hash<small>2026-08-08</small></div>
+          <div class="flow-node lime">Gate closed<small>4c5e47693f…6b65</small></div>
           <div class="arrow">→</div>
-          <div class="flow-node lime">Gate closed<small>Phase 0 complete</small></div>
+          <div class="flow-node cyan">Formal qualification PASS<small>audit PASS · dedicated commit</small></div>
         </div>
       </div>
-      <div class="callout warn"><strong>Next gate: pre-M1 dependency qualification</strong><p>The separate engineering-baseline qualification must accept runtime/dependency versions, the governed lock, clean-environment checks, and required evidence before Milestone 1 application code. Gate closure does not make those prerequisites true.</p></div>
+      <div class="callout"><strong>Pre-M1 gate complete</strong><p>The exact package passed its technical checks and independent read-only audit with no findings and is preserved by the dedicated qualification commit. M1-001 is the next bounded item and has not started.</p></div>
     </section>
 
     <section id="retail-flow" data-search="retail portfolio intent ticker weight amount resolution static weight research">
@@ -1097,7 +1101,7 @@
     <section id="local-api" data-search="local api workflow state attempt id sealed result SSE cancellation partial FastAPI React">
       <div class="section-head">
         <div><div class="kicker">Accepted ADR-0005 · D094–D105</div><h2>Loopback orchestration; no financial math at the edge</h2></div>
-        <p>The accepted design uses a bundled React/TypeScript client over a FastAPI/Python service bound to <code>127.0.0.1</code>. Versions and dependencies remain unactivated until the post-closure, pre-M1 ADR-0003 qualification passes.</p>
+        <p>The accepted design uses a bundled React/TypeScript client over a FastAPI/Python service bound to <code>127.0.0.1</code>. Exact client/service dependencies and locks are formally qualified: technical checks and the mandatory independent audit pass, and the dedicated qualification commit records the package. No client or service exists; M1-001 is ready but not started.</p>
       </div>
       <div class="diagram">
         <div class="diagram-title">Same-origin local API and module ownership</div>
@@ -1439,9 +1443,18 @@
         <p>Generated, private, or licensed material stays outside source control. Tests are separated by the kind of evidence they provide.</p>
       </div>
       <div class="diagram"><div class="tree">equity-risk-engine/
-├── AGENTS.md               closed gate + qualification hold + synchronization rule
-├── config/                 accepted non-executable design example; activation after qualification
-├── schemas/                planned after qualification in an authorized bounded M1 item
+├── AGENTS.md               closed gate + qualified baseline + synchronization rule
+├── pyproject.toml          qualified exact Python dependency/build metadata
+├── uv.lock                 qualified universal CPython 3.11–3.14 resolution
+├── .python-version         qualified ordinary-development CPython 3.13 selector
+├── .python-versions        qualified CPython 3.11–3.14 compatibility list
+├── package.json            qualified exact Node/npm and direct client graph
+├── package-lock.json       qualified frozen npm resolution
+├── .node-version           qualified Node 24.18.1 selector
+├── .npmrc                  qualified frozen-source/security policy
+├── .github/workflows/quality.yml  qualified pinned matrix enforcement
+├── config/                 accepted non-executable design example
+├── schemas/                planned versioned contracts
 ├── data/
 │   ├── raw/                local/private or licensed provider inputs; never committed
 │   └── processed/          reproducible canonical caches
@@ -1454,8 +1467,9 @@
 │   ├── engineering/        build, test, review, release rules
 │   ├── planning/           roadmap, backlog, milestones
 │   └── adr/                material architecture decisions
-├── src/equity_risk_engine/ accepted target after pre-M1 qualification
-│   ├── acquisition/  application/  api/  presentation/  web/
+├── web/                    planned bundled React/TypeScript client; no chart runtime
+├── src/equity_risk_engine/ planned application package
+│   ├── acquisition/  application/  api/  presentation/
 │   ├── domain/  data/  valuation/  models/  simulation/
 │   └── risk/  backtesting/  persistence/  reporting/  cli/
 └── tests/
@@ -1463,8 +1477,12 @@
     ├── integration/        cross-module flows
     ├── statistical/        seeded property recovery
     ├── regression/         approved reference outputs
-    └── fixtures/           synthetic/shareable inputs</div></div>
-      <div class="callout warn"><strong>Unrelated nested starter</strong><p><code>engineering-docs-site/</code> is not part of the accepted architecture. D073 prohibits adopting, ignoring, copying, or deleting it without separate exact cleanup authorization.</p></div>
+    ├── fixtures/           synthetic/shareable inputs
+    ├── contract/           planned API/provider/schema compatibility
+    ├── browser/            planned local-dashboard flows
+    ├── security/           planned loopback/network isolation evidence
+    └── accessibility/      planned keyboard/screen-reader evidence</div></div>
+      <div class="callout warn"><strong>Qualification artifacts are not application implementation</strong><p>The manifests, locks, selectors, and CI definition form a formally qualified package. Target directories, executable schemas, application tests, and runtime assets remain planned and uncreated; M1-001 is the first ready bounded implementation item.</p></div>
       <div class="source">Source: <a href="architecture/repository-map.md">architecture/repository-map.md</a></div>
     </section>
 
@@ -2035,7 +2053,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     <section id="python-api" data-search="python api marketmodel protocol implemented version">
       <div class="section-head">
         <div><div class="kicker">Developer interface</div><h2>Python API target</h2></div>
-        <p>The five-operation protocol and typed outcomes are accepted interface targets for Milestone 3, after Milestone 2 proves acquisition, valuation, and the local workflow boundary. The design gate is closed, but executable protocol/schema/application work remains blocked until pre-M1 dependency qualification passes.</p>
+        <p>The five-operation protocol and typed outcomes are accepted interface targets for Milestone 3, after Milestone 2 proves acquisition, valuation, and the local workflow boundary. The design gate is closed and formal pre-M1 dependency qualification passes. Executable protocol/schema/application work remains deferred to its bounded milestone; M1-001 is ready but not started.</p>
       </div>
       <div class="grid-2">
         <article class="card">
@@ -2187,13 +2205,80 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
       <div class="source">Source: <a href="engineering/release-process.md">engineering/release-process.md</a></div>
     </section>
 
+    <section id="dependency-qualification" data-search="pre-M1 dependency qualification uv CPython Node npm lock audit license SBOM Playwright browser">
+      <div class="section-head">
+        <div><div class="kicker">ADR-0003 · bounded pre-M1 package</div><h2>Formal dependency qualification passes</h2></div>
+        <p>Exact manifests, locks, selectors, browsers, and CI form one qualified package. Technical checks and the mandatory independent read-only audit pass with no findings; the dedicated qualification commit records the package. This evidence implements no application behavior.</p>
+      </div>
+      <div class="callout warn">
+        <strong>Qualification boundary</strong>
+        <p>The design gate was closed by <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code>. The qualified package below deliberately creates no dashboard, provider adapter, loopback service, executable public schema, valuation, model, risk calculation, backtest, application test, or browser runtime asset. M1-001 is ready but not started.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card"><h3>Python toolchain</h3><p><code>uv 0.12.1</code> governs one universal <code>uv.lock</code> for standard GIL-enabled CPython 3.11, 3.12, 3.13, and 3.14. macOS arm64 is primary; Linux x86_64 is supported. CPython 3.13 is the ordinary development selector.</p></article>
+        <article class="card"><h3>Client toolchain</h3><p>Node <code>24.18.1</code> and npm <code>11.16.0</code> govern one frozen <code>package-lock.json</code>. React, Vite, TypeScript, Vitest, Playwright, axe, Testing Library, and ESLint are pinned for the accepted bundled local client boundary.</p></article>
+        <article class="card"><h3>No chart runtime</h3><p>No third-party browser chart dependency is selected. Later bounded implementation owns an accessible project SVG with table and text equivalents, keeping the client graph smaller and the sealed-result presentation explicit.</p></article>
+      </div>
+      <h3>Direct Python responsibility stack</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Exact dependency</th><th>Exclusive bounded responsibility</th></tr></thead>
+          <tbody>
+            <tr><td><code>Jinja2 3.1.6</code></td><td>Auto-escaped static report templates</td></tr>
+            <tr><td><code>exchange-calendars 4.13.2</code></td><td>Wrapped US-equity sessions and early-close source</td></tr>
+            <tr><td><code>FastAPI 0.141.1</code></td><td>Versioned loopback API translation and orchestration surface</td></tr>
+            <tr><td><code>keyring 25.7.0</code></td><td>OS credential-store access with explicit unavailable-backend handling</td></tr>
+            <tr><td><code>Matplotlib 3.11.1</code></td><td>Non-interactive deterministic static SVG charts</td></tr>
+            <tr><td><code>NumPy 2.4.6</code></td><td>Arrays, linear algebra, and explicit <code>Generator</code>/<code>PCG64DXSM</code>/<code>SeedSequence</code></td></tr>
+            <tr><td><code>PyArrow 25.0.0</code></td><td>Explicit Parquet schemas and I/O</td></tr>
+            <tr><td><code>Pydantic 2.13.4</code></td><td>Strict API request/response validation and schema generation</td></tr>
+            <tr><td><code>Requests 2.34.2</code></td><td>Allowlisted provider HTTPS transport only</td></tr>
+            <tr><td><code>ruamel.yaml 0.19.1</code></td><td>Strict YAML-node, duplicate-key, and alias controls</td></tr>
+            <tr><td><code>SciPy 1.17.1</code></td><td>Distributions, optimization, and matrix/statistical references</td></tr>
+            <tr><td><code>Starlette 1.3.1</code></td><td>Explicit ASGI and loopback middleware security behavior</td></tr>
+            <tr><td><code>Uvicorn 0.52.1</code></td><td>Loopback ASGI serving only</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><strong>Supporting Python groups</strong><p>Exact direct tooling is Hatchling 1.31.0 for builds; coverage 7.15.2, HTTPX 0.28.1, pytest 9.1.1, and pytest-cov 7.1.0 for tests; mypy 2.3.0 and Ruff 0.16.1 for quality; psutil 7.2.2 for isolated benchmarks; and pip-audit 2.10.1 plus pip-licenses 5.5.5 for audit evidence. <code>uv.lock</code>, not this summary, controls the transitive resolution.</p></div>
+      <h3>Direct Node responsibility stack</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Surface</th><th>Exact direct packages and purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Runtime</td><td><code>react 19.2.8</code> and <code>react-dom 19.2.8</code> for the local browser presentation boundary</td></tr>
+            <tr><td>Language/build</td><td><code>typescript 6.0.3</code>, <code>vite 8.2.0</code>, and <code>@vitejs/plugin-react 6.0.5</code></td></tr>
+            <tr><td>Unit/component test</td><td><code>vitest 4.1.10</code>, <code>@vitest/coverage-v8 4.1.10</code>, and <code>jsdom 30.0.1</code></td></tr>
+            <tr><td>Browser/accessibility</td><td><code>@playwright/test 1.62.1</code>, <code>playwright-core 1.62.1</code>, <code>@axe-core/playwright 4.12.1</code>, <code>@testing-library/dom 10.4.1</code>, <code>@testing-library/jest-dom 7.0.0</code>, <code>@testing-library/react 16.3.2</code>, and <code>@testing-library/user-event 14.6.1</code></td></tr>
+            <tr><td>Lint/types</td><td><code>eslint 10.8.0</code>, <code>@eslint/js 10.0.1</code>, <code>typescript-eslint 8.65.0</code>, <code>eslint-plugin-react-hooks 7.1.1</code>, <code>eslint-plugin-react-refresh 0.5.3</code>, <code>globals 17.8.0</code>, <code>@types/node 24.13.3</code>, <code>@types/react 19.2.18</code>, and <code>@types/react-dom 19.2.4</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout critical"><strong>Supply-chain exceptions are explicit</strong><p>The ordinary seven-day package cooldown remains active. The only exact security override is <code>nanoid 3.3.17</code>, selected for <code>GHSA-2v37-7h3g-55p8</code>. The only locked packages declaring install scripts are optional <code>fsevents 2.3.2</code> and <code>fsevents 2.3.3</code>; both scripts are denied.</p></div>
+      <h3>Recorded technical evidence</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Control</th><th>Passing result</th></tr></thead>
+          <tbody>
+            <tr><td>Python resolution and native checks</td><td>All eight CPython/platform cells materialized wheel-only; native macOS arm64 imports, <code>uv pip check</code>, and baseline tests passed on CPython 3.11–3.14</td></tr>
+            <tr><td>Python vulnerability and license coverage</td><td>Full-lock Python 3.11 Linux environment: 90 of 90 third-party packages audited, 0 known vulnerabilities; 90 of 90 have known licenses</td></tr>
+            <tr><td>Frozen Node recreation</td><td>Offline <code>npm ci</code> installed 264 packages; npm audit found 0 vulnerabilities; registry verification found 0 invalid or missing signatures</td></tr>
+            <tr><td>Node SBOM and licenses</td><td>Lock scope 284 components; installed scope 261 components; 0 missing licenses in either scope</td></tr>
+            <tr><td>Browser canaries</td><td>Chromium 151.0.7922.34 / revision 1234; Firefox 153 / revision 1538; WebKit 26.5 / revision 2336 all downloaded, launched, and rendered a deterministic local page</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn"><strong>Linux evidence boundary</strong><p>Native Linux execution was unavailable in the local macOS qualification environment. The eight wheel-only cells satisfy ADR-0003's dependency-manifest activation criterion. Pinned native Linux CI remains mandatory before Linux behavioral, statistical, performance, or release claims, but is not a blocker to formal pre-M1 dependency qualification.</p></div>
+      <div class="source">Sources: <a href="engineering/pre-m1-dependency-qualification.md">pre-M1 dependency qualification</a> · <a href="adr/0003-numerical-runtime-and-dependencies.md">ADR-0003</a> · <a href="architecture/repository-map.md">repository map</a></div>
+    </section>
+
     <section id="runtime-security" data-search="runtime python uv lock security privacy offline benchmark performance release evidence">
       <div class="section-head">
         <div><div class="kicker">Accepted DR-07 boundary</div><h2>Runtime, security, benchmark, and release evidence</h2></div>
-        <p>D069–D072 define the target environment and proof package. The design gate is closed, but no dependency, lock, executable schema, benchmark result, or security execution evidence is yet qualified or claimed.</p>
+        <p>D069–D072 define the target environment and proof package. Formal dependency and toolchain qualification passes: technical checks and the mandatory independent audit pass, and the dedicated commit records the package. No executable schema, application benchmark, or product-security behavior is implemented or claimed.</p>
       </div>
       <div class="grid-3">
-        <article class="card"><h3>Supported runtime target</h3><p>Standard GIL-enabled CPython <code>&gt;=3.11,&lt;3.15</code> on macOS arm64 and Linux x86_64. One governed universal <code>uv.lock</code>, exact dependency bounds, numerical builds, and execution profile must pass the pre-M1 qualification before implementation.</p></article>
+        <article class="card"><h3>Qualified runtime baseline</h3><p>Exact <code>uv 0.12.1</code>, one universal <code>uv.lock</code>, and standard GIL-enabled CPython <code>&gt;=3.11,&lt;3.15</code> on macOS arm64 and Linux x86_64 are formally qualified. The mandatory independent audit returned PASS with no findings, and the dedicated commit records the package.</p></article>
         <article class="card"><h3>Local browser/API boundary</h3><p>Single user/process; <code>127.0.0.1</code> only; same origin with CORS disabled; strict Host/Origin checks; random per-launch anti-CSRF token; restrictive CSP; bundled assets; escaped metadata; no analytics, telemetry, remote errors, CDN, LAN, or hosted exposure.</p></article>
         <article class="card"><h3>Acquisition/credential boundary</h3><p>Only <code>acquisition</code> may reach allowlisted provider TLS endpoints. Reject redirects to new hosts; verify certificates; bound symbols/rows/bytes/time/retries. The dedicated ephemeral setup request is the only browser-origin request that may carry a token. Store it in the OS keychain with consent (session-only backend fallback; narrow dev environment exception), use it in memory for outbound authentication, redact at source, and prove absence from URLs, browser persistence, logs, errors, identities, hashes, manifests, reports, snapshots, and commits.</p></article>
         <article class="card"><h3>Licensing and non-goals</h3><p>Local personal use with per-user Tiingo token and attribution; never redistribute raw provider data. No hosted/shared token, multi-user authorization, live trading, advice, or regulatory claim. A hosted product requires new license, privacy, security, and architecture decisions.</p></article>
@@ -2294,8 +2379,8 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <p>Every later model depends on the same accepted deterministic foundation. Simple models remain permanent controls and challengers.</p>
       </div>
       <div class="roadmap">
-        <article class="roadmap-item"><span>PHASE 0 · COMPLETE</span><h3>Design baseline confirmed</h3><p>DR-09 accepted, DR-08 narrowed, baseline <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> confirmed, and design-finalization gate closed on 2026-08-08.</p></article>
-        <article class="roadmap-item"><span>PRE-M1 · CURRENT BLOCKER</span><h3>Qualify runtime and dependencies</h3><p>Python/Node/browser dependencies, universal lock, clean smoke/lint/type/test evidence, and platform record must pass before application work.</p></article>
+        <article class="roadmap-item"><span>PHASE 0 · COMPLETE</span><h3>Design gate closed</h3><p>DR-09 accepted, DR-08 narrowed, baseline <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> confirmed, and commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate on 2026-08-08.</p></article>
+        <article class="roadmap-item"><span>PRE-M1 · COMPLETE</span><h3>Formal qualification PASS</h3><p>The exact Python/Node/browser package, universal/frozen locks, security/license evidence, and platform record pass technical checks and independent audit; the dedicated qualification commit records the package.</p></article>
         <article class="roadmap-item"><span>MILESTONE 1</span><h3>Contract spine</h3><p>Calendar/decimal/identity/status/error primitives, retail intent, provider-neutral acquisition, sealed envelopes, synthetic fakes.</p></article>
         <article class="roadmap-item"><span>MILESTONE 2</span><h3>Acquisition + valuation slice</h3><p>Tiingo EOD, credential/freshness/cache boundaries, canonical data, notional valuation, separate one-session D025 HPL and ten-session provider-reinvested realization, complete local API workflow, minimal accessible dashboard.</p></article>
         <article class="roadmap-item"><span>MILESTONE 3</span><h3>Risk primitives + baselines</h3><p>Weighted VaR/ES, contributions, delta-normal, normal-MC convergence, Historical Simulation.</p></article>
@@ -2320,12 +2405,12 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         </article>
         <article class="card">
           <h3>Out of scope</h3>
-          <p>Production Tiingo calls, market models, VaR/ES, Monte Carlo, HS, GARCH/FHS/Student-t, full dashboard/report, and runtime dependencies before qualification.</p>
+          <p>Production Tiingo calls, market models, VaR/ES, Monte Carlo, HS, GARCH/FHS/Student-t, full dashboard/report, and dependency changes outside ADR-0003's qualified update procedure.</p>
         </article>
       </div>
-      <div class="callout critical"><strong>Design gate CLOSED; Milestone 1 still BLOCKED</strong><p>The owner confirmed baseline <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> and Phase 0 is complete. Milestone 1 starts only after dependency ADR/bounds, the universal lock, and clean-worktree/environment baseline checks pass the separate pre-M1 qualification. No application code is claimed or authorized yet.</p></div>
+      <div class="callout"><strong>Pre-M1 qualification PASS; Milestone 1 entry ready</strong><p>Commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design gate. Exact dependencies, locks, and technical evidence pass, the mandatory independent audit returned PASS with no findings, and the dedicated qualification commit records the package. M1-001 is first and is not in progress; no application code, executable schema, or application test is claimed.</p></div>
       <div class="diagram">
-        <div class="diagram-title">Accepted contract-spine execution sequence · executable only after pre-M1 qualification</div>
+        <div class="diagram-title">Accepted contract-spine execution sequence · pre-M1 qualification complete</div>
         <div class="flow">
           <div class="flow-node">M1-001/002<small>primitives + typed vocabulary</small></div><div class="arrow">→</div>
           <div class="flow-node lime">M1-003/004<small>retail + retained portfolio modes</small></div><div class="arrow">→</div>
@@ -2347,7 +2432,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <div><div class="kicker">Work decomposition</div><h2>Backlog dependencies</h2></div>
         <p>Milestones 3–7 are deliberately elaborated only after predecessor acceptance, avoiding false precision before interfaces stabilize.</p>
       </div>
-      <div class="callout warn"><strong>Accepted design; not yet executable</strong><p>This synchronized backlog becomes executable only after pre-M1 runtime/dependency qualification passes. Exact baseline confirmation and design-gate closure are complete; dependency qualification and implementation are not.</p></div>
+      <div class="callout warn"><strong>Accepted design; M1 ready but not started</strong><p>Exact baseline confirmation, design-gate closure, technical checks, independent audit, and dedicated pre-M1 qualification record are complete. M1-001 is the first ready bounded item. No application item, executable schema, or application test is in progress.</p></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>ID</th><th>Work item</th><th>Depends on</th><th>Discriminating evidence</th></tr></thead>
@@ -2438,7 +2523,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
       </div>
       <div class="card">
         <h3>ADR-0003 · numerical runtime and dependencies</h3>
-        <p>Qualify CPython 3.11–3.14 on the two accepted platform classes with one governed universal lock and numerical execution profiles. Exact initial versions and the lock activate only after the design gate closes.</p>
+        <p>Exact <code>uv 0.12.1</code>, CPython 3.11–3.14, one universal <code>uv.lock</code>, Node <code>24.18.1</code>, npm <code>11.16.0</code>, one frozen <code>package-lock.json</code>, the direct responsibility stacks, and three Playwright browser payloads are formally qualified. Technical checks and the mandatory independent audit pass, and the dedicated qualification commit records the package; native Linux CI separately gates later Linux behavior and release claims.</p>
       </div>
       <div class="grid-3">
         <article class="card"><span class="badge accepted">Accepted 2026-08-08</span><h3>ADR-0005 · local retail dashboard/API</h3><p>Loopback React/FastAPI surface, exact retail intent, sealed-cell reads by <code>attempt_id</code>, strict browser security, and no edge-layer financial math.</p></article>
@@ -2503,10 +2588,12 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     only D077–D079/D084–D086 remain proposed post-R1.
     Derived from the repository definition, architecture, engineering, planning, and ADR documents;
     those Markdown records remain normative. The owner confirmed candidate baseline
-    <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> on 2026-08-08; the design-finalization
-    gate is closed and Phase 0 is complete. The accepted design remains unimplemented and blocked
-    on pre-M1 dependency qualification. This file claims no dashboard/API/provider,
-    deterministic-FHS, runtime, forward-evidence, advisory, or regulatory behavior.
+    <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code>; commit
+    <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate
+    on 2026-08-08. Pre-M1 dependency qualification passes: technical checks and the mandatory
+    independent audit pass, and the dedicated qualification commit records the package. No application module, executable
+    schema, application test, dashboard/API/provider behavior, deterministic-FHS runtime,
+    forward-evidence, advisory behavior, or regulatory behavior has started or is claimed.
   </footer>
 
   <script>
@@ -2517,6 +2604,18 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
       const links = [...document.querySelectorAll(".nav-group a")];
       const sections = [...document.querySelectorAll("main section[id]")];
 
+      const setActiveLink = (hash) => {
+        links.forEach((link) => {
+          const active = link.getAttribute("href") === hash;
+          link.classList.toggle("active", active);
+          if (active) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      };
+
       menuButton.addEventListener("click", () => {
         const open = sidebar.classList.toggle("open");
         menuButton.setAttribute("aria-expanded", String(open));
@@ -2524,6 +2623,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
 
       links.forEach((link) => {
         link.addEventListener("click", () => {
+          setActiveLink(link.getAttribute("href"));
           sidebar.classList.remove("open");
           menuButton.setAttribute("aria-expanded", "false");
         });
@@ -2538,17 +2638,22 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         });
       });
 
-      const observer = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!visible) return;
-        links.forEach((link) => {
-          link.classList.toggle("active", link.getAttribute("href") === `#${visible.target.id}`);
+      const updateActiveLink = () => {
+        const marker = Math.max(96, window.innerHeight * 0.22);
+        let current = sections[0];
+        sections.forEach((section) => {
+          if (section.getBoundingClientRect().top <= marker) current = section;
         });
+        if (current) setActiveLink(`#${current.id}`);
+      };
+
+      const observer = new IntersectionObserver(() => {
+        updateActiveLink();
       }, { rootMargin: "-20% 0px -65% 0px", threshold: [0, .1, .5] });
 
       sections.forEach((section) => observer.observe(section));
+      window.addEventListener("hashchange", () => requestAnimationFrame(updateActiveLink));
+      requestAnimationFrame(updateActiveLink);
     })();
   </script>
 </body>

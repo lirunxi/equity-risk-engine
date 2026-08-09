@@ -3,23 +3,29 @@
 > **Accepted baseline:** The first tree preserves the D001–D075 target where DR-09 does
 > not replace it. The later DR-09 delta is owner-approved as of 2026-08-08.
 > **Design-finalization gate: CLOSED** on 2026-08-08 against the owner-confirmed exact
-> baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. All marked modules, executable
-> schemas, dependencies, locks, and assets remain planned and uncreated until pre-M1
-> dependency qualification passes and bounded milestone work is authorized.
+> baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. The bounded pre-M1 dependency
+> package contains exact Python/Node manifests, locks, runtime selectors, and CI.
+> Formal state is **PASS**: technical checks and the mandatory independent read-only
+> audit pass, and the dedicated qualification commit records the package.
+> Marked application modules, executable schemas, application tests, and runtime
+> assets remain planned and uncreated.
 
-The tree below is the accepted Release 1 target. Entries marked **planned** are design
-commitments, not evidence that executable schemas, dependencies, or application modules
-already exist.
+The tree below combines the accepted Release 1 target with the formally qualified
+dependency/toolchain infrastructure. Entries marked
+**planned** are design commitments, not implemented behavior. Detailed evidence and
+formal controls are recorded in the
+[pre-M1 dependency qualification](../engineering/pre-m1-dependency-qualification.md).
 
 ```text
 equity-risk-engine/
 ├── AGENTS.md
 ├── README.md
 ├── CONTRIBUTING.md
-├── pyproject.toml
-├── uv.lock                         planned after dependency ADR
-├── .python-version                 planned local CPython 3.13 selector
-├── .python-versions                planned 3.11-3.14 compatibility list
+├── pyproject.toml                  qualified exact Python/build/group metadata
+├── uv.lock                         qualified universal Python resolution
+├── .python-version                 qualified local CPython 3.13 selector
+├── .python-versions                qualified 3.11-3.14 compatibility list
+├── .github/workflows/quality.yml   qualified pinned matrix enforcement
 ├── config/
 │   └── development.example.yaml
 ├── schemas/                        planned versioned JSON/Parquet contracts
@@ -56,14 +62,17 @@ equity-risk-engine/
 
 ### Accepted DR-09 target-tree delta
 
-DR-09 / D087–D107 extends the accepted tree above as follows. These
-are target ownership boundaries only; the directories, schemas, packages, locks, and
-runtime assets must not be created during design finalization.
+DR-09 / D087–D107 extends the accepted tree above as follows. The package metadata,
+lock, runtime selector, npm policy, and pinned CI now exist only as dependency-
+qualification artifacts. The marked directories, schemas, application tests, and
+runtime assets remain target ownership boundaries rather than implemented behavior.
 
 ```text
 equity-risk-engine/
-├── package.json                    planned only after Node dependency qualification
-├── <node-lockfile>                 planned; tool and exact versions not yet selected
+├── .node-version                   qualified Node 24.18.1 selector
+├── .npmrc                          qualified frozen-source/security policy
+├── package.json                    qualified exact Node 24.18.1/npm 11.16.0 graph
+├── package-lock.json               qualified frozen npm resolution
 ├── schemas/
 │   ├── api/                        planned versioned loopback API/workflow contracts
 │   ├── acquisition/                planned provider-neutral acquisition contracts
@@ -92,10 +101,17 @@ code only completely validated sealed snapshots. The existing financial and arti
 modules remain at their accepted paths. The CLI becomes a secondary adapter to the
 application workflow rather than an independent financial pipeline.
 
-The placeholder `<node-lockfile>` is intentional: DR-09 accepts a client stack, not a
-package-manager or exact-version decision. ADR-0003 qualification after explicit gate
-closure must select, document, and lock the Python and Node dependency surfaces before
-any target entry is instantiated.
+npm 11.16.0 is the selected Node package manager and `package-lock.json` is its frozen
+resolution. The exact direct graph includes React/React DOM 19.2.8 and the accepted
+TypeScript, Vite, Vitest, Playwright, Testing Library, axe, ESLint, jsdom, and type
+tooling. The lock forces the reviewed `nanoid` 3.3.17 security override. Strict npm
+policy denies unreviewed lifecycle scripts and non-registry dependency sources. There
+is no chart dependency; the later dashboard implementation owns an accessible project
+SVG with table/text equivalents.
+
+These formally qualified files are not evidence that any target `web/` or Python
+application entry has been instantiated. Application work has not started; M1-001 is
+the first ready bounded milestone item.
 
 Under accepted DR-09, provider-acquired raw response bytes are local, licensed, private
 acquisition inputs rather than repository fixtures. They may exist only in the
@@ -131,9 +147,9 @@ compatibility; migrations produce new sealed artifacts and never rewrite sources
 Markdown architecture describes these contracts but is not a second schema
 implementation.
 
-Creating executable schema files remains prohibited in this gate-closure package and
-until pre-M1 dependency qualification passes and bounded milestone schema work is
-authorized.
+Creating executable schema files was prohibited in this qualification package, which
+contains none. They remain deferred to the applicable separately accepted bounded
+milestone item; M1-001 is ready but not in progress.
 
 ### `artifacts`
 
@@ -225,12 +241,21 @@ references. Private or licensed data are forbidden.
 
 ## Dependency and generated-file policy
 
-- `pyproject.toml` is the future direct dependency/build metadata source.
-- One universal `uv.lock` becomes authoritative only after the required material
-  dependency ADR accepts exact initial versions and bounds.
-- `.python-version`, `.python-versions`, and the lock are created only through the
-  separate successful pre-M1 dependency-qualification package, before application
-  implementation; they are not created by gate closure.
+- `pyproject.toml` is the qualified direct dependency/build/group metadata source and
+  pins the exact accepted Python surface.
+- The qualified universal `uv.lock` is the sole Python resolution; exact `uv` 0.12.1,
+  CPython 3.13 locally, and the CPython 3.11–3.14 compatibility range are explicit.
+- `package.json` is the qualified direct Node source; exact Node 24.18.1/npm 11.16.0
+  and `package-lock.json` define its frozen resolution.
+- All eight supported Python/platform cells have wheel-only coverage, native macOS
+  checks pass, and pinned Linux x86_64 CI enforcement exists. The first hosted native
+  Linux run remains outstanding and is mandatory before Linux behavioral,
+  statistical, performance, or release claims, but it does not block formal manifest
+  qualification.
+- Exact Chromium 151 revision 1234, Firefox 153 revision 1538, and WebKit 26.5 revision
+  2336 launch/render canaries pass locally.
+- These artifacts are formally qualified by the passing mandatory independent audit
+  and this dedicated qualification commit.
 - Build products, local environments, raw/processed private data, staging attempts,
   calculation/report artifacts, and ordinary benchmark output stay uncommitted.
 - Deliberately accepted golden fixtures, the offline design reference, and immutable

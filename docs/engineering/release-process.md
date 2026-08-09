@@ -6,9 +6,12 @@ DR-09/D087–D107 and ADR-0005–ADR-0007 were accepted on 2026-08-08. The requi
 below for provider acquisition, the local API/dashboard, accessibility, deterministic
 FHS, direct-HS control, and ten-session evidence are part of Release 1. The owner
 confirmed candidate design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on
-2026-08-08, and the separate closure record closed the design-finalization gate and
-Phase 0. Application implementation remains unauthorized until pre-M1 dependency
-qualification passes.
+2026-08-08, and separate commit `4c5e47693f6482d781bb1bbb23886044d5606b65`
+closed the design-finalization gate and Phase 0. The
+[pre-M1 dependency qualification](pre-m1-dependency-qualification.md) is **PASS**:
+technical checks passed and its mandatory independent read-only audit returned PASS
+with no findings. The dedicated qualification commit records that package. M1-001 is
+ready but not in progress, and application implementation has not started.
 
 ## Versioning
 
@@ -44,6 +47,17 @@ A release candidate requires:
   availability, determinism effects, verification, update procedure, and reversal
   cost.
 
+The current pre-M1 candidate uses `uv` 0.12.1, cutoff
+`2026-08-02T00:00:00Z`, one `uv.lock`, CPython 3.11–3.14, Node 24.18.1, npm 11.16.0,
+one `package-lock.json`, and Playwright 1.62.1. All eight Python platform/version cells
+materialized wheel-only; all four macOS arm64 native checks passed. Linux x86_64 native
+execution is enforced by pinned CI but was not locally available. Eight-cell wheel-
+only resolution/install satisfies the dependency-manifest gate; a successful Linux
+native CI run remains mandatory before claiming Linux behavioral, statistical,
+performance, or release evidence. These results qualify a candidate toolchain; they do
+not replace the functional, semantic, statistical, compatibility, security,
+performance, accessibility, and release evidence below.
+
 Under accepted DR-09, the same gate qualifies exact Node/browser build and runtime
 support, the React/TypeScript and FastAPI/Python responsibilities, frontend/API/browser
 test tooling, deterministic bundled assets, licenses, supply-chain scans, and all
@@ -53,12 +67,19 @@ Python prereleases, free-threaded builds, PyPy, GraalPy, Python 3.15, Windows, a
 unqualified platforms cannot supply Release 1 acceptance evidence. macOS x86_64 is
 best-effort only.
 
-The design gate is closed. Exact dependency selection, license/wheel/build review,
-Node/browser/tooling qualification, lock creation and verification, supported
-environment checks, and clean baseline evidence are now the bounded pre-M1 action.
-They do not authorize executable public schemas or application implementation; that
-authorization begins only after the full qualification passes and one bounded accepted
-M1 item is selected.
+The design gate is closed and formal pre-M1 dependency qualification passes. Exact
+dependency selection, license/wheel/build review, Node/browser/tooling checks, lock
+creation, vulnerability/signature review, supported-environment checks, and clean
+baseline checks are recorded in the qualification record and its dedicated commit.
+They do not themselves implement executable public schemas or application behavior.
+Application implementation begins only through one selected bounded accepted M1 item;
+M1-001 is ready but not in progress.
+
+MPL and Creative Commons components require notice/obligation review before release.
+There are no recorded GPL-family or unknown licenses in the candidate inventories.
+The Python `uv` SBOM lacks license fields, so release review must retain regenerated
+`pip-licenses` inventories for the exact release lock rather than treating the SBOM as
+complete license evidence.
 
 ## Release-candidate evidence
 

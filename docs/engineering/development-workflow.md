@@ -5,10 +5,13 @@
 DR-09/D087–D107 and ADR-0005–ADR-0007 are the **accepted** Release 1 replacement as of
 2026-08-08. The owner confirmed candidate design baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` on that date, and the separate closure
-record closed the design-finalization gate and Phase 0. Application implementation is
-still prohibited until pre-M1 dependency qualification passes. DR-01–DR-07 remain
-historical accepted records; D076/D080–D083 are withdrawn/superseded, and only
-D077–D079/D084–D086 remain proposed post-Release-1.
+commit `4c5e47693f6482d781bb1bbb23886044d5606b65` closed the design-finalization gate
+and Phase 0. The [pre-M1 dependency qualification](pre-m1-dependency-qualification.md)
+is **PASS**: technical checks passed and the mandatory independent read-only audit
+returned PASS with no findings. Its dedicated qualification commit is the next
+development baseline. M1-001 is ready but not in progress. DR-01–DR-07 remain
+historical accepted records; D076/D080–D083
+are withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
 
 ## Branch and change model
 
@@ -122,25 +125,45 @@ Add a dependency only when:
 - an ADR is created for material statistical or storage dependencies.
 
 Accepted Release 1 uses `uv`, one universal `uv.lock`, and the bounded responsibilities
-in ADR-0003. Before any M1 application code:
+in ADR-0003. The qualified baseline pins `uv` 0.12.1, resolution cutoff
+`2026-08-02T00:00:00Z`, CPython 3.11–3.14, Node 24.18.1, npm 11.16.0, Playwright
+1.62.1, one `uv.lock`, and one `package-lock.json`. Before any M1 application code:
 
-1. qualify exact initial versions/bounds, licenses, maintenance, and required wheels;
-2. update `pyproject.toml` under that ADR;
-3. pin the accepted `uv` release and create `.python-version`, `.python-versions`, and
-   `uv.lock`;
-4. prove `uv lock --check` and recreate environments with `uv sync --locked`;
-5. record the lock hash in code-source and numerical-execution lineage.
+1. qualify exact versions/bounds, licenses, maintenance, required wheels, Node/browser
+   builds, install-script policy, vulnerability state, and deterministic locks;
+2. prove wheel-only materialization for all eight Python platform/version cells and
+   native imports, dependency checks, and baseline tests for each available target;
+3. verify that pinned CI enforces the macOS arm64/Linux x86_64 matrix and record that
+   Linux native execution was not locally available;
+4. obtain the independent qualification audit and fix any material finding;
+5. preserve the exact audited package in a dedicated clean qualification commit; and
+6. record the qualification/lock identity in code-source and numerical-execution
+   lineage when those application contracts are implemented.
 
-The design gate is closed. This bounded pre-M1 qualification is now the next authorized
-project action, but it does not authorize application code, executable public schemas,
-or application tests.
+ADR-0003's pre-M1 activation criterion is supported-cell resolution and installation,
+which the eight wheel-only materializations satisfy. A successful pinned Linux native
+run is mandatory before claiming Linux behavioral, statistical, performance, or
+release evidence, but is not a blocker to dependency-manifest qualification.
+
+The design gate is closed and formal pre-M1 dependency qualification is **PASS**.
+The qualification package itself contains no application code, executable public
+schema, or application test. M1-001 is the first ready, not-yet-started bounded item.
 
 Under accepted DR-09, ADR-0003 qualification must also cover the Python loopback/API
 stack, browser build/runtime stack, accessibility/browser-test tooling, licenses,
 supported Node/browser versions, deterministic build inputs, supply-chain scanning,
 and exact locks. Accepted ADR-0005 selects React/TypeScript and FastAPI/Python at the
-architecture level; no exact version or dependency was activated during Phase 0, and
-none is treated as qualified until the pre-M1 evidence passes.
+architecture level. The formally qualified exact versions are recorded in the
+qualification record and preserved by its dedicated commit.
+
+Every later dependency, lock, cutoff, browser build, package-manager policy, install-
+script allowance, security override, platform, or pinned-action update opens a new
+bounded qualification change. Regenerate affected locks/inventories, rerun the affected
+matrix, review vulnerability/license deltas, obtain the required audit, and preserve
+the evidence. If the update fails, restore the last formally qualified package as a
+whole; never silently substitute a dependency, wheel, browser, platform, numerical
+build, or fallback. Material failures or semantic changes require the applicable ADR
+or execution-profile update before implementation.
 
 ## Security and privacy
 
@@ -169,9 +192,10 @@ Accepted DR-09 refines the network rule as follows:
 
 ## Accepted Release 1 implementation order
 
-After pre-M1 dependency qualification passes for confirmed baseline
-`b4aed678ebe3ca518fb6676eb991702894fe9047` and its separate gate-closure commit,
-follow this accepted order, one bounded accepted item at a time:
+After the pre-M1 qualification's independent audit and dedicated qualification commit
+pass for confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` and gate-
+closure commit `4c5e47693f6482d781bb1bbb23886044d5606b65`, follow this accepted order, one
+bounded accepted item at a time:
 
 1. contract spine with synthetic fixtures and fake adapters;
 2. governed acquisition, sealed snapshots, valuation, local API, and minimal

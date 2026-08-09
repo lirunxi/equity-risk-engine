@@ -137,16 +137,28 @@ operations:
 # strict parser, contains no credential, and does not authorize dependencies or runtime
 # behavior. The owner confirmed candidate baseline
 # b4aed678ebe3ca518fb6676eb991702894fe9047 and directed the separate design-gate
-# closure on 2026-08-08. Application work still requires the gate-closure commit and a
-# passing pre-Milestone-1 dependency qualification.
+# closure on 2026-08-08, recorded by
+# 4c5e47693f6482d781bb1bbb23886044d5606b65. Dependency technical checks and the
+# mandatory independent audit pass; the dedicated qualification commit records the
+# formal PASS. No application code, executable schema, or application test has started.
 accepted_dr09_nonexecutable_shape:
-  status: OWNER_CONFIRMED_DESIGN_GATE_CLOSED_DEPENDENCY_QUALIFICATION_REQUIRED
+  status: OWNER_CONFIRMED_GATE_CLOSED_DEPENDENCY_FORMAL_QUALIFICATION_PASSED
   owner_accepted_date: "2026-08-08"
   candidate_design_baseline_commit: b4aed678ebe3ca518fb6676eb991702894fe9047
   candidate_design_baseline_owner_confirmed_date: "2026-08-08"
   design_finalization_gate: CLOSED
+  design_gate_closure_commit: 4c5e47693f6482d781bb1bbb23886044d5606b65
   gate_closure_commit_required_before_application_work: true
+  gate_closure_commit_verified: true
   pre_milestone_1_dependency_qualification_required: true
+  dependency_qualification_technical_checks: PASS
+  dependency_qualification_independent_audit: PASS
+  dependency_qualification_formal_status: PASSED_RECORDED_BY_QUALIFICATION_COMMIT
+  milestone_1_entry_status: READY_FOR_M1_001
+  first_milestone_1_item: M1-001_NOT_IN_PROGRESS
+  application_implementation_started: false
+  executable_application_schema_started: false
+  application_tests_started: false
   executable: false
   design_review_id: DR-09
   decision_range: D087-D107

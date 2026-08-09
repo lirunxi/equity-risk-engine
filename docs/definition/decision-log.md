@@ -17,11 +17,18 @@
   identified portions of D001–D075.
 - On 2026-08-08 the owner confirmed exact candidate design-baseline commit
   `b4aed678ebe3ca518fb6676eb991702894fe9047` and directed this separate closure record;
-  the design-finalization gate is **CLOSED**.
-- No executable schema, runtime/application work, or dependency activation is
-  authorized until the gate-closure commit exists and pre-Milestone-1 dependency
-  qualification passes. After that pass, only accepted bounded Milestone 1 work is
-  authorized.
+  the design-finalization gate is **CLOSED** by
+  `4c5e47693f6482d781bb1bbb23886044d5606b65`.
+- The exact dependency manifests and locks now exist: `uv` 0.12.1 with one universal
+  `uv.lock` for standard GIL-enabled CPython 3.11–3.14 on macOS arm64/Linux x86_64;
+  Node 24.18.1 with npm 11.16.0 and `package-lock.json`; exact direct dependencies in
+  `pyproject.toml` and `package.json`; and Playwright 1.62.1 with Chromium 151 revision
+  1234, Firefox 153 revision 1538, and WebKit 26.5 revision 2336.
+- Pre-M1 dependency qualification **PASS**: technical checks passed and the mandatory
+  independent read-only audit returned PASS with no findings. The dedicated
+  qualification commit records the audited package as the next development baseline.
+  No application code, executable schema, or application test has started; M1-001 is
+  ready, remains first, and is not in progress.
 - Accepted D106 withdraws D076 and D080–D083 as superseded. D077–D079 and D084–D086
   remain proposed, narrowed post-Release-1 Canadian regulatory research.
 
@@ -110,7 +117,7 @@ Accepted D106 withdrew D076 and D080–D083 on 2026-08-08. The other decisions b
 remain proposed by
 [DR-08](../planning/design-review-08-canadian-regulatory-alignment.md); they do not
 change the accepted Release 1 retail design, the closed design-finalization gate, or
-the remaining pre-Milestone-1 dependency-qualification hold.
+the formally qualified pre-M1 dependency baseline.
 
 | ID | Proposed decision | Status or detailed source |
 |---|---|---|
@@ -136,10 +143,12 @@ D056, D058, D061–D064, D066–D071, D074, and D075 and preserve unaffected D00
 controls. D076 and D080–D083 are withdrawn/superseded; D077–D079 and D084–D086 remain
 a narrowed proposed post-Release-1 Canadian regulatory-research package. The owner
 confirmed exact candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` and
-closed the design-finalization gate on 2026-08-08 through this separate closure record.
-Executable schema, dependency, runtime, and application work remains blocked until the
-gate-closure commit exists and pre-Milestone-1 dependency qualification passes; only
-accepted bounded Milestone 1 work may follow that pass.
+closed the design-finalization gate on 2026-08-08 through
+`4c5e47693f6482d781bb1bbb23886044d5606b65`. Dependency manifests and locks are
+formally qualified: technical checks and the mandatory independent audit pass, and the
+dedicated qualification commit records the package. Executable schema, runtime, and
+application work has not started; only accepted bounded Milestone 1 work may follow,
+beginning with ready, not-yet-started M1-001.
 
 | ID | Accepted decision | Status or detailed source |
 |---|---|---|
