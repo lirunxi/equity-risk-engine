@@ -20,9 +20,15 @@ date, and the separate gate-closure record closed the design-finalization gate a
 Phase 0 at commit `4c5e47693f6482d781bb1bbb23886044d5606b65`. The
 [pre-M1 dependency qualification](pre-m1-dependency-qualification.md) is **PASS**:
 technical checks passed and the mandatory independent read-only audit returned PASS
-with no findings. Its dedicated qualification commit is the next development
-baseline. No application code, executable schema, application test, or implementation
-work has started; M1-001 is ready but not in progress.
+with no findings. Qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` is the development baseline. M1-001
+subsequently created only the accepted internal domain primitives, shareable fixture,
+and deterministic application tests. The first audit exposed clock-relative provider
+calendar defaults; owner-accepted D108 fixes the range and identity. Its local gates,
+documentation synchronization, and focused independent re-audit pass. The re-audit
+returned PASS WITH LIMITATIONS with no findings; pinned CI owns the wider runtime
+matrix. M1-001 is complete. No executable public schema or M1-002+ implementation has
+started.
 
 DR-01–DR-07 remain historical accepted records; D076/D080–D083 are
 withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
@@ -64,7 +70,7 @@ ambiguity, and propose a bounded implementation plan. Do not implement until the
 is decision-complete.
 ```
 
-## How to request implementation
+## How to request implementation — M1-001 example completed
 
 Good request:
 

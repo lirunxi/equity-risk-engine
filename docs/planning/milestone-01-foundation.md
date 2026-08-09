@@ -2,17 +2,25 @@
 
 ## Status and entry gate
 
-- Design: **Accepted under DR-09/D087–D107 and ADR-0005–ADR-0007 on 2026-08-08.**
+- Design: **Accepted under DR-09/D087–D107 and ADR-0005–ADR-0007 on 2026-08-08;
+  D108 calendar support-domain refinement owner-accepted 2026-08-09.**
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 - Design-finalization gate: **CLOSED 2026-08-08** by commit
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Historical baseline: DR-01–DR-07 remain accepted records; their unaffected controls
   are incorporated here without rewriting those reviews.
-- Implementation: **not started; M1-001 remains first and is not in progress.**
+- Implementation: **IN PROGRESS overall; M1-001 COMPLETE after D108, final gates,
+  synchronized documentation/offline reference, and focused re-audit. M1-002 has not
+  started.**
 - Entry status: synchronization, audit, exact-hash confirmation, and design-gate
   closure are complete. Exact dependencies and locks are formally qualified: technical
   checks and the mandatory independent audit pass, and the dedicated qualification
-  commit records the package. M1 entry is ready; M1-001 has not started. Native Linux
+  commit records the package. M1-001 entered from qualification commit
+  `15c96cc4388564868fe15abee900616dc870b490`; its bounded implementation and local
+  deterministic gates pass, including D108's fixed 1970-01-01..2100-12-31 calendar
+  domain and stable boundary failures. Its focused independent re-audit returned PASS
+  WITH LIMITATIONS with no findings; the wider runtime matrix remains assigned to
+  pinned CI. M1-002 has not started. Native Linux
   hosted CI remains pending its first run for later Linux behavioral and release
   claims; it is not an additional M1 entry condition.
 
@@ -135,7 +143,8 @@ payload may enter the repository.
 
 ## Recommended implementation sequence after formal pre-M1 qualification
 
-1. M1-001 calendar/decimal/identifier/canonicalization primitives.
+1. M1-001 calendar/decimal/identifier/canonicalization primitives — **complete with
+   owner-accepted D108 correction; final documentation and focused re-audit pass**.
 2. M1-002 status/finding/error/capability/evidence vocabulary.
 3. M1-003 retail portfolio intent.
 4. M1-004 retained quantity-snapshot and portfolio-mode separation.
@@ -146,7 +155,7 @@ payload may enter the repository.
 9. M1-009 presentation/accessibility/reconciliation contracts.
 10. M1-010 complete synthetic fixture and fake-adapter package.
 
-## First Codex instruction after formal pre-M1 qualification passes
+## First Codex instruction after formal pre-M1 qualification passes — completed
 
 ```text
 Start M1-001 only after verifying confirmed design baseline

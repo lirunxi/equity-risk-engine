@@ -4,7 +4,7 @@
 - Date: 2026-08-03
 - Accepted: 2026-08-08
 - Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Activation: Dependency prerequisites formally qualified; activates only through applicable bounded milestone items; M1-001 not started
+- Activation: Dependency prerequisites qualified; dashboard/API behavior awaits its bounded items; M1-001 does not activate this ADR
 - Deciders: Project owner, Codex
 - Related decisions: D087, D088, D089, D094, D102–D105
 
@@ -72,8 +72,9 @@ and their frozen Python/Node graphs. It selects no chart dependency; later bound
 implementation owns an accessible project SVG with table/text equivalents. The
 dependency prerequisites are formally qualified: technical checks and the mandatory
 independent read-only audit pass, and the dedicated qualification commit records the
-package. No dashboard, API, schema, application test, or runtime asset has been
-implemented. M1-001 is ready but not in progress.
+package. M1-001 now implements shared internal domain primitives/tests only. No
+dashboard, API, executable schema, or runtime asset governed by this ADR has been
+implemented.
 
 ## Alternatives considered
 

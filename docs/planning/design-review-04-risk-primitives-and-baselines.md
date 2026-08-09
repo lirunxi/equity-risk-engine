@@ -5,8 +5,8 @@
 - Design-finalization items: DF-101–DF-109
 - Existing decisions addressed: D013, D015, D019
 - Accepted decision records: D045–D052, D074–D075
-- Current implementation state: Pre-M1 dependency qualification PASS; no application
-  code, executable schema, or application test started; M1-001 ready, not in progress
+- Current implementation state: M1-001 shared domain primitives/tests implemented;
+  risk primitives, market models, and statistical tests are not started
 - Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
@@ -17,7 +17,9 @@
 > replication, or requested scenario count, and adds the narrower ten-session grid for
 > deterministic FHS plus a mandatory separately identified direct-HS control.
 > Pre-M1 dependency qualification passes its technical checks and mandatory
-> independent audit; the dedicated commit records it. M1-001 is ready but not started.
+> independent audit; qualification commit `15c96cc4388564868fe15abee900616dc870b490`
+> records it. M1-001 implements shared domain primitives only; the risk and model
+> behavior in this review remains unstarted.
 
 ## Review outcome
 

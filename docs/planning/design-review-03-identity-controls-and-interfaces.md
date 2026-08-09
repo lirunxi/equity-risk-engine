@@ -4,8 +4,8 @@
 - Owner approval: Accepted 2026-07-25
 - Design-finalization items: DF-006, DF-009, DF-010, DF-011, DF-012
 - Accepted decision records: D039–D044
-- Current implementation state: Pre-M1 dependency qualification PASS; no application
-  code, executable schema, or application test started; M1-001 ready, not in progress
+- Current implementation state: M1-001 canonicalization/hash/order primitives and
+  tests implemented; snapshot, calculation, workflow, API, and typed controls not started
 - Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
@@ -16,8 +16,9 @@
 > request/attempt and workflow identities distinct from financial calculation/attempt
 > identities, and makes the versioned loopback API/dashboard the primary adapter.
 > Pre-M1 dependency qualification passes its technical checks and mandatory
-> independent audit; the dedicated commit records it. M1-001 is ready but not started;
-> the design gate is closed.
+> independent audit; qualification commit `15c96cc4388564868fe15abee900616dc870b490`
+> records it. M1-001 implements only the shared identity primitives; the snapshot,
+> calculation, workflow/API, status, and typed-error contracts remain unstarted.
 
 ## Review outcome
 

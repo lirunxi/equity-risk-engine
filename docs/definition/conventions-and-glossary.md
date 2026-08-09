@@ -3,6 +3,14 @@
 ## Time
 
 - Release 1 uses the versioned `US_EQUITIES` regular-session calendar.
+- Accepted D108 fixes its qualified `XNYS` construction domain at `1970-01-01` through
+  `2100-12-31`. Its exact version token is
+  `US_EQUITIES:XNYS:1970-01-01:2100-12-31:exchange-calendars:4.13.2`.
+- Dates outside that construction domain and navigation before the first or after the
+  last actual session fail with stable project errors. A supported civil date may
+  still be a weekend or holiday and therefore not a session.
+- Calendar support means session semantics only; it never asserts that eligible price
+  history exists for a security on every supported date.
 - Each forecast records both its US-equity session date and the calendar's official
   session-close timestamp, including scheduled early closes.
 - Release 1 risk is one trading session, close to close.
@@ -18,7 +26,7 @@
 - All fitting observations must be eligible at the forecast as-of boundary under the
   calculation's explicit historical-data mode.
 
-These rules implement accepted D031.
+These rules implement accepted D031 and D108.
 
 ## Scalar and identifier semantics
 
@@ -246,9 +254,11 @@ gate CLOSED on 2026-08-08 by
 are the current Release 1 design. They supersede or refine only conflicting D001–D075
 text; unaffected accepted conventions remain in force. Dependency manifests and locks
 are formally qualified: technical checks and the mandatory independent audit pass,
-and the dedicated qualification commit records the package. These definitions remain
-design targets until accepted bounded Milestone 1 implementation; M1-001 is ready but
-not in progress.
+and qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
+package. M1-001 now implements the shared time/calendar, exact-decimal, identifier,
+canonicalization, hash, and order definitions. Portfolio, provider, API, valuation,
+model, risk, backtest, and presentation definitions remain targets for their later
+bounded items.
 
 ### Retail weight portfolio intent
 

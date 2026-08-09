@@ -14,10 +14,11 @@ This dedicated qualification commit preserves the audited package and becomes th
 next development baseline; its exact hash is reported to the owner after Git creates
 it because a commit cannot self-identify its own hash.
 
-Application implementation has **not** begun. No dashboard,
-provider adapter, loopback API, executable public schema, valuation, market model,
-risk calculation, or backtest behavior is activated by this qualification. M1-001 is
-ready as the first bounded implementation item but is **NOT IN PROGRESS**.
+At completion of this qualification record, application implementation had **not**
+begun. No dashboard, provider adapter, loopback API, executable public schema,
+valuation, market model, risk calculation, or backtest behavior was activated by
+qualification. This record made M1-001 ready as the first bounded implementation item;
+M1-001 subsequently began only from the dedicated qualification commit.
 
 ## Qualified candidate boundary
 
@@ -222,8 +223,9 @@ Formal qualification passed because all required controls occurred:
 4. the audit identified no new material limitation or decision outside the accepted
    design requiring owner disposition.
 
-Formal status is **PASS**. M1 entry is ready; M1-001 remains not in progress, and this
-qualification commit contains no application implementation.
+Formal status is **PASS**. At this record's completion, M1 entry was ready and M1-001
+had not begun. This qualification commit contains no application implementation;
+M1-001's later bounded changes are separate descendants of it.
 
 ## Update and reversal procedure
 

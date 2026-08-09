@@ -8,9 +8,10 @@
 - Confirmed candidate baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 - Dependency qualification: **PASS — technical checks and mandatory independent audit
   pass; dedicated qualification commit records the package**
-- Milestone 1 entry: **READY FOR M1-001; application implementation not started**
+- Milestone 1: **IN PROGRESS; M1-001 COMPLETE, M1-002 not started**
 - Historical owner acceptance: DR-01 through DR-07 accepted 2026-07-25
 - Release 1 replacement acceptance: DR-09/D087–D107 and ADR-0005–ADR-0007 accepted 2026-08-08
+- Post-baseline implementation decision: D108 deterministic calendar support domain accepted 2026-08-09
 - Separate post-Release-1 proposal: D077–D079/D084–D086 and ADR-0004; D076/D080–D083 withdrawn/superseded
 
 ## Purpose
@@ -26,9 +27,14 @@ product, interface, data-acquisition, FHS, horizon, presentation, and sequencing
 decisions. Synchronization, deterministic validation, independent audit, candidate
 baseline creation and verification, and exact-hash owner confirmation are complete.
 The dependency manifests, locks, and technical qualification evidence pass. The
-mandatory independent audit returned PASS with no findings, and the dedicated
-qualification commit records the package as the next development baseline. M1-001 is
-ready but not in progress.
+mandatory independent audit returned PASS with no findings, and qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` records the package as the development
+baseline. M1-001 subsequently implemented only the accepted internal domain primitives
+and tests. Its first mandatory audit identified clock-relative calendar defaults; the
+owner accepted D108 on 2026-08-09, and the bounded fixed-range correction entered
+focused re-audit. The focused re-audit returned PASS WITH LIMITATIONS with no
+findings; pinned CI owns the disclosed wider runtime matrix. M1-001 is complete. This
+did not reopen the closed design gate or activate later M1 behavior.
 
 Accepted D106 withdrew D076 and D080–D083 as superseded. Only
 D077–D079/D084–D086 remain as a narrowed proposed post-Release-1 Canadian regulatory
@@ -103,6 +109,7 @@ The owner accepted DR-09/D087–D107 and ADR-0005–ADR-0007 on 2026-08-08:
 | Risk horizons | retained one-session grid plus deterministic-FHS and mandatory direct-HS-control ten-session 99% VaR, 97.5% ES, and stored matching 97.5% VaR | D097 |
 | Backtesting | retained one-session framework plus separate deterministic-FHS/direct-HS overlap-aware ten-session ledger, segment-preserving stationary bootstrap, immutable schedule-index cohorts, complete/inferential denominators, diagnostic-only tiers keyed to the inferential count, and `PARTIAL`/no-success-headline behavior when required 10D capability is missing | D100–D101 |
 | Dashboard/API | six accessible sections; exact sealed-attempt reads; explicit connection/credential, resolution, progress, stale-consent, cancellation, and report resources; sector concentration unavailable under Tiingo EOD V1; deterministic performance budgets separate from live-provider observations | D102–D105; ADR-0005 |
+| Calendar implementation domain | project-owned XNYS construction fixed at 1970-01-01..2100-12-31; bounds and exact provider version in identity; stable outside-range/terminal-navigation errors; no implied price-history availability | D031, D108 |
 | Sequencing | reopen Phase 0; contract spine and acquisition/valuation/local workflow precede market models | D107 |
 
 The accepted package supersedes or refines the conflicting portions of D001, D004, D008,
@@ -216,10 +223,13 @@ only two install-script-bearing packages are the locked `fsevents` versions and 
 scripts are denied. Native Linux hosted CI remains pending its first run for later
 Linux behavioral and release claims, not for this manifest qualification.
 
-Formal status is **PASS**. The mandatory independent audit returned PASS with no
-findings, and the dedicated qualification commit records the package. No application
-code, executable schema, or application test has started. M1 entry is ready; start
-only M1-001 with a decision-complete plan. It is not currently in progress.
+Formal qualification status is **PASS**. The mandatory independent audit returned PASS
+with no findings, and qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` records the package. M1-001 subsequently
+started with a decision-complete plan and completed as the first bounded item.
+Owner-accepted D108 corrects its audited calendar range; final gates, synchronized
+documentation, and the focused independent re-audit pass. No executable public schema
+or M1-002+ behavior has started.
 
 ## Owner confirmation record
 

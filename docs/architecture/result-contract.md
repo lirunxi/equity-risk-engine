@@ -6,9 +6,10 @@
 > 2026-08-08 against the owner-confirmed exact baseline
 > `b4aed678ebe3ca518fb6676eb991702894fe9047`. Dependency prerequisites are formally
 > qualified: technical checks and the mandatory independent audit pass, and the
-> dedicated qualification commit records the package. Executable schemas, code,
-> application tests, and migrations remain deferred to bounded milestone work;
-> M1-001 is ready but not in progress.
+> dedicated qualification commit records the package. M1-001 now implements and tests
+> the canonical scalar/JSON/SHA-256/order primitives described below, without
+> activating a snapshot, calculation, attempt, artifact, or public schema contract.
+> Those executable schemas and later behavior remain deferred.
 
 ## Purpose
 

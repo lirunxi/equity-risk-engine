@@ -42,11 +42,20 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   no findings. The dedicated qualification commit records the audited package and
   becomes the next development baseline; its exact hash is reported to the owner
   after Git creates it.
-- Milestone 1 entry is ready, but M1-001 is **NOT IN PROGRESS** and no application
-  code, executable public schema, or application test has started in the
-  qualification package.
-- Work on one accepted bounded M1 item at a time, starting with a decision-complete
-  M1-001 plan and its smallest discriminating tests.
+- M1-001 is the completed first bounded item. Its decision-complete plan, internal domain
+  primitives, shareable fixture, and deterministic application tests were created from
+  qualification baseline `15c96cc4388564868fe15abee900616dc870b490`. Its first
+  mandatory audit correctly rejected the provider's clock-relative calendar defaults;
+  the owner accepted D108 on 2026-08-09, fixing the qualified XNYS construction domain
+  at `1970-01-01` through `2100-12-31` and placing both bounds in calendar identity.
+  The correction, 39-test local suite, synchronized documentation/offline reference,
+  and final gates pass. The focused independent read-only re-audit returned **PASS
+  WITH LIMITATIONS** with no findings; only the documented macOS/CPython 3.13 local-
+  execution limitation remains assigned to pinned CI for the wider runtime matrix.
+- M1-001 creates no executable public schema and no provider, portfolio, API,
+  dashboard, valuation, model, risk, or backtest behavior. M1-002 is the next accepted
+  bounded item and remains not started; do not begin it until the exact M1-001
+  checkpoint commit is reported to the owner.
 
 ## Cross-document synchronization rule
 

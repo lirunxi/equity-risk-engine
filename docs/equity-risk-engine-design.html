@@ -354,11 +354,15 @@
       display: flex;
       gap: 9px;
       align-items: stretch;
-      justify-content: center;
+      justify-content: safe center;
       overflow-x: auto;
       padding-bottom: 4px;
     }
     .flow.vertical { flex-direction: column; align-items: stretch; }
+    .flow.compact { gap: 8px; }
+    .flow.compact .flow-node { min-width: 116px; padding: 11px; }
+    .flow.compact .arrow { flex-basis: 20px; }
+    #m1-001-primitives .grid-4 h3 { font-size: 17px; }
     .flow-node {
       display: grid;
       min-width: 128px;
@@ -671,7 +675,7 @@
         <span>Design &amp; engineering reference</span>
       </div>
     </div>
-    <div class="sidebar-status"><span class="status-dot"></span> Formal qualification PASS · M1-001 ready</div>
+    <div class="sidebar-status"><span class="status-dot"></span> M1-001 complete · M1-002 next</div>
     <input class="search" id="navSearch" type="search" placeholder="Filter sections…" aria-label="Filter navigation">
 
     <nav aria-label="Document sections">
@@ -738,6 +742,7 @@
         <h2>Planning &amp; decisions</h2>
         <a href="#roadmap">Product roadmap</a>
         <a href="#milestone-1">Milestone 1</a>
+        <a href="#m1-001-primitives">M1-001 domain primitives</a>
         <a href="#backlog">Backlog dependencies</a>
         <a href="#decisions">Decision log</a>
         <a href="#adr">Architecture decisions</a>
@@ -752,7 +757,7 @@
     </div>
   </aside>
 
-  <div class="proposal-banner">Design gate closed by 4c5e47693f6482d781bb1bbb23886044d5606b65 · pre-M1 qualification PASS · independent audit PASS with no findings · M1-001 ready, not started</div>
+  <div class="proposal-banner">Design gate closed · qualification commit 15c96cc4388564868fe15abee900616dc870b490 · M1-001 + D108 complete · focused audit PASS WITH LIMITATIONS, no findings</div>
 
   <main>
     <section class="hero" id="overview" data-search="overview objective product release">
@@ -769,11 +774,12 @@
       <div class="badges">
         <span class="badge accepted">DR-01–DR-07 controls retained/refined</span>
         <span class="badge accepted">DR-09 / D087–D107 accepted 2026-08-08</span>
+        <span class="badge accepted">D108 calendar domain accepted 2026-08-09</span>
         <span class="badge open">D077–D079 / D084–D086 proposed post-R1</span>
         <span class="badge accepted">Accepted replacement for Release 1</span>
         <span class="badge accepted">Phase 0 complete · gate closed</span>
         <span class="badge accepted">Pre-M1 qualification PASS</span>
-        <span class="badge current">M1-001 ready · not started</span>
+        <span class="badge current">M1-001 + D108 implemented · 39 tests pass</span>
         <span class="badge warning">Educational · non-advisory · non-regulatory</span>
       </div>
       <div class="stat-grid">
@@ -784,7 +790,8 @@
       </div>
       <div class="source">
         DR-09 was prepared 2026-08-03 and owner-approved in full on 2026-08-08 together with
-        D087–D107 and ADR-0005, ADR-0006, and ADR-0007. Markdown and ADR sources are normative;
+        D087–D107 and ADR-0005, ADR-0006, and ADR-0007. The owner separately accepted
+        D108's deterministic calendar support domain on 2026-08-09. Markdown and ADR sources are normative;
         this self-contained file is their synchronized teaching reference.<br>
         Sources:
         <a href="../README.md">README.md</a> ·
@@ -857,7 +864,7 @@
         <article class="card">
           <span class="badge accepted">Accepted</span>
           <h3>DR-09 Release 1 design</h3>
-          <p>D087–D107 and ADR-0005/6/7 were owner-approved on 2026-08-08; commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate. Pre-M1 dependency qualification passes its technical checks and mandatory independent audit, and the dedicated qualification commit records the package. M1-001 is ready but not started.</p>
+          <p>D087–D107 and ADR-0005/6/7 were owner-approved on 2026-08-08; commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate. Pre-M1 dependency qualification passes and commit <code>15c96cc4388564868fe15abee900616dc870b490</code> records it. M1-001 internal domain primitives and tests are implemented. Its first audit exposed clock-relative provider calendar defaults; owner-accepted D108 fixes the domain at <code>1970-01-01</code> through <code>2100-12-31</code>. M1-002 and later work have not started.</p>
         </article>
         <article class="card">
           <span class="badge open">Separate proposal</span>
@@ -867,7 +874,7 @@
         <article class="card">
           <span class="badge current">Current</span>
           <h3>Verified repository state</h3>
-          <p>Package version <code>0.0.0</code>, one exported version symbol, one baseline smoke test, and exact Python/Node manifests and locks with passing technical qualification evidence. No application module, executable schema, or application test has started.</p>
+          <p>Package version <code>0.0.0</code>, the original package smoke test, exact qualified Python/Node manifests and locks, four M1-001 internal domain modules, one shareable fixture, and focused unit/integration tests. The 39-test full suite, lint, formatting, and strict typing pass locally after the D108 correction.</p>
         </article>
       </div>
       <div class="callout critical">
@@ -877,9 +884,10 @@
         <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the gate. Exact dependency
         manifests, universal/frozen locks, runtime selectors, browser payloads, and pinned CI now
         exist and are formally qualified. Technical checks and the mandatory independent audit
-        pass, and the dedicated qualification commit records the package. No dashboard, API, provider
-        adapter, executable schema, application test, FHS runtime change, or operating risk engine
-        has started or been authorized.</p>
+        pass, and commit <code>15c96cc4388564868fe15abee900616dc870b490</code> records the package.
+        M1-001 implements only shared calendar/time, decimal, identifier, canonical JSON/hash,
+        and order primitives. No dashboard, API, provider adapter, executable public schema,
+        portfolio behavior, valuation, FHS/model runtime, or operating risk engine has started.</p>
       </div>
       <div class="diagram">
         <div class="diagram-title">Phase 0 completion record and next authorization boundary</div>
@@ -895,9 +903,11 @@
           <div class="flow-node lime">Gate closed<small>4c5e47693f…6b65</small></div>
           <div class="arrow">→</div>
           <div class="flow-node cyan">Formal qualification PASS<small>audit PASS · dedicated commit</small></div>
+          <div class="arrow">→</div>
+          <div class="flow-node lime">M1-001 complete<small>D108 · 39 tests · audit pass</small></div>
         </div>
       </div>
-      <div class="callout"><strong>Pre-M1 gate complete</strong><p>The exact package passed its technical checks and independent read-only audit with no findings and is preserved by the dedicated qualification commit. M1-001 is the next bounded item and has not started.</p></div>
+      <div class="callout"><strong>Pre-M1 gate complete · M1-001 and D108 complete</strong><p>The exact qualification package passed its technical checks and independent read-only audit with no findings and is preserved by commit <code>15c96cc4388564868fe15abee900616dc870b490</code>. M1-001 then added only internal domain primitives and deterministic tests. Its first mandatory audit correctly rejected the provider's moving default calendar window. The owner accepted D108; the fixed-domain correction, 39-test suite, final gates, and synchronized documentation pass. The focused re-audit returned PASS WITH LIMITATIONS with no findings; pinned CI owns the wider runtime matrix. M1-002 has not started.</p></div>
     </section>
 
     <section id="retail-flow" data-search="retail portfolio intent ticker weight amount resolution static weight research">
@@ -1101,7 +1111,7 @@
     <section id="local-api" data-search="local api workflow state attempt id sealed result SSE cancellation partial FastAPI React">
       <div class="section-head">
         <div><div class="kicker">Accepted ADR-0005 · D094–D105</div><h2>Loopback orchestration; no financial math at the edge</h2></div>
-        <p>The accepted design uses a bundled React/TypeScript client over a FastAPI/Python service bound to <code>127.0.0.1</code>. Exact client/service dependencies and locks are formally qualified: technical checks and the mandatory independent audit pass, and the dedicated qualification commit records the package. No client or service exists; M1-001 is ready but not started.</p>
+        <p>The accepted design uses a bundled React/TypeScript client over a FastAPI/Python service bound to <code>127.0.0.1</code>. Exact client/service dependencies and locks are formally qualified. No client or service exists; M1-001 implements only shared internal domain primitives and does not activate this boundary.</p>
       </div>
       <div class="diagram">
         <div class="diagram-title">Same-origin local API and module ownership</div>
@@ -1468,13 +1478,18 @@
 │   ├── planning/           roadmap, backlog, milestones
 │   └── adr/                material architecture decisions
 ├── web/                    planned bundled React/TypeScript client; no chart runtime
-├── src/equity_risk_engine/ planned application package
-│   ├── acquisition/  application/  api/  presentation/
-│   ├── domain/  data/  valuation/  models/  simulation/
+├── src/equity_risk_engine/ bounded application package
+│   ├── acquisition/  application/  api/  presentation/  planned
+│   ├── domain/              M1-001 implemented
+│   │   ├── market_time.py   versioned session + aware instant
+│   │   ├── decimal_values.py exact source-decimal boundary
+│   │   ├── identifiers.py  NFC ID + descriptive ticker
+│   │   └── canonical.py    canonical JSON + SHA-256 + order
+│   ├── data/  valuation/  models/  simulation/  planned
 │   └── risk/  backtesting/  persistence/  reporting/  cli/
 └── tests/
-    ├── unit/               small deterministic behavior
-    ├── integration/        cross-module flows
+    ├── unit/               M1-001 focused primitive tests implemented
+    ├── integration/        M1-001 calendar integration implemented
     ├── statistical/        seeded property recovery
     ├── regression/         approved reference outputs
     ├── fixtures/           synthetic/shareable inputs
@@ -1482,7 +1497,7 @@
     ├── browser/            planned local-dashboard flows
     ├── security/           planned loopback/network isolation evidence
     └── accessibility/      planned keyboard/screen-reader evidence</div></div>
-      <div class="callout warn"><strong>Qualification artifacts are not application implementation</strong><p>The manifests, locks, selectors, and CI definition form a formally qualified package. Target directories, executable schemas, application tests, and runtime assets remain planned and uncreated; M1-001 is the first ready bounded implementation item.</p></div>
+      <div class="callout warn"><strong>Implemented scope is intentionally narrow</strong><p>The manifests, locks, selectors, and CI definition form the qualified baseline. M1-001 adds only the four internal <code>domain</code> modules and their synthetic tests. Executable public schemas, providers, application/API/presentation services, valuation, models, risk, backtesting, reporting, and browser assets remain planned and uncreated.</p></div>
       <div class="source">Source: <a href="architecture/repository-map.md">architecture/repository-map.md</a></div>
     </section>
 
@@ -2053,7 +2068,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     <section id="python-api" data-search="python api marketmodel protocol implemented version">
       <div class="section-head">
         <div><div class="kicker">Developer interface</div><h2>Python API target</h2></div>
-        <p>The five-operation protocol and typed outcomes are accepted interface targets for Milestone 3, after Milestone 2 proves acquisition, valuation, and the local workflow boundary. The design gate is closed and formal pre-M1 dependency qualification passes. Executable protocol/schema/application work remains deferred to its bounded milestone; M1-001 is ready but not started.</p>
+        <p>The five-operation protocol and typed outcomes are accepted interface targets for Milestone 3, after Milestone 2 proves acquisition, valuation, and the local workflow boundary. The design gate is closed and formal qualification passes. M1-001 shared domain primitives do not activate this executable protocol, schema, or model behavior.</p>
       </div>
       <div class="grid-2">
         <article class="card">
@@ -2212,7 +2227,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
       </div>
       <div class="callout warn">
         <strong>Qualification boundary</strong>
-        <p>The design gate was closed by <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code>. The qualified package below deliberately creates no dashboard, provider adapter, loopback service, executable public schema, valuation, model, risk calculation, backtest, application test, or browser runtime asset. M1-001 is ready but not started.</p>
+        <p>The design gate was closed by <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code>. Qualification deliberately created no application behavior. M1-001 later added internal domain primitives and application tests only; it still creates no dashboard, provider adapter, loopback service, executable public schema, portfolio, valuation, model, risk calculation, backtest, or browser runtime asset.</p>
       </div>
       <div class="grid-3">
         <article class="card"><h3>Python toolchain</h3><p><code>uv 0.12.1</code> governs one universal <code>uv.lock</code> for standard GIL-enabled CPython 3.11, 3.12, 3.13, and 3.14. macOS arm64 is primary; Linux x86_64 is supported. CPython 3.13 is the ordinary development selector.</p></article>
@@ -2381,7 +2396,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
       <div class="roadmap">
         <article class="roadmap-item"><span>PHASE 0 · COMPLETE</span><h3>Design gate closed</h3><p>DR-09 accepted, DR-08 narrowed, baseline <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> confirmed, and commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate on 2026-08-08.</p></article>
         <article class="roadmap-item"><span>PRE-M1 · COMPLETE</span><h3>Formal qualification PASS</h3><p>The exact Python/Node/browser package, universal/frozen locks, security/license evidence, and platform record pass technical checks and independent audit; the dedicated qualification commit records the package.</p></article>
-        <article class="roadmap-item"><span>MILESTONE 1</span><h3>Contract spine</h3><p>Calendar/decimal/identity/status/error primitives, retail intent, provider-neutral acquisition, sealed envelopes, synthetic fakes.</p></article>
+        <article class="roadmap-item"><span>MILESTONE 1 · IN PROGRESS</span><h3>Contract spine</h3><p>M1-001 calendar/time, decimal, identifier, canonical JSON/hash, and order primitives are implemented and locally verified. Typed vocabulary, retail intent, provider-neutral acquisition, sealed envelopes, and synthetic fakes remain.</p></article>
         <article class="roadmap-item"><span>MILESTONE 2</span><h3>Acquisition + valuation slice</h3><p>Tiingo EOD, credential/freshness/cache boundaries, canonical data, notional valuation, separate one-session D025 HPL and ten-session provider-reinvested realization, complete local API workflow, minimal accessible dashboard.</p></article>
         <article class="roadmap-item"><span>MILESTONE 3</span><h3>Risk primitives + baselines</h3><p>Weighted VaR/ES, contributions, delta-normal, normal-MC convergence, Historical Simulation.</p></article>
         <article class="roadmap-item"><span>MILESTONE 4</span><h3>Advanced + 10D</h3><p>GJR/GARCH, deterministic 1D FHS, exact 1,241-block FHS/direct-HS 10D from 1,250 consecutive sessions, Student-t, tails, precision.</p></article>
@@ -2408,11 +2423,12 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
           <p>Production Tiingo calls, market models, VaR/ES, Monte Carlo, HS, GARCH/FHS/Student-t, full dashboard/report, and dependency changes outside ADR-0003's qualified update procedure.</p>
         </article>
       </div>
-      <div class="callout"><strong>Pre-M1 qualification PASS; Milestone 1 entry ready</strong><p>Commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design gate. Exact dependencies, locks, and technical evidence pass, the mandatory independent audit returned PASS with no findings, and the dedicated qualification commit records the package. M1-001 is first and is not in progress; no application code, executable schema, or application test is claimed.</p></div>
+      <div class="callout"><strong>Milestone 1 in progress · M1-001 complete</strong><p>Commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design gate and qualification commit <code>15c96cc4388564868fe15abee900616dc870b490</code> records the passing prerequisite package. M1-001 internal domain code, fixture, tests, documentation synchronization, and final gates pass. Its focused audit returned PASS WITH LIMITATIONS with no findings; no executable public schema or M1-002+ behavior is claimed.</p></div>
       <div class="diagram">
         <div class="diagram-title">Accepted contract-spine execution sequence · pre-M1 qualification complete</div>
         <div class="flow">
-          <div class="flow-node">M1-001/002<small>primitives + typed vocabulary</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">M1-001<small>complete · audit pass</small></div><div class="arrow">→</div>
+          <div class="flow-node">M1-002<small>typed vocabulary · not started</small></div><div class="arrow">→</div>
           <div class="flow-node lime">M1-003/004<small>retail + retained portfolio modes</small></div><div class="arrow">→</div>
           <div class="flow-node cyan">M1-005/006<small>acquisition + sealed snapshots</small></div><div class="arrow">→</div>
           <div class="flow-node violet">M1-007/008<small>results + workflow/API contract</small></div><div class="arrow">→</div>
@@ -2427,17 +2443,62 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
       <div class="source">Source: <a href="planning/milestone-01-foundation.md">planning/milestone-01-foundation.md</a></div>
     </section>
 
+    <section id="m1-001-primitives" data-search="m1-001 d108 implemented fixed calendar range support domain aware instant decimal identifier canonical json sha256 hash order fixture tests">
+      <div class="section-head">
+        <div><div class="kicker">Bounded implementation · D031 / D032 / D067</div><h2>M1-001: one deterministic language for later contracts</h2></div>
+        <p>M1-001 turns accepted scalar, time, and identity conventions into internal code without creating a portfolio schema or any financial model. Later modules must use these primitives instead of inventing calendar, rounding, identifier, serialization, or row-order behavior.</p>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">Identity flow · validation before hashing</div>
+        <div class="flow compact">
+          <div class="flow-node amber">Boundary input<small>aware time · str/Decimal · text ID</small></div><div class="arrow">→</div>
+          <div class="flow-node cyan">Canonical domain value<small>UTC · exact decimal · Unicode NFC</small></div><div class="arrow">→</div>
+          <div class="flow-node violet">Caller-owned order<small>stable business key · duplicates fail</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">Canonical UTF-8 JSON<small>sorted keys · semantic arrays · no newline</small></div><div class="arrow">→</div>
+          <div class="flow-node rose">Content identity<small>sha256-&lt;64 lowercase hex&gt;</small></div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <article class="card"><span class="badge accepted">Implemented</span><h3><code>market_time.py</code></h3><p>Wraps qualified <code>exchange-calendars 4.13.2 / XNYS</code> as versioned <code>US_EQUITIES</code>. D108 fixes construction at <code>1970-01-01..2100-12-31</code>, includes both bounds in identity, and owns stable outside-range and terminal-navigation failures. It returns standard-library UTC session boundaries, rejects non-sessions, and validates an as-of instant against the exact official close. Calendar support does not imply price availability.</p></article>
+        <article class="card"><span class="badge accepted">Implemented</span><h3><code>decimal_values.py</code></h3><p>Accepts only exact text or <code>Decimal</code>, rejects binary numerics and non-finite values, performs no calculation rounding, emits non-exponent text, trims fractional zeros, and maps every signed zero to <code>0</code>.</p></article>
+        <article class="card"><span class="badge accepted">Implemented</span><h3><code>identifiers.py</code></h3><p>Normalizes business identifiers to Unicode NFC, preserves case, and rejects empty values, surrounding whitespace, control characters, or invalid Unicode. Ticker metadata has a separate uppercase canonicalizer and never becomes a durable key.</p></article>
+        <article class="card"><span class="badge accepted">Implemented</span><h3><code>canonical.py</code></h3><p>Encodes canonical decimals, UTC instants, dates, finite binary64, and JSON-shaped values; sorts object keys; preserves semantic array order; derives SHA-256 IDs; and sorts unordered business collections once by a unique caller-supplied key.</p></article>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Boundary</th><th>Accepted behavior now executable</th><th>Explicit failure</th><th>Fixture evidence</th></tr></thead>
+          <tbody>
+            <tr><td>Calendar/session</td><td>Version token <code>US_EQUITIES:XNYS:1970-01-01:2100-12-31:exchange-calendars:4.13.2</code>; fixed construction domain; official UTC open/close</td><td>Outside-domain date, navigation before/after terminal sessions, holiday/non-session, invalid date range, or non-official close</td><td>Fixed bounds, first/last sessions, extreme dates, March DST shift, 2026-07-03 holiday, 2026-11-27 early close</td></tr>
+            <tr><td>Aware instant</td><td>Normalize equivalent offsets to one UTC instant; render exactly six fractional digits and <code>Z</code></td><td>Naive, malformed, whitespace-padded, or non-<code>datetime</code> input</td><td><code>13:00-05:00</code> equals <code>18:00:00.000000Z</code></td></tr>
+            <tr><td>Exact decimal</td><td>Exact finite base-10 value and minimal non-exponent canonical text</td><td>Float/int/bool, NaN/infinity, malformed or whitespace-padded text</td><td><code>1E+3 → 1000</code>; <code>-0.000 → 0</code>; high precision retained</td></tr>
+            <tr><td>Identifier/ticker</td><td>NFC business ID with preserved case; separately uppercase descriptive ticker</td><td>Empty, surrounding whitespace, control character, invalid Unicode, non-string</td><td>Decomposed <code>Café</code> becomes <code>Café</code>; <code>brk.b → BRK.B</code></td></tr>
+            <tr><td>Canonical identity</td><td>UTF-8, lexicographic object keys, semantic arrays, no BOM/newline, fixed lowercase SHA-256 ID</td><td>Non-string key, unsupported object, non-finite float, naive time, duplicate order key</td><td>Reordered rows retain one fixed ID; changed weight changes it</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <article class="card"><h3>What the 39-test full suite proves</h3><p>The focused M1-001 cases plus the original package smoke test pass with 99% package coverage. D108 proves fixed support identity and stable first/last/outside-range behavior. Ruff lint, Ruff formatting, strict MyPy, lock, and dependency-graph checks pass; a separate system <code>shasum</code> confirms the fixed identity digest. The tests are deterministic: there is no random seed, tolerance, online source, private portfolio, or licensed payload.</p></article>
+        <article class="card"><h3>What remains deliberately absent</h3><p>No package-root re-export, typed public error vocabulary, executable schema, portfolio/snapshot contract, provider adapter, cache, API, dashboard, valuation, return, VaR/ES, simulation, model, persistence, report, or backtest. M1-002 owns typed statuses/errors and remains unstarted until the exact M1-001 checkpoint commit is reported.</p></article>
+      </div>
+      <div class="callout warn"><strong>Why this gate comes before models</strong><p>A model cannot correct a holiday treated as a session, a fixed-clock early-close error, rounded source money, ambiguous Unicode identity, duplicated business key, or row-order-dependent hash. M1-001 makes those failures explicit before any market data, portfolio, or model is allowed to rely on them.</p></div>
+      <div class="source">Sources: <a href="planning/m1-001-domain-primitives.md">M1-001 plan and evidence</a> · <a href="definition/conventions-and-glossary.md">conventions</a> · <a href="architecture/result-contract.md">canonical result contract</a> · <a href="architecture/repository-map.md">repository map</a></div>
+    </section>
+
     <section id="backlog" data-search="backlog dependencies m1 m2 work items">
       <div class="section-head">
         <div><div class="kicker">Work decomposition</div><h2>Backlog dependencies</h2></div>
         <p>Milestones 3–7 are deliberately elaborated only after predecessor acceptance, avoiding false precision before interfaces stabilize.</p>
       </div>
-      <div class="callout warn"><strong>Accepted design; M1 ready but not started</strong><p>Exact baseline confirmation, design-gate closure, technical checks, independent audit, and dedicated pre-M1 qualification record are complete. M1-001 is the first ready bounded item. No application item, executable schema, or application test is in progress.</p></div>
+      <div class="callout warn"><strong>M1-001 complete; later backlog remains unstarted</strong><p>Exact baseline confirmation, design-gate closure, and pre-M1 qualification are complete. M1-001 internal primitives/tests and the owner-accepted D108 correction pass final gates and focused independent audit with no findings. M1-002 and all later application items remain not started.</p></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>ID</th><th>Work item</th><th>Depends on</th><th>Discriminating evidence</th></tr></thead>
           <tbody>
-            <tr><td>M1-001</td><td>Session/calendar, aware-instant, exact-decimal, identifier, canonicalization, and order primitives</td><td>Approved DR-09</td><td>DST/holiday/early-close, decimal, order/hash, invalid-field fixtures</td></tr>
+            <tr><td>M1-001<br><span class="badge accepted">complete · audit pass</span></td><td>D108 fixed-domain session/calendar, aware-instant, exact-decimal, identifier, canonicalization, and order primitives</td><td>Approved DR-09 plus D108</td><td>39-test full suite, final gates, synchronized docs, and focused audit pass; no findings, wider runtime matrix assigned to pinned CI</td></tr>
             <tr><td>M1-002</td><td>Typed status, finding, error, capability, evidence-mode, and failure-policy vocabulary</td><td>M1-001</td><td>Exhaustive transition/mapping and precedence fixtures</td></tr>
             <tr><td>M1-003</td><td><code>RETAIL_WEIGHT_PORTFOLIO_V1</code> intent contract</td><td>M1-001/002; D088–D089</td><td>Row/precision/sum/duplicate/unsupported/ambiguity boundaries</td></tr>
             <tr><td>M1-004</td><td>Retained immutable quantity-snapshot boundary and portfolio-mode separation</td><td>M1-001–003</td><td>Long/short/cash and no-pooling identity fixtures</td></tr>
@@ -2453,10 +2514,10 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
       <div class="source">Source: <a href="planning/backlog.md">planning/backlog.md</a></div>
     </section>
 
-    <section id="decisions" data-search="decision log accepted d001 d075 proposed d076 d086 evidence deferred d022 osfi">
+    <section id="decisions" data-search="decision log accepted d001 d075 d108 proposed d076 d086 evidence deferred d022 osfi">
       <div class="section-head">
         <div><div class="kicker">Decision governance</div><h2>Accepted DR-09 Release 1 design and narrowed post-R1 proposal</h2></div>
-        <p>D087–D107 were owner-approved on 2026-08-08 and now supersede or refine the identified conflicts in D001–D075 while preserving unaffected controls. D022 remains evidence-deferred. Accepted D106 withdraws D076/D080–D083 and leaves only D077–D079/D084–D086 proposed post-R1.</p>
+        <p>D087–D107 were owner-approved on 2026-08-08 and now supersede or refine the identified conflicts in D001–D075 while preserving unaffected controls. D108 was separately owner-accepted on 2026-08-09 to make M1-001 calendar identity reproducible. D022 remains evidence-deferred. Accepted D106 withdraws D076/D080–D083 and leaves only D077–D079/D084–D086 proposed post-R1.</p>
       </div>
       <h3>Historical baseline and retained controls</h3>
       <div class="table-wrap">
@@ -2482,6 +2543,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <tr><td>D087–D094</td><td>Local retail dashboard; exact USD/ticker/weight intent and resolution; nondeterministic acquisition request/attempt with Tiingo first; finalized-session/freshness and historical-origin controls; network-disabled finance; React/FastAPI loopback boundary.</td><td>Accepted 2026-08-08</td></tr>
         <tr><td>D095–D101</td><td>Deterministic 1D/recursive 10D FHS v2, mandatory direct-HS 10D control, exact capability grid, static-target-weight research with separate one-session D025 HPL and provider-reinvested ten-session realization, preserved 1D governance, and segmented overlap-aware 10D evidence keyed to immutable schedule indices and inferential counts.</td><td>Accepted 2026-08-08</td></tr>
         <tr><td>D102–D107</td><td>Six-section accessible dashboard and fixed analytics; new module/API/workflow boundaries; exact sealed-attempt reads; narrowed DR-08 disposition; Phase-0 and roadmap reset.</td><td>Accepted 2026-08-08</td></tr>
+        <tr><td>D108</td><td>Fix project-owned XNYS construction at 1970-01-01..2100-12-31; include bounds and exact provider in calendar identity; own stable outside-range/terminal-navigation failures; do not imply price-history availability.</td><td>Accepted 2026-08-09</td></tr>
       </tbody></table></div>
       <h3>Proposed post-Release-1 decisions</h3>
       <div class="table-wrap">
@@ -2590,10 +2652,14 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     those Markdown records remain normative. The owner confirmed candidate baseline
     <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code>; commit
     <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate
-    on 2026-08-08. Pre-M1 dependency qualification passes: technical checks and the mandatory
-    independent audit pass, and the dedicated qualification commit records the package. No application module, executable
-    schema, application test, dashboard/API/provider behavior, deterministic-FHS runtime,
-    forward-evidence, advisory behavior, or regulatory behavior has started or is claimed.
+    on 2026-08-08. Pre-M1 dependency qualification passes and commit
+    <code>15c96cc4388564868fe15abee900616dc870b490</code> records the package. M1-001
+    internal domain primitives and deterministic tests are implemented and locally verified.
+    Owner-accepted D108 fixes the qualified calendar support domain and identity; its
+    correction passed focused re-audit with no findings; pinned CI owns the wider runtime matrix.
+    No executable public schema, M1-002+ behavior, dashboard/API/provider, valuation, model,
+    deterministic-FHS runtime, backtest, forward-evidence, advisory behavior, or regulatory
+    behavior has started or is claimed.
   </footer>
 
   <script>

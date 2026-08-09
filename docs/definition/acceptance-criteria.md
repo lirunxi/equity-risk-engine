@@ -25,6 +25,11 @@ is not a pass.
 - All daily as-of boundaries are official closes from a versioned `US_EQUITIES`
   regular-session calendar, including early closes; timezone-naive and non-session
   daily as-of inputs fail.
+- The qualified calendar is constructed explicitly for `1970-01-01` through
+  `2100-12-31`; its version token includes both bounds and
+  `exchange-calendars:4.13.2`. Outside-domain dates and navigation beyond the first or
+  last actual session fail with stable project errors, independent of wall-clock date.
+- Calendar support never substitutes for instrument/provider history eligibility.
 - Canonical instants are UTC RFC 3339 with exactly six fractional-second digits and
   `Z`. Exact source decimals remain exact through current valuation and hypothetical
   P&L; non-finite values and premature monetary rounding fail.
@@ -207,9 +212,10 @@ gate CLOSED on 2026-08-08 by
 `4c5e47693f6482d781bb1bbb23886044d5606b65`.** These are the current Release 1
 acceptance criteria where DR-09 supersedes or refines D001–D075. Dependency manifests
 and locks are formally qualified: technical checks and the mandatory independent audit
-pass, and the dedicated qualification commit records the package. These criteria
-remain design targets until implemented through accepted bounded Milestone 1 work;
-M1-001 is ready but not in progress.
+pass, and qualification commit `15c96cc4388564868fe15abee900616dc870b490` records
+the package. M1-001 now implements and locally verifies only the shared calendar,
+aware-instant, exact-decimal, identifier, canonicalization, hash, and order criteria.
+All retail portfolio/dashboard criteria below remain targets for later bounded work.
 
 ### Accepted retail portfolio and dashboard evidence
 
@@ -373,8 +379,8 @@ M1-001 is ready but not in progress.
   adversarial and end-to-end tests.
 - Browser assets are bundled; there is no CDN, telemetry, remote persistence, hosted or
   LAN service, browser financial storage, or inline untrusted HTML. Exact dependency
-  versions and locks are formally qualified under ADR-0003. Product application work
-  has not started; M1-001 is the first ready bounded item.
+  versions and locks are formally qualified under ADR-0003. Only M1-001 internal
+  primitives/tests have started; browser and service application work has not.
 - The 100-position benchmark measures acquisition separately from network-isolated risk
   calculation. Source, lock, candidate config, synthetic fixtures, artifacts, reports,
   licenses, security scans, accessibility evidence, Markdown/ADR/config/diagram/roadmap/

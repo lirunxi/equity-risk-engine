@@ -25,10 +25,11 @@
   `pyproject.toml` and `package.json`; and Playwright 1.62.1 with Chromium 151 revision
   1234, Firefox 153 revision 1538, and WebKit 26.5 revision 2336.
 - Pre-M1 dependency qualification **PASS**: technical checks passed and the mandatory
-  independent read-only audit returned PASS with no findings. The dedicated
-  qualification commit records the audited package as the next development baseline.
-  No application code, executable schema, or application test has started; M1-001 is
-  ready, remains first, and is not in progress.
+  independent read-only audit returned PASS with no findings. Qualification commit
+  `15c96cc4388564868fe15abee900616dc870b490` records the audited package as the
+  development baseline. M1-001 subsequently implemented only the accepted internal
+  domain primitives, shareable fixture, and deterministic tests; local Python gates
+  pass. No executable public schema or M1-002+ behavior has started.
 - Accepted D106 withdraws D076 and D080–D083 as superseded. D077–D079 and D084–D086
   remain proposed, narrowed post-Release-1 Canadian regulatory research.
 
@@ -146,9 +147,14 @@ confirmed exact candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` an
 closed the design-finalization gate on 2026-08-08 through
 `4c5e47693f6482d781bb1bbb23886044d5606b65`. Dependency manifests and locks are
 formally qualified: technical checks and the mandatory independent audit pass, and the
-dedicated qualification commit records the package. Executable schema, runtime, and
-application work has not started; only accepted bounded Milestone 1 work may follow,
-beginning with ready, not-yet-started M1-001.
+qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
+package. M1-001 subsequently implemented the accepted shared domain primitives and
+tests only. During its mandatory audit, the owner accepted D108 on 2026-08-09 to make
+the calendar support domain reproducible; the bounded correction and regression tests
+are implemented. Final gates and synchronized documentation/offline reference pass,
+and the focused independent re-audit returned PASS WITH LIMITATIONS with no findings;
+pinned CI owns the disclosed wider runtime matrix. M1-001 is complete. No executable
+public schema or later bounded item has started.
 
 | ID | Accepted decision | Status or detailed source |
 |---|---|---|
@@ -173,6 +179,7 @@ beginning with ready, not-yet-started M1-001.
 | D105 | Adopt the versioned connection/credential, intent validation/resolution, workflow event/stale-consent/cancel, exact-attempt dashboard, report-render, state, and typed-error API contract in this review; serve financial results only from compatible sealed artifacts and never mutate sealed children on cancellation/retry | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) and [accepted ADR-0005](../adr/0005-local-retail-dashboard-and-api-boundary.md) |
 | D106 | If DR-09 is accepted, withdraw proposed D076 and D080–D083 as superseded, and retain only D077–D079/D084–D086 as a narrowed, separate post-Release-1 Canadian regulatory research proposal with no retail implementation effect | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) |
 | D107 | Reopen Phase 0, replace the prior candidate-baseline sequence with DR-09 synchronization/audit/approval, and resequence the roadmap and Milestone 1 around the new contract spine before market-model implementation | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) |
+| D108 | Fix the project-owned `US_EQUITIES`/`XNYS` calendar construction domain at `1970-01-01` through `2100-12-31`, include both bounds and exact provider version in `calendar_version`, return stable project `ValueError` failures outside that domain or beyond first/last-session navigation, and never imply that calendar support proves price-history availability | Owner accepted 2026-08-09; [M1-001 plan and evidence](../planning/m1-001-domain-primitives.md) |
 
 ## Evidence-deferred outcome
 

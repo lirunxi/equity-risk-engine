@@ -108,9 +108,10 @@ D044, D050, D056, D058, D061–D064, D066–D071, D074, and D075 while preservin
 unaffected accepted controls. Gate closure is recorded by
 `4c5e47693f6482d781bb1bbb23886044d5606b65`. Exact dependency manifests and locks are
 formally qualified: technical checks and the mandatory independent audit pass, and the
-dedicated qualification commit records the package. Executable schema, runtime, and
-application work has not started; only accepted bounded Milestone 1 work may follow,
-beginning with ready, not-yet-started M1-001.
+qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
+package. M1-001 subsequently implemented only the accepted internal domain primitives
+and deterministic tests. No executable public schema or M1-002+ runtime/application
+work has started.
 
 The accepted ordinary retail workflow design adds:
 

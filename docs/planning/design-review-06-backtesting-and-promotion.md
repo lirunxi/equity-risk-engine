@@ -5,8 +5,8 @@
 - Design-finalization items: DF-301, DF-302, DF-303
 - Existing decisions addressed: D012, D020, D022
 - Accepted decision records: D058-D065
-- Current implementation state: Pre-M1 dependency qualification PASS; no application
-  code, executable schema, or application test started; M1-001 ready, not in progress
+- Current implementation state: M1-001 shared domain primitives/tests implemented;
+  backtesting, scoring, evidence, holdout, and promotion work is not started
 - Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
@@ -19,8 +19,8 @@
 > segment-preserving stationary bootstrap, ten sensitivity-only staggered cohorts, and
 > predeclared evidence tiers; pooled iid tests, ES pass/fail, and automated promotion
 > remain prohibited. Pre-M1 dependency qualification passes its technical checks and
-> mandatory independent audit; the dedicated commit records it. M1-001 is ready but
-> not started.
+> mandatory independent audit; the dedicated commit records it. M1-001 implements
+> shared domain primitives only; backtesting and promotion work remains unstarted.
 
 ## Review outcome
 

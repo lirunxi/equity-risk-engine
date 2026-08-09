@@ -6,9 +6,11 @@
 > **Design-finalization gate: CLOSED** on 2026-08-08 against the owner-confirmed exact
 > baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. Exact dependency manifests,
 > locks, runtime selectors, browsers, and CI are formally qualified: technical checks
-> and the mandatory independent read-only audit pass, and the dedicated qualification
-> commit records the package. Runtime code, executable schemas, application tests, and
-> assets remain deferred to bounded milestone work; M1-001 is ready but not started.
+> and the mandatory independent read-only audit pass, and qualification commit
+> `15c96cc4388564868fe15abee900616dc870b490` records the package. Bounded M1-001
+> domain primitives and deterministic tests now exist and pass local gates. Executable
+> public schemas, M1-002+, dashboard/API/provider runtime, valuation, and models remain
+> deferred to their accepted bounded work.
 
 ## Architectural objective
 
@@ -80,6 +82,18 @@ and remains independent of scenario generation.
 Owns immutable portfolio, position, market, scenario, calculation, attempt, model,
 finding, status, and availability objects. It has no dependency on statistical-model
 implementations.
+
+M1-001 implements the first bounded subset: a project-owned, versioned
+`US_EQUITIES`/`XNYS` calendar wrapper; aware-instant normalization and canonical UTC
+serialization; exact source-decimal parsing and canonicalization; Unicode-NFC
+business identifiers and descriptive ticker uppercasing; canonical UTF-8 JSON and
+SHA-256 identity preimages; and stable unique-key collection ordering. These internal
+primitives expose no package-root or executable public schema. The calendar wrapper
+constructs the provider for D108's fixed `1970-01-01` through `2100-12-31` domain,
+includes those bounds in its identity, owns stable range/navigation failures, and
+converts third-party timestamps to standard-library UTC `datetime` values. Calendar
+support does not assert price availability. Pandas remains transitive and is not a
+project import.
 
 ### `data`
 
@@ -184,9 +198,10 @@ and pinned Linux x86_64 CI enforcement exists. The first hosted native Linux run
 still outstanding and is mandatory before Linux behavioral, statistical, performance,
 or release claims, but it does not block formal manifest qualification.
 Exact Chromium 151 revision 1234, Firefox 153 revision 1538, and WebKit 26.5 revision
-2336 launch/render canaries pass locally. Formal qualification is **PASS**. This is
-dependency evidence, not application implementation or schema activation; M1-001 has
-not started.
+2336 launch/render canaries pass locally. Formal qualification is **PASS**. That record
+is dependency evidence rather than application behavior. M1-001 subsequently uses
+only the qualified `exchange-calendars` responsibility and standard-library domain
+utilities; it activates no executable public schema or later runtime surface.
 
 ## Artifact publication boundary
 

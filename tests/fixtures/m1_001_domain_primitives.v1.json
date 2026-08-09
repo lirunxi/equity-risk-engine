@@ -1,0 +1,94 @@
+{
+  "calendar": {
+    "calendar_id": "US_EQUITIES",
+    "support_start_date": "1970-01-01",
+    "support_end_date": "2100-12-31",
+    "first_session_date": "1970-01-02",
+    "last_session_date": "2100-12-31",
+    "calendar_version": "US_EQUITIES:XNYS:1970-01-01:2100-12-31:exchange-calendars:4.13.2",
+    "dst_sessions": [
+      {
+        "session_date": "2026-03-06",
+        "open_at": "2026-03-06T14:30:00.000000Z",
+        "close_at": "2026-03-06T21:00:00.000000Z"
+      },
+      {
+        "session_date": "2026-03-09",
+        "open_at": "2026-03-09T13:30:00.000000Z",
+        "close_at": "2026-03-09T20:00:00.000000Z"
+      }
+    ],
+    "holiday": "2026-07-03",
+    "early_close": {
+      "session_date": "2026-11-27",
+      "open_at": "2026-11-27T14:30:00.000000Z",
+      "close_at": "2026-11-27T18:00:00.000000Z"
+    }
+  },
+  "instants": {
+    "equivalent_offset": "2026-11-27T13:00:00-05:00",
+    "canonical": "2026-11-27T18:00:00.000000Z",
+    "invalid": [
+      "2026-11-27T18:00:00",
+      " 2026-11-27T18:00:00Z",
+      "2026-11-27T18:00:00Z ",
+      "not-a-timestamp"
+    ]
+  },
+  "decimals": {
+    "valid": [
+      ["123.4500", "123.45"],
+      ["1E+3", "1000"],
+      ["0.00100", "0.001"],
+      ["-0.000", "0"],
+      ["+42.000", "42"]
+    ],
+    "invalid_text": [
+      "",
+      " 1",
+      "1 ",
+      "NaN",
+      "sNaN",
+      "Infinity",
+      "-Infinity",
+      "1_000",
+      "1e999999999999999999999999999999999999",
+      "not-a-decimal"
+    ]
+  },
+  "identifiers": {
+    "valid": [
+      ["Café", "Café"],
+      ["Sec-A", "Sec-A"],
+      ["Research Book", "Research Book"]
+    ],
+    "ticker": ["brk.b", "BRK.B"],
+    "invalid": [
+      "",
+      " SEC-A",
+      "SEC-A ",
+      "\tSEC-A",
+      "SEC\nA",
+      "SEC\u0000A"
+    ]
+  },
+  "canonical": {
+    "schema_version": "m1-001-fixture.v1",
+    "as_of": "2026-11-27T13:00:00-05:00",
+    "trading_date": "2026-11-27",
+    "cash": "-0.000",
+    "computed_ratio": 1.25,
+    "positions": [
+      {
+        "security_id": "SEC-B",
+        "weight": "0.6000"
+      },
+      {
+        "security_id": "SEC-A",
+        "weight": "0.4000"
+      }
+    ],
+    "expected_json": "{\"as_of\":\"2026-11-27T18:00:00.000000Z\",\"cash\":\"0\",\"computed_ratio\":1.25,\"positions\":[{\"security_id\":\"SEC-A\",\"weight\":\"0.4\"},{\"security_id\":\"SEC-B\",\"weight\":\"0.6\"}],\"schema_version\":\"m1-001-fixture.v1\",\"trading_date\":\"2026-11-27\"}",
+    "expected_id": "sha256-fc4b31a11284e097fa694cf3544cb4964955cf2bede904dc130f061a8f59a33f"
+  }
+}

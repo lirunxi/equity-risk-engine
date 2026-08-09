@@ -1,20 +1,24 @@
 # Product Roadmap
 
-- Status: **Phase 0 complete; pre-M1 dependency qualification PASS; M1-001 ready and
-  not started**
-- Controlling decisions: DR-09/D087–D107 and ADR-0005–ADR-0007, accepted 2026-08-08
+- Status: **Phase 0 complete; pre-M1 dependency qualification PASS; Milestone 1 in
+  progress with bounded M1-001 complete and M1-002 not started**
+- Controlling decisions: DR-09/D087–D107 and ADR-0005–ADR-0007, accepted 2026-08-08;
+  D108 calendar support-domain refinement accepted 2026-08-09
 - Confirmed candidate baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 - Design-finalization gate: **CLOSED 2026-08-08** by commit
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
-- Application implementation: **NOT STARTED; M1-001 is the first ready bounded item**
+- Application implementation: **M1-001 ONLY — primitives and D108 correction complete
+  after final documentation synchronization and focused re-audit; M1-002 not started**
 
 This sequence is the accepted Release 1 roadmap. DR-01–DR-07 remain accepted historical
 records; their unaffected controls are carried forward. Every milestone begins only
 after its accepted predecessor evidence is preserved. The design gate is closed. Exact
 dependency versions and deterministic locks are formally qualified: technical checks
 and the mandatory independent audit pass, and the dedicated qualification commit
-records the package. No application code, executable schema, or application test has
-started; M1-001 is ready but not in progress.
+records the package. M1-001 alone has entered implementation: internal primitives and
+application tests exist and pass local gates. D108 removes the clock-relative calendar
+range and version-identifies fixed bounds. No executable public schema or later M1 item
+has started.
 
 ## Phase 0 — Completed design baseline
 
@@ -64,12 +68,17 @@ Native Linux hosted CI remains pending its first run for later Linux behavioral 
 release claims; it is not a formal dependency-qualification blocker.
 
 Formal qualification is **PASS**: the mandatory independent audit returned PASS with
-no findings, and the dedicated qualification commit records the exact package. Only
-one bounded accepted M1 item may enter implementation at a time; none has started.
+no findings, and qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` records the exact package. Only one
+bounded accepted M1 item may enter implementation at a time; M1-001 entered from that
+baseline.
 
 ## Milestone 1 — Contract spine
 
-Status: **READY and not started. M1-001 remains first and is not in progress.**
+Status: **IN PROGRESS. M1-001 implementation, D108 correction, final verification,
+documentation/offline-reference synchronization, and focused independent re-audit are
+complete. The audit returned PASS WITH LIMITATIONS with no findings; pinned CI owns the
+wider runtime matrix. M1-002 has not started.**
 
 Deliver:
 

@@ -15,6 +15,15 @@
 ### Time and calendar
 
 - Release 1 uses a versioned `US_EQUITIES` regular-session calendar.
+- Accepted D108 fixes the qualified `XNYS` construction domain at `1970-01-01` through
+  `2100-12-31`; both bounds and `exchange-calendars==4.13.2` are present in the exact
+  calendar version token.
+- Dates outside that domain and navigation beyond its first/last actual session fail
+  through stable project errors. Inside-domain weekends and holidays remain valid
+  civil dates but are not sessions.
+- The calendar domain does not imply that any provider or security has observations
+  throughout the full range; ordinary history requirements remain separate and fail
+  when eligible observations are insufficient.
 - A forecast records a session date and the calendar's official session-close instant,
   including scheduled early closes.
 - An ordinary daily `as_of_timestamp` must equal an approved session boundary.
@@ -26,7 +35,7 @@
   and a `Z` suffix. Dates use `YYYY-MM-DD`; reports may additionally render
   America/New_York local time.
 
-These rules implement accepted D031.
+These rules implement accepted D031 and D108.
 
 ### Decimals, computed numbers, and identifiers
 
@@ -355,9 +364,11 @@ gate CLOSED on 2026-08-08 by
 retail/online-data design and supersedes or refines conflicting D001–D075 language. The
 accepted quantity-snapshot path remains available to the secondary research CLI.
 Dependency manifests and locks are formally qualified: technical checks and the
-mandatory independent audit pass, and the dedicated qualification commit records the
-package. This contract remains a design target until accepted bounded Milestone 1
-implementation; M1-001 is ready but not in progress.
+mandatory independent audit pass, and qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` records the package. M1-001 implements
+only the canonical time/calendar, decimal, identifier, JSON/hash, and order primitives
+used by this contract. Retail intent, resolution, snapshots, provider data, and
+executable schemas remain targets for M1-002 and later accepted items.
 
 ### Retail portfolio intent
 

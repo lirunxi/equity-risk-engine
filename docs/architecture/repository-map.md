@@ -6,9 +6,11 @@
 > baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. The bounded pre-M1 dependency
 > package contains exact Python/Node manifests, locks, runtime selectors, and CI.
 > Formal state is **PASS**: technical checks and the mandatory independent read-only
-> audit pass, and the dedicated qualification commit records the package.
-> Marked application modules, executable schemas, application tests, and runtime
-> assets remain planned and uncreated.
+> audit pass, and qualification commit
+> `15c96cc4388564868fe15abee900616dc870b490` records the package. M1-001 now
+> implements only the `domain` primitive modules and their focused synthetic tests.
+> Other application modules, executable schemas, and runtime assets remain planned and
+> uncreated.
 
 The tree below combines the accepted Release 1 target with the formally qualified
 dependency/toolchain infrastructure. Entries marked
@@ -41,8 +43,12 @@ equity-risk-engine/
 │   ├── planning/
 │   └── adr/
 ├── release-evidence/               planned immutable accepted-release bundles
-├── src/equity_risk_engine/         planned application package
-│   ├── domain/
+├── src/equity_risk_engine/         bounded application package
+│   ├── domain/                     M1-001 implemented primitives
+│   │   ├── market_time.py          D108 fixed-range sessions and aware instants
+│   │   ├── decimal_values.py       exact decimal boundary
+│   │   ├── identifiers.py          NFC identifiers and ticker metadata
+│   │   └── canonical.py            JSON/hash/order primitives
 │   ├── data/
 │   ├── valuation/
 │   ├── models/
@@ -53,8 +59,8 @@ equity-risk-engine/
 │   ├── reporting/
 │   └── cli/
 └── tests/
-    ├── unit/
-    ├── integration/
+    ├── unit/                       M1-001 focused tests implemented
+    ├── integration/                M1-001 calendar test implemented
     ├── statistical/
     ├── regression/
     └── fixtures/
@@ -109,9 +115,10 @@ policy denies unreviewed lifecycle scripts and non-registry dependency sources. 
 is no chart dependency; the later dashboard implementation owns an accessible project
 SVG with table/text equivalents.
 
-These formally qualified files are not evidence that any target `web/` or Python
-application entry has been instantiated. Application work has not started; M1-001 is
-the first ready bounded milestone item.
+These formally qualified files are not evidence that any target `web/`, provider,
+application-service, API, presentation, valuation, model, risk, or backtest entry has
+been instantiated. M1-001 instantiates only the internal `domain` primitives listed
+above; M1-002 and later work have not started.
 
 Under accepted DR-09, provider-acquired raw response bytes are local, licensed, private
 acquisition inputs rather than repository fixtures. They may exist only in the
@@ -147,9 +154,9 @@ compatibility; migrations produce new sealed artifacts and never rewrite sources
 Markdown architecture describes these contracts but is not a second schema
 implementation.
 
-Creating executable schema files was prohibited in this qualification package, which
-contains none. They remain deferred to the applicable separately accepted bounded
-milestone item; M1-001 is ready but not in progress.
+Creating executable schema files was prohibited in qualification and M1-001, and none
+exist. They remain deferred to the applicable separately accepted bounded milestone
+item.
 
 ### `artifacts`
 
@@ -205,11 +212,19 @@ Contains immutable, synthetic/shareable evidence bundles for accepted release
 candidates and releases. It is not an ordinary runtime output directory and contains no
 licensed or private source data.
 
-### `src/equity_risk_engine` — planned
+### `src/equity_risk_engine` — partially instantiated by M1-001
 
 Follows the module boundaries in `system-architecture.md`. In particular,
 model-specific code remains behind `models/`, valuation remains independent of models,
 and `persistence/` owns physical publication rather than `reporting/`.
+
+Current implementation is limited to `domain/market_time.py`,
+`domain/decimal_values.py`, `domain/identifiers.py`, and `domain/canonical.py`. They
+implement D031/D032/D067/D108 primitives without a root-package re-export or
+executable public schema. `market_time.py` explicitly constructs XNYS for
+`1970-01-01` through `2100-12-31`, includes the bounds in calendar identity, and owns
+stable outside-range and end-navigation failures. Every other package directory
+remains an ownership placeholder.
 
 Under the accepted DR-09 delta, this package also contains `acquisition/`,
 `application/`, `api/`, and `presentation/` with the ownership restrictions stated
@@ -218,12 +233,15 @@ domain, valuation, model, risk, backtest, persistence, or reporting behavior.
 
 ### `tests/unit`
 
-Small deterministic contract and failure-path tests.
+Small deterministic contract and failure-path tests. M1-001 implements the calendar,
+aware-instant, decimal, identifier, canonical JSON/hash, and order cases.
 
 ### `tests/integration`
 
-Cross-module flows, atomic publication, sealed-only reads, schema compatibility, and
-artifact/report reconciliation.
+M1-001 implements the qualified US-equities calendar fixture across fixed support-
+domain, first/last navigation, outside-range, DST, holiday, and early-close boundaries.
+Later work adds cross-module flows, atomic publication,
+sealed-only reads, schema compatibility, and artifact/report reconciliation.
 
 ### `tests/statistical`
 

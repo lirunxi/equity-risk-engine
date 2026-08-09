@@ -10,8 +10,13 @@ confirmed candidate design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` o
 closed the design-finalization gate and Phase 0. The
 [pre-M1 dependency qualification](pre-m1-dependency-qualification.md) is **PASS**:
 technical checks passed and its mandatory independent read-only audit returned PASS
-with no findings. The dedicated qualification commit records that package. M1-001 is
-ready but not in progress, and application implementation has not started.
+with no findings. Qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` records that package. M1-001 internal
+primitives and tests now exist. Owner-accepted D108 fixes the calendar domain and
+identity after the first audit. The correction, synchronized documentation, and
+focused independent re-audit pass; the audit returned PASS WITH LIMITATIONS with no
+findings and leaves the wider runtime matrix to pinned CI. M1-001 is complete. No
+executable public schema or M1-002+ behavior has started.
 
 ## Versioning
 
@@ -72,8 +77,9 @@ dependency selection, license/wheel/build review, Node/browser/tooling checks, l
 creation, vulnerability/signature review, supported-environment checks, and clean
 baseline checks are recorded in the qualification record and its dedicated commit.
 They do not themselves implement executable public schemas or application behavior.
-Application implementation begins only through one selected bounded accepted M1 item;
-M1-001 is ready but not in progress.
+Application implementation begins only through one selected bounded accepted M1 item.
+M1-001 is complete and remains bounded to its primitives/tests; its D108 calendar
+correction does not expand that boundary. M1-002 and later work have not started.
 
 MPL and Creative Commons components require notice/obligation review before release.
 There are no recorded GPL-family or unknown licenses in the candidate inventories.

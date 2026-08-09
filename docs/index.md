@@ -14,7 +14,13 @@
   gate-closure commit `4c5e47693f6482d781bb1bbb23886044d5606b65` closes the
   design-finalization gate. The ADR-0003 pre-M1 dependency package passed its
   technical checks and mandatory independent read-only audit with no findings; its
-  dedicated qualification commit records the PASS. M1-001 is ready but not started.
+  qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the PASS.
+  M1-001 internal domain primitives and deterministic tests are implemented and pass
+  local Python gates. Owner-accepted D108 fixes the calendar construction domain at
+  `1970-01-01` through `2100-12-31`. Documentation and the offline reference are
+  synchronized, and the focused independent re-audit returned **PASS WITH
+  LIMITATIONS** with no findings; the wider runtime matrix remains assigned to pinned
+  CI. M1-001 is complete and M1-002 has not started.
   Under accepted D106, DR-08 D076/D080–D083 are withdrawn as superseded; only
   D077–D079/D084–D086 remain as a narrowed **proposed post-Release-1** track with no
   retail implementation effect.
@@ -52,6 +58,7 @@
 - [Roadmap](planning/roadmap.md)
 - [Initial backlog](planning/backlog.md)
 - [Milestone 1](planning/milestone-01-foundation.md)
+- [M1-001 domain primitives plan and evidence](planning/m1-001-domain-primitives.md)
 - [Design finalization](planning/design-finalization.md)
 - [Design review decision sheet](planning/design-review-decision-sheet.md)
 - [Design review 01: scope and model capabilities](planning/design-review-01-scope-and-capabilities.md)

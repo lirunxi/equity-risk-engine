@@ -11,9 +11,15 @@ DR-09/D087–D107 and ADR-0005–ADR-0007 were accepted on 2026-08-08. The owner
 candidate design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on that date,
 and separate commit `4c5e47693f6482d781bb1bbb23886044d5606b65` closed Phase
 0. The pre-M1 dependency qualification passed its technical checks and mandatory
-independent audit with no findings. Its dedicated qualification commit is the next
-development baseline. M1-001 is ready but not in progress; begin only one bounded,
-accepted M1 item at a time and preserve its test-first entry controls.
+independent audit with no findings. Qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` is the development baseline. M1-001 is
+the completed first bounded item; its test-first implementation exists and local Python
+gates pass. Owner-accepted D108 fixes the calendar domain at `1970-01-01` through
+`2100-12-31` after the first mandatory audit identified clock-relative provider
+defaults. Documentation and the offline reference are synchronized, and the focused
+re-audit returned **PASS WITH LIMITATIONS** with no findings; the disclosed local-
+runtime matrix limitation remains assigned to pinned CI. M1-001 is complete. Do not
+begin M1-002 until the exact M1-001 checkpoint commit is reported to the owner.
 
 ## During work
 

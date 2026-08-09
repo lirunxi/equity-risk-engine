@@ -1,4 +1,4 @@
-# Accepted Release 1 configuration shape (D035, D044).
+# Accepted Release 1 configuration shape (D035, D044, D108).
 # This development example is intentionally RECONSTRUCTED_RESEARCH,
 # STATIC_QUANTITY_RESEARCH, and ALLOW_PARTIAL_MODELS. It is not accepted evidence.
 schema_version: "1.0"
@@ -10,7 +10,7 @@ project:
 data:
   historical_mode: RECONSTRUCTED_RESEARCH
   calendar_id: US_EQUITIES
-  calendar_version: "RECORD_AT_INGESTION"
+  calendar_version: "US_EQUITIES:XNYS:1970-01-01:2100-12-31:exchange-calendars:4.13.2"
   portfolio_path: data/raw/portfolio.csv
   prices_path: data/raw/prices.csv
   corporate_actions_path: data/raw/corporate_actions.csv
@@ -140,9 +140,10 @@ operations:
 # closure on 2026-08-08, recorded by
 # 4c5e47693f6482d781bb1bbb23886044d5606b65. Dependency technical checks and the
 # mandatory independent audit pass; the dedicated qualification commit records the
-# formal PASS. No application code, executable schema, or application test has started.
+# formal PASS. M1-001 internal domain primitives and tests now exist; no executable
+# public schema or later application behavior has started.
 accepted_dr09_nonexecutable_shape:
-  status: OWNER_CONFIRMED_GATE_CLOSED_DEPENDENCY_FORMAL_QUALIFICATION_PASSED
+  status: OWNER_CONFIRMED_GATE_CLOSED_M1_001_FINAL_REVIEW
   owner_accepted_date: "2026-08-08"
   candidate_design_baseline_commit: b4aed678ebe3ca518fb6676eb991702894fe9047
   candidate_design_baseline_owner_confirmed_date: "2026-08-08"
@@ -154,11 +155,12 @@ accepted_dr09_nonexecutable_shape:
   dependency_qualification_technical_checks: PASS
   dependency_qualification_independent_audit: PASS
   dependency_qualification_formal_status: PASSED_RECORDED_BY_QUALIFICATION_COMMIT
-  milestone_1_entry_status: READY_FOR_M1_001
-  first_milestone_1_item: M1-001_NOT_IN_PROGRESS
-  application_implementation_started: false
+  milestone_1_entry_status: M1_001_IN_FINAL_REVIEW
+  first_milestone_1_item: M1-001_IMPLEMENTED_AND_TESTED
+  application_implementation_started: true
   executable_application_schema_started: false
-  application_tests_started: false
+  application_tests_started: true
+  later_milestone_1_items_started: false
   executable: false
   design_review_id: DR-09
   decision_range: D087-D107

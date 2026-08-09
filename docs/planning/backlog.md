@@ -6,23 +6,26 @@
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Dependency qualification: **PASS — technical checks and mandatory independent audit
   pass; dedicated qualification commit records the package**
-- Milestone 1 entry: **READY FOR M1-001; no application code, executable schema, or
-  application test has started**
+- Milestone 1: **IN PROGRESS — M1-001 COMPLETE after D108, synchronized documentation,
+  final gates, and focused re-audit; M1-002 and later items not started**
 
 The items below are the accepted replacement backlog. They preserve the unaffected
 DR-01–DR-07 controls and put the contract spine, acquisition, valuation, local API,
 and minimal accessible workflow ahead of market-model work. Exact dependency manifests
 and locks are formally qualified: technical checks and the mandatory independent audit
-pass, and the dedicated qualification commit records the package. One bounded accepted
-M1 item may be active at a time; none is active yet.
+pass, and qualification commit `15c96cc4388564868fe15abee900616dc870b490` records
+the package. One bounded accepted M1 item may be active at a time; M1-001 is complete,
+and M1-002 is the next accepted item but has not started.
 
 ## Milestone 1 — Contract spine
 
-Entry status: **READY. M1-001 remains first and is not in progress.**
+Entry status: **IN PROGRESS. M1-001 and owner-accepted D108 are complete. The focused
+independent re-audit returned PASS WITH LIMITATIONS with no findings; pinned CI owns
+the disclosed wider runtime matrix. M1-002 is not in progress.**
 
 | ID | Accepted work item and ownership | Depends on | Required verification |
 |---|---|---|---|
-| M1-001 | Versioned session/calendar, aware-instant, exact-decimal, identifier, canonicalization, and order primitives | approved DR-09 package | DST/holiday/early-close, decimal boundary, order/hash, invalid-field fixtures |
+| M1-001 | **COMPLETE; AUDIT PASS WITH LIMITATIONS, NO FINDINGS.** D108 fixed-domain versioned session/calendar, aware-instant, exact-decimal, identifier, canonicalization, and order primitives | approved DR-09 package plus owner-accepted D108 | 39-test full suite, final gates, synchronized docs/offline reference, and focused audit pass; wider runtime matrix remains assigned to pinned CI |
 | M1-002 | Typed status, finding, error, capability, evidence-mode, and failure-policy vocabulary | M1-001 | exhaustive transition/mapping, unknown token, warning/failure precedence fixtures |
 | M1-003 | `RETAIL_WEIGHT_PORTFOLIO_V1` intent: positive USD amount, 1–100 distinct ticker/weight rows, exact 100%, no silent normalization/cash residual | M1-001–002; D088–D089 | 1/100 boundary, amount precision, exact sum, duplicate/zero/negative/unsupported/ambiguity fixtures |
 | M1-004 | Retained immutable quantity-snapshot research boundary and explicit separation from retail intent/static-weight semantics | M1-001–003; retained D031–D033 | long/short/cash, no mode pooling, mode/identity mismatch fixtures |

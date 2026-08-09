@@ -3,7 +3,7 @@
 - Status: Accepted
 - Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
 - Qualification: PASS — technical checks and mandatory independent audit pass; dedicated qualification commit records the package
-- Activation: Qualified for bounded Milestone 1 work; M1-001 is ready but not in progress
+- Activation: Qualified; M1-001 completed the accepted calendar responsibility under owner-accepted D108 fixed-range wrapping
 - Date: 2026-07-25
 - Amended: 2026-08-08 by accepted DR-09 and formal pre-M1 qualification
 - Decisions: D049, D050, D067–D071
@@ -24,7 +24,11 @@
 > The mandatory independent read-only audit returned PASS with no findings, and the
 > dedicated qualification commit records the package. This package creates no
 > application module, executable public schema, application test, or runtime asset.
-> M1-001 is ready but not in progress. The detailed evidence and formal controls are in
+> M1-001 subsequently began from qualification commit
+> `15c96cc4388564868fe15abee900616dc870b490` and uses only the accepted calendar
+> responsibility plus standard-library domain utilities. Owner-accepted D108 fixes the
+> wrapper's construction domain at `1970-01-01` through `2100-12-31`; it does not alter
+> the qualified dependency version or lock. The detailed evidence and formal controls are in
 > the [pre-M1 dependency qualification record](../engineering/pre-m1-dependency-qualification.md).
 
 ## Context
@@ -219,8 +223,9 @@ correction; it never authorizes an unreviewed substitute or application work.
 
 ### Negative or limiting
 
-- M1 entry is ready, but M1-001 remains not in progress and must follow its bounded
-  test-first plan;
+- M1-001 followed its bounded test-first plan and passed its focused independent
+  re-audit with no findings; every later M1
+  item must independently satisfy the same entry controls;
 - cross-profile results are compared under accepted tolerances, not promised
   byte-identical;
 - upgrades require evidence and may create new calculation identities.

@@ -9,9 +9,13 @@
 - Design-finalization gate: Closed by
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Dependency qualification: **PASS** — technical checks and mandatory independent
-  audit pass; dedicated qualification commit records the package
-- Application implementation: No application code, executable schema, or application
-  test started; M1-001 ready, not in progress
+  audit pass; qualification commit `15c96cc4388564868fe15abee900616dc870b490`
+  records the package
+- Application implementation: **M1-001 complete** — internal domain primitives,
+  owner-accepted D108 fixed calendar-domain correction, shareable fixture, and 39
+  tests pass with synchronized documentation and final gates. The focused independent
+  re-audit returned PASS WITH LIMITATIONS with no findings; pinned CI owns the wider
+  runtime matrix. No executable public schema or M1-002+ behavior has started.
 
 ## Owner acceptance
 
@@ -25,7 +29,24 @@ later confirmed candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on
 2026-08-08 and directed the separate gate closure, recorded by
 `4c5e47693f6482d781bb1bbb23886044d5606b65`. Pre-M1 dependency qualification passes:
 technical checks and the mandatory independent audit pass, and the dedicated
-qualification commit records the package. M1-001 is ready but not in progress.
+qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
+package. M1-001 subsequently entered as the only bounded implementation item. Its
+internal domain primitives, shareable fixture, tests, and owner-accepted D108
+correction are implemented and pass local gates; focused independent re-audit is
+complete with a PASS WITH LIMITATIONS recommendation and no findings. Its disclosed
+wider runtime-matrix limitation remains assigned to pinned CI. No executable public
+schema or M1-002+ behavior has started.
+
+The first mandatory M1-001 audit found that the underlying calendar provider's
+default construction range moved with wall-clock time. The owner accepted D108 on
+2026-08-09 to remove that ambiguity. Project XNYS calendars are constructed over the
+fixed inclusive domain `1970-01-01` through `2100-12-31`; the project calendar token
+includes those bounds and the exact provider/version; out-of-domain requests and
+navigation before the first or after the last supported session fail with stable
+project `ValueError` messages. Calendar support does not imply that price history is
+available for the same dates. This post-baseline implementation refinement closes an
+M1-001 determinism defect; it does not reopen the design gate or change DR-09 product
+scope.
 
 Owner acceptance supersedes or refines the conflicting portions of D001, D004, D008,
 D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058, D061–D064,
@@ -962,12 +983,15 @@ No implementation is acceptable without all of the following:
    local three-browser checks pass. The mandatory independent audit returned PASS with
    no findings, and the dedicated qualification commit records the package. Native
    Linux hosted CI awaits its first run for later Linux evidence claims only.
-3. **Ready, not started — Milestone 1 contract spine:** implement one bounded
-   accepted M1 item at a time, beginning with M1-001
-   calendar/decimal/identity/status/error
-   primitives, portfolio intent, provider-neutral acquisition interfaces, sealed
-   snapshot/result envelopes, synthetic fixtures, and in-memory fake adapters. No
-   production provider or market model yet.
+3. **In progress with M1-001 complete — Milestone 1 contract spine:**
+   M1-001 calendar, aware-instant, decimal, identifier, canonicalization, and order
+   primitives plus the D108 correction are implemented, locally verified, synchronized,
+   and independently re-audited with no findings. No executable public schema or
+   M1-002+ behavior has started. After the M1-001 checkpoint is recorded and reported,
+   continue one bounded accepted item at a time through typed
+   status/error vocabulary, portfolio intent, provider-neutral acquisition
+   interfaces, sealed snapshot/result envelopes, synthetic fixtures, and in-memory
+   fake adapters. No production provider or market model yet.
 4. **Milestone 2 — acquisition and valuation vertical slice:** implement Tiingo EOD,
    credential/freshness/cache controls, canonical data, static-weight valuation, local
    API workflow, and a minimal accessible portfolio-to-sealed-input dashboard flow.

@@ -131,9 +131,10 @@ design-finalization gate CLOSED on 2026-08-08 by
 are the current Release 1 design. The charter above remains historical authority only
 where DR-09 did not supersede or refine it. Exact dependency manifests and locks are
 formally qualified: technical checks and the mandatory independent audit pass, and the
-dedicated qualification commit records the package. Executable schema and
-runtime/application work has not started; only accepted bounded Milestone 1 work may
-follow, beginning with ready, not-yet-started M1-001.
+qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
+package. M1-001 subsequently implemented only the accepted internal domain primitives
+and deterministic tests. No executable public schema or M1-002+ runtime/application
+work has started.
 
 Accepted DR-09 changes the primary user from an owner/quantitative reviewer to
 a self-directed retail investor while retaining progressively disclosed reviewer

@@ -7,17 +7,22 @@ commit `4c5e47693f6482d781bb1bbb23886044d5606b65` closed the design-finalization
 and Phase 0. The [pre-M1 dependency qualification](pre-m1-dependency-qualification.md)
 is **PASS** for the exact versions, licenses, wheels/builds, Node/browser stack, locks,
 tooling, supported environments, and baseline checks. Its mandatory independent
-read-only audit returned PASS with no findings; the dedicated qualification commit
-records the package. Application code, executable schemas, and application tests have
-not started. M1-001 is ready but not in progress.
+read-only audit returned PASS with no findings; qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` records the package. M1-001 internal
+domain code and deterministic tests now exist and pass local implementation gates. Its
+first mandatory audit found the provider's clock-relative default calendar range; the
+owner accepted D108, and its fixed-range correction and 39-test suite pass. The final
+documentation/offline-reference synchronization passes, and the focused independent
+re-audit returned PASS WITH LIMITATIONS with no findings. No executable public schema
+or later application item has started.
 
 ## Pre-M1 qualification gate
 
 - Technical checks: **PASS**.
 - Formal independent audit: **PASS — no findings**.
 - Dedicated qualification commit: **PASS — this qualification baseline**.
-- Milestone 1 entry: **READY FOR M1-001**.
-- Application implementation: **NOT STARTED**.
+- Milestone 1: **IN PROGRESS; M1-001 COMPLETE, M1-002 NOT STARTED**.
+- Application implementation: **M1-001 ONLY; M1-002+ NOT STARTED**.
 - Linux x86_64 native execution: enforced by pinned CI; it was not available in the
   local macOS qualification environment. Eight-cell wheel-only resolution/install
   satisfies this dependency-manifest gate; a successful native CI run is mandatory
@@ -27,9 +32,11 @@ not started. M1-001 is ready but not in progress.
   not missing pre-M1 qualification evidence, because application tests were prohibited
   before qualification.
 
-The pre-M1 qualification gate passes. Gate 0 still applies separately to each bounded
-implementation item; M1-001 must satisfy its decision-complete, test-first entry
-conditions before application behavior is created.
+The pre-M1 qualification gate passes. M1-001 satisfied its decision-complete,
+test-first entry conditions, owner-approved D108 correction, synchronized-document
+gate, and mandatory focused re-audit. Its PASS WITH LIMITATIONS result has no findings;
+the stated runtime-matrix limitation remains assigned to pinned CI. Gate 0 continues
+to apply separately to every later bounded item.
 
 ## Gate 0 — Requirement readiness
 

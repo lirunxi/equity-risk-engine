@@ -15,8 +15,10 @@ and separate commit `4c5e47693f6482d781bb1bbb23886044d5606b65` closed the
 design-finalization gate and Phase 0. The
 [pre-M1 dependency qualification](pre-m1-dependency-qualification.md) is **PASS**:
 technical checks passed and the mandatory independent read-only audit returned PASS
-with no findings. Its dedicated qualification commit is the M1 entry baseline.
-Executable application tests have not started; M1-001 is ready but not in progress.
+with no findings. Qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` is the M1 entry baseline. M1-001 now
+supplies the first executable application tests; its focused and full local Python
+suites pass. M1-002 and later behavior/tests have not started.
 
 The pre-M1 checks prove locked wheel availability, installation, dependency-graph and
 import health, the existing package smoke baseline, supply-chain state, and browser-
@@ -112,6 +114,9 @@ Tests must prove:
 - timezone-naive input and non-session as-of values fail;
 - early closes, holidays, weekends, and daylight-saving transitions follow the
   versioned `US_EQUITIES` calendar;
+- the calendar is constructed with D108's fixed `1970-01-01` through `2100-12-31`
+  support domain, the bounds appear in its version identity, and first/last/outside-
+  range behavior cannot drift with the wall-clock date;
 - the target session maps to its immediately preceding regular forecast session;
 - exact source decimals and normalized identifiers produce deterministic hashes;
 - reordered portfolio rows preserve snapshot identity, while a business-value change
@@ -160,6 +165,18 @@ Tests must prove:
   calendar days, and consent creates distinct identity plus `STALE_CACHED_DATA`; and
 - sector concentration remains `NOT_AVAILABLE` under `TIINGO_EOD_V1`, with no ticker-
   derived or silently sourced taxonomy.
+
+### M1-001 evidence implemented
+
+The shareable `m1_001_domain_primitives.v1.json` fixture and focused tests now prove
+the first subset above: Independence Day non-session behavior, daylight-saving UTC
+boundary shifts, the post-Thanksgiving early close, exact close validation, aware-
+instant canonicalization, exact/non-finite decimal boundaries, NFC/case/control rules,
+canonical JSON bytes and fixed SHA-256 identity, row-order invariance, semantic array
+order, changed-business-value identity, duplicate-key failure, D108 fixed-bound and
+first/last/outside-range calendar behavior, and rejection of invalid canonical values.
+Portfolio/snapshot identity, data vintage, valuation, and model evidence remain owned
+by later accepted items.
 
 ## Identity, configuration, workflow/API, status, and CLI evidence
 

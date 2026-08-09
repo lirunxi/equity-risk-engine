@@ -475,9 +475,9 @@ the current Release 1 design. They replace random FHS point estimation, add the 
 FHS/direct-HS ten-session horizon, and add retail static-target-weight evidence without
 weakening the accepted strict quantity-snapshot HPL path. Dependency manifests and
 locks are formally qualified: technical checks and the mandatory independent audit
-pass, and the dedicated qualification commit records the package. This policy remains
-a design target until accepted bounded Milestone 1 implementation; M1-001 is ready
-but not in progress.
+pass, and qualification commit `15c96cc4388564868fe15abee900616dc870b490` records
+the package. M1-001 implements shared calendar/decimal/identity primitives only. This
+P&L and backtesting policy remains an unimplemented target for its later bounded work.
 
 ### Accepted retail P&L target
 

@@ -7,7 +7,7 @@
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Dependency qualification: **PASS — technical checks and mandatory independent audit
   pass; dedicated qualification commit records the package**
-- Milestone 1 entry: **READY FOR M1-001; application implementation not started**
+- Milestone 1: **IN PROGRESS; M1-001 COMPLETE, M1-002 not started**
 
 ## Purpose
 
@@ -20,7 +20,13 @@ baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` and directed this separate g
 closure. The gate is closed by commit
 `4c5e47693f6482d781bb1bbb23886044d5606b65`. Pre-M1 dependency qualification passes:
 technical checks and the mandatory independent audit pass, and the dedicated
-qualification commit records the package. M1-001 is ready but not in progress.
+qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
+package. M1-001 internal domain primitives and tests are implemented and pass local
+gates. The first M1-001 audit identified clock-relative provider calendar defaults;
+the owner accepted D108 on 2026-08-09, fixing the project calendar domain at
+`1970-01-01` through `2100-12-31`. Documentation/offline-reference synchronization
+passes, and the focused independent re-audit returned PASS WITH LIMITATIONS with no
+findings; pinned CI owns the disclosed wider runtime matrix. M1-001 is complete.
 
 ## Historical accepted packages
 
@@ -44,6 +50,7 @@ the design-finalization gate.
 | Package | Accepted outcome | Decisions/ADRs | Owner decision |
 |---|---|---|---|
 | [DR-09](design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) | local retail dashboard; USD amount plus 1–100 ticker/weight rows; governed online Tiingo EOD acquisition; deterministic 1D/10D FHS plus mandatory direct-HS ten-session control; ten-session 99% VaR and matching 97.5% VaR/ES; professional one-/ten-session evidence; contract-spine-first sequence | D087–D107; ADR-0005–ADR-0007 | **Accepted 2026-08-08** |
+| [M1-001 D108](m1-001-domain-primitives.md) | deterministic project calendar construction domain, identity, and stable boundary/navigation failure policy | D108 | **Accepted 2026-08-09** |
 
 Owner acceptance supersedes or refines the conflicting portions of D001, D004, D008,
 D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058, D061–D064,
@@ -155,8 +162,11 @@ that exact hash on 2026-08-08.
   immutable qualification commit records the package. The first native Linux hosted-CI
   run separately gates later Linux behavioral, statistical, performance, and release
   claims.
-- M1 state: **READY**; M1-001 remains first and is not in progress. No application
-  code, executable schema, or application test has started.
+- M1 state: **IN PROGRESS**; M1-001 is complete. Internal domain primitives, D108
+  correction, 39 application tests, synchronized docs/offline reference, final gates,
+  and focused re-audit pass. The audit has no findings and discloses only the pinned-CI
+  runtime-matrix limitation. No executable public schema or M1-002+ behavior has
+  started.
 
 ## Worktree-artifact disposition
 

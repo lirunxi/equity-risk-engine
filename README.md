@@ -27,10 +27,16 @@ owner confirmed exact candidate design baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` and directed the separate, verified
 gate-closure commit `4c5e47693f6482d781bb1bbb23886044d5606b65`. The bounded
 pre-Milestone-1 dependency package passed its technical checks and mandatory
-independent read-only audit with no findings; this dedicated qualification commit
-records that PASS as the next development baseline. M1-001 is ready but not in
-progress, and no executable schema or runtime/application work has started. Only
-accepted bounded Milestone 1 work may follow. Normative documents
+independent read-only audit with no findings; qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` records that PASS as the development
+baseline. M1-001 is now the completed first bounded item: its internal domain primitives,
+shareable fixture, and deterministic tests are implemented and local Python gates
+pass. Its first mandatory audit identified a clock-relative provider calendar range;
+the owner accepted D108 on 2026-08-09, and the fixed `1970-01-01` through `2100-12-31`
+calendar-domain correction and 39-test suite pass. Documentation and the offline
+reference are synchronized; the focused independent re-audit returned **PASS WITH
+LIMITATIONS** with no findings, with the wider runtime matrix left to pinned CI. No
+executable public schema or later runtime/application work has started. Normative documents
 and the offline HTML are
 synchronized for the historical pre-DR-08 baseline; that package's source/browser
 checks passed, and the corrected 39-file package received a focused independent
@@ -47,10 +53,13 @@ D084–D086 plus
 effect.
 
 The repository currently contains foundation package metadata, formally qualified
-Python and Node manifests/locks, pinned CI, and a smoke test. It still contains no
-dashboard, API, provider adapter, executable public schema, valuation, risk model, or
-backtest implementation; the interfaces below remain accepted targets rather than
-implemented behavior.
+Python and Node manifests/locks, pinned CI, and the bounded M1-001 implementation:
+fixed-domain versioned US-equity session/calendar and aware-instant utilities, exact-decimal and
+identifier validation, canonical JSON/SHA-256/order primitives, a shareable fixture,
+and deterministic tests. It still contains no dashboard, API, provider adapter,
+executable public schema, portfolio contract, valuation, risk model, or backtest
+implementation; those interfaces remain accepted targets rather than implemented
+behavior.
 
 [DR-09](docs/planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md)
 is the **owner-accepted Release 1 design**, approved on 2026-08-08. D087–D107 and
@@ -60,8 +69,10 @@ is the **owner-accepted Release 1 design**, approved on 2026-08-08. D087–D107 
 retail dashboard primary, add governed Tiingo EOD acquisition, and replace random FHS
 resampling with deterministic one- and ten-session FHS. The owner-confirmed baseline
 finalizes that design and the separate closure record closes the design gate; the
-pre-M1 dependency qualification now passes. M1-001 remains the first, not-yet-started
-application item. DR-09 supersedes or refines the conflicting portions of
+pre-M1 dependency qualification now passes. M1-001 is the first bounded application
+item and is complete after documentation synchronization and the mandatory focused
+re-audit of owner-accepted D108; M1-002 and later items have not started.
+DR-09 supersedes or refines the conflicting portions of
 D001, D004, D008, D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058,
 D061–D064, D066–D071, D074, and D075 while preserving unaffected D001–D075 controls.
 
@@ -108,16 +119,19 @@ See [`config/development.example.yaml`](config/development.example.yaml) for the
 accepted configuration shape. It is deliberately research-labeled and is not accepted
 production or promotion evidence. Its accepted DR-09 mapping remains documentation-
 only outside executable schema 1.0. Closing the design gate did not activate it;
-the separately recorded pre-M1 dependency qualification now passes, so M1-001 is
-ready as the first bounded implementation item but has not started.
+the separately recorded pre-M1 dependency qualification now passes. The documentation-
+only mapping records M1-001 as the active bounded implementation item; its primitives
+and tests exist, while executable public schemas and later items remain unstarted.
 
 ## Accepted DR-09 retail product design
 
 The owner accepted this design and confirmed exact baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` on 2026-08-08. The design-finalization
 gate is closed, and the separately audited pre-M1 dependency qualification passes.
-The design itself remains a target until bounded milestone implementation occurs;
-M1-001 is ready but not in progress. The accepted Release 1 design defines exactly
+The design is being implemented one bounded item at a time. M1-001 primitives and
+tests, including D108 fixed calendar-bound regressions, exist and pass their local
+gates; the remainder of Milestone 1 remains a target.
+The accepted Release 1 design defines exactly
 three kinds of ordinary business input for a self-directed
 retail investor:
 

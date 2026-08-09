@@ -4,7 +4,7 @@
 - Date: 2026-08-03
 - Accepted: 2026-08-08
 - Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Activation: Dependency prerequisites formally qualified; activates only through applicable bounded milestone items; M1-001 not started
+- Activation: Dependency prerequisites qualified; FHS/backtesting behavior awaits its bounded items; M1-001 does not activate this ADR
 - Deciders: Project owner, Codex
 - Related decisions: D095–D101, D106
 

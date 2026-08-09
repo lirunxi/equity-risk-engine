@@ -8,8 +8,14 @@ DR-09/D087–D107 and ADR-0005–ADR-0007 are the **accepted** Release 1 replace
 commit `4c5e47693f6482d781bb1bbb23886044d5606b65` closed the design-finalization gate
 and Phase 0. The [pre-M1 dependency qualification](pre-m1-dependency-qualification.md)
 is **PASS**: technical checks passed and the mandatory independent read-only audit
-returned PASS with no findings. Its dedicated qualification commit is the next
-development baseline. M1-001 is ready but not in progress. DR-01–DR-07 remain
+returned PASS with no findings. Qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` is the development baseline. M1-001 is
+the completed first bounded item; implementation and local tests pass. Owner-accepted D108
+fixes its calendar construction domain and identity after the first audit exposed
+clock-relative provider defaults. Documentation synchronization is complete, and the
+focused independent re-audit returned PASS WITH LIMITATIONS with no findings; pinned
+CI owns the disclosed wider runtime matrix. M1-001 is complete and M1-002 has not
+started. DR-01–DR-07 remain
 historical accepted records; D076/D080–D083
 are withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
 
@@ -147,7 +153,9 @@ release evidence, but is not a blocker to dependency-manifest qualification.
 
 The design gate is closed and formal pre-M1 dependency qualification is **PASS**.
 The qualification package itself contains no application code, executable public
-schema, or application test. M1-001 is the first ready, not-yet-started bounded item.
+schema, or application test. M1-001 began only from that dedicated qualification
+commit and adds no executable public schema or later application behavior. Its D108
+calendar correction remains inside that bounded item.
 
 Under accepted DR-09, ADR-0003 qualification must also cover the Python loopback/API
 stack, browser build/runtime stack, accessibility/browser-test tooling, licenses,
