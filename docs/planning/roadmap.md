@@ -1,104 +1,189 @@
 # Product Roadmap
 
-## Phase 0 — Definition pack
+- Status: **Accepted Release 1 design under DR-09; not implementation-authorized**
+- Controlling decisions: DR-09/D087–D107 and ADR-0005–ADR-0007, accepted 2026-08-08
+- Design-finalization gate: **ACTIVE**
 
-Status: complete when this package is accepted.
+This sequence is the accepted Release 1 roadmap. DR-01–DR-07 remain accepted historical
+records; their unaffected controls are carried forward. Every milestone begins only
+after its accepted predecessor evidence is preserved, and no application implementation
+begins until the owner confirms the exact audited candidate hash and a separate verified
+commit closes Phase 0.
 
-Deliverables:
+## Phase 0 — Reopened design baseline
 
-- charter;
-- scope;
-- conventions;
-- data and result contracts;
-- P&L/backtesting policy;
-- architecture;
-- engineering workflow;
-- risk and decision logs;
-- roadmap and initial backlog.
-
-## Milestone 1 — Deterministic foundation
-
-Deliver:
-
-- domain objects;
-- input validation;
-- as-of market data;
-- return construction;
-- exact cash-equity valuation;
-- run identity and manifest.
-
-No market models.
-
-## Milestone 2 — Risk primitives and baselines
+Status: **Reopened by accepted D107; design accepted, synchronization/audit in
+progress.** The earlier DR-01–DR-07 audit and synchronization
+remain historical evidence for the exact package reviewed, but they do not cover the
+retail dashboard, ticker/weight intent, online provider, deterministic FHS, ten-session
+risk, or overlap-aware backtesting package accepted on 2026-08-08.
 
 Deliver:
 
-- VaR and ES estimators;
-- covariance estimation and health checks;
-- analytical delta-normal;
-- normal Monte Carlo;
-- historical simulation;
-- shared scenario runner.
+- accepted DR-09/D087–D107 and ADR-0005–ADR-0007 synchronized across every artifact;
+- D106 applied: D076/D080–D083 withdrawn and superseded; only
+  D077–D079/D084–D086 and ADR-0004 remain proposed post-Release-1;
+- synchronized definitions, architecture, decisions, plans, engineering guidance,
+  examples, risks, acceptance criteria, repository map, index, and offline reference;
+- source/link/anchor/terminology/rendered-HTML verification;
+- independent audit of the immutable synchronized package;
+- completed disposition of the untracked `engineering-docs-site/` starter: removed
+  intact from the worktree and quarantined outside it on 2026-08-08; the offline HTML
+  reference was retained;
+- a verified candidate design-baseline commit and owner confirmation of its exact
+  hash; and
+- a separate verified gate-closure commit.
 
-## Milestone 3 — Conditional-volatility foundation
+No code, executable schema or interface, application test, runtime dependency, or lock
+is activated in Phase 0.
 
-Deliver:
-
-- GARCH/GJR-GARCH abstraction;
-- fitting and parameter constraints;
-- residual diagnostics;
-- standardized innovation tables;
-- deterministic recursion tests.
-
-## Milestone 4 — FHS
-
-Deliver:
-
-- joint residual-vector resampling;
-- current-volatility reconstruction;
-- one-day FHS scenarios;
-- FHS diagnostics;
-- comparison with HS.
-
-## Milestone 5 — Parametric Student-t
+## Milestone 1 — Contract spine
 
 Deliver:
 
-- fitted marginal/tail parameters;
-- unit-variance Student-t shocks;
-- shrinkage dependence;
-- joint scenario simulation;
-- tail and covariance recovery tests.
+- versioned calendar, decimal, identifier, identity, status, finding, and typed-error
+  primitives;
+- documented `RETAIL_WEIGHT_PORTFOLIO_V1` intent and retained research quantity-snapshot
+  boundary;
+- provider-neutral resolution and acquisition interfaces, nondeterministic
+  acquisition-request/attempt lineage distinct from financial calculation/attempt
+  lineage, and history-origin vocabulary without expanding the closed historical mode;
+- sealed `PortfolioSnapshot`, `MarketSnapshot`, result-envelope, and source-cell
+  compatibility contracts;
+- documented workflow state/cancellation/partial-result rules;
+- deterministic synthetic fixtures and in-memory fake adapters for all boundaries.
 
-## Milestone 6 — Walk-forward backtesting
+No production provider, browser application, market model, VaR/ES estimator, stochastic
+simulation, backtest, or full report is implemented in this milestone.
 
-Deliver:
-
-- forecast archive;
-- frozen-position hypothetical P&L;
-- coverage and independence tests;
-- VaR/ES scores;
-- rolling and regime results;
-- eligibility gates.
-
-## Milestone 7 — Reporting and Release 1
+## Milestone 2 — Acquisition and valuation vertical slice
 
 Deliver:
 
-- JSON and Parquet results;
-- HTML report;
-- model comparison;
-- warning and lineage presentation;
-- runtime benchmark;
-- independent audit;
-- Release 1 package.
+- `TIINGO_EOD_V1` resolution and EOD acquisition behind the provider-neutral boundary;
+- OS-credential-store integration, safe development-only environment configuration,
+  bounded retry/rate-limit/TLS/redirect/response controls, attribution, and licensing
+  evidence;
+- finalized-session selection, correction/freshness lineage, cache validation, and
+  explicit stale-cache consent only until the earlier of three completed sessions or
+  seven calendar days;
+- canonical raw/adjusted price and corporate-action data, sealed snapshots, explicit
+  `market_data_cutoff`/`forecast_issued_at`/next-open rules, and network-disabled
+  downstream consumption;
+- exact current and frozen-allocation scenario valuation, adjusted returns, one-session
+  D025 `STATIC_TARGET_WEIGHT_RESEARCH_HPL_1D`, separate provider-reinvested
+  `STATIC_TARGET_WEIGHT_TOTAL_RETURN_RESEARCH_10D_REALIZATION`, and
+  `STATIC_TARGET_WEIGHT_RESEARCH` reconstruction;
+- versioned loopback workflow/API orchestration; and
+- a minimal accessible portfolio-builder-to-sealed-input dashboard flow.
+
+No market model is implemented before this end-to-end input/identity/valuation boundary
+is accepted.
+
+## Milestone 3 — Risk primitives and baseline models
+
+Deliver:
+
+- weighted left-continuous VaR and exact-tail-mass ES;
+- Ledoit–Wolf covariance plus complete matrix-health gates;
+- closed `MarketModel` protocol and stable model/fitted identities;
+- analytical delta-normal VaR/ES/contributions;
+- explicit PCG64DXSM semantic streams and Monte Carlo replication/precision for
+  stochastic capabilities only;
+- normal-MC convergence against analytical delta-normal; and
+- Historical Simulation, scenario weights, tail extraction, and scenario ES
+  contributions through shared valuation and sealed outputs.
+
+## Milestone 4 — Advanced models and multi-horizon risk
+
+Deliver:
+
+- deterministic GJR-GARCH(1,1) primary fit and symmetric GARCH(1,1) sole approved
+  fallback;
+- `DETERMINISTIC_FILTERED_HISTORICAL_1D` exact row enumeration;
+- `DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D` exact non-circular overlapping
+  enumeration of exactly 1,241 blocks from the required latest 1,250 consecutive
+  eligible sessions and recursive variance, with 10D unavailable after any gap;
+- mandatory `DIRECT_HISTORICAL_10D_CONTROL` exact observed-return block enumeration as
+  a separately identified transparent challenger;
+- FHS semantic-major-2 identity, source-session/block lineage, exact tail-mass and
+  cluster evidence, and explicit no-RNG/no-replication behavior;
+- FHS one-session grid plus deterministic-FHS and direct-HS-control ten-session 99%
+  VaR, 97.5% ES, and stored matching 97.5% VaR, with exact 1,241-block tail arithmetic;
+- covariance-matched multivariate Student-t simulation with retained stochastic
+  precision evidence.
+
+## Milestone 5 — Complete retail dashboard
+
+Deliver:
+
+- the six-section information architecture: portfolio builder, overview, model
+  comparison, risk drivers, backtesting, and data/methodology/lineage;
+- sealed-cell-reconciled volatility, drawdown, benchmark beta/correlation,
+  concentration/effective holdings, diversification, contributions, tails, model
+  dispersion, provider/freshness, and limitations;
+- explicit `NOT_AVAILABLE` sector concentration under `TIINGO_EOD_V1`, without ticker-
+  based taxonomy inference;
+- keyboard, screen-reader, contrast, zoom/reflow, focus, reduced-motion, responsive,
+  and chart-table-equivalent evidence;
+- safe typed success/warning/partial/failure/stale/cancel/retry states; and
+- local report export from compatible sealed results, with no browser financial math.
+
+## Milestone 6 — Professional backtesting
+
+Deliver:
+
+- retained immutable one-session forecast/realization/evaluation evidence, tests,
+  scores, regimes, holdout controls, and owner-only promotion;
+- separately identified `STATIC_TARGET_WEIGHT_RESEARCH`; closed
+  `RECONSTRUCTED_RESEARCH`/`STRICT_POINT_IN_TIME` modes; and required provider/archive
+  `history_origin` with `RECONSTRUCTED_PROVIDER_HISTORY`/`ARCHIVED_POINT_IN_TIME`
+  display labels;
+- separate one-session D025 cash-HPL and ten-session provider-reinvested realization
+  identities, ledgers, scores, and user disclosures, with no reconciliation or pooling;
+- a separate ten-session overlapping-origin ledger with realization-delay controls;
+- segment-preserving `OVERLAP_AWARE_SEGMENTED_STATIONARY_BOOTSTRAP_10D_V1`, ten
+  sensitivity-only cohorts keyed to immutable schedule indices, paired scores,
+  separately sealed complete/inferential counts, predeclared evidence tiers keyed to
+  inferential count, and complete missing-origin accounting;
+- explicit prohibition of pooled iid tests, ES pass/fail, regulatory traffic lights,
+  automated promotion, and safe/accurate/proven language; and
+- sealed `PARTIAL` behavior with no success headline whenever required ten-session
+  history, deterministic FHS, or the direct-HS control is unavailable; and
+- dashboard and reviewer evidence reconciled to immutable source cells.
+
+## Milestone 7 — Hardening and Release 1
+
+Deliver:
+
+- compatibility/migration/retention controls for all accepted public artifacts;
+- qualified Python, browser, and build dependencies under ADR-0003 with exact locks;
+- provider contract, credential-secrecy, licensing, local API, loopback threat-model,
+  accessibility, privacy, and network-isolation evidence;
+- deterministic FHS/direct-HS exact enumeration and stochastic-model numerical
+  evidence across supported environments;
+- `RETAIL_PERFORMANCE_BUDGET_V1`: bounded synthetic 100-position acquisition replay,
+  quota/15-minute preflight, network-isolated calculation, dashboard projection/render/
+  interaction, and report evidence, with live-provider timing observational only;
+- complete one- and ten-session backtesting evidence with limitations;
+- immutable release bundle, rollback/hotfix drills, independent audit, owner
+  acceptance, tag, and distributions.
 
 ## Post-Release 1
 
-- factor model;
-- dynamic dependence;
+- narrowed proposed DR-08 Canadian regulatory research (D077–D079/D084–D086), only
+  after a separate future owner decision; D076/D080–D083 are withdrawn/superseded;
+- factor model and dynamic dependence;
 - stress and reverse stress;
 - global currency support;
-- multi-day horizons;
-- options and volatility risk;
-- dashboard.
+- derivatives and volatility risk;
+- hosted, LAN, multi-user, or authenticated services only through new licensing,
+  privacy, security, and architecture decisions.
+
+### DR-08 conflict isolation
+
+D076 and D080–D083 are withdrawn and superseded under accepted D106. Only D077–D079
+and D084–D086 remain as a narrowed, unimplemented post-Release-1 Canadian regulatory
+research proposal. No withdrawn DR-08 management/direct-HS/FHS identity,
+evidence, report, promotion decision, or regulatory claim may be pooled with or
+substituted for either DR-09 retail ten-session method.

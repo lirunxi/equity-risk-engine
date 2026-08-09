@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A self-contained, step-by-step guide to multi-asset factor Filtered Historical Simulation for SPY, EEM, IEF, TLT, LQD, HYG, GLD and FXE, including CAD revaluation, P&amp;L distribution construction, VaR and Expected Shortfall.">
+  <title>Factor FHS — From Risk Factors to Portfolio P&amp;L, VaR and ES</title>
+  <style>
+    :root {
+      --ink: #17243a;
+      --muted: #5c6b7d;
+      --navy: #0a203b;
+      --navy-2: #143d62;
+      --blue: #176fa6;
+      --teal: #168278;
+      --gold: #bb7b13;
+      --red: #b23d4c;
+      --green: #197657;
+      --purple: #6754a3;
+      --paper: #f3f7fa;
+      --card: #ffffff;
+      --line: #d8e2e9;
+      --soft-blue: #eaf4fa;
+      --soft-teal: #e8f7f3;
+      --soft-gold: #fff5df;
+      --soft-red: #fff0f2;
+      --soft-purple: #f1eefb;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: Iowan Old Style, Charter, Georgia, serif;
+      --shadow: 0 12px 34px rgba(15, 44, 70, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 15.5px/1.66 var(--sans);
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--blue); text-decoration-thickness: .08em; text-underline-offset: .16em; }
+    a:hover { color: #0e527c; }
+    code, .formula { font-family: var(--mono); }
+    code { font-size: .93em; }
+    sub, sup { line-height: 0; }
+    var { font-family: Georgia, serif; }
+
+    .layout { display: grid; grid-template-columns: 286px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 28px 22px;
+      color: #dfecf5;
+      background: linear-gradient(165deg, var(--navy), #07172a 78%);
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+    .brand { display: grid; gap: 5px; margin-bottom: 22px; }
+    .brand .eyebrow { color: #8edfd6; font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .brand strong { color: #fff; font: 700 21px/1.15 var(--serif); }
+    .brand small { color: #aebfd0; line-height: 1.4; }
+    .sidebar nav { display: grid; gap: 3px; }
+    .sidebar nav a {
+      display: block;
+      padding: 7px 9px;
+      color: #bac9d8;
+      border-left: 2px solid transparent;
+      border-radius: 0 7px 7px 0;
+      font-size: 12.5px;
+      line-height: 1.3;
+      text-decoration: none;
+    }
+    .sidebar nav a:hover,
+    .sidebar nav a.active { color: #fff; background: rgba(255,255,255,.07); border-left-color: #62d0c3; }
+    .sidebar .nav-label { margin: 16px 9px 6px; color: #7089a0; font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .side-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 24px; }
+    button {
+      appearance: none;
+      padding: 8px 9px;
+      color: #dce9f4;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 7px;
+      font: 700 11px var(--sans);
+      cursor: pointer;
+    }
+    button:hover { background: rgba(255,255,255,.13); }
+
+    main { min-width: 0; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 68px clamp(28px, 6vw, 88px) 58px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 83% 12%, rgba(74, 205, 186, .28), transparent 31%),
+        linear-gradient(125deg, #102f52 0%, #0e5070 58%, #176b69 100%);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      bottom: -180px;
+      width: 480px;
+      height: 480px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 50%;
+      box-shadow: 0 0 0 55px rgba(255,255,255,.035), 0 0 0 115px rgba(255,255,255,.025);
+    }
+    .hero > * { position: relative; z-index: 1; max-width: 1050px; }
+    .hero .kicker { margin: 0 0 12px; color: #9be8df; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 940px; margin: 0; font: 700 clamp(38px, 5.8vw, 68px)/1.02 var(--serif); letter-spacing: -.035em; }
+    .hero .dek { max-width: 860px; margin: 22px 0 0; color: #deedf4; font-size: clamp(17px, 2vw, 21px); line-height: 1.5; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: #eaf6f8; background: rgba(255,255,255,.08); font-size: 12px; }
+    .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #86ddc8; }
+
+    .content { max-width: 1240px; margin: 0 auto; padding: 34px clamp(24px, 5vw, 72px) 90px; }
+    section { margin: 0 0 68px; }
+    section[id] { scroll-margin-top: 18px; }
+    h2 { margin: 0 0 14px; color: var(--navy); font: 700 clamp(28px, 3vw, 39px)/1.15 var(--serif); letter-spacing: -.02em; }
+    h3 { margin: 30px 0 10px; color: var(--navy-2); font: 700 22px/1.25 var(--serif); }
+    h4 { margin: 20px 0 7px; color: #244c6b; font-size: 15.5px; }
+    p { margin: 9px 0 14px; }
+    .section-lead { max-width: 900px; margin: 0 0 24px; color: var(--muted); font-size: 17px; }
+    .eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 11px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .rule { height: 1px; margin: 25px 0; background: var(--line); }
+
+    .notice, .callout {
+      margin: 22px 0;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--blue);
+      border-radius: 9px;
+      background: var(--card);
+      box-shadow: 0 5px 20px rgba(17, 48, 78, .04);
+    }
+    .notice.warning, .callout.warning { border-left-color: var(--gold); background: var(--soft-gold); }
+    .callout.danger { border-left-color: var(--red); background: var(--soft-red); }
+    .callout.success { border-left-color: var(--green); background: var(--soft-teal); }
+    .callout.purple { border-left-color: var(--purple); background: var(--soft-purple); }
+    .notice strong, .callout strong { color: var(--navy); }
+
+    .grid-2, .grid-3, .grid-4 { display: grid; gap: 17px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card {
+      min-width: 0;
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      box-shadow: var(--shadow);
+    }
+    .card h3, .card h4 { margin-top: 0; }
+    .card .number { display: block; margin-bottom: 8px; color: var(--teal); font: 800 29px/1 var(--serif); }
+    .card p:last-child, .callout p:last-child { margin-bottom: 0; }
+    .metric { display: grid; gap: 5px; align-content: start; }
+    .metric .value { color: var(--navy); font: 800 29px/1 var(--serif); }
+    .metric .label { color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .03em; text-transform: uppercase; }
+
+    .formula {
+      display: block;
+      overflow-x: auto;
+      margin: 18px 0;
+      padding: 16px 18px;
+      color: #102e49;
+      background: #edf5f8;
+      border: 1px solid #cddfe7;
+      border-radius: 8px;
+      font-size: clamp(13px, 1.45vw, 16.5px);
+      line-height: 1.7;
+      white-space: nowrap;
+    }
+    .formula.primary { color: #fff; background: linear-gradient(105deg, var(--navy-2), #176c70); border: 0; box-shadow: var(--shadow); }
+    .formula.gold { background: var(--soft-gold); border-color: #ead4a3; }
+    .formula.purple { background: var(--soft-purple); border-color: #d9d1ee; }
+    .formula small { font-family: var(--sans); font-size: 12px; opacity: .87; }
+    .formula-stack { display: grid; gap: 10px; margin: 18px 0; }
+    .formula-stack .formula { margin: 0; }
+    .symbols-inline { margin: -7px 0 20px; color: var(--muted); font-size: 12.5px; }
+
+    .flow { display: grid; grid-template-columns: repeat(7, minmax(112px, 1fr)); gap: 22px; margin: 24px 0; }
+    .flow .step { position: relative; padding: 17px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 22px rgba(16,45,73,.06); }
+    .flow .step:not(:last-child)::after { content: "→"; position: absolute; right: -17px; top: 50%; transform: translateY(-50%); color: #8aa2b8; font-weight: 800; }
+    .flow .step b { display: block; margin-bottom: 5px; color: var(--navy); }
+    .flow .step span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+    .assembly { display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr) 48px minmax(0, 1fr); gap: 12px; align-items: stretch; margin: 24px 0; }
+    .assembly .lane { padding: 18px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+    .assembly .lane h4 { margin-top: 0; }
+    .assembly .arrow { display: grid; place-items: center; color: #7a96aa; font-size: 25px; font-weight: 800; }
+    .mini-list { display: grid; gap: 6px; margin: 12px 0 0; }
+    .mini-list span { display: block; padding: 7px 9px; color: #284761; background: #edf4f7; border-radius: 6px; font-size: 12px; }
+
+    .table-wrap { overflow-x: auto; margin: 17px 0 25px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.3px; line-height: 1.45; }
+    caption { padding: 13px 15px; color: var(--navy); background: #e9f1f5; font-weight: 800; text-align: left; }
+    th { color: #fff; background: var(--navy-2); font-size: 11.5px; letter-spacing: .025em; text-align: left; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:nth-child(even) { background: #f9fbfc; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    td.center, th.center { text-align: center; }
+    .tight th, .tight td { padding: 7px 9px; }
+    .positive { color: var(--green); font-weight: 800; }
+    .negative { color: var(--red); font-weight: 800; }
+    .amber { color: #94610d; font-weight: 800; }
+
+    details { margin: 14px 0; background: #fff; border: 1px solid var(--line); border-radius: 9px; }
+    details[open] { box-shadow: 0 10px 24px rgba(17, 48, 78, .05); }
+    summary { padding: 14px 17px; color: var(--navy-2); font-weight: 800; cursor: pointer; }
+    details > .details-body { padding: 0 17px 18px; }
+    ul, ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+    .compact li { margin: 3px 0; }
+
+    .tag { display: inline-block; margin: 2px 3px 2px 0; padding: 2px 7px; border-radius: 999px; color: #31536c; background: #e7f0f5; font-size: 10.5px; font-weight: 750; white-space: nowrap; }
+    .tag.equity { color: #0c5d64; background: #ddf2ef; }
+    .tag.rates { color: #1f4e7b; background: #e4eef9; }
+    .tag.credit { color: #684d0a; background: #fff0c8; }
+    .tag.gold { color: #745007; background: #f9e8b6; }
+    .tag.fx { color: #5a438a; background: #eee8f9; }
+    .mini { color: var(--muted); font-size: 12px; }
+    .source { color: var(--muted); font-size: 12px; }
+    .source a { font-weight: 700; }
+
+    .distribution {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 20px;
+      align-items: center;
+      margin: 25px 0;
+    }
+    .histogram { position: relative; min-height: 260px; padding: 22px 18px 36px; background: #fff; border: 1px solid var(--line); border-radius: 11px; }
+    .bars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 182px; border-bottom: 1px solid #9eb1be; }
+    .bar { width: 4.6%; min-width: 7px; background: #4d91ad; border-radius: 3px 3px 0 0; }
+    .bar.tail { background: var(--red); }
+    .axis-label { display: flex; justify-content: space-between; margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .tail-label { position: absolute; top: 21px; right: 18px; color: var(--red); font-size: 11px; font-weight: 800; }
+    .distribution .explain { padding: 20px; }
+
+    .checklist { display: grid; gap: 9px; padding: 0; list-style: none; }
+    .checklist li { position: relative; margin: 0; padding: 12px 14px 12px 42px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+    .checklist li::before { content: "✓"; position: absolute; left: 14px; top: 11px; width: 19px; height: 19px; color: #fff; background: var(--green); border-radius: 50%; font-size: 12px; font-weight: 900; line-height: 19px; text-align: center; }
+    .back-top { display: inline-block; margin-top: 16px; font-size: 12px; }
+    footer { padding: 26px clamp(24px, 5vw, 72px); color: #a6b8c8; background: var(--navy); font-size: 12px; }
+    footer div { max-width: 1120px; margin: 0 auto; }
+
+    @media (max-width: 1180px) {
+      .flow { grid-template-columns: repeat(4, minmax(120px, 1fr)); }
+      .flow .step::after { display: none; }
+    }
+    @media (max-width: 1050px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; padding: 17px 22px; }
+      .sidebar nav, .side-actions { display: none; }
+      .brand { margin: 0; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 780px) {
+      .hero { padding: 44px 24px; }
+      .content { padding: 28px 18px 70px; }
+      .grid-2, .grid-3, .grid-4, .flow, .distribution { grid-template-columns: 1fr; }
+      .assembly { grid-template-columns: 1fr; }
+      .assembly .arrow { transform: rotate(90deg); min-height: 22px; }
+      th, td { padding: 8px 9px; }
+      table { font-size: 12.3px; }
+    }
+    @media print {
+      @page { margin: 14mm 13mm; size: A4; }
+      body { color: #111; background: #fff; font-size: 9.6pt; }
+      .layout { display: block; }
+      .sidebar, .side-actions, .back-top { display: none !important; }
+      .hero { padding: 19mm 12mm 14mm; color: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .content { max-width: none; padding: 10mm 4mm; }
+      section { margin-bottom: 12mm; }
+      h2, h3, h4 { break-after: avoid; }
+      .card, .callout, .notice, .table-wrap, details, .assembly, .distribution { break-inside: avoid; box-shadow: none; }
+      details > .details-body { display: block !important; }
+      details:not([open]) > .details-body { display: block !important; }
+      summary { list-style: none; }
+      summary::-webkit-details-marker { display: none; }
+      .formula { white-space: normal; overflow: visible; }
+      a { color: inherit; text-decoration: none; }
+      footer { color: #333; background: #fff; border-top: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="layout">
+    <aside class="sidebar" aria-label="Document navigation">
+      <div class="brand">
+        <span class="eyebrow">Offline explainer</span>
+        <strong>Factor FHS</strong>
+        <small>Risk factors → ETF returns → CAD P&amp;L → VaR &amp; ES</small>
+      </div>
+      <nav id="toc">
+        <div class="nav-label">Orientation</div>
+        <a href="#status">Status &amp; core idea</a>
+        <a href="#pipeline">End-to-end pipeline</a>
+        <a href="#inputs">Inputs &amp; factor definitions</a>
+        <div class="nav-label">Scenario engine</div>
+        <a href="#filter">1–3 · Filter &amp; resample</a>
+        <a href="#mapping">4 · Map factors to ETFs</a>
+        <a href="#equity">Equity · SPY / EEM</a>
+        <a href="#rates">Rates · IEF / TLT</a>
+        <a href="#credit">Credit · LQD / HYG</a>
+        <a href="#commodity">Commodity · GLD</a>
+        <a href="#fx">FX · FXE</a>
+        <div class="nav-label">Portfolio output</div>
+        <a href="#cad">5 · Revalue in CAD</a>
+        <a href="#distribution">6–7 · P&amp;L, VaR &amp; ES</a>
+        <a href="#worked-example">Worked joint scenario</a>
+        <a href="#backtesting">Backtesting &amp; residuals</a>
+        <div class="nav-label">Reference</div>
+        <a href="#choices">Design choices &amp; pitfalls</a>
+        <a href="#glossary">Symbol glossary</a>
+        <a href="#sources">Sources &amp; status</a>
+      </nav>
+      <div class="side-actions">
+        <button type="button" onclick="toggleDetails(true)">Expand all</button>
+        <button type="button" onclick="toggleDetails(false)">Collapse</button>
+        <button type="button" onclick="window.print()" style="grid-column:1/-1">Print / Save PDF</button>
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <p class="kicker">Multi-asset management risk · one-day horizon · CAD reporting</p>
+        <h1>How factor FHS turns market history into a portfolio loss distribution</h1>
+        <p class="dek">A calculation-first guide for SPY, EEM, IEF, TLT, LQD, HYG, GLD and FXE—showing every step from historical equity, yield, spread, gold and FX shocks to one scenario P&amp;L, then to VaR and Expected Shortfall.</p>
+        <div class="hero-meta">
+          <span class="pill">Self-contained: no network required</span>
+          <span class="pill">Formulas + symbol definitions</span>
+          <span class="pill">Historical/conceptual · non-normative</span>
+        </div>
+      </header>
+
+      <article class="content">
+        <section id="status">
+          <p class="eyebrow">Read this first</p>
+          <h2>The entire idea in plain English</h2>
+          <p class="section-lead">Factor FHS asks: “What would today’s portfolio lose if a historically observed combination of market shocks happened again, but at today’s volatility and with today’s exposures?”</p>
+
+          <div class="notice warning">
+            <strong>Educational design reference—not accepted application behavior or regulatory capital.</strong>
+            This file describes a possible multi-asset factor-FHS challenger. The project’s accepted Release 1 FHS applies to aligned security return columns, has a USD base, and does not yet implement this look-through multi-asset mapping. A one-day factor-FHS VaR is management risk; it does not by itself satisfy OSFI market-risk capital rules.
+          </div>
+
+          <div class="callout danger">
+            <strong>Historical/conceptual method only — do not use this resampling flow as the accepted retail contract.</strong>
+            Owner-approved DR-09 replaces Release 1 FHS random row resampling with
+            <code>DETERMINISTIC_FILTERED_HISTORICAL_1D</code> and
+            <code>DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D</code>: exact complete-row or
+            chronological non-circular ten-row-block enumeration, equal weights, full source
+            lineage, and no RNG, scenario-count, or replication input. It also adds the separate
+            <code>DIRECT_HISTORICAL_10D_CONTROL</code>. DR-09, D087–D107, and ADR-0005–0007 were
+            owner-approved on 2026-08-08, but implementation remains prohibited while the
+            design-finalization gate is active. Its normative source is
+            <a href="../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md">Design Review 09</a>, with a synchronized visual summary in the
+            <a href="../equity-risk-engine-design.html#deterministic-fhs">Design &amp; Engineering Reference</a>.
+            This guide remains useful only for conceptual factor mapping, CAD revaluation, and
+            historical design context; it does not define the retail USD estimator.
+          </div>
+
+          <div class="grid-3">
+            <div class="card metric">
+              <span class="label">One scenario starts with</span>
+              <span class="value">1 date</span>
+              <p>Sample one complete historical standardized-shock row—not a different date for every factor.</p>
+            </div>
+            <div class="card metric">
+              <span class="label">One scenario ends with</span>
+              <span class="value">1 P&amp;L</span>
+              <p>Each ETF contributes a CAD gain or loss; the eight contributions add to one portfolio result.</p>
+            </div>
+            <div class="card metric">
+              <span class="label">The final distribution has</span>
+              <span class="value"><var>N</var> P&amp;Ls</span>
+              <p>Repeat the same process <var>N</var> times, sort losses, and read VaR and ES from the tail.</p>
+            </div>
+          </div>
+
+          <div class="callout success">
+            <strong>The crucial separation.</strong> FHS generates <em>market-factor shocks</em>. The asset-mapping layer translates those shocks into <em>ETF returns</em>. Valuation turns ETF returns into <em>position P&amp;L</em>. Risk aggregation turns many portfolio P&amp;Ls into <em>VaR and ES</em>.
+          </div>
+
+          <h3>Factor FHS versus direct ETF-return FHS</h3>
+          <div class="grid-2">
+            <div class="card">
+              <h4>Direct ETF FHS</h4>
+              <p>For a future CAD-reporting profile, filter and resample the eight observed CAD ETF return series directly. This is the cleanest benchmark and a plausible primary-model candidate for this exact ETF portfolio, but promotion requires evidence; the project’s accepted Release 1 base remains USD.</p>
+              <span class="tag">Simple</span><span class="tag">Easy to backtest</span><span class="tag">Less explanatory</span>
+            </div>
+            <div class="card">
+              <h4>Factor FHS described here</h4>
+              <p>Filter and resample interpretable equity, curve, spread, gold and FX factors, then map them through current sensitivities. This explains drivers and supports richer stress analysis, but introduces mapping and data risk.</p>
+              <span class="tag">Explainable</span><span class="tag">Look-through</span><span class="tag">Model risk</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="pipeline">
+          <p class="eyebrow">The whole calculation</p>
+          <h2>Seven steps from inputs to tail risk</h2>
+          <p class="section-lead">The engine does not draw a bond price, a gold price and an FX rate independently. It creates one coherent market state, maps every asset into that state, and values the frozen portfolio once.</p>
+
+          <div class="flow" aria-label="Factor FHS end-to-end calculation flow">
+            <div class="step"><b>1 · Align</b><span>Positions, prices, factors, sensitivities and dates</span></div>
+            <div class="step"><b>2 · Filter</b><span>Remove each factor’s historical conditional volatility</span></div>
+            <div class="step"><b>3 · Resample</b><span>Take one complete same-date standardized row</span></div>
+            <div class="step"><b>4 · Map</b><span>Translate factors into eight ETF returns</span></div>
+            <div class="step"><b>5 · Revalue</b><span>Convert total-return-equivalent ETF prices into CAD</span></div>
+            <div class="step"><b>6 · Repeat</b><span>Create <var>N</var> portfolio P&amp;L observations</span></div>
+            <div class="step"><b>7 · Rank</b><span>Compute loss quantiles, VaR and ES</span></div>
+          </div>
+
+          <div class="assembly" aria-label="How risk factors become portfolio P and L">
+            <div class="lane">
+              <h4>A · One joint factor scenario</h4>
+              <div class="mini-list">
+                <span>US equity −2.0%</span><span>10-year yield +12 bp</span><span>HY spread +25 bp</span><span>Gold +1.2%</span><span>USD/CAD +0.6%</span>
+              </div>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="lane">
+              <h4>B · Eight mapped ETF returns</h4>
+              <div class="mini-list">
+                <span>SPY responds to US equity</span><span>TLT responds to long yields</span><span>HYG responds to yields + HY spread</span><span>GLD responds to gold</span><span>All USD listings translate through USD/CAD</span>
+              </div>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="lane">
+              <h4>C · One portfolio P&amp;L</h4>
+              <div class="mini-list">
+                <span>SPY P&amp;L</span><span>+ EEM P&amp;L</span><span>+ IEF / TLT P&amp;L</span><span>+ LQD / HYG P&amp;L</span><span>+ GLD / FXE P&amp;L = portfolio P&amp;L</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="formula primary">factor history → standardized joint rows → current-volatility factor scenario → ETF return vector → CAD position P&amp;Ls → portfolio P&amp;L → loss distribution</div>
+        </section>
+
+        <section id="inputs">
+          <p class="eyebrow">Step 1 · Build the as-of dataset</p>
+          <h2>Inputs and factor definitions</h2>
+          <p class="section-lead">Every series must be available as of the forecast cutoff, use an explicit quote convention, and align to the same eligible dates. Missing observations are not silently filled.</p>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Recommended inputs for the eight ETFs</caption>
+              <thead>
+                <tr><th>Desk / ETF</th><th>Historical market factors</th><th>Current mapping data</th><th>Actual ETF data</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="tag equity">Equity</span><br><strong>SPY</strong></td><td>S&amp;P 500 total-return log return, <code>x<sub>US,t</sub></code></td><td>Current equity loading <code>b<sub>SPY,US</sub></code>; normally near one</td><td>USD total-return history, current price, distributions/splits, NAV/tracking data</td></tr>
+                <tr><td><span class="tag equity">Equity</span><br><strong>EEM</strong></td><td>Emerging-market equity total-return log return, <code>x<sub>EM,t</sub></code></td><td>Current EM loading <code>b<sub>EEM,EM</sub></code>; optional region/currency loadings</td><td>USD total-return history, current price, distributions/splits, NAV/tracking data</td></tr>
+                <tr><td><span class="tag rates">Rates</span><br><strong>IEF, TLT</strong></td><td>Daily changes in Treasury curve tenors, <code>Δy<sub>m,t</sub></code></td><td>Key-rate durations <code>KRD<sub>i,m</sub></code>, convexity <code>Γ<sub>i,mn</sub></code>, carry; or full current holdings</td><td>USD total returns/current price, holdings/NAV, fund distributions and rebalancing dates</td></tr>
+                <tr><td><span class="tag credit">Credit</span><br><strong>LQD, HYG</strong></td><td>Treasury curve changes plus IG/HY OAS changes, <code>Δs<sub>b,t</sub></code>; optional default/equity factor</td><td>Rate KRD, spread duration <code>SD<sub>i,b</sub></code>, convexity, sector/rating exposure, default terms</td><td>USD total returns/current price, holdings/NAV, distributions, TRACE or evaluated-price checks</td></tr>
+                <tr><td><span class="tag gold">Commodity</span><br><strong>GLD</strong></td><td>Gold-in-USD log return, <code>x<sub>Gold,t</sub></code></td><td>Gold loading <code>b<sub>GLD,Gold</sub></code>, usually near one; fee/tracking residual</td><td>USD total returns/current price, NAV/ounces, expenses and distributions if any</td></tr>
+                <tr><td><span class="tag fx">FX</span><br><strong>FXE</strong></td><td>EUR/USD log return, <code>x<sub>EURUSD,t</sub></code></td><td>EUR/USD loading, deposit carry, fund fees and tracking residual</td><td>USD total returns/current price, NAV, cash/deposit holdings and distributions</td></tr>
+                <tr><td><span class="tag fx">CAD translation</span><br><strong>All USD listings</strong></td><td>USD/CAD log return, <code>x<sub>USDCAD,t</sub></code>, quoted as CAD per USD</td><td>Reporting currency and current spot <code>X<sub>0</sub></code></td><td>Aligned valuation-cutoff FX marks</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Native factor units</h3>
+          <div class="formula-stack">
+            <div class="formula">Price or FX factor: &nbsp; x<sub>j,t</sub> = ln(M<sub>j,t</sub> / M<sub>j,t−1</sub>)</div>
+            <div class="formula">Yield factor at tenor m: &nbsp; Δy<sub>m,t</sub> = y<sub>m,t</sub> − y<sub>m,t−1</sub></div>
+            <div class="formula">Credit-spread factor for bucket b: &nbsp; Δs<sub>b,t</sub> = s<sub>b,t</sub> − s<sub>b,t−1</sub></div>
+          </div>
+          <p class="symbols-inline"><code>M</code> is a market-price, index or FX level; <code>ln</code> is the natural logarithm; <code>y</code> is an approved zero, par or key rate under an explicit quote/compounding convention and stored in decimal form; <code>s</code> is an option-adjusted or approved spread in decimal form; <code>m</code> identifies a curve maturity; <code>b</code> identifies a spread bucket; <code>t</code> is a historical date. One basis point is <code>0.0001</code>.</p>
+
+          <div class="callout warning">
+            <strong>Do not force unlike factors into fake common units.</strong> Equity, gold and FX columns are log returns. Treasury and credit columns are absolute rate/spread changes. FHS standardizes each column by its own conditional volatility before joint resampling, so their native units can differ.
+          </div>
+
+          <details>
+            <summary>Why actual ETF returns are still required in a factor model</summary>
+            <div class="details-body">
+              <p>The ETF history provides the truth against which the mapping is calibrated and tested. For each ETF, the engine compares the observed return with the return explained by its factors. The difference is the ETF’s basis/tracking residual. Without actual ETF prices, the engine cannot know whether the factor mapping systematically misses fund fees, rebalancing, liquidity, premium/discount, option effects or unmodeled exposures.</p>
+            </div>
+          </details>
+        </section>
+
+        <section id="filter">
+          <p class="eyebrow">Steps 2–3 · Filter volatility and resample dependence</p>
+          <h2>How one joint factor scenario is generated</h2>
+          <p class="section-lead">FHS does not assume shocks are normally distributed. It extracts empirical shock shapes from history, then rescales them to today’s forecast volatility.</p>
+
+          <h3>2A · Fit conditional volatility to each factor</h3>
+          <div class="formula primary">h<sub>j,t</sub> = ω<sub>j</sub> + α<sub>j</sub>x<sub>j,t−1</sub><sup>2</sup> + γ<sub>j</sub>I(x<sub>j,t−1</sub> &lt; 0)x<sub>j,t−1</sub><sup>2</sup> + β<sub>j</sub>h<sub>j,t−1</sub></div>
+          <p class="symbols-inline"><code>j</code> identifies a factor; <code>t</code> is the date; <code>h<sub>j,t</sub></code> is conditional variance; <code>√h<sub>j,t</sub></code> is conditional volatility; <code>ω</code> is the variance intercept; <code>α</code> measures response to the last squared shock; <code>γ</code> adds an asymmetric response when the prior shock is negative; <code>β</code> measures variance persistence; <code>I(condition)</code> equals 1 when the condition is true and 0 otherwise.</p>
+
+          <div class="callout">
+            <strong>Intuition.</strong> A −2% equity move during a quiet month is more unusual than the same −2% move during a crisis. Dividing by that day’s volatility separates “shock size” from “volatility regime.” For yield changes, “negative” means yields fell, so the economic interpretation of asymmetry differs and must be validated factor by factor.
+          </div>
+
+          <h3>2B · Remove historical volatility and normalize each column</h3>
+          <div class="formula-stack">
+            <div class="formula">a<sub>j,t</sub> = x<sub>j,t</sub> / √h<sub>j,t</sub></div>
+            <div class="formula">ā<sub>j</sub> = (1 / H) Σ<sub>t=1…H</sub> a<sub>j,t</sub></div>
+            <div class="formula">s<sub>a,j</sub> = √[(1 / (H−1)) Σ<sub>t=1…H</sub>(a<sub>j,t</sub> − ā<sub>j</sub>)<sup>2</sup>]</div>
+            <div class="formula">z<sub>j,t</sub> = (a<sub>j,t</sub> − ā<sub>j</sub>) / s<sub>a,j</sub></div>
+          </div>
+          <p class="symbols-inline"><code>a<sub>j,t</sub></code> is the raw standardized innovation; <code>ā<sub>j</sub></code> is its sample mean; <code>s<sub>a,j</sub></code> is its sample standard deviation using denominator <code>H−1</code>; <code>z<sub>j,t</sub></code> is the centered, unit-sample-variance innovation; <code>H</code> is the number of eligible aligned historical rows; <code>Σ</code> means sum.</p>
+
+          <h3>3A · Sample one complete historical row</h3>
+          <div class="formula purple">τ<sub>s</sub> ~ Uniform{1, 2, …, H} &nbsp;&nbsp; and take &nbsp;&nbsp; z<sub>τs</sub> = [z<sub>1,τs</sub>, z<sub>2,τs</sub>, …, z<sub>J,τs</sub>]</div>
+          <p class="symbols-inline"><code>s</code> identifies a simulated scenario; <code>τ<sub>s</sub></code> is the sampled historical row/date; <code>J</code> is the number of factor columns; <code>Uniform</code> means each eligible row has equal probability. The entire vector comes from the same date.</p>
+
+          <div class="callout success">
+            <strong>This is where dependence comes from.</strong> If a historical date contained falling equities, wider HY spreads, higher gold and a stronger USD, those standardized shocks stay together. Independently sampling each column would destroy that joint risk-off pattern.
+          </div>
+
+          <h3>3B · Put the sampled shock into today’s volatility regime</h3>
+          <div class="formula primary">x<sup>*</sup><sub>j,s</sub> = √h<sub>j,T+1</sub> × z<sub>j,τs</sub></div>
+          <p class="symbols-inline"><code>x<sup>*</sup><sub>j,s</sub></code> is factor <code>j</code>’s scenario shock in native units; <code>h<sub>j,T+1</sub></code> is the one-step-ahead variance forecast made at as-of date <code>T</code>; <code>z<sub>j,τs</sub></code> is the standardized historical innovation sampled for scenario <code>s</code>. The accepted one-day FHS design adds no drift and does not recursively evolve variance within the scenario.</p>
+
+          <details>
+            <summary>Optional ETF basis/tracking residuals</summary>
+            <div class="details-body">
+              <p>Define the historical mapping error for ETF <code>i</code> as:</p>
+              <div class="formula">ε<sub>i,t</sub> = r<sup>actual</sup><sub>i,t</sub> − g<sub>i</sub>(x<sub>t</sub>, θ<sub>i,t</sub>)</div>
+              <p><code>g<sub>i</sub></code> is the asset mapping function and <code>θ<sub>i,t</sub></code> contains point-in-time sensitivities. If basis risk is material, filter and standardize each <code>ε<sub>i,t</sub></code> too. Append those basis innovations to the same historical row and sample the enlarged row jointly. Then:</p>
+              <div class="formula">r<sup>*</sup><sub>i,s</sub> = g<sub>i</sub>(x<sup>*</sup><sub>s</sub>, θ<sub>i,T</sub>) + ε<sup>*</sup><sub>i,s</sub></div>
+              <p><code>ε<sup>*</sup><sub>i,s</sub></code> is the rescaled ETF-specific residual. Sampling it with the factor row preserves relationships such as larger credit-ETF discounts during spread stress. Setting it to zero is allowed only as an explicit simplifying assumption and normally makes the distribution too narrow.</p>
+            </div>
+          </details>
+        </section>
+
+        <section id="mapping">
+          <p class="eyebrow">Step 4 · Asset mapping</p>
+          <h2>Translate the same factor scenario into every ETF return</h2>
+          <p class="section-lead">The common scenario vector <code>x<sup>*</sup><sub>s</sub></code> is fed to eight different mapping functions. Each function uses the exposures of that ETF as of today—not an exposure guessed from the sampled historical date.</p>
+
+          <div class="formula primary">r<sup>USD,*</sup><sub>i,s</sub> = g<sub>i</sub>(x<sup>*</sup><sub>s</sub>, θ<sub>i,T</sub>) + ε<sup>*</sup><sub>i,s</sub></div>
+          <p class="symbols-inline"><code>i</code> identifies the ETF; <code>r<sup>USD,*</sup><sub>i,s</sub></code> is its scenario USD log return; <code>g<sub>i</sub></code> is its class-specific mapping; <code>x<sup>*</sup><sub>s</sub></code> is the complete joint factor scenario; <code>θ<sub>i,T</sub></code> is the ETF’s current loading/sensitivity set at forecast date <code>T</code>; <code>ε<sup>*</sup><sub>i,s</sub></code> is its optional basis/tracking residual.</p>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Which shocks enter each ETF mapping?</caption>
+              <thead><tr><th>ETF</th><th>Equity</th><th>Treasury curve</th><th>Credit spread</th><th>Gold</th><th>EUR/USD</th><th>USD/CAD translation</th></tr></thead>
+              <tbody>
+                <tr><td><strong>SPY</strong></td><td>US</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Yes</td></tr>
+                <tr><td><strong>EEM</strong></td><td>EM</td><td>Optional</td><td>Optional</td><td>—</td><td>Optional regional FX</td><td>Yes</td></tr>
+                <tr><td><strong>IEF</strong></td><td>—</td><td>Medium tenors</td><td>—</td><td>—</td><td>—</td><td>Yes</td></tr>
+                <tr><td><strong>TLT</strong></td><td>—</td><td>Long tenors</td><td>—</td><td>—</td><td>—</td><td>Yes</td></tr>
+                <tr><td><strong>LQD</strong></td><td>Optional</td><td>Yes</td><td>IG OAS</td><td>—</td><td>—</td><td>Yes</td></tr>
+                <tr><td><strong>HYG</strong></td><td>Optional</td><td>Yes</td><td>HY OAS</td><td>—</td><td>—</td><td>Yes</td></tr>
+                <tr><td><strong>GLD</strong></td><td>—</td><td>—</td><td>—</td><td>Gold/USD</td><td>—</td><td>Yes</td></tr>
+                <tr><td><strong>FXE</strong></td><td>—</td><td>Carry only</td><td>—</td><td>—</td><td>Yes</td><td>Yes</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout purple">
+            <strong>One factor can affect several assets.</strong> A 10-year Treasury shock affects IEF, TLT, LQD and HYG. That shared driver is exactly why factor mapping can reveal concentration that eight ticker labels hide.
+          </div>
+        </section>
+
+        <section id="equity">
+          <p class="eyebrow">Asset class 1</p>
+          <h2>Equity — SPY and EEM</h2>
+          <p class="section-lead">For broad index ETFs, the mapping is close to a one-factor identity. The factor explains the market exposure; the residual captures fees, tracking, premium/discount and any benchmark mismatch.</p>
+
+          <div class="formula-stack">
+            <div class="formula">r<sup>USD,*</sup><sub>SPY,s</sub> = a<sub>SPY</sub> + b<sub>SPY,US</sub>x<sup>*</sup><sub>US,s</sub> + ε<sup>*</sup><sub>SPY,s</sub></div>
+            <div class="formula">r<sup>USD,*</sup><sub>EEM,s</sub> = a<sub>EEM</sub> + b<sub>EEM,EM</sub>x<sup>*</sup><sub>EM,s</sub> + ε<sup>*</sup><sub>EEM,s</sub></div>
+          </div>
+          <p class="symbols-inline"><code>a<sub>i</sub></code> is a disclosed intercept and is set to zero under this project’s one-day zero-drift convention; <code>b<sub>i,k</sub></code> is ETF <code>i</code>’s current loading to equity factor <code>k</code>; <code>x<sup>*</sup><sub>US,s</sub></code> and <code>x<sup>*</sup><sub>EM,s</sub></code> are scenario index log returns; <code>ε<sup>*</sup></code> is the ETF-specific residual. If SPY or EEM itself is used as the factor, <code>b=1</code> and the residual is zero by construction.</p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h4>Minimal mapping</h4>
+              <p>Use one total-return benchmark for SPY and one for EEM. Estimate a rolling or point-in-time beta only if the benchmark does not exactly match the ETF.</p>
+            </div>
+            <div class="card">
+              <h4>Richer EEM mapping</h4>
+              <p>Add region, local-currency and emerging-market FX factors only if the extra history and point-in-time exposures are reliable. More factors are not automatically more accurate.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="rates">
+          <p class="eyebrow">Asset class 2</p>
+          <h2>Interest rates — IEF and TLT</h2>
+          <p class="section-lead">A Treasury ETF owns many bonds, so no single yield mechanically determines its price. The practical approximation shocks the curve and applies today’s key-rate durations and convexity. The high-precision alternative re-prices every current holding.</p>
+
+          <h3>Key-rate duration mapping</h3>
+          <div class="formula primary">R<sup>USD,*</sup><sub>i,s</sub> ≈ − Σ<sub>m</sub>KRD<sub>i,m,T</sub>Δy<sup>*</sup><sub>m,s</sub> + ½ Σ<sub>m</sub>Σ<sub>n</sub>Γ<sub>i,mn,T</sub>Δy<sup>*</sup><sub>m,s</sub>Δy<sup>*</sup><sub>n,s</sub> + carry<sub>i</sub> + ε<sup>*</sup><sub>i,s</sub></div>
+          <p class="symbols-inline"><code>i</code> is IEF or TLT; <code>R<sup>USD,*</sup></code> is approximate simple USD return; <code>KRD<sub>i,m,T</sub></code> is current key-rate duration to maturity tenor <code>m</code>; <code>Δy<sup>*</sup><sub>m,s</sub></code> is the scenario’s absolute yield change at that tenor in decimal form; <code>Γ<sub>i,mn,T</sub></code> is the current curve-convexity matrix; <code>½</code> avoids double counting the quadratic expansion; <code>carry</code> is coupon/accrual/roll over the horizon; <code>ε<sup>*</sup></code> is residual basis risk. Convert to a log return with <code>r=ln(1+R)</code> before exponential price reconstruction.</p>
+
+          <div class="callout warning">
+            <strong>Sign intuition.</strong> A positive yield shock means yields rise. Because duration is positive, the leading term is negative: prices fall. TLT normally has much more long-rate duration than IEF, so the same long-end shock produces a larger percentage move in TLT.
+          </div>
+
+          <h3>Simplified parallel-shift formula</h3>
+          <div class="formula">R<sup>USD,*</sup><sub>i,s</sub> ≈ −D<sub>mod,i,T</sub>Δy<sup>*</sup><sub>s</sub> + ½C<sub>i,T</sub>(Δy<sup>*</sup><sub>s</sub>)<sup>2</sup> + carry<sub>i</sub> + ε<sup>*</sup><sub>i,s</sub></div>
+          <p class="symbols-inline"><code>D<sub>mod</sub></code> is modified duration; <code>C</code> is convexity; <code>Δy</code> is one assumed parallel curve shift. This is easier but loses steepening, flattening and curvature risk, so it is a teaching approximation rather than the preferred IEF/TLT mapping.</p>
+
+          <details open>
+            <summary>Full holdings re-pricing alternative</summary>
+            <div class="details-body">
+              <div class="formula">B<sup>*</sup><sub>d,s</sub> = Σ<sub>k</sub>CF<sub>d,k</sub>D<sup>*</sup><sub>s</sub>(t<sub>k</sub>)</div>
+              <div class="formula">NAV<sup>*</sup><sub>i,s</sub> = cash<sup>*</sup><sub>i,s</sub> + Σ<sub>d</sub>Q<sub>i,d,T</sub>B<sup>*</sup><sub>d,s</sub></div>
+              <p><code>d</code> identifies an underlying debt security and <code>k</code> identifies one of its remaining cash flows; <code>CF<sub>d,k</sub></code> is coupon or principal; <code>t<sub>k</sub></code> is its payment time; <code>D<sup>*</sup><sub>s</sub>(t<sub>k</sub>)</code> is the discount factor built from the shocked Treasury curve; <code>B<sup>*</sup><sub>d,s</sub></code> is the bond’s full/dirty scenario present value, so accrued interest is already included and is not added again; <code>Q<sub>i,d,T</sub></code> is ETF <code>i</code>’s current holding quantity in debt security <code>d</code>; <code>cash<sup>*</sup><sub>i,s</sub></code> is the fund’s scenario cash component, including any underlying cash flow already paid during the horizon; and <code>NAV<sup>*</sup><sub>i,s</sub></code> is the resulting scenario net asset value. This captures the curve shape and cash-flow schedule, but requires reliable point-in-time holdings and fund mechanics.</p>
+            </div>
+          </details>
+        </section>
+
+        <section id="credit">
+          <p class="eyebrow">Asset class 3</p>
+          <h2>Credit spreads — LQD and HYG</h2>
+          <p class="section-lead">A corporate bond ETF contains both risk-free rate risk and compensation for issuer credit risk. Its price can fall because Treasury yields rise, because credit spreads widen, or both.</p>
+
+          <div class="formula primary">R<sup>USD,*</sup><sub>i,s</sub> ≈ −Σ<sub>m</sub>KRD<sub>i,m,T</sub>Δy<sup>*</sup><sub>m,s</sub> −Σ<sub>b</sub>SD<sub>i,b,T</sub>Δs<sup>*</sup><sub>b,s</sub> + convexity<sub>i,s</sub> + carry<sub>i</sub> − JTD<sub>i,s</sub> + ε<sup>*</sup><sub>i,s</sub></div>
+          <p class="symbols-inline"><code>i</code> is LQD or HYG; <code>KRD</code> maps Treasury-curve risk; <code>SD<sub>i,b,T</sub></code> is current spread duration for rating/sector bucket <code>b</code>; <code>Δs<sup>*</sup><sub>b,s</sub></code> is the scenario spread change in decimal form; <code>convexity</code> contains second-order rate/spread effects; <code>carry</code> contains coupon/accrual/roll; <code>JTD<sub>i,s</sub></code> is any explicit jump-to-default loss as a return fraction; <code>ε<sup>*</sup></code> captures liquidity, ETF premium/discount, issuer basis and omitted factors.</p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h4>LQD · investment grade</h4>
+              <p>Usually more rate-sensitive because of longer duration and more spread-sensitive to an IG OAS factor. Rate and spread shocks can offset or reinforce each other.</p>
+            </div>
+            <div class="card">
+              <h4>HYG · high yield</h4>
+              <p>Usually shorter rate duration but more exposed to HY spread widening, liquidity and default risk. An equity/risk-off factor may improve the mapping if validated.</p>
+            </div>
+          </div>
+
+          <div class="callout warning">
+            <strong>A Treasury-yield shock alone is incomplete for LQD and HYG.</strong> Treasury yields determine the risk-free discount curve; credit spreads add an issuer-risk discount. In a recession, Treasury yields can fall while HY spreads widen sharply, so HYG may still lose money.
+          </div>
+
+          <div class="callout">
+            <strong>Default is a separate state, not just a large spread move.</strong> In an ordinary continuous one-day factor-FHS scenario, set <code>JTD=0</code> unless a separately specified default-event process is part of the scenario generator. If default is modeled, change the affected bond cash flows to recovery/default cash flows and keep its probability and lineage explicit. OSFI default-risk capital remains a separate regulatory calculation.
+          </div>
+
+          <details>
+            <summary>Full credit-bond re-pricing</summary>
+            <div class="details-body">
+              <p>For a deterministic spread-discount approximation, replace the Treasury discount factor with a risky discount factor built from the shocked risk-free curve plus the bond’s shocked spread:</p>
+              <div class="formula">B<sup>*</sup><sub>d,s</sub> = Σ<sub>k</sub>CF<sub>d,k</sub> exp[−(y<sup>*</sup><sub>s</sub>(t<sub>k</sub>) + s<sup>*</sup><sub>d,s</sub>(t<sub>k</sub>))t<sub>k</sub>]</div>
+              <p><code>B<sup>*</sup><sub>d,s</sub></code> is debt security <code>d</code>’s full/dirty scenario value; <code>y<sup>*</sup></code> is the scenario risk-free yield curve; <code>s<sup>*</sup><sub>d,s</sub></code> is that security’s scenario spread curve; <code>exp</code> is the exponential function. This displayed form assumes continuously compounded zero rates and spreads; another declared quote convention must use its matching discount-factor builder. In an explicit default state, replace promised cash flows with the applicable recovery/default cash flows rather than subtracting a second expected-loss term. Callable bonds require option-aware re-pricing because duration and spread duration can change with the scenario.</p>
+            </div>
+          </details>
+        </section>
+
+        <section id="commodity">
+          <p class="eyebrow">Asset class 4</p>
+          <h2>Commodity — GLD</h2>
+          <p class="section-lead">GLD is a USD-listed fund backed primarily by physical gold. Its USD return should closely follow gold quoted in USD, with a small residual for expenses, tracking and premium/discount.</p>
+
+          <div class="formula gold">r<sup>USD,*</sup><sub>GLD,s</sub> = a<sub>GLD</sub> + b<sub>GLD,Gold</sub>x<sup>*</sup><sub>Gold,s</sub> − fee<sub>GLD</sub> + ε<sup>*</sup><sub>GLD,s</sub></div>
+          <p class="symbols-inline"><code>x<sup>*</sup><sub>Gold,s</sub></code> is the scenario log return of gold in USD per ounce; <code>b<sub>GLD,Gold</sub></code> is GLD’s current gold loading, normally near one; <code>fee</code> is the one-day expense drag if modeled separately; <code>ε<sup>*</sup></code> captures tracking and market-price/NAV basis. The USD/CAD translation is applied later because the investor reports in CAD.</p>
+
+          <div class="callout">
+            <strong>Do not double count currency.</strong> If the gold factor is gold in USD, add USD/CAD once during portfolio translation. If the factor is already gold in CAD, do not add USD/CAD again.
+          </div>
+        </section>
+
+        <section id="fx">
+          <p class="eyebrow">Asset class 5</p>
+          <h2>FX — FXE</h2>
+          <p class="section-lead">FXE is quoted in USD but economically holds euro exposure. Its USD return tracks the change in USD per EUR, plus euro cash carry and fund tracking. A Canadian holder then converts that USD ETF value into CAD.</p>
+
+          <div class="formula purple">r<sup>USD,*</sup><sub>FXE,s</sub> ≈ b<sub>FXE,EURUSD</sub>x<sup>*</sup><sub>EURUSD,s</sub> + carry<sub>EUR,s</sub> − fee<sub>FXE</sub> + ε<sup>*</sup><sub>FXE,s</sub></div>
+          <p class="symbols-inline"><code>x<sup>*</sup><sub>EURUSD,s</sub></code> is the log return of USD per EUR, so a positive value means the euro strengthens against the dollar; <code>b<sub>FXE,EURUSD</sub></code> is the current loading, normally near one; <code>carry<sub>EUR</sub></code> is euro deposit/cash income over the horizon; <code>fee</code> is fund expense drag; <code>ε<sup>*</sup></code> is tracking/basis risk.</p>
+
+          <div class="formula">r<sup>CAD,*</sup><sub>FXE,s</sub> ≈ x<sup>*</sup><sub>EURUSD,s</sub> + x<sup>*</sup><sub>USDCAD,s</sub> + carry − fee + ε<sup>*</sup> = x<sup>*</sup><sub>EURCAD,s</sub> + carry − fee + ε<sup>*</sup></div>
+          <p class="symbols-inline"><code>x<sub>USDCAD</sub></code> is the log return of CAD per USD; by triangular FX identity, <code>ln(CAD/EUR)=ln(USD/EUR)+ln(CAD/USD)</code>. Use either the two-leg EUR/USD + USD/CAD representation or one direct EUR/CAD factor—not both.</p>
+        </section>
+
+        <section id="cad">
+          <p class="eyebrow">Step 5 · Scenario valuation</p>
+          <h2>Convert each ETF return into CAD position P&amp;L</h2>
+          <p class="section-lead">All eight ETFs are USD-listed. After each USD return is mapped, the same scenario’s USD/CAD shock converts the result into the Canadian reporting currency.</p>
+
+          <h3>Currency translation in log-return form</h3>
+          <div class="formula-stack">
+            <div class="formula">r<sup>CAD,*</sup><sub>i,s</sub> = r<sup>USD,*</sup><sub>i,s</sub> + x<sup>*</sup><sub>USDCAD,s</sub></div>
+            <div class="formula">P<sup>CAD,*</sup><sub>i,s</sub> = P<sup>USD</sup><sub>i,0</sub>X<sub>0</sub>exp(r<sup>CAD,*</sup><sub>i,s</sub>)</div>
+            <div class="formula">PnL<sub>i,s</sub> = q<sub>i</sub>[P<sup>CAD,*</sup><sub>i,s</sub> − P<sup>USD</sup><sub>i,0</sub>X<sub>0</sub>]</div>
+          </div>
+          <p class="symbols-inline"><code>r<sup>CAD,*</sup></code> is scenario CAD log total return; <code>P<sup>USD</sup><sub>i,0</sub></code> is ETF <code>i</code>’s current USD price; <code>X<sub>0</sub></code> is current CAD per USD; <code>exp</code> converts a log return back to a price ratio; <code>P<sup>CAD,*</sup><sub>i,s</sub></code> is the synthetic total-return-equivalent CAD scenario price; <code>q<sub>i</sub></code> is signed quantity—positive for a long, negative for a short. Gains are positive P&amp;L and losses are negative.</p>
+
+          <div class="callout warning">
+            <strong>One total-return convention—no double counting.</strong> The mapped <code>r<sup>USD,*</sup><sub>i,s</sub></code> already includes the modeled shareholder return from price movement, coupon/distribution carry, fees and basis residual. Therefore <code>P<sup>CAD,*</sup></code> is a synthetic total-return-equivalent price and no ETF distribution or coupon cash flow is added again. Realized HPL is different: it reconstructs actual next-day value from raw prices plus explicit corporate actions and distributions.
+          </div>
+
+          <h3>Equivalent exact simple-return translation</h3>
+          <div class="formula">R<sup>CAD,*</sup><sub>i,s</sub> = (1 + R<sup>USD,*</sup><sub>i,s</sub>)(1 + R<sup>USDCAD,*</sup><sub>s</sub>) − 1</div>
+          <p class="symbols-inline"><code>R</code> denotes a simple return. The cross-product is retained; merely adding simple returns is an approximation. Positive <code>R<sup>USDCAD</sup></code> means the USD strengthened versus CAD, which cushions a USD-asset loss for a Canadian investor.</p>
+
+          <h3>Portfolio value and USD cash</h3>
+          <div class="formula-stack">
+            <div class="formula">V<sub>0</sub> = C<sub>CAD</sub> + X<sub>0</sub>C<sub>USD</sub> + Σ<sub>i</sub>q<sub>i</sub>P<sup>USD</sup><sub>i,0</sub>X<sub>0</sub></div>
+            <div class="formula">V<sup>*</sup><sub>s</sub> = C<sub>CAD</sub> + X<sub>0</sub>exp(x<sup>*</sup><sub>USDCAD,s</sub>)C<sub>USD</sub> + Σ<sub>i</sub>q<sub>i</sub>P<sup>CAD,*</sup><sub>i,s</sub></div>
+            <div class="formula primary">PnL<sub>s</sub> = V<sup>*</sup><sub>s</sub> − V<sub>0</sub> = Σ<sub>i</sub>PnL<sub>i,s</sub> + PnL<sub>cash,s</sub></div>
+          </div>
+          <p class="symbols-inline"><code>V<sub>0</sub></code> is current portfolio value; <code>V<sup>*</sup><sub>s</sub></code> is scenario value; <code>C<sub>CAD</sub></code> and <code>C<sub>USD</sub></code> are frozen cash balances; USD cash has FX P&amp;L in a CAD-reporting profile; <code>Σ<sub>i</sub></code> adds all positions.</p>
+        </section>
+
+        <section id="distribution">
+          <p class="eyebrow">Steps 6–7 · Assemble and rank</p>
+          <h2>How the ultimate P&amp;L distribution is constructed</h2>
+          <p class="section-lead">One scenario gives one scalar portfolio P&amp;L. Repeating the exact chain with many sampled joint rows gives a distribution of plausible one-day gains and losses under today’s volatility.</p>
+
+          <ol>
+            <li>For scenario <code>s=1</code>, sample one joint standardized historical row <code>τ<sub>1</sub></code>.</li>
+            <li>Rescale every factor in that row by its current one-step forecast volatility.</li>
+            <li>Map the factor vector to eight USD ETF returns using today’s betas, durations, convexities and spread durations.</li>
+            <li>Add the same-date sampled ETF residuals, if the residual model is enabled.</li>
+            <li>Apply the scenario USD/CAD shock and revalue every frozen position in CAD.</li>
+            <li>Add the eight position P&amp;Ls and cash P&amp;L. Store the result as <code>PnL<sub>1</sub></code>.</li>
+            <li>Repeat for <code>s=2,…,N</code>. Each scenario gets equal weight <code>w<sub>s</sub>=1/N</code>.</li>
+            <li>Convert gains/losses to a positive-loss variable <code>L<sub>s</sub>=−PnL<sub>s</sub></code> and sort losses from smallest to largest.</li>
+          </ol>
+
+          <div class="distribution">
+            <div class="histogram" role="img" aria-label="Illustrative portfolio P and L distribution with gains on the left, ordinary observations in blue, and the worst loss tail in red on the right">
+              <span class="tail-label">worst-loss tail →</span>
+              <div class="bars" aria-hidden="true">
+                <span class="bar" style="height:12%"></span><span class="bar" style="height:18%"></span><span class="bar" style="height:27%"></span><span class="bar" style="height:41%"></span><span class="bar" style="height:58%"></span><span class="bar" style="height:76%"></span><span class="bar" style="height:94%"></span><span class="bar" style="height:100%"></span><span class="bar" style="height:91%"></span><span class="bar" style="height:74%"></span><span class="bar" style="height:56%"></span><span class="bar" style="height:39%"></span><span class="bar" style="height:28%"></span><span class="bar tail" style="height:20%"></span><span class="bar tail" style="height:14%"></span><span class="bar tail" style="height:9%"></span>
+              </div>
+              <div class="axis-label"><span>gains / negative loss</span><span>portfolio loss <var>L</var></span></div>
+            </div>
+            <div class="explain">
+              <h3>Every bar is made from the same sum</h3>
+              <div class="formula">PnL<sub>s</sub> = PnL<sub>SPY,s</sub> + PnL<sub>EEM,s</sub> + … + PnL<sub>GLD,s</sub> + PnL<sub>FXE,s</sub> + PnL<sub>cash,s</sub></div>
+              <p>The distribution is not created separately by desk and joined afterward. Joint factor scenario <code>s</code> must flow through every desk before the position P&amp;Ls are added.</p>
+            </div>
+          </div>
+
+          <h3>VaR: the loss threshold</h3>
+          <div class="formula primary">q<sub>c</sub> = inf{ℓ : F<sub>L</sub>(ℓ) ≥ c} &nbsp;&nbsp;&nbsp; VaR(c) = max(0, q<sub>c</sub>)</div>
+          <p class="symbols-inline"><code>c</code> is the confidence level, such as 0.99; <code>L</code> is the loss variable; <code>F<sub>L</sub></code> is its empirical cumulative distribution; <code>ℓ</code> is a candidate loss amount; <code>inf</code> selects the smallest observed loss whose cumulative probability reaches <code>c</code>; <code>q<sub>c</sub></code> is the raw loss quantile; <code>max(0,·)</code> makes public VaR a non-negative loss number.</p>
+
+          <h3>Expected Shortfall: the average beyond VaR</h3>
+          <div class="formula primary">ES(c) = max[0, (1 / (1−c)) ∫<sub>c</sub><sup>1</sup>q<sub>u</sub>(L) du]</div>
+          <p class="symbols-inline"><code>1−c</code> is the tail probability; <code>q<sub>u</sub>(L)</code> is the loss quantile at probability <code>u</code>; <code>∫</code> averages quantiles across the worst tail. In a finite equal-weight sample, average exactly the worst <code>(1−c)</code> probability mass, using a fractional boundary scenario when required.</p>
+
+          <div class="callout success">
+            <strong>At 99% with 20,000 equal-weight scenarios:</strong> VaR is the empirical loss boundary with about 200 scenarios worse than it. ES is the average of exactly the worst 1% probability mass—200 scenario equivalents. The exact inverse-CDF and fractional-tail rules remove interpolation ambiguity.
+          </div>
+        </section>
+
+        <section id="worked-example">
+          <p class="eyebrow">One scenario, fully assembled</p>
+          <h2>Worked example: from factor row to −CAD 6,196</h2>
+          <p class="section-lead">This is one illustrative scenario point, not a forecast. The returns and sensitivities are rounded teaching assumptions chosen to show how common drivers flow through the portfolio.</p>
+
+          <div class="callout">
+            <strong>Sampled and rescaled factor scenario, displayed in simple-return equivalents.</strong> For this table only, equity, gold and FX percentages are simple returns <code>R=exp(r)−1</code>; yield and spread shocks remain absolute changes. US equity <code>R=−2.00%</code>; EM equity <code>R=−2.80%</code>; medium Treasury yields +10 bp; 10-year yield +12 bp; long Treasury yields +14 bp; IG OAS +10 bp; HY OAS +25 bp; gold/USD <code>R=+1.20%</code>; EUR/USD <code>R=−0.70%</code>; USD/CAD <code>R=+0.60%</code>. The arithmetic below does not treat those percentages as log returns.
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Illustrative position assembly in CAD</caption>
+              <thead><tr><th>ETF</th><th>Current CAD value</th><th>Main mapping used</th><th class="num">Mapped USD simple return <var>R</var></th><th class="num">Exact CAD simple return <var>R</var></th><th class="num">Position P&amp;L</th></tr></thead>
+              <tbody>
+                <tr><td><strong>SPY</strong></td><td class="num">150,000</td><td>US equity + residual</td><td class="num negative">−2.05%</td><td class="num negative">−1.4623%</td><td class="num negative">−2,193</td></tr>
+                <tr><td><strong>EEM</strong></td><td class="num">80,000</td><td>EM equity + residual</td><td class="num negative">−2.90%</td><td class="num negative">−2.3174%</td><td class="num negative">−1,854</td></tr>
+                <tr><td><strong>IEF</strong></td><td class="num">120,000</td><td>Medium KRD × +10 bp</td><td class="num negative">−0.42%</td><td class="num positive">+0.1775%</td><td class="num positive">+213</td></tr>
+                <tr><td><strong>TLT</strong></td><td class="num">100,000</td><td>Long KRD × +14 bp + convexity</td><td class="num negative">−2.15%</td><td class="num negative">−1.5629%</td><td class="num negative">−1,563</td></tr>
+                <tr><td><strong>LQD</strong></td><td class="num">120,000</td><td>Rates + IG spread + residual</td><td class="num negative">−1.78%</td><td class="num negative">−1.1907%</td><td class="num negative">−1,429</td></tr>
+                <tr><td><strong>HYG</strong></td><td class="num">100,000</td><td>Rates + HY spread + residual</td><td class="num negative">−1.29%</td><td class="num negative">−0.6977%</td><td class="num negative">−698</td></tr>
+                <tr><td><strong>GLD</strong></td><td class="num">80,000</td><td>Gold/USD + residual</td><td class="num positive">+1.15%</td><td class="num positive">+1.7569%</td><td class="num positive">+1,406</td></tr>
+                <tr><td><strong>FXE</strong></td><td class="num">50,000</td><td>EUR/USD + residual</td><td class="num negative">−0.75%</td><td class="num negative">−0.1545%</td><td class="num negative">−77</td></tr>
+                <tr><td><strong>Portfolio</strong></td><td class="num"><strong>800,000</strong></td><td>Sum of eight positions</td><td class="num">—</td><td class="num negative"><strong>−0.7744%</strong></td><td class="num negative"><strong>−6,196</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="formula">Example for TLT: &nbsp; R<sup>CAD</sup> = (1 − 0.0215)(1 + 0.0060) − 1 = −0.015629 &nbsp; and &nbsp; PnL = CAD 100,000 × (−0.015629) = −CAD 1,562.90</div>
+
+          <div class="callout purple">
+            <strong>What this one number means.</strong> The scenario did not say “the portfolio loses CAD 6,196” directly. It specified coherent equity, curve, spread, gold and FX shocks. Each ETF translated those shocks differently; the CAD currency move cushioned most USD losses; GLD gained; and the eight results netted to one portfolio P&amp;L observation. Repeating this thousands of times creates the distribution.
+          </div>
+        </section>
+
+        <section id="backtesting">
+          <p class="eyebrow">Validation</p>
+          <h2>What gets compared with real P&amp;L?</h2>
+          <p class="section-lead">There are two different comparisons. One tests the asset mapping. The other tests whether the forecast loss distribution covered the next day’s realized frozen-position loss.</p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>1 · Mapping comparison</h3>
+              <div class="formula">ε<sub>i,t</sub> = r<sup>actual</sup><sub>i,t</sub> − ĝ<sub>i,t</sub></div>
+              <p><code>r<sup>actual</sup></code> is the ETF’s observed next return and <code>ĝ</code> is the factor-predicted return using factors and sensitivities that were available at that time. Large or structured residuals mean the mapping misses risk.</p>
+            </div>
+            <div class="card">
+              <h3>2 · VaR backtest</h3>
+              <div class="formula">exception<sub>T+1</sub> = I(L<sup>HPL</sup><sub>T+1</sub> &gt; VaR<sub>T</sub>(c))</div>
+              <p><code>L<sup>HPL</sup></code> is the next-day loss of the prior day’s frozen positions under actual market changes. An exception occurs when that realized hypothetical loss exceeds the prior VaR forecast.</p>
+            </div>
+          </div>
+
+          <h3>Frozen-position hypothetical P&amp;L</h3>
+          <div class="formula">HPL<sub>T+1</sub> = V(positions<sub>T</sub>, actual market<sub>T+1</sub>) − V(positions<sub>T</sub>, actual market<sub>T</sub>)</div>
+          <p class="symbols-inline"><code>positions<sub>T</sub></code> are held fixed; only actual next-day prices, FX and corporate actions change. New trades, intraday activity and unrelated fees are excluded. This isolates whether the risk model described the market risk of the portfolio it actually forecast.</p>
+
+          <div class="callout warning">
+            <strong>Historical point-in-time sensitivities matter.</strong> To test whether duration-based or spread-based mappings worked in the past, use the duration, holdings and exposures that were knowable on each historical date. Applying today’s duration to five years of past ETF returns is a research approximation and can create misleading residuals.
+          </div>
+        </section>
+
+        <section id="choices">
+          <p class="eyebrow">Practical design guidance</p>
+          <h2>Choices, controls and common failure modes</h2>
+
+          <div class="grid-3">
+            <div class="card">
+              <span class="number">01</span>
+              <h3>Benchmark against direct ETF FHS</h3>
+              <p>For a future CAD-reporting profile, direct CAD ETF-return FHS is the cleanest primary-model candidate for these eight holdings. Promotion remains evidence-deferred, and the accepted Release 1 profile remains USD. Treat factor FHS as a challenger until it proves incremental value.</p>
+            </div>
+            <div class="card">
+              <span class="number">02</span>
+              <h3>Use complete rows</h3>
+              <p>Sample equity, rate, spread, gold, FX and basis innovations from the same historical date. Independent sampling destroys observed crisis dependence.</p>
+            </div>
+            <div class="card">
+              <span class="number">03</span>
+              <h3>Use current sensitivities</h3>
+              <p>Generate tomorrow’s scenario with today’s duration, convexity, spread duration and holdings. Refresh them whenever the ETF portfolio or market state changes materially.</p>
+            </div>
+            <div class="card">
+              <span class="number">04</span>
+              <h3>Keep basis risk</h3>
+              <p>The ETF is not its benchmark. Preserve tracking, premium/discount, liquidity, fee and rebalancing residuals when they are statistically and economically material.</p>
+            </div>
+            <div class="card">
+              <span class="number">05</span>
+              <h3>Keep quote conventions explicit</h3>
+              <p>Specify CAD per USD and USD per EUR. A reversed quote reverses the return sign. Never add EUR/USD, USD/CAD and EUR/CAD simultaneously.</p>
+            </div>
+            <div class="card">
+              <span class="number">06</span>
+              <h3>Separate management and regulation</h3>
+              <p>Factor FHS VaR/ES, stress tests and factor attribution are internal-risk outputs. OSFI SA/IMA capital, eligibility, desk tests and fund look-through are separate governed calculations.</p>
+            </div>
+          </div>
+
+          <h3>Minimum control checklist</h3>
+          <ul class="checklist">
+            <li>All factors, ETF returns and sensitivities have as-of and available-at lineage; no future data enters the fit.</li>
+            <li>Dates are aligned without silent filling; stale, missing or non-finite observations fail or follow an approved documented policy.</li>
+            <li>GARCH fits produce positive finite variances and one-step forecasts; calibration failures do not emit scenarios.</li>
+            <li>Standardized residual columns reconcile to sample mean zero and sample variance one under the declared convention.</li>
+            <li>One sampled row drives every factor and every enabled basis residual in the scenario.</li>
+            <li>Position quantities are frozen, currency quotes are explicit, and position P&amp;Ls reconcile exactly to portfolio P&amp;L.</li>
+            <li>Direct ETF FHS, mapping residual diagnostics and realized HPL provide independent challenges to the factor model.</li>
+          </ul>
+
+          <details>
+            <summary>What factor FHS still cannot do</summary>
+            <div class="details-body">
+              <ul>
+                <li>It cannot invent a standardized shock shape that never appeared in the historical sample.</li>
+                <li>It assumes empirical dependence is stable in standardized-innovation space.</li>
+                <li>Linear duration/spread mappings can miss large-move, option and liquidity nonlinearities.</li>
+                <li>ETF look-through is only as good as the holdings, classifications and point-in-time sensitivities.</li>
+                <li>Monte Carlo row resampling introduces sampling uncertainty; seeds and scenario counts must be recorded.</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+        <section id="glossary">
+          <p class="eyebrow">All notation in one place</p>
+          <h2>Symbol glossary</h2>
+          <div class="table-wrap">
+            <table class="tight">
+              <thead><tr><th>Symbol</th><th>Meaning</th><th>Typical unit</th></tr></thead>
+              <tbody>
+                <tr><td><code>i</code></td><td>ETF or position index: SPY, EEM, IEF, TLT, LQD, HYG, GLD or FXE</td><td>Identifier</td></tr>
+                <tr><td><code>j</code></td><td>Market-factor index</td><td>Identifier</td></tr>
+                <tr><td><code>t</code>, <code>T</code></td><td>Historical date; forecast as-of date</td><td>Date / session</td></tr>
+                <tr><td><code>s</code>, <code>N</code></td><td>Scenario index; total number of simulated scenarios</td><td>Count</td></tr>
+                <tr><td><code>m</code>, <code>n</code></td><td>First and second yield-curve tenor indices in the convexity expansion</td><td>Identifiers</td></tr>
+                <tr><td><code>H</code></td><td>Number of eligible aligned historical rows used by FHS</td><td>Count</td></tr>
+                <tr><td><code>J</code></td><td>Number of jointly modeled factor columns</td><td>Count</td></tr>
+                <tr><td><code>b</code></td><td>Credit spread, rating, sector or issuer bucket</td><td>Identifier</td></tr>
+                <tr><td><code>d</code>, <code>k</code></td><td>Underlying debt-security index; cash-flow index within that security</td><td>Identifier</td></tr>
+                <tr><td><code>M<sub>j,t</sub></code></td><td>Market index, commodity price or FX level</td><td>Quoted market level</td></tr>
+                <tr><td><code>x<sub>j,t</sub></code></td><td>Native-unit factor innovation: log return for price/FX, absolute change for yield/spread</td><td>Decimal return or decimal rate change</td></tr>
+                <tr><td><code>x<sup>*</sup><sub>j,s</sub></code></td><td>Simulated factor shock for scenario <code>s</code></td><td>Same native unit as factor <code>j</code></td></tr>
+                <tr><td><code>y<sub>m,t</sub></code>, <code>Δy<sub>m,t</sub></code></td><td>Treasury yield at tenor <code>m</code>; its daily absolute change</td><td>Decimal; 1 bp = 0.0001</td></tr>
+                <tr><td><code>s<sub>b,t</sub></code>, <code>Δs<sub>b,t</sub></code></td><td>Credit spread/OAS for bucket <code>b</code>; its daily absolute change</td><td>Decimal; 1 bp = 0.0001</td></tr>
+                <tr><td><code>h<sub>j,t</sub></code></td><td>Conditional variance of factor <code>j</code></td><td>Squared native factor unit</td></tr>
+                <tr><td><code>√h<sub>j,t</sub></code></td><td>Conditional volatility of factor <code>j</code></td><td>Native factor unit</td></tr>
+                <tr><td><code>ω, α, γ, β</code></td><td>GJR-GARCH variance intercept, shock response, asymmetric response and persistence</td><td>Model parameters</td></tr>
+                <tr><td><code>I(·)</code></td><td>Indicator function: 1 if its condition is true, otherwise 0</td><td>0 or 1</td></tr>
+                <tr><td><code>a<sub>j,t</sub></code></td><td>Raw volatility-standardized innovation</td><td>Unitless</td></tr>
+                <tr><td><code>ā<sub>j</sub></code>, <code>s<sub>a,j</sub></code></td><td>Sample mean and sample standard deviation of raw standardized innovations</td><td>Unitless</td></tr>
+                <tr><td><code>z<sub>j,t</sub></code></td><td>Centered, unit-sample-variance standardized innovation</td><td>Unitless</td></tr>
+                <tr><td><code>τ<sub>s</sub></code></td><td>Historical row/date sampled for scenario <code>s</code></td><td>Integer row / date</td></tr>
+                <tr><td><code>θ<sub>i,T</sub></code></td><td>ETF <code>i</code>’s complete current sensitivity/loading set</td><td>Mixed, declared by field</td></tr>
+                <tr><td><code>g<sub>i</sub>(·)</code></td><td>Class-specific function mapping joint factors to ETF <code>i</code>’s return</td><td>Return</td></tr>
+                <tr><td><code>a<sub>i</sub></code>, <code>b<sub>i,k</sub></code></td><td>Asset-mapping intercept and loading to factor <code>k</code></td><td>Return; unitless loading</td></tr>
+                <tr><td><code>ε<sub>i,t</sub></code></td><td>Actual ETF return minus factor-explained return; basis/tracking residual</td><td>Return</td></tr>
+                <tr><td><code>KRD<sub>i,m</sub></code></td><td>Key-rate duration of ETF <code>i</code> to tenor <code>m</code></td><td>Years / return per unit yield change</td></tr>
+                <tr><td><code>D<sub>mod</sub></code></td><td>Modified duration under a parallel yield shift</td><td>Years / return per unit yield change</td></tr>
+                <tr><td><code>Γ<sub>i,mn</sub></code>, <code>C<sub>i</sub></code></td><td>Curve convexity matrix; simplified parallel-shift convexity</td><td>Second-order price sensitivity</td></tr>
+                <tr><td><code>SD<sub>i,b</sub></code></td><td>Spread duration to credit bucket <code>b</code></td><td>Years / return per unit spread change</td></tr>
+                <tr><td><code>JTD<sub>i,s</sub></code></td><td>Explicit jump-to-default loss for ETF <code>i</code> in scenario <code>s</code></td><td>Return fraction in the mapping formula; may also be reported separately in CAD</td></tr>
+                <tr><td><code>CF<sub>d,k</sub></code></td><td>Underlying debt security <code>d</code>’s coupon or principal cash flow <code>k</code></td><td>Currency</td></tr>
+                <tr><td><code>D<sup>*</sup><sub>s</sub>(t<sub>k</sub>)</code></td><td>Scenario discount factor to payment time <code>t<sub>k</sub></code></td><td>Unitless present-value multiplier</td></tr>
+                <tr><td><code>B<sup>*</sup><sub>d,s</sub></code></td><td>Full/dirty scenario present value of debt security <code>d</code>, including accrued interest</td><td>USD or declared valuation currency</td></tr>
+                <tr><td><code>Q<sub>i,d,T</sub></code></td><td>ETF <code>i</code>’s current holding quantity in debt security <code>d</code></td><td>Security quantity</td></tr>
+                <tr><td><code>cash<sup>*</sup><sub>i,s</sub></code>, <code>NAV<sup>*</sup><sub>i,s</sub></code></td><td>ETF scenario cash component; resulting scenario net asset value</td><td>USD or declared valuation currency</td></tr>
+                <tr><td><code>r</code>, <code>R</code></td><td>Log return; simple return. They satisfy <code>r=ln(1+R)</code></td><td>Decimal return</td></tr>
+                <tr><td><code>ln(·)</code>, <code>exp(·)</code></td><td>Natural logarithm; exponential function used to move between price ratios and log returns</td><td>Functions</td></tr>
+                <tr><td><code>carry</code>, <code>fee</code></td><td>One-horizon accrual/roll/coupon contribution; one-horizon fund expense drag</td><td>Return</td></tr>
+                <tr><td><code>X<sub>0</sub></code></td><td>Current USD/CAD spot quoted as CAD per USD</td><td>CAD per USD</td></tr>
+                <tr><td><code>P<sup>USD</sup><sub>i,0</sub></code></td><td>Current approved USD price of ETF <code>i</code></td><td>USD per share</td></tr>
+                <tr><td><code>P<sup>CAD,*</sup><sub>i,s</sub></code></td><td>Synthetic total-return-equivalent CAD scenario price of ETF <code>i</code></td><td>CAD per share</td></tr>
+                <tr><td><code>q<sub>i</sub></code></td><td>Signed quantity; positive long, negative short</td><td>Shares</td></tr>
+                <tr><td><code>C<sub>CAD</sub>, C<sub>USD</sub></code></td><td>Frozen cash balances by currency</td><td>CAD / USD</td></tr>
+                <tr><td><code>V<sub>0</sub>, V<sup>*</sup><sub>s</sub></code></td><td>Current portfolio value; scenario portfolio value</td><td>CAD</td></tr>
+                <tr><td><code>PnL<sub>i,s</sub>, PnL<sub>s</sub></code></td><td>Position and portfolio scenario profit/loss; gains positive, losses negative</td><td>CAD</td></tr>
+                <tr><td><code>L<sub>s</sub></code></td><td>Positive-loss variable, <code>−PnL<sub>s</sub></code></td><td>CAD</td></tr>
+                <tr><td><code>w<sub>s</sub></code></td><td>Scenario probability weight; <code>1/N</code> for equal-weight resampling</td><td>Probability</td></tr>
+                <tr><td><code>c</code>, <code>q<sub>c</sub></code></td><td>Confidence level; empirical loss quantile at that level</td><td>Probability; CAD</td></tr>
+                <tr><td><code>F<sub>L</sub>(ℓ)</code>, <code>ℓ</code>, <code>inf</code></td><td>Empirical cumulative probability that loss is at most <code>ℓ</code>; candidate loss amount; smallest qualifying boundary value</td><td>Probability; CAD; operator</td></tr>
+                <tr><td><code>u</code>, <code>q<sub>u</sub>(L)</code>, <code>∫</code></td><td>Tail probability index; loss quantile at that index; integration/continuous averaging operator</td><td>Probability; CAD; operator</td></tr>
+                <tr><td><code>VaR(c)</code>, <code>ES(c)</code></td><td>Non-negative loss threshold and average worst-tail loss at confidence <code>c</code></td><td>CAD</td></tr>
+                <tr><td><code>HPL</code></td><td>Frozen-position hypothetical P&amp;L under actual next-day market changes</td><td>CAD</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sources">
+          <p class="eyebrow">Provenance and boundary</p>
+          <h2>Sources, assumptions and project status</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Project sources used</h3>
+              <ul class="compact">
+                <li><a href="../architecture/model-contract.md">Accepted market-model contract</a> — one-day scenarios, signs, quantiles and FHS boundary.</li>
+                <li><a href="../planning/design-review-05-advanced-market-models.md">Accepted Design Review 05</a> — GJR-GARCH filtering, column normalization and complete-row resampling.</li>
+                <li><a href="../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md">Accepted Design Review 09</a> — deterministic retail 1D/10D FHS and direct-HS control that supersede the resampling point estimator.</li>
+                <li><a href="../definition/conventions-and-glossary.md">Accepted conventions and glossary</a> — return, P&amp;L, VaR, ES and HPL conventions.</li>
+                <li><a href="osfi-market-risk-capital-reference.html">OSFI market-risk capital reference</a> — why management FHS and regulatory capital must stay separate.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Status of the multi-asset content</h3>
+              <p>The asset-factor mappings, CAD reporting profile, ETF look-through inputs, mapping-residual extension, and random resampling flow in this file are a historical/conceptual design aid. They are not the accepted DR-09 retail contract and have not been accepted into the project’s normative scope or implementation.</p>
+              <p>Before implementation, the project requires an explicit scope/decision record, cross-document synchronization, independent review where required, and owner confirmation of the design baseline.</p>
+            </div>
+          </div>
+
+          <div class="notice warning">
+            <strong>Not financial, regulatory or model-validation advice.</strong> Actual risk production requires independently validated data, mappings, statistical calibration, valuation, controls, backtesting and governance. ETF exposures and fund holdings change over time; current issuer files and approved market data remain authoritative.
+          </div>
+
+          <a class="back-top" href="#top">Back to top ↑</a>
+        </section>
+      </article>
+
+      <footer>
+        <div>
+          <strong>Factor FHS — Offline Multi-Asset Process Guide</strong><br>
+          Created 3 August 2026 · Self-contained HTML · Historical/conceptual, non-normative design aid; the deterministic retail contract in DR-09 was owner-approved on 8 August 2026 but remains unimplemented behind the active design-finalization gate.
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function toggleDetails(open) {
+      document.querySelectorAll('details').forEach(function (item) {
+        item.open = open;
+      });
+    }
+
+    (function () {
+      var links = Array.from(document.querySelectorAll('#toc a[href^="#"]'));
+      var sections = links
+        .map(function (link) { return document.querySelector(link.getAttribute('href')); })
+        .filter(Boolean);
+
+      if (!('IntersectionObserver' in window)) return;
+
+      var observer = new IntersectionObserver(function (entries) {
+        var visible = entries
+          .filter(function (entry) { return entry.isIntersecting; })
+          .sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; })[0];
+
+        if (!visible) return;
+        links.forEach(function (link) {
+          var active = link.getAttribute('href') === '#' + visible.target.id;
+          link.classList.toggle('active', active);
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      }, { rootMargin: '-16% 0px -72% 0px', threshold: [0, .1, .3, .6] });
+
+      sections.forEach(function (section) { observer.observe(section); });
+    }());
+  </script>
+</body>
+</html>

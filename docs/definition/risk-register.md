@@ -1,26 +1,109 @@
 # Risk Register
 
-| ID | Risk | Likelihood | Impact | Mitigation | Evidence |
+Likelihood and impact describe inherent Release 1 risk before the listed controls.
+Evidence is mandatory; a documented mitigation without verification does not close a
+risk.
+
+| ID | Risk | Likelihood | Impact | Accepted mitigation | Required evidence |
 |---|---|---:|---:|---|---|
-| R01 | Look-ahead bias | Medium | Critical | as-of data APIs, walk-forward tests, immutable snapshots | leakage test suite |
-| R02 | Corporate-action error | Medium | High | adjusted-return controls, outlier review, source lineage | split fixture |
-| R03 | Incorrect P&L sign or quantile | Medium | Critical | centralized conventions, hand fixtures | risk-metric unit tests |
-| R04 | FHS destroys dependence | Medium | High | sample full residual rows, dependence test | FHS statistical test |
-| R05 | Covariance is singular or unstable | High | High | shrinkage, eigenvalue checks, factor extension | matrix-health report |
-| R06 | GARCH fails or overfits | Medium | High | constraints, diagnostics, explicit fallback | calibration report |
-| R07 | Student-t variance mishandled | Medium | High | unit-variance standardization, recovery tests | simulation fixture |
-| R08 | Monte Carlo noise masks differences | High | Medium | convergence checks, uncertainty intervals | MC precision report |
-| R09 | Backtest has weak statistical power | High | Medium | multiple levels, long samples, scoring and severity | backtest limitations |
-| R10 | Model selection overfits holdout | Medium | High | predefined candidates, holdout governance | decision log |
-| R11 | Scope expands before foundation is stable | High | High | gated roadmap and non-goals | milestone acceptance |
-| R12 | Reports hide failures | Medium | High | typed warning severity, fail-closed controls | report regression tests |
-| R13 | Data licensing prevents reproducibility | Medium | Medium | local fixtures, provider interface, no raw commits | fixture policy |
-| R14 | Advanced model becomes unexplainable | Medium | Medium | benchmarks, attribution, challenger policy | model inventory |
-| R15 | Regulatory language is overstated | Low | High | explicit non-regulatory status | documentation review |
+| R01 | Future information enters selection, fitting, regimes, or HPL | Medium | Critical | timezone-aware as-of boundary; versioned calendar; immutable vintages; strict point-in-time selection; forecast-time regime inputs; leakage-safe cache keys | calendar/as-of and future-injection suites |
+| R02 | Corporate actions create false HPL gains, losses, or exceptions | Medium | Critical | raw-close HPL; explicit split/dividend records; stable revision/order identity; canonical action ordering; fail on missing or ambiguity | split, dividend, combined-action, and ambiguity fixtures |
+| R03 | P&L, loss, VaR, ES, or exception sign/boundary is wrong | Medium | Critical | centralized gain-positive P&L/loss-domain conventions; raw versus public values; exact equality rule; weighted tail-mass algorithm | hand VaR/ES/HPL and negative-raw-VaR fixtures |
+| R04 | FHS destroys cross-asset dependence or mis-scales innovations | Medium | High | aligned complete-row resampling; per-column centering and sample-variance normalization; one-step forecast scaling; source-row lineage; no independent asset sampling | residual reconciliation, dependence, and reconstruction tests |
+| R05 | Covariance is singular, unstable, or silently repaired | High | High | accepted Ledoit-Wolf estimator; eigenvalue/condition diagnostics; declared health thresholds; fail invalid matrices; no hidden jitter/clipping | independent covariance and matrix-boundary fixtures |
+| R06 | GJR/GARCH fails, overfits, or silently substitutes state | Medium | High | zero-mean constrained specification; deterministic multi-start; positive recursion/forecast hard gates; exact cache identity; symmetric GARCH as the sole explicit fallback; no stale/EWMA/constant-variance state | hand recursion, calibration, boundary, cache, and fallback suites |
+| R07 | Student-t variance or dependence is parameterized incorrectly | Medium | High | covariance-matched scale matrix; one common fitted `nu`; one common chi-square scale per joint scenario; deterministic bounds/fit; no Gaussian, fixed-`nu`, or prior-fit fallback | covariance/tail recovery, joint-extreme, bound, and batch-invariance tests |
+| R08 | Monte Carlo noise masks model differences or changes classifications | High | High | stable semantic streams; exact 20-replication allocation; quantitative precision gates; retained intervals/MC error; deterministic extension rules; separate numerical and time-series uncertainty | fixed-seed convergence and precision report |
+| R09 | Backtest evidence has weak power or incomplete common observations | High | High | complete schedule ledger; gaps break adjacency/windows; 250-observation inference minimum; 1,000 complete-common promotion minimum and 1,250 target; explicit low-power states | sample-boundary, gap, and power-limitation fixtures |
+| R10 | Model selection overfits or reuses the holdout | Medium | Critical | pre-registered `DRAFT -> LOCKED -> OPENED -> SPENT` lifecycle; hashed candidates/gates; spent-sample rule; owner-only promotion after independent audit | holdout transition suite and promotion record |
+| R11 | Scope expands before the deterministic foundation is stable | High | High | active design/milestone gates; accepted non-goals; bounded backlog; ADR/decision requirement for scope changes | milestone acceptance and scope-diff review |
+| R12 | Reports or partial results hide failures, fallbacks, or unavailable capabilities | Medium | High | typed availability/status/finding contracts; prominent static/reconstructed/fallback labels; sealed-source-only rendering; displayed-value reconciliation | four-state, warning/failure, and report-reconciliation regressions |
+| R13 | Data licensing or private inputs prevent reproducibility or leak | Medium | High | local provider boundary; synthetic/shareable fixtures; no raw licensed/private commits; sanitized reports; explicit artifact-root permissions | fixture provenance, secret scan, and clean-baseline audit |
+| R14 | Advanced models become unexplainable or incomparable | Medium | High | one market-model contract; shared valuation/risk; simple benchmarks retained; complete parameters/diagnostics/limitations; common-date paired comparisons | model inventory, capability matrix, and comparison report |
+| R15 | Regulatory or statistical language overstates evidence | Medium | High | explicit non-regulatory status; “non-rejection” rather than “pass”; unadjusted-multiple-diagnostic labels; human promotion rationale | wording regression and owner/audit review |
+| R16 | Calendar, session, timestamp, or date semantics are ambiguous | Medium | High | `US_EQUITIES` regular-session calendar; approved close instants; inclusive target-session CLI semantics; exact prior-session mapping; fail naive/non-session inputs | holiday, early-close, DST, and CLI schedule fixtures |
+| R17 | Decimal, identifier, row-order, or data-vintage drift changes identity silently | Medium | Critical | exact source decimals; normalized IDs; content-addressed snapshots; stable ordering; explicit availability/revision lineage; canonical non-circular hashing | identity metamorphic and vintage-selection tests |
+| R18 | Model or calculation identities collide or omit material inputs | Low | Critical | typed family/method/config/code model identity; exact deterministic calculation envelope; separate attempt identity; directory/hash validation | collision, changed-input, sibling-manifest, and retry fixtures |
+| R19 | Scenario weights, ordering, non-finite values, or overflow corrupt tail risk | Medium | Critical | explicit finite non-negative weights; accepted sum tolerance; stable factor/scenario IDs; binary64 finite checks; fail closed on mismatch/overflow | adversarial scenario and weighted-tail fixtures |
+| R20 | Backtest forecasts or evaluations mutate after outcomes arrive | Medium | Critical | separately sealed protocol, forecast, realization, evaluation-snapshot, and terminal-evidence calculations; immutable retries; no append-in-place | lifecycle, pending-realization, resumption, and mutation tests |
+| R21 | Missing observations are silently deleted or bridge transitions/windows | Medium | High | complete expected-schedule ledger; typed dispositions/reason codes; mandatory counts; gaps break adjacency and rolling windows; full common schedule for promotion | ledger reconciliation and gap fixtures |
+| R22 | Discrete forecast mass invalidates Bernoulli coverage inference | Medium | High | store `a`, `b`, and `w`; deterministic randomized-boundary stream; strict/inclusive sensitivity; fixed-count independence permutation; no smoothing | finite weighted-distribution and boundary-tie fixtures |
+| R23 | Statistical screens are unstable, mis-sized, or treated as automatic decisions | Medium | High | finite-sample bootstrap/permutation; 99% MC intervals and fixed extension schedules; stationary bootstrap for dependent scores/Z2; no automatic p-value gate | known-null/alternative, threshold-crossing, and screen-label tests |
+| R24 | Artifact corruption, schema drift, path traversal, or partial publication is accepted as complete | Medium | Critical | attempt-scoped staging and atomic seal; checksums; exact JSON/Parquet schemas; safe identifiers/path containment; symlink rejection; compatible-reader/migration policy | corruption, interruption, schema, traversal, and migration suites |
+| R25 | Offline reports expose script injection, external resources, or unreconciled values | Medium | High | mandatory escaping; safe chart generation; no CDN/network/browser storage; restrictive CSP; self-contained accessible HTML; source-cell reconciliation | malicious-content, network-disabled, anchor, accessibility, and byte-determinism tests |
+| R26 | Local files, credentials, or resource exhaustion breach the single-user threat model | Medium | High | allowlisted local roots; restrictive permissions; secret redaction; file/row/size limits; bounded batches; no telemetry or implicit network | permission, malicious-input, secret, size-limit, and offline-operation tests |
+| R27 | Dependency or platform drift changes numerical results | Medium | High | exact `uv.lock`; supported CPython/platform matrix; recorded numerical profile and BLAS/runtime identity; lock/project consistency gate | clean-environment matrix and lock-integrity suites |
+| R28 | Performance optimization changes deterministic results or misses the service target | Medium | High | cold reference benchmark; worker-count determinism; fixed numerical profile; process-tree time/RSS sampling; correctness and precision gates precede timing | three-run benchmark and 1/2/4-worker comparison |
+| R29 | Release, rollback, or hotfix rewrites prior evidence | Low | Critical | clean tagged source; immutable release bundle; checksummed artifacts; derived migrations/reports; retained rollback package; new IDs for regenerated results | release reproduction, rollback, and hotfix drills |
+| R30 | Documentation, configuration, contracts, and offline HTML diverge | Medium | High | mandatory cross-document impact scan and same-change synchronization; explicit proposed/accepted states; link/anchor/diagram/render verification | documentation consistency audit and HTML validation |
 
-## Review cadence
+## DR-08 risk disposition and remaining proposed post-Release-1 risks
 
-- Review at every milestone boundary.
-- Add newly discovered risks immediately.
-- A critical risk without an accepted mitigation blocks release.
-- Closed risks remain in history with closure evidence.
+Accepted D106 withdraws D076 and D080–D083. PR01, PR05, and PR06 are retained below
+only as historical risks for the withdrawn ten-day management proposal, not as active
+proposed controls. PR02–PR04 and PR07–PR10 remain proposed as applicable to the
+narrowed D077–D079 and D084–D086 post-Release-1 regulatory-research package. None of
+these entries is an accepted Release 1 control.
+
+| ID | DR-08 risk | Likelihood | Impact | DR-08 mitigation | Required future evidence |
+|---|---|---:|---:|---|---|
+| PR01 | A 99% ten-day management VaR is represented as current Canadian regulatory capital | High | Critical | closed purpose profiles; prohibited wording; separate identities, ledgers, artifacts, reports, and BCAR boundaries | profile-isolation and wording regressions; independent regulatory review |
+| PR02 | OSFI CAR applies to a different institution/SMSB category, supervisor, legal entity, book, desk, prudential perimeter, or reporting currency than assumed | Medium | Critical | institution-owned applicability/perimeter record, including OSFI notice and any dual CIRO treatment, before a regulatory profile can run | institution/legal/perimeter approval and negative fixtures |
+| PR03 | USD equity risk is calculated without applicable CAD/USD FX risk or with mismatched valuation cut-offs | High | Critical | explicit reporting currency and cut-off policy; complete FX factors/hedges or a fail-closed documented exclusion | equity-plus-FX reconciliation, cut-off, and omission tests |
+| PR04 | CAR 2026, the draft/final CAR 2027, BCAR, or E-23 requirements are mixed | Medium | High | immutable effective-dated rule-set registry and regulatory-source change review | source/version fixtures and rule-diff audit |
+| PR05 | Square-root-of-time, duplicate bootstrap draws, or repeated crisis windows create false precision in ten-day VaR | High | High | deterministic direct ten-session point estimator; tail-count and distinct-cluster disclosure; scaling only as a benchmark; bootstrap only for dependence-aware uncertainty | hand 1,241-window/quantile tests, cluster fixtures, and precision-language review |
+| PR06 | Overlapping ten-day outcomes are tested as independent observations | High | High | separate ten-day ledger; staggered non-overlap sensitivity; dependence-robust/block-bootstrap inference | known-dependence simulations and reference calculations |
+| PR07 | Regulatory bucketing, market cap, sector, issuer, rating, fund look-through, real-price, valuation, or DRC data are stale, incomplete, or silently defaulted | Medium | Critical | point-in-time regulatory master data, independent-price-verification provenance, longer-history gates, review triggers, and no implicit bucket/rating fallback | boundary, stale, missing, look-through, stress-history, and DRC-history fixtures |
+| PR08 | Management, SA, and IMA results collide in schemas or are aggregated across incompatible purposes/perimeters | Medium | Critical | exactly one profile per calculation; profile/horizon/rule-set/perimeter/coverage discriminants in identity and affected keys | collision, migration, and cross-profile/perimeter aggregation tests |
+| PR09 | A mathematically correct IMA output is treated as approved despite missing coverage, PLA, RFET/NMRF, DRC, governance, validation, or OSFI permission | High | Critical | methods-research claim state and external readiness gate that code cannot self-approve | full requirement traceability, CMAP evidence, independent validation/audit, and approval evidence |
+| PR10 | A cash-equity SA component reference is represented as the institution's complete standardized approach or BCAR filing | High | Critical | explicit supported-coverage status; full-perimeter completeness and BCAR reconciliation gates; prohibited wording | omitted-position fixtures, component-to-BCAR reconciliation, completeness attestation, and independent regulatory review |
+
+## Accepted DR-09 Release 1 risks
+
+These risks and mitigations were **owner-accepted on 2026-08-08** through
+DR-09/D087–D107. They are current design controls but remain unimplemented while the
+design-finalization gate is active. They are separate from the remaining narrowed
+DR-08 post-Release-1 PR01–PR10 regulatory risks.
+
+| ID | Accepted DR-09 risk | Likelihood | Impact | Accepted mitigation | Required future evidence |
+|---|---|---:|---:|---|---|
+| PR11 | Retail amount/weights are silently normalized, aggregated, converted to the wrong listing, converted through invented tradable shares, or represented as actual holdings/performance | Medium | Critical | exact decimal 100%; notional scenarios; exact rational one-session `STATIC_TARGET_WEIGHT_RESEARCH_HPL_1D`; separate ten-session total-return realization; no share rounding/cash residual; research label | amount/weight/resolution, one-session HPL/action, ten-session total-return, notional-loss-bound, lineage, and wording tests |
+| PR12 | Mutable tickers, delistings, share classes, or provider metadata map risk to the wrong security | Medium | Critical | ticker is never a key; immutable provider-resolution record; stable identifier/effective interval; ambiguity and discontinuity fail for user correction | ambiguity, ticker-history, inactive/share-class, duplicate-security, and order-independent identity fixtures |
+| PR13 | Online data changes, mixes vintages/providers, uses an unfinalized session, or silently consumes stale/corrupt cache | High | Critical | separate acquisition identity; one coherent provider snapshot; 20:15 finalized-session policy; correction lineage; exact-snapshot consent expiring at the earlier of three completed sessions or seven calendar days; fail invalid/partial cache | freshness/correction/provider-mix/cache expiry/corruption tests and sealed-snapshot audit |
+| PR14 | Provider credentials or licensed raw data leak through URLs, browser state, configs, logs, hashes, artifacts, reports, or fixtures | Medium | Critical | dedicated ephemeral setup request only; OS credential store/session-only backend/development-only named environment policy; in-memory outbound authentication; source redaction; no browser persistence; private raw sealing; no redistribution; licensing review | cross-surface secret scan, malicious-error fixtures, setup/echo/storage boundaries, license review, and clean-commit proof |
+| PR15 | Provider outage, throttling, malformed data, retry behavior, or insufficient quota yields a plausible partial risk result | High | High | typed fail-closed acquisition errors; preflight against 15-minute ceiling; bounded versioned retries; preserved attempts; sealed valid cache only by consent; core acquisition failure blocks risk | auth/rate-limit/quota/timeout/TLS/redirect/malformed/oversized/partial workflow tests |
+| PR16 | Browser, API, application, or presentation code recalculates or alters a financial value | Medium | Critical | financial math confined to existing engine layers; compatible sealed-result reads; source-cell IDs and exact reconciliation; no browser financial persistence | browser-to-cell trace, tamper/compatibility tests, end-to-end reconciliation, and independent interface audit |
+| PR17 | Loopback HTTP/UI expands the attack surface or exposes private portfolios beyond the local user | Medium | Critical | `127.0.0.1` only; strict Host/Origin; per-launch anti-CSRF; CSP/escaping; bounded inputs; bundled assets; no CDN/telemetry/LAN/hosted mode | CORS/CSRF/Host/CSP/injection/resource-limit tests and security audit |
+| PR18 | Deterministic FHS or direct-HS recursion/block construction, gaps, weights, or tail boundaries are wrong while outputs remain plausible | Medium | Critical | hand recursion; same aligned session set; chronological non-circular enumeration; gap invalidation; equal weights; stable lineage; exact 1,241-block tail arithmetic; no RNG/scaling/rebalancing | one-/ten-session hand fixtures, direct-HS controls, 13th-worst/31-plus-2.5%-boundary tests, gaps, determinism, and prohibitions |
+| PR19 | Sparse historical residual episodes make 99%/97.5% ten-session risk look more precise or comprehensive than it is | High | High | exact latest 1,250 consecutive rows/1,241 blocks or unavailable; effective fractional tail mass, cluster count, and source range displayed; limitation language; no “maximum loss” claim | exact-window/gap boundary, repeated-cluster, tail-concentration, and dashboard wording evidence |
+| PR20 | Overlapping ten-session outcomes are treated as iid, gaps are compressed into overlapping cohorts, short fragments inflate the evidence tier, or a diagnostic p-value becomes an automatic pass/promotion | High | Critical | separate ledger; immutable `expected_schedule_index`; complete/inferential denominators; `OVERLAP_AWARE_SEGMENTED_STATIONARY_BOOTSTRAP_10D_V1` with `max(10, ceil(n^(1/3)))` base and no gap bridging; exact/iid intervals cohort-only; tiers use inferential count; no ES pass/automatic promotion | dependent/gapped-process simulations, schedule-index/bootstrap/cohort references, denominator/tier boundaries, and prohibited pooled-output tests |
+| PR21 | Static-weight reconstructed history is relabeled as actual portfolio history or point-in-time promotion evidence | High | Critical | reset/freeze semantics; visible portfolio/history classes; strict schedule/HPL separation; no pooling or promotion | vintage-contamination, mode-collision, report-label, and promotion-ineligibility tests |
+| PR22 | DR-09 retail methods and DR-08 regulatory identities or withdrawn management proposals collide | Medium | Critical | retail FHS/direct-HS method identities remain distinct; D076/D080–D083 are withdrawn and only narrowed proposed D077–D079/D084–D086 remain; no substitution | decision-state, identity-collision, cross-profile aggregation, capability, and wording regressions |
+| PR23 | Documentation or candidate config makes the accepted DR-09 design appear executable or the active gate appear closed | Medium | High | explicit accepted-design/non-executable labels; config remains outside schema 1.0 and parser-rejected; synchronized impact scan and re-audit | status/link/decision-count/YAML/config-rejection/HTML consistency checks |
+| PR24 | Sector concentration is displayed from guessed ticker labels or an ungoverned current taxonomy | Medium | High | `NOT_AVAILABLE` under `TIINGO_EOD_V1`; later taxonomy source requires vintage/licensing/missing/reconciliation decision | unavailable-state, ticker-inference prohibition, and source-lineage tests |
+| PR25 | Provider latency, quota, calculation time, or browser rendering makes the 100-position dashboard unusable or is hidden behind non-reproducible timing claims | High | High | `RETAIL_PERFORMANCE_BUDGET_V1`; deterministic acquisition replay/calculation/projection/render/interaction/report gates; live-provider observations separate | exact threshold, quota-preflight, process-tree resource, browser timing, and live-vs-replay evidence |
+| PR26 | Cash-accumulating D025 HPL is forced to reconcile with a multi-session provider total-return factor that reinvests distributions, corrupting scores and evidence | Medium | Critical | keep accepted D025 HPL primary and one-session; use separately identified provider-reinvested ten-session diagnostic realization; prohibit reconciliation/pooling/relabeling | dividend-before-terminal plus later-price-move fixture, identity/ledger isolation, score-target, and dashboard disclosure tests |
+
+## Release-blocking conditions
+
+Release or promotion is blocked by:
+
+- any future-data leakage or unresolved Critical risk;
+- unreconciled valuation, sign, unit, tail, contribution, or artifact identity;
+- hidden fallback, stale fit, silent repair, or missing lineage;
+- incomplete or research-labeled evidence presented as strict production validation;
+- an opened/spent holdout that was tuned and reused as fresh held-out evidence;
+- an automated promotion outcome or missing owner/audit record;
+- unresolved critical/high audit finding;
+- a misleading, unsafe, externally dependent, or unreconciled report;
+- a dirty source baseline, inconsistent dependency lock, or accidental generated/private
+  artifact.
+
+## Review cadence and ownership
+
+- Review the register before each accepted work item and at every milestone boundary.
+- Add newly discovered risks immediately; do not wait for release.
+- Record the affected risk IDs in plans, changes, tests, audits, and acceptance evidence.
+- A mitigation is not “closed” until its required evidence passes and residual
+  limitations are accepted.
+- Closed or reduced risks remain in history with decision, evidence, owner, and date.

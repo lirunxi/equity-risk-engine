@@ -1,42 +1,76 @@
 # Initial Backlog
 
-## Milestone 1 — Deterministic foundation
+- Status: **Accepted Release 1 backlog under DR-09 (2026-08-08)**
+- Implementation authorization: None while the design-finalization gate is active
 
-| ID | Work item | Depends on | Verification |
+The items below are the accepted replacement backlog. They preserve the unaffected
+DR-01–DR-07 controls and put the contract spine, acquisition, valuation, local API,
+and minimal accessible workflow ahead of market-model work. Acceptance does not make
+an item implementation-ready before exact-hash gate closure and dependency
+qualification.
+
+## Milestone 1 — Contract spine
+
+| ID | Accepted work item and ownership | Depends on | Required verification |
 |---|---|---|---|
-| M1-001 | Immutable position and portfolio snapshot | data contract | unit fixtures |
-| M1-002 | Market-price and market-snapshot objects | M1-001 | schema tests |
-| M1-003 | CSV ingestion boundary | M1-001, M1-002 | malformed-file tests |
-| M1-004 | Data-quality validation and severity | M1-002 | adversarial fixtures |
-| M1-005 | As-of data selection | M1-002 | future-leakage test |
-| M1-006 | Log-return construction | M1-004, M1-005 | hand calculations |
-| M1-007 | Current portfolio valuation | M1-001, M1-002 | reconciliation fixture |
-| M1-008 | Scenario cash-equity valuation | M1-007 | long/short fixture |
-| M1-009 | Frozen-position hypothetical P&L | M1-008 | two-date fixture |
-| M1-010 | Run ID and manifest | all prior | reproducibility test |
+| M1-001 | Versioned session/calendar, aware-instant, exact-decimal, identifier, canonicalization, and order primitives | approved DR-09 package | DST/holiday/early-close, decimal boundary, order/hash, invalid-field fixtures |
+| M1-002 | Typed status, finding, error, capability, evidence-mode, and failure-policy vocabulary | M1-001 | exhaustive transition/mapping, unknown token, warning/failure precedence fixtures |
+| M1-003 | `RETAIL_WEIGHT_PORTFOLIO_V1` intent: positive USD amount, 1–100 distinct ticker/weight rows, exact 100%, no silent normalization/cash residual | M1-001–002; D088–D089 | 1/100 boundary, amount precision, exact sum, duplicate/zero/negative/unsupported/ambiguity fixtures |
+| M1-004 | Retained immutable quantity-snapshot research boundary and explicit separation from retail intent/static-weight semantics | M1-001–003; retained D031–D033 | long/short/cash, no mode pooling, mode/identity mismatch fixtures |
+| M1-005 | Provider-neutral resolution and nondeterministic `MARKET_DATA_ACQUISITION` workflow interfaces, provider-policy identity, distinct `acquisition_request_id`/`acquisition_attempt_id`, and typed failures | M1-001–002; D089–D093 | exact/ambiguous/inactive resolution, identical-request/different-response, response-order/hash, retry/attempt fixtures using synthetic adapters |
+| M1-006 | Canonical market/portfolio snapshot contracts; closed `historical_mode`; provider/archive `history_origin`; cutoff/issue/deadline semantics | M1-003–005; D092 | future/revision/vintage/correction, `market_data_cutoff`/`forecast_issued_at`/next-open, evidence-label, incompatible-mode fixtures |
+| M1-007 | Calculation/attempt/result envelope, seal/checksum/compatibility/source-cell identity, and immutable partial/cancel behavior | M1-001–006; retained D039–D043, D066–D067; D105 | mutation/order, retry, cancellation, partial, schema/identity/checksum fixtures |
+| M1-008 | Documented application workflow and versioned local API resource/state/error boundary with no financial math | M1-002–007; D094, D104–D105 | request/state/error/cancel/retry/sealed-only-read contract fixtures; no executable schema yet |
+| M1-009 | Presentation/read-model contract, progressive disclosure, sealed-cell reconciliation, prohibited claims, and accessibility states | M1-002, M1-007–008; D102–D103 | source-cell, warning/availability, keyboard/chart-alternative/state fixtures against static data |
+| M1-010 | Shareable synthetic fixture catalog and deterministic in-memory provider/application adapters covering the full contract spine | all prior | byte/logical reproducibility, no-network, no-secret, no-licensed-data, boundary/adversarial catalog review |
 
-## Milestone 2 — Baselines
+No production provider, runtime web surface, market model, VaR/ES estimator, stochastic
+simulation, backtest, or full report belongs in M1.
 
-| ID | Work item | Verification |
+## Milestone 2 — Acquisition and valuation vertical slice
+
+| ID | Accepted work item | Required verification |
 |---|---|---|
-| M2-001 | VaR finite-sample convention | known quantile fixtures |
-| M2-002 | Expected Shortfall estimator | known tail fixtures |
-| M2-003 | Covariance and matrix-health service | two-asset fixture |
-| M2-004 | Delta-normal analytical model | hand calculation |
-| M2-005 | Random-stream service | reproducibility |
-| M2-006 | Batched normal scenarios | moment/covariance recovery |
-| M2-007 | Historical simulation | aligned-vector fixture |
-| M2-008 | Normal MC versus analytical convergence | statistical tolerance |
+| M2-001 | `TIINGO_EOD_V1` adapter, exact resolution, bounded connection/retry/rate-limit behavior, and provider attribution | synthetic/shareable provider contract fixtures; auth/rate-limit/timeout/TLS/redirect/malformed/oversize failures |
+| M2-002 | OS credential-store token path, dedicated ephemeral same-origin setup request, and narrowly named development-only environment path | token absent from every other request, URLs, browser persistence, echoes, logs, exceptions, hashes, manifests, reports, fixtures, and commits |
+| M2-003 | Finalized-session cutoff, separate forecast issue/forward-seal deadline, freshness/correction lineage, cache validation, and explicit stale-cache consent expiring at the earlier of three completed sessions or seven calendar days | pre/post-cutoff, late/research-only forecast, next-open deadline, correction, outage, cache corruption/expiry/consent, no provider-mixing fixtures |
+| M2-004 | Raw-response sealing and deterministic canonical raw/adjusted prices, actions, resolution, and snapshot identity | response-row-order invariance, split/dividend/correction/missing-history and digest fixtures |
+| M2-005 | Adjusted-total-return log returns, aligned intersections, and no-fill/future-data controls | hand returns, gaps, late/revised vintage, calendar/alignment fixtures |
+| M2-006 | Exact current/static-weight allocation and frozen-within-horizon scenario valuation; retained one-session raw-close/action D025 HPL plus separate ten-session provider-reinvested total-return realization | hand allocation/valuation; dividend-before-terminal/later-price-move; no cross-holding rebalancing; horizon identity/ledger separation fixtures |
+| M2-007 | Loopback application workflow/API vertical slice from provider connection/credential setup and intent resolution through stale consent/cancellation and exact sealed-attempt reads | Host/Origin/CSRF/CSP, typed state/error/cancel/retry, credential isolation, sealed-only read, network-disabled downstream tests |
+| M2-008 | Minimal accessible portfolio-builder flow with resolution, validation, progress, and sealed-input review | keyboard/screen-reader/contrast/reflow/focus/error-summary/responsive success/failure/stale/cancel flows |
 
 ## Milestones 3–7
 
-Detailed work items are created only after the preceding milestone is accepted. This avoids pretending that later tasks are decision-complete before foundational interfaces exist.
+- **M3 Risk primitives and baselines:** weighted VaR/ES, covariance health, common
+  model contract, delta-normal, normal-MC convergence, Historical Simulation, and
+  supported contributions.
+- **M4 Advanced and multi-horizon models:** GJR/GARCH, deterministic 1D FHS, exact
+  1,241-block 10D FHS and direct-HS control from the required latest 1,250 consecutive
+  sessions, exact enumeration/tail-cluster evidence, Student-t, and performance evidence.
+- **M5 Retail dashboard:** complete six-section sealed-result experience, sector
+  concentration `NOT_AVAILABLE` under Tiingo EOD V1, and full accessibility/claim/
+  reconciliation evidence.
+- **M6 Professional backtesting:** retained one-session protocol plus separate
+  deterministic-FHS/direct-HS ten-session overlap-aware ledger, segmented stationary
+  bootstrap without gap bridging, ten immutable-schedule-index sensitivity cohorts,
+  complete/inferential denominators, evidence tiers keyed only to inferential count,
+  scores, horizon-specific realization isolation, immutable evidence, `PARTIAL`/no-success-headline behavior for missing
+  required ten-session capability, and owner-only promotion.
+- **M7 Hardening and Release 1:** compatibility, qualified dependencies/locks,
+  provider/license/API/security/privacy/accessibility and exact
+  `RETAIL_PERFORMANCE_BUDGET_V1` validation, release evidence, independent audit,
+  owner acceptance, rollback, and release.
+
+Detailed items are decomposed only after the predecessor milestone and public contracts
+are accepted, so implementation cannot invent interface or financial decisions.
 
 ## Priority rule
 
-1. correctness and leakage controls;
-2. reproducibility and lineage;
-3. baseline models;
-4. advanced statistics;
-5. performance;
-6. presentation enhancements.
+1. contract, identity, time, evidence-mode, and failure truth;
+2. governed acquisition and credential/license containment;
+3. deterministic valuation and network-isolated sealed inputs;
+4. local API/dashboard orchestration and accessibility without financial math;
+5. risk primitives and independent baselines;
+6. deterministic FHS, direct-HS control, Student-t, and multi-horizon evidence;
+7. overlap-aware backtesting, hardening, release evidence, and synchronized audit.

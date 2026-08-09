@@ -1,26 +1,55 @@
 # Quality Gates
 
+The DR-09/D087–D107 retail Release 1 replacement and ADR-0005–ADR-0007 are **accepted**
+as of 2026-08-08. These gates describe required future evidence; design acceptance does
+not authorize code, executable schemas, tests, dependencies, or locks while the
+design-finalization gate is active.
+
 ## Gate 0 — Requirement readiness
 
 - scope is explicit;
 - acceptance criteria are testable;
 - conventions are settled;
-- dependencies and risks are identified;
-- no material ambiguity is delegated to implementation.
+- dependencies and risks are identified, with material responsibilities accepted by
+  ADR and exact versions/lock qualified before application implementation;
+- no material ambiguity is delegated to implementation;
+- proposed-versus-accepted state is explicit, DR-08 remains conflict-isolated, and the
+  contract-spine/acquisition/local-workflow sequence precedes market-model work;
+- provider licensing, credential custody, freshness/correction/cache policy,
+  acquisition-versus-financial identity, cutoff/issue/deadline timing, local API threat
+  model, accessibility target, deterministic-FHS/direct-HS horizon contract, and
+  overlap-aware evidence rules are decision-complete before implementation;
+- ordinary analysis needs only USD amount/tickers/weights after one-time provider
+  setup; stale-cache expiry, sector unavailability, exact 1,250-consecutive-session/
+  1,241-block 10D behavior, complete API resources/states, and deterministic
+  performance budgets are explicit.
 
 ## Gate 1 — Design readiness
 
 - affected module and contracts are identified;
 - data lineage and failure behavior are defined;
 - verification plan exists;
-- ADR created if required.
+- ADR created if required;
+- provider/acquisition, application, API, presentation, web, domain, valuation, model,
+  risk, backtesting, persistence, and reporting ownership remains separated;
+- every dashboard value has a sealed source cell and compatible unavailable state;
+- historical mode/history origin/portfolio mode and one-/ten-session identities,
+  ledgers, scores, and permitted claims cannot be pooled.
 
 ## Gate 2 — Implementation completeness
 
 - code and tests complete;
 - formatting, linting, and typing pass;
 - no unauthorized scope expansion;
-- documentation updated.
+- all affected source documents and the offline Design & Engineering Reference HTML
+  are synchronized in the same change;
+- proposed/accepted states, decision IDs, terminology, interfaces, examples, diagrams,
+  links, and anchors agree;
+- no browser financial recalculation, secret persistence, provider mixing, unsealed
+  result read, hidden fallback, silent weight normalization, or within-horizon
+  rebalancing was introduced;
+- keyboard, screen-reader, contrast, zoom/reflow, focus, reduced-motion, responsive,
+  and chart-table-equivalent behavior is complete for affected dashboard work.
 
 ## Gate 3 — Verification
 
@@ -28,7 +57,26 @@
 - relevant suites pass;
 - artifacts reconcile;
 - numerical tolerance is justified;
-- random seed and environment are recorded;
+- random seed, semantic stream, numerical execution profile, and environment are
+  recorded;
+- every required stochastic statistic has `PRECISION_PASS`;
+- FHS v2 and the direct-HS ten-session control have exact count/order/weight/source-
+  session-or-block/tail-mass evidence; FHS contains no RNG, replication, or requested-
+  scenario fields;
+- the 1,241-block boundary proves the 13th-worst 99% VaR and 31-full-plus-2.5%-of-the-
+  32nd 97.5% ES tail arithmetic, and any gap in the required latest 1,250 consecutive
+  sessions makes both ten-session methods unavailable rather than shrinking the set;
+- Student-t and normal-MC retain their distinct stochastic stream/replication/precision
+  evidence;
+- ten-session evidence uses a separate overlapping-origin ledger, realization delay,
+  `OVERLAP_AWARE_SEGMENTED_STATIONARY_BOOTSTRAP_10D_V1` without gap bridging, ten
+  sensitivity-only staggered cohorts keyed to immutable schedule indices, separately
+  sealed complete/inferential counts, and a predeclared tier keyed only to the
+  inferential count;
+- one-session D025 `STATIC_TARGET_WEIGHT_RESEARCH_HPL_1D` and provider-reinvested
+  `STATIC_TARGET_WEIGHT_TOTAL_RETURN_RESEARCH_10D_REALIZATION` have separate identities,
+  ledgers, score targets, and dividend-before-terminal fixtures;
+- only sealed, checksum/schema/identity-valid artifacts are consumed;
 - no unexplained regression.
 
 ## Gate 4 — Independent review
@@ -41,6 +89,8 @@ Required review package:
 - final diff;
 - test output;
 - statistical or runtime evidence;
+- provider/license/credential, local API/security, browser/accessibility,
+  deterministic-FHS/direct-HS, and overlap-aware backtest evidence when applicable;
 - unverified limitations.
 
 Material findings are fixed and affected verification rerun.
@@ -49,7 +99,14 @@ Material findings are fixed and affected verification rerun.
 
 - all milestone criteria pass;
 - decision and risk logs updated;
+- accepted evidence comes from clean committed source and `REQUIRE_ALL_MODELS`;
+- cross-document impact scan is complete and the rendered offline reference matches
+  the accepted source documents;
 - known limitations accepted;
+- reconstructed/static-target-weight evidence is labeled and ineligible for promotion
+  where required; provider data/license and local-only product limits are accepted;
+- acquisition, calculation, dashboard, backtest, and report evidence reconcile without
+  exposing credentials or licensed raw payloads;
 - rollback or last-known-good state exists;
 - project owner accepts outcome.
 
@@ -59,8 +116,33 @@ Material findings are fixed and affected verification rerun.
 - unreconciled valuation;
 - inconsistent signs or units;
 - hidden fallback;
+- stale fitted-state or covariance reuse;
 - non-reproducible output;
+- failed required numerical precision or convergence gate;
 - failed critical test;
 - unresolved high-severity audit finding;
 - missing data or model lineage;
-- misleading report status.
+- unsealed, corrupted, schema-incompatible, or identity-mismatched evidence;
+- incomplete ledger or mutable forecast/evaluation evidence;
+- altered/reused holdout or automated promotion;
+- misleading report status or unreconciled displayed value;
+- unsafe path, parser, network, credential, or private-data behavior;
+- provider mixing, unapproved stale-cache use, revised-vintage contamination,
+  cutoff/issue/deadline conflation, or a secret/licensed payload in browser/URL/log/
+  hash/artifact/report/commit state;
+- non-loopback exposure, failed Host/Origin/CSRF/CSP controls, browser financial math,
+  or an unsealed/incompatible dashboard source cell;
+- inaccessible core workflow or a chart without an equivalent accessible table/text
+  representation;
+- FHS RNG/resampling/replication/scenario-budget behavior, circular ten-session blocks,
+  square-root-of-time production scaling, missing direct-HS control, or within-horizon
+  rebalancing;
+- pooled iid ten-session inference, a bootstrap block bridging a gap, missing cohort/
+  bootstrap/denominator/evidence-tier lineage, compressed schedule indices, cash-HPL/
+  total-return reconciliation or pooling, automated promotion, a success headline on
+  required-ten-session `PARTIAL`, or pass/safe/accurate/proven claims;
+- stale-cache consent after the earlier of three completed sessions or seven calendar
+  days, ticker-derived sector classification, credential material outside the dedicated
+  ephemeral setup request, calculation-ID-only result reads, or an unmet
+  `RETAIL_PERFORMANCE_BUDGET_V1` hard gate;
+- unsynchronized normative documents or offline reference.

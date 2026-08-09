@@ -1,55 +1,256 @@
 # Release Process
 
+## Accepted DR-09 release requirements
+
+DR-09/D087–D107 and ADR-0005–ADR-0007 were accepted on 2026-08-08. The requirements
+below for provider acquisition, the local API/dashboard, accessibility, deterministic
+FHS, direct-HS control, and ten-session evidence are part of Release 1. They do not
+activate code, executable schemas, tests, dependencies, or locks while the
+design-finalization gate is active.
+
 ## Versioning
 
-Use semantic versioning once the first public result contract is implemented.
+Release 1 uses this exact mapping:
 
-- major: incompatible schema or convention;
-- minor: backward-compatible capability;
-- patch: backward-compatible correction.
+| Artifact | Release candidate | Final |
+|---|---|---|
+| Python package | `1.0.0rcN` | `1.0.0` |
+| Git tag | `v1.0.0-rc.N` | `v1.0.0` |
 
-The repository remains `0.x` until Release 1 acceptance.
+The repository remains `0.x` until final owner acceptance. After Release 1:
 
-## Release candidate
+- major changes are incompatible public-schema or convention changes;
+- minor changes add backward-compatible capability;
+- patch changes are backward-compatible corrections.
+
+Changing a physical artifact path/type, schema meaning, reporting technology, benchmark
+workload, supported runtime, material dependency, retention rule, or release threshold
+requires a decision or ADR plus migration/compatibility evidence.
+
+## Runtime and dependency gate
 
 A release candidate requires:
 
-- frozen code revision;
-- frozen configuration set;
-- reference data fixtures;
-- dependency lock;
-- complete test output;
-- performance benchmark;
-- generated reference report;
-- model limitations;
-- independent audit.
+- standard GIL-enabled CPython within `>=3.11,<3.15`;
+- full functional/statistical evidence on macOS arm64 and Linux x86_64 for CPython
+  3.11, 3.12, 3.13, and 3.14;
+- the exact accepted `uv` version and one committed universal `uv.lock`;
+- `uv lock --check`, locked environment synchronization, and release commands executed
+  with the lock;
+- an exact dependency-lock hash and numerical-library/wheel/build identity in lineage;
+- the accepted material-dependency ADR, including versions, bounds, licenses, wheel
+  availability, determinism effects, verification, update procedure, and reversal
+  cost.
+
+Under accepted DR-09, the same gate qualifies exact Node/browser build and runtime
+support, the React/TypeScript and FastAPI/Python responsibilities, frontend/API/browser
+test tooling, deterministic bundled assets, licenses, supply-chain scans, and all
+applicable locks. No CDN or runtime dependency download is allowed.
+
+Python prereleases, free-threaded builds, PyPy, GraalPy, Python 3.15, Windows, and
+unqualified platforms cannot supply Release 1 acceptance evidence. macOS x86_64 is
+best-effort only.
+
+No dependency, lock, or executable schema is created while the design-finalization gate
+is active. These are required pre-implementation actions after the owner explicitly
+finalizes the design.
+
+## Release-candidate evidence
+
+A Release 1 package is accepted only from:
+
+- one clean tagged commit;
+- one exact dependency lock;
+- one frozen configuration and synthetic/shareable fixture set;
+- complete quality, functional, statistical, compatibility, and security checks;
+- provider contract/licensing/credential-secrecy and acquisition-attempt evidence;
+- local API, loopback security, browser, sealed-cell reconciliation, and accessibility
+  evidence;
+- exact deterministic FHS/direct-HS enumeration and separate stochastic-model
+  precision evidence;
+- one complete walk-forward backtest with terminal dispositions;
+- separate complete ten-session overlap-aware evidence with segmented bootstrap,
+  immutable-schedule-index sensitivity cohorts, complete/inferential denominators,
+  inferential-count evidence tier, and no pooled iid inference;
+- one valid reference benchmark;
+- one self-contained reconciled reference report;
+- one current risk/limitations review;
+- one independent audit;
+- explicit owner decisions and acceptance of limitations.
+
+The evidence is immutable and stored as:
+
+```text
+release-evidence/
+└── v1.0.0-rc.N/
+    ├── release-manifest.v1.json
+    ├── source-and-lock/
+    ├── schema-catalog/
+    ├── fixtures/
+    ├── quality-gates/
+    ├── statistical-evidence/
+    ├── provider-and-licensing/
+    ├── local-api-security/
+    ├── browser-accessibility/
+    ├── walk-forward/
+    ├── ten-session-evidence/
+    ├── benchmark/
+    ├── reference-report/
+    ├── audit/
+    ├── limitations/
+    ├── distributions/
+    └── checksums.sha256
+```
+
+The release manifest records the tag/commit and clean-tree proof; distribution hashes;
+`uv` and lock hashes; Python/platform matrix; schema/config/template/fixture versions;
+test commands, status, duration, and result hashes; statistical tolerances; complete
+backtest/holdout references; benchmark environment/raw measurements; report
+reconciliation hash; risk review; audit recommendation; and owner decisions.
+
+All referenced calculation and report attempts must be sealed and checksum/schema
+validated. `PARTIAL`, `FAILED`, `CANCELLED`, pending backtest, unsealed, incompatible,
+or private/licensed-data artifacts are ineligible.
+
+A required ten-session method/history failure therefore blocks a success headline and
+release evidence even when a sealed `PARTIAL` result preserves one-session detail.
+
+## Reference benchmark
+
+The accepted benchmark environment class is an Apple M2 MacBook Air with eight CPU
+cores, 8 GB memory, arm64 macOS, and standard GIL-enabled CPython 3.13. Evidence records
+only non-sensitive OS/Python/dependency/numerical-build and available-memory metadata,
+never a serial number, device UUID, user name, or home path.
+
+The accepted pre-DR-09 `REFERENCE_BENCHMARK_HARNESS_V1` uses a fixed synthetic
+100-position portfolio, 1,250 aligned returns, every enabled Release 1 model, 100,000
+scenarios for each stochastic scenario-capable production method, four deterministic
+workers, one numerical-library thread per worker, no fit cache, and a local SSD
+artifact root. Under accepted DR-09, FHS is removed from the scenario-budget concept:
+the replacement workload enumerates every eligible 1D residual row and the exact 1,241
+10D blocks from the required latest 1,250 consecutive-session window, includes the
+mandatory direct-HS 10D control, and retains scenario budgets
+only for Student-t/normal-MC where applicable. Exact benchmark profile amendments must
+be accepted before release evidence is collected.
+
+Provider acquisition is timed/reported separately from the network-disabled risk
+calculation. Local API/dashboard sealed-result reads and report rendering have separate
+measurements. Live-provider latency or licensed payloads cannot make the deterministic
+release fixture; use synthetic/shareable provider contract data while retaining a
+separate controlled real-provider qualification record outside committed raw data.
+
+Accepted `RETAIL_PERFORMANCE_BUDGET_V1` additionally requires synthetic
+100-position response replay/canonicalization/validation/sealing within 30 seconds and
+2 GiB; quota preflight that fails before partial acquisition when the current allowance
+cannot finish inside 15 minutes; dashboard projection build/read within 2 seconds and
+512 MiB; initial overview render within 2 seconds after receipt; and ordinary local UI
+interactions within 100 milliseconds. The existing network-disabled calculation and
+report gates remain 300 seconds/4 GiB and 60 seconds/1 GiB. Live-provider timing is
+observational only and cannot satisfy these deterministic gates.
+
+Required procedure:
+
+1. verify the clean release-candidate commit and exact lock;
+2. record the non-sensitive numerical execution environment;
+3. run one unmeasured functional warm-up;
+4. clear only the benchmark's named content cache and artifact target;
+5. run three measured cold-content-cache `DAILY_RISK` calculations;
+6. independently validate each sealed `FULL_DAILY_RISK` artifact;
+7. from one validated source, run three measured `REPORT_RENDER` calculations;
+8. retain monotonic wall/CPU time, 25-millisecond descendant-process RSS samples,
+   one-second swap/pressure samples, exit state, artifact sizes, commands, harness
+   configuration, and raw time series;
+9. verify deterministic identities/logical outputs and every numerical precision gate.
+
+Every calculation repetition must finish within 300 seconds and 4 GiB sampled aggregate
+RSS. Every report repetition must finish within 60 seconds and 1 GiB. The corresponding
+calculation-plus-report workflow must fit within 360 seconds. Swap growth, critical
+memory pressure, escaped/untracked workers, out-of-memory termination, non-determinism,
+or a failed precision gate invalidates the repetition.
 
 ## Release checklist
 
-1. Confirm scope and accepted decisions.
-2. Run formatting, linting, and typing.
-3. Run all tests.
-4. Run statistical convergence suite.
-5. Run reference portfolios.
-6. Run a full walk-forward backtest.
-7. Reconcile generated report to stored results.
-8. Review risk register and known limitations.
-9. Complete independent audit.
-10. Tag version and archive evidence.
+1. Confirm Release 1 scope, accepted decisions, ADRs, limitations, and clean tagged
+   source.
+2. Prove project metadata and the universal lock agree; recreate the locked supported
+   environments without rewriting the lock.
+3. Run formatting, linting, typing, unit, integration, regression, security, and full
+   statistical suites across the supported Python/platform matrix.
+4. Run provider contract, token-leak, freshness/cache/correction, acquisition identity,
+   local API/Host/Origin/CSRF/CSP, browser workflow, and accessibility suites across
+   their qualified matrix.
+5. Recreate hand/reference calculations, normal-Monte-Carlo convergence, exact FHS
+   1D/10D enumeration, 1,241-block tail arithmetic, and direct-HS control evidence.
+6. Validate immutable artifact publication, checksum mutation detection, schema
+   compatibility, migration behavior, and sealed-only readers.
+7. Run the complete one-session walk-forward protocol and the separate ten-session
+   overlapping ledger with `OVERLAP_AWARE_SEGMENTED_STATIONARY_BOOTSTRAP_10D_V1`, ten
+   immutable-schedule-index sensitivity cohorts, complete/inferential counts, evidence
+   tiers keyed to inferential count, complete dispositions, and no pooled iid inference.
+8. Run the exact reference benchmark and retain acquisition, network-disabled
+   calculation, dashboard-read, and report measurements separately.
+9. Render the self-contained reference report from a sealed source; reparse it,
+   reconcile every displayed financial value, verify required banners/availability,
+   inspect browser/print layouts, and prove it loads no external resource.
+10. Prove every dashboard financial value maps to a sealed source cell; run keyboard,
+    screen-reader, contrast, reflow/zoom, focus, reduced-motion, responsive, and chart-
+    alternative evidence.
+11. Demonstrate calculation, dashboard-result reads, backtesting, and report completion
+    with network access disabled after acquisition sealing.
+12. Review the risk register, provider licensing/attribution, local-only threat model,
+    security/privacy limitations, model limitations, and
+    licensed/private-data exclusions.
+13. Verify all affected documents and the rendered offline Design & Engineering
+    Reference are synchronized with the accepted code, contracts, decisions, and
+    release evidence.
+14. Assemble the immutable evidence tree and checksum manifest without credentials or
+    licensed raw provider payloads.
+15. Obtain the independent release audit and resolve or explicitly accept permitted
+    limitations.
+16. Obtain owner acceptance, publish the tag/distributions, and preserve the prior
+    accepted package and evidence.
 
 ## Rollback
 
-- retain prior approved package and configuration;
-- never overwrite prior run artifacts;
-- use immutable schema versions;
-- record reason for rollback;
-- rerun affected forecasts only under a new run ID.
+- Retain the prior accepted tag, wheel, lock, configuration, fixture set, and complete
+  evidence bundle.
+- Switch future calculations to a prior package only through an explicit rollback
+  decision.
+- Never overwrite, delete, relabel, or change the code version of prior sealed
+  calculation/report artifacts.
+- New attempts record the rollback package/version and reason.
+- Identify calculations and reports affected by the superseded version.
+- Regenerated financial results are new calculation/attempt artifacts with complete
+  lineage, never replacements under an old identity.
 
 ## Hotfix
 
-A critical calculation fix:
+A critical correction must:
 
-- receives a focused regression test;
-- identifies affected versions and runs;
-- does not rewrite historical artifacts;
-- documents whether historical risk reports require regeneration.
+1. reproduce the defect with a focused synthetic regression fixture;
+2. determine affected versions, calculations, and reports;
+3. create a patch version from an explicit branch;
+4. rerun every affected quality/statistical/security/benchmark/reference/audit gate;
+5. preserve all historical artifacts and release evidence;
+6. publish corrected results only as new calculation, attempt, and report artifacts;
+7. record whether prior reports must be withdrawn from use and why.
+
+## Documentation and offline-reference release gate
+
+Every accepted requirement, behavior, public contract, financial convention, interface,
+milestone, policy, or release correction is incomplete until a cross-document impact
+scan has synchronized all affected definitions, architecture, decisions/ADRs, planning,
+engineering guidance, examples, acceptance criteria, risks, README/index, repository
+maps, and `docs/equity-risk-engine-design.html`.
+
+The offline HTML is an intentional derived teaching/navigation reference, not a second
+normative source or hosted application. It must show its baseline/status, contain no
+external runtime dependency, and pass HTML parsing, unique-ID, internal-anchor,
+local-link, navigation, responsive, print, and rendered-layout checks. Accepted
+decisions must not remain labeled proposed in any source or derived reference.
+
+The unrelated `engineering-docs-site/` starter was not release evidence or application
+architecture. Its approved recoverability-aware disposition completed on 2026-08-08:
+it was removed intact from the worktree and quarantined outside it, while
+`docs/equity-risk-engine-design.html` was retained. The operational quarantine path is
+not part of release identity or the baseline.

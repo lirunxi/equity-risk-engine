@@ -1,0 +1,196 @@
+# Design Finalization
+
+- Status: **Release 1 design accepted 2026-08-08; Phase 0 synchronization/audit and exact candidate-hash confirmation pending**
+- Owner: Project owner
+- Facilitator: Codex
+- Design-finalization gate: **ACTIVE**; application implementation prohibited
+- Historical owner acceptance: DR-01 through DR-07 accepted 2026-07-25
+- Release 1 replacement acceptance: DR-09/D087–D107 and ADR-0005–ADR-0007 accepted 2026-08-08
+- Separate post-Release-1 proposal: D077–D079/D084–D086 and ADR-0004; D076/D080–D083 withdrawn/superseded
+
+## Purpose
+
+This document controls the review required before application implementation begins.
+The design is finalized only when the project owner explicitly accepts the exact
+synchronized and audited candidate Git baseline. Until then, work is limited to
+requirements, documentation, diagrams, decisions, reviews, safe diagnostics, and
+creation of that candidate documentation commit.
+
+DR-01–DR-07 remain accepted historical records. On 2026-08-08 the owner accepted
+DR-09/D087–D107 and ADR-0005–ADR-0007 as the Release 1 replacement for conflicting
+product, interface, data-acquisition, FHS, horizon, presentation, and sequencing
+decisions. That acceptance authorizes synchronization and audit, not implementation.
+Complete synchronization, audit, exact candidate-hash confirmation, and separate gate
+closure remain mandatory.
+
+Accepted D106 withdrew D076 and D080–D083 as superseded. Only
+D077–D079/D084–D086 remain as a narrowed proposed post-Release-1 Canadian regulatory
+research track. No withdrawn direct-HS/FHS
+management identity supplies either DR-09 retail ten-session method.
+
+## Exit criteria
+
+The design-finalization gate may be satisfied only when:
+
+1. the supported Release 1 product boundary and ordinary user workflow are internally
+   consistent;
+2. financial, time, portfolio, P&L, VaR, ES, horizon, FHS, and backtesting conventions
+   are accepted;
+3. public portfolio, acquisition, data, model, result, workflow/API, dashboard,
+   configuration, CLI, and error contracts are precise enough to implement without
+   inventing requirements;
+4. provider licensing/credential/freshness/cache boundaries, separate acquisition
+   request/attempt versus financial identities, cutoff/issue/deadline timing, module
+   ownership, dependency direction, failure behavior, and lineage are accepted;
+5. one- and ten-session capability/evidence separation, overlap-aware inference, and
+   prohibited claims are explicit;
+6. every unresolved item is accepted, explicitly outcome-deferred with an owner and
+   decision deadline, or removed from scope;
+7. acceptance criteria are measurable and include deterministic FHS, provider, local
+   API, browser, accessibility, security, performance, and backtesting evidence;
+8. definitions, architecture, decisions, plans, engineering guidance, examples,
+   repository maps, risk register, README/index, and offline design reference agree;
+9. D106 is applied: withdrawn D076/D080–D083 are recorded as superseded and retained
+   D077–D079/D084–D086 remain isolated as post-R1 proposals without conflicting
+   identity, horizon, promotion, or regulatory claims;
+10. an independent design-readiness audit has no unresolved critical or high finding;
+11. unrelated/nested worktree artifacts have an explicit safe disposition;
+12. a candidate design-baseline commit is created and its content/checks are verified;
+13. the project owner explicitly confirms that exact candidate commit; and
+14. a separate gate-closure commit records the confirmation and passes its affected
+    checks before dependency qualification or application implementation.
+
+An item may be deferred beyond design finalization only when its present contract
+defines the boundary, owner, permitted choices, evidence, and latest decision point
+well enough that implementation cannot decide it accidentally.
+
+## Historical accepted baseline
+
+The 2026-07-25 owner acceptance remains historical evidence for:
+
+- long/short US cash-equity/ETF and settled-cash research semantics;
+- one-session adjusted-return modeling and raw-close/action frozen-position HPL;
+- signed internal P&L and non-negative public VaR/ES;
+- strict point-in-time and labeled reconstructed-research modes;
+- delta-normal, Historical Simulation, FHS v1, and Student-t families, with normal MC
+  as a validation capability;
+- deterministic identity, typed failures, immutable attempts/artifacts, sealed reports,
+  walk-forward evidence, and owner-only promotion;
+- accepted runtime, dependency, security, quality, and release controls.
+
+DR-09 acceptance does not rewrite this history. Where DR-09 conflicts, the old decision
+remains an audit record but no longer controls the Release 1 baseline.
+
+## Accepted Release 1 replacement
+
+The owner accepted DR-09/D087–D107 and ADR-0005–ADR-0007 on 2026-08-08:
+
+| Area | Accepted Release 1 disposition | Decision records |
+|---|---|---|
+| User and surface | self-directed retail investor; polished local loopback browser dashboard primary; CLI secondary | D087, D094, D102–D105; ADR-0005 |
+| Portfolio | positive USD amount plus 1–100 distinct supported long-only ticker weights totaling exactly 100%; no ordinary price/history upload, manual price, or silent normalization | D088–D089 |
+| Data | provider-neutral governed online EOD acquisition, initial `TIINGO_EOD_V1`, distinct acquisition request/attempt identity, sealed snapshots, explicit cutoff/issue/deadline and freshness/cache consent limited to the earlier of three completed sessions or seven calendar days, no provider mixing | D089–D093; ADR-0006 |
+| Evidence semantics | `STATIC_TARGET_WEIGHT_RESEARCH`; accepted primary one-session D025 HPL under `STATIC_TARGET_WEIGHT_RESEARCH_HPL_1D`; separate provider-reinvested `STATIC_TARGET_WEIGHT_TOTAL_RETURN_RESEARCH_10D_REALIZATION`; no reconciliation/pooling; closed historical modes plus provider/archive `history_origin`; retained quantity-snapshot evidence separation | D092, D099 |
+| FHS | semantic-major-2 deterministic complete-row 1D and exact 1,241-block recursive non-circular 10D enumeration from the latest 1,250 consecutive sessions; otherwise 10D is unavailable; no FHS RNG/replication/scenario budget | D095–D098; ADR-0007 |
+| Risk horizons | retained one-session grid plus deterministic-FHS and mandatory direct-HS-control ten-session 99% VaR, 97.5% ES, and stored matching 97.5% VaR | D097 |
+| Backtesting | retained one-session framework plus separate deterministic-FHS/direct-HS overlap-aware ten-session ledger, segment-preserving stationary bootstrap, immutable schedule-index cohorts, complete/inferential denominators, diagnostic-only tiers keyed to the inferential count, and `PARTIAL`/no-success-headline behavior when required 10D capability is missing | D100–D101 |
+| Dashboard/API | six accessible sections; exact sealed-attempt reads; explicit connection/credential, resolution, progress, stale-consent, cancellation, and report resources; sector concentration unavailable under Tiingo EOD V1; deterministic performance budgets separate from live-provider observations | D102–D105; ADR-0005 |
+| Sequencing | reopen Phase 0; contract spine and acquisition/valuation/local workflow precede market models | D107 |
+
+The accepted package supersedes or refines the conflicting portions of D001, D004, D008,
+D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058, D061–D064,
+D066–D071, D074, and D075 while retaining unaffected D001–D075 controls. No
+executable schema, interface, code, application test, dependency, or lock is created
+by approval or by this synchronization alone.
+
+## Resolution register
+
+| Resolution area | Evidence | Current state |
+|---|---|---|
+| Historical foundation and cross-cutting controls | DR-01–DR-04 / D028–D052, D074–D075 | Accepted historical record; unaffected controls retained |
+| Historical advanced models | DR-05 / D053–D057 | Accepted historical record; D056 superseded by deterministic FHS |
+| Historical backtesting and promotion | DR-06 / D058–D065 | Accepted one-session controls retained; accepted ten-session overlay controls current R1 |
+| Historical artifacts/report/runtime/release | DR-07 / D066–D073 | Accepted controls retained; DR-09 presentation/network/benchmark refinements current R1 |
+| Retail product, local API/dashboard | DR-09 / D087–D089, D094, D102–D105 / ADR-0005 | Accepted 2026-08-08 |
+| Governed online EOD acquisition | DR-09 / D089–D093, D104–D105 / ADR-0006 | Accepted 2026-08-08; nondeterministic acquisition request/attempt stays distinct from financial identity |
+| Deterministic 1D/10D FHS, direct-HS control, and ten-session evidence | DR-09 / D095–D101 / ADR-0007 | Accepted 2026-08-08 |
+| Phase 0 and milestone resequencing | DR-09 / D107 | Accepted; Phase 0 reopened pending baseline completion |
+| Canadian regulatory research | DR-08 / D077–D079, D084–D086 / ADR-0004 | Narrowed post-R1 proposal; D076/D080–D083 withdrawn/superseded 2026-08-08 |
+| Worktree artifact disposition | DR-07 / D073 | Complete 2026-08-08: starter removed intact and quarantined outside worktree; offline HTML retained |
+| Final baseline acceptance | exit criteria 10–14 | Pending new audit, candidate commit, exact-hash confirmation, and gate closure |
+
+## Safely outcome-deferred decisions
+
+- D022 primary-model selection remains an owner decision only after the applicable
+  locked holdout is spent; no automated promotion is permitted.
+- Exact Python/Node/browser dependency versions and locks remain deferred to ADR-0003
+  qualification after gate closure and before application implementation.
+- Additional provider adapters require a decision update, contract/security/licensing
+  evidence, and new provider-policy identity; they are never silent fallback.
+- Hosted, LAN, multi-user, authenticated, telemetry, or shared-provider-token operation
+  remains outside Release 1 and requires new licensing/privacy/security architecture.
+- Only DR-08 D077–D079/D084–D086 remain separately proposed post-R1 regulatory
+  research; D076/D080–D083 are withdrawn/superseded and cannot satisfy or
+  replace either DR-09 ten-session retail method.
+
+## Owner acceptance record
+
+| Package | Accepted outcome | Decision records | Owner acceptance |
+|---|---|---|---|
+| DR-01 | scope and capability boundaries | D028–D030 | 2026-07-25 |
+| DR-02 | time, data, valuation inputs, and foundation fixtures | D031–D038 | 2026-07-25 |
+| DR-03 | identity, controls, configuration, and CLI interfaces | D039–D044 | 2026-07-25 |
+| DR-04 | risk primitives, baseline protocol, and MC evidence | D045–D052, D074–D075 | 2026-07-25 |
+| DR-05 | conditional volatility, FHS v1, and Student-t | D053–D057 | 2026-07-25 |
+| DR-06 | backtesting, statistical evidence, holdout, and promotion | D058–D065 | 2026-07-25 |
+| DR-07 | artifacts, reports, performance, runtime, security, and release | D066–D073 | 2026-07-25 |
+| DR-09 | retail dashboard, governed online EOD, deterministic FHS/direct-HS control, professional backtesting, and resequencing | D087–D107; ADR-0005–ADR-0007 | 2026-08-08 |
+
+Package acceptance authorized synchronized design-document updates. It did not close
+the implementation gate or authorize destructive worktree cleanup.
+
+## Accepted current package and retained post-R1 proposal
+
+| Package | Outcome | Decisions | Status |
+|---|---|---|---|
+| DR-09 | Replace conflicting Release 1 product/interface/data/FHS/horizon/presentation/sequencing decisions with the retail dashboard, governed online EOD, deterministic FHS plus direct-HS ten-session control, and professional one-/ten-session evidence package | D087–D107 and ADR-0005–ADR-0007 | Accepted 2026-08-08 |
+| DR-08 | Narrowed Canadian regulatory research after Release 1 | D077–D079/D084–D086 and ADR-0004 | Proposed; D076/D080–D083 withdrawn/superseded |
+
+## Audit history and current verification
+
+The 2026-07-25 independent work and aggregate digest
+`40cb773023c0973013e9a6b9d24cfd9b8670e55dc50a4c46e271e2bf590e56ff` remain
+historical evidence for the exact pre-DR-08/pre-DR-09 package reviewed. They do not
+cover the accepted DR-09 package, derived-reference changes, new architecture records,
+or new provider/security/accessibility/statistical requirements.
+
+A current candidate-baseline claim requires fresh deterministic source/link/anchor/
+terminology/HTML checks, rendered browser QA where applicable, and a new independent
+audit over one immutable synchronized package. Historical
+passes cannot be reused as current approval.
+
+## Remaining actions before Milestone 1
+
+1. Synchronize the owner-accepted package across every affected Markdown, example,
+   diagram, tracker, risk, acceptance, and offline-reference artifact.
+2. Run deterministic source/link/anchor/terminology/HTML checks and visual browser QA.
+3. Obtain an independent audit of the immutable synchronized package and resolve all
+   material findings.
+4. Create and verify the candidate design-baseline commit and report its exact hash.
+5. Obtain the owner's confirmation of that exact hash.
+6. Record the confirmation and close the design gate in a separate verified commit.
+7. After gate closure, qualify dependencies/locks and establish the clean engineering
+   baseline before starting M1 contract-spine behavior.
+
+## Final confirmation
+
+Use the following only after the synchronized tracker and fresh audit satisfy every
+exit criterion:
+
+> I confirm that the Equity Risk Engine design requirements in candidate baseline
+> commit `<COMMIT_SHA>` are finalized. Record this acceptance and close the design gate.
+> Do not begin application implementation until the gate-closure commit and pre-M1
+> dependency qualification pass.
+
+That confirmation does not waive milestone boundaries, testing, review, ADR,
+cross-document synchronization, or change-control requirements.

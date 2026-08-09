@@ -1,5 +1,21 @@
 # Documentation Index
 
+## Offline reference
+
+- [Design & Engineering Reference](equity-risk-engine-design.html) — self-contained
+  derived teaching/navigation artifact; the Markdown documents and accepted decisions
+  remain normative.
+- [Factor FHS Process Guide](reference/factor-fhs-process.html) — self-contained
+  conceptual walkthrough from multi-asset risk factors to CAD scenario P&L, VaR, and
+  Expected Shortfall; it is explicitly non-normative and not implemented behavior.
+- Current Phase 0 status: **reopened by accepted DR-09/D107**. The owner accepted
+  DR-09/D087–D107 and ADR-0005–ADR-0007 on 2026-08-08; the implementation gate remains
+  active pending synchronized verification/audit, a candidate design-baseline commit,
+  exact-hash owner confirmation, and a separate gate-closure commit. Under accepted
+  D106, DR-08 D076/D080–D083 are withdrawn as superseded; only
+  D077–D079/D084–D086 remain as a narrowed **proposed post-Release-1** track with no
+  retail implementation effect.
+
 ## Definition
 
 - [Project charter](definition/project-charter.md)
@@ -16,7 +32,7 @@
 - [System architecture](architecture/system-architecture.md)
 - [Repository map](architecture/repository-map.md)
 - [Market-model contract](architecture/model-contract.md)
-- [Result and run contract](architecture/result-contract.md)
+- [Calculation, attempt, and result contract](architecture/result-contract.md)
 
 ## Engineering
 
@@ -31,8 +47,38 @@
 - [Roadmap](planning/roadmap.md)
 - [Initial backlog](planning/backlog.md)
 - [Milestone 1](planning/milestone-01-foundation.md)
+- [Design finalization](planning/design-finalization.md)
+- [Design review decision sheet](planning/design-review-decision-sheet.md)
+- [Design review 01: scope and model capabilities](planning/design-review-01-scope-and-capabilities.md)
+- [Design review 02: time, data, and valuation inputs](planning/design-review-02-time-data-and-valuation-inputs.md)
+- [Design review 03: identity, controls, and interfaces](planning/design-review-03-identity-controls-and-interfaces.md)
+- [Design review 04: risk primitives and baselines](planning/design-review-04-risk-primitives-and-baselines.md)
+- [Design review 05: advanced market models](planning/design-review-05-advanced-market-models.md)
+- [Design review 06: walk-forward backtesting and model promotion](planning/design-review-06-backtesting-and-promotion.md)
+- [Design review 07: persistence, reporting, performance, and release](planning/design-review-07-persistence-reporting-and-release.md)
+- [Design review 08: Canadian regulatory alignment and ten-day management VaR](planning/design-review-08-canadian-regulatory-alignment.md)
+  — **proposed post-Release-1; narrowed by accepted DR-09 D106**
+- [Design review 09: retail dashboard, online data, and deterministic FHS](planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md)
+  — **accepted Release 1 design; owner-approved 2026-08-08**
 
 ## Architecture decisions
 
 - [ADR template](adr/0000-template.md)
 - [Common model contract](adr/0001-common-model-contract.md)
+- [Calculation, attempt, and artifact contract](adr/0002-calculation-attempt-and-artifact-contract.md)
+- [Numerical runtime and dependencies](adr/0003-numerical-runtime-and-dependencies.md)
+- [Separate regulatory and management risk profiles](adr/0004-separate-regulatory-and-management-risk-profiles.md)
+  — **proposed post-Release-1 remainder; narrowed by accepted DR-09/D106**
+- [Local retail dashboard and API boundary](adr/0005-local-retail-dashboard-and-api-boundary.md)
+  — **accepted under DR-09 on 2026-08-08**
+- [Governed online end-of-day market data](adr/0006-governed-online-eod-market-data.md)
+  — **accepted under DR-09 on 2026-08-08**
+- [Deterministic FHS and ten-session backtesting](adr/0007-deterministic-fhs-and-ten-session-backtesting.md)
+  — **accepted under DR-09 on 2026-08-08**
+
+## Synchronization rule
+
+Every owner-approved requirement or accepted design/behavior change updates every
+affected source document and the offline Design & Engineering Reference in the same
+bounded change. Proposed/accepted state, decision IDs, terminology, interfaces,
+examples, diagrams, links, and anchors must agree before completion.

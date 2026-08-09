@@ -1,38 +1,366 @@
+# Accepted Release 1 configuration shape (D035, D044).
+# This development example is intentionally RECONSTRUCTED_RESEARCH,
+# STATIC_QUANTITY_RESEARCH, and ALLOW_PARTIAL_MODELS. It is not accepted evidence.
+schema_version: "1.0"
+
 project:
   base_currency: USD
   timezone: America/New_York
 
+data:
+  historical_mode: RECONSTRUCTED_RESEARCH
+  calendar_id: US_EQUITIES
+  calendar_version: "RECORD_AT_INGESTION"
+  portfolio_path: data/raw/portfolio.csv
+  prices_path: data/raw/prices.csv
+  corporate_actions_path: data/raw/corporate_actions.csv
+  selection_policy_id: AS_OF_SELECTION_V1
+  validation_policy_id: EQUITY_DATA_VALIDATION_V1
+  minimum_aligned_returns: 750
+  stale_warning_sessions: 3
+  stale_current_mark_error_sessions: 5
+  extreme_absolute_log_return: "0.25"
+  missing_observation_policy: NO_FILL_V1
+
+portfolio:
+  position_uniqueness_policy_id: ONE_POSITION_PER_SECURITY_V1
+  current_mark_policy_id: EXACT_POSITION_RAW_CLOSE_V1
+  valuation_policy_id: CASH_EQUITY_EXACT_DECIMAL_V1
+  cash_only_foundation_fixtures_allowed: true
+
 risk:
-  horizon_days: 1
-  confidence_levels: [0.95, 0.975, 0.99]
-  expected_shortfall_levels: [0.975, 0.99]
-  drift_policy: zero
-  return_type: log
-  pnl_sign: signed_gain_positive
-  reported_var_sign: positive_loss
+  horizon_sessions: 1
+  confidence_levels: ["0.95", "0.975", "0.99"]
+  expected_shortfall_levels: ["0.975", "0.99"]
+  drift_policy: ZERO
+  return_type: LOG
+  pnl_sign: SIGNED_GAIN_POSITIVE
+  reported_var_sign: POSITIVE_LOSS
+  var_algorithm_id: WEIGHTED_EMPIRICAL_INVERSE_CDF_V1
+  expected_shortfall_algorithm_id: WEIGHTED_EXACT_TAIL_MASS_ES_V1
+  contribution_policy_id: CAPABILITY_AWARE_CONTRIBUTIONS_V1
 
 simulation:
-  development_scenarios: 10000
-  final_scenarios: 100000
-  seed: 20260724
+  rng_algorithm_id: NUMPY_GENERATOR_PCG64DXSM_V1
+  seed_derivation_policy_id: SEMANTIC_SEEDSEQUENCE_STREAMS_V1
+  root_seed_uint128: "20260724"
+  scenario_profile: DEVELOPMENT
+  scenario_profiles:
+    DEVELOPMENT:
+      total_scenarios: 10000
+    DAILY_FINAL:
+      total_scenarios: 100000
+    CONVERGENCE_SLOW:
+      minimum_total_scenarios: 1000000
+  replication_count: 20
   batch_size: 10000
+  scenario_weight_policy_id: EXPLICIT_WEIGHT_NORMALIZATION_V1
+  weight_sum_absolute_tolerance: "0.000000000001"
+  precision_policy_id: REPLICATED_STUDENT_T_PRECISION_V1
+  required_expected_tail_per_replication: 20
 
 backtest:
-  pnl_type: hypothetical_frozen_position
-  rolling_window_days: 1250
-  minimum_evaluation_days: 250
+  portfolio_mode: STATIC_QUANTITY_RESEARCH
+  calibration_frequency: EVERY_FORECAST_SESSION
+  fit_cache_policy_id: EXACT_CONTENT_FIT_CACHE_V1
+  ledger_policy_id: COMPLETE_TARGET_SCHEDULE_LEDGER_V1
+  exception_policy_id: STRICT_INCLUSIVE_RANDOMIZED_BOUNDARY_V1
+  likelihood_reference_policy_id: FINITE_SAMPLE_LR_REFERENCE_V1
+  score_policy_id: QUANTILE_FZ0_Z1_Z2_V1
+  stationary_bootstrap_policy_id: STATIONARY_BOOTSTRAP_V1
+  rolling_windows_sessions: [60, 250]
+  inference_minimum_observations: 250
+  promotion_minimum_common_observations: 1000
+  promotion_target_common_observations: 1250
+  regime_policy_id: FROZEN_BROAD_MARKET_ETF_VOLATILITY_REGIMES_V1
+  regime_reference_security_id: REPLACE_WITH_OWNER_APPROVED_SECURITY_ID
+  regime_calibration_minimum_observations: 750
+  holdout_protocol_id: DEVELOPMENT_HOLDOUT_V1
+  holdout_state: DRAFT
 
 models:
+  estimation_target_returns: 1250
   delta_normal:
     enabled: true
+    model_semantic_version: "1.0.0"
+    evaluation_methods: [ANALYTICAL, NORMAL_MONTE_CARLO_VALIDATION]
+    covariance_policy_id: LEDOIT_WOLF_SCALED_IDENTITY_V1
+    matrix_health_policy_id: COVARIANCE_HEALTH_V1
   historical_simulation:
     enabled: true
+    model_semantic_version: "1.0.0"
+    evaluation_methods: [EMPIRICAL_HISTORICAL]
   filtered_historical_simulation:
     enabled: false
-  parametric_student_t:
+    model_semantic_version: "1.0.0"
+    evaluation_methods: [FILTERED_HISTORICAL]
+    volatility_model: GJR_GARCH_1_1
+    volatility_fit_policy_id: DETERMINISTIC_MULTI_START_QMLE_V1
+    volatility_max_iterations_per_start: 2000
+    volatility_relative_objective_tolerance: "0.000000001"
+    stationarity_margin: "0.000001"
+    symmetric_garch_fallback_enabled: true
+    residual_policy_id: CENTERED_UNIT_SAMPLE_VARIANCE_ROWS_V1
+  student_t:
     enabled: false
+    model_semantic_version: "1.0.0"
+    evaluation_methods: [STUDENT_T_MONTE_CARLO]
+    degrees_of_freedom_lower_bound: "2.05"
+    degrees_of_freedom_upper_bound: "200"
+    dependence_policy_id: COMMON_SCALE_COVARIANCE_MATCHED_T_V1
+    fallback_policy: NONE
+
+failure_policy:
+  model_failure_mode: ALLOW_PARTIAL_MODELS
+  evidence_context: RESEARCH_DEVELOPMENT_ONLY
+  core_failure_mode: FAIL_CALCULATION
 
 outputs:
-  summary_format: json
-  table_format: parquet
-  report_format: html
+  storage_profile: FULL_DAILY_RISK
+  json_schema_major: 1
+  parquet_schema_major: 1
+  report_template_version: "1.0"
+  display_policy_version: "1.0"
+  requested_capabilities:
+    scenario_pnl: true
+    tail_scenarios: true
+    contributions: true
+    monte_carlo_precision: true
+
+operations:
+  artifact_root: artifacts
+  log_level: INFO
+  worker_count: 1
+
+# OWNER-ACCEPTED DR-09 DESIGN SHAPE — NON-EXECUTABLE DOCUMENTATION ONLY.
+# This mapping is outside accepted schema_version 1.0, MUST be rejected by an accepted
+# strict parser, contains no credential, and does not authorize dependencies or runtime
+# behavior. It records the design accepted on 2026-08-08; implementation still requires
+# design-gate closure, executable-schema generation, and dependency qualification.
+accepted_dr09_nonexecutable_shape:
+  status: OWNER_ACCEPTED_DESIGN_GATE_ACTIVE
+  owner_accepted_date: "2026-08-08"
+  executable: false
+  design_review_id: DR-09
+  decision_range: D087-D107
+  supersedes_or_refines:
+    - D001
+    - D004
+    - D008
+    - D010
+    - D011
+    - D030-D031
+    - D035
+    - D039-D040
+    - D044
+    - D050
+    - D056
+    - D058
+    - D061-D064
+    - D066-D071
+    - D074
+    - D075
+  dr08_accepted_disposition:
+    withdraw_as_superseded: [D076, D080-D083]
+    retain_narrowed_post_release_1: [D077-D079, D084-D086]
+  portfolio_intent:
+    schema_name: RETAIL_WEIGHT_PORTFOLIO_V1
+    base_currency: USD
+    amount_decimal:
+      minimum_exclusive: "0"
+      maximum_significant_digits: 18
+      maximum_fractional_digits: 2
+    holding_count: {minimum: 1, maximum: 100}
+    holding_fields: [ticker, weight_decimal]
+    ticker_lexical_policy: ASCII_1_TO_20_ALNUM_DOT_HYPHEN_CASE_NORMALIZED_LOOKUP
+    maximum_weight_fractional_digits: 12
+    maximum_weight_significant_digits: 18
+    long_only: true
+    normalized_weight_sum: "1"
+    silent_normalization: PROHIBITED
+    implicit_cash_residual: PROHIBITED
+    duplicate_or_ambiguous_ticker_policy: FAIL_WITH_USER_CORRECTION
+    excluded_retail_taxonomies:
+      - OTC
+      - PREFERRED_SHARE
+      - ADR_OR_DEPOSITARY_RECEIPT
+      - MUTUAL_OR_CLOSED_END_FUND
+      - ETN
+      - DERIVATIVE
+      - NON_USD_LISTING
+      - MISSING_OR_AMBIGUOUS_TAXONOMY
+    complex_etf_warning: COMPLEX_ETF_PATH_DEPENDENCE_WARNING
+    historical_semantics: STATIC_TARGET_WEIGHT_RESEARCH
+    valuation_policy_id: RETAIL_NOTIONAL_TOTAL_RETURN_V1
+    initial_value: ENTERED_PORTFOLIO_AMOUNT
+    scenario_value_formula: SUM_ALLOCATION_AMOUNT_TIMES_EXP_FACTOR_RETURN
+    one_session_hpl_policy_id: STATIC_TARGET_WEIGHT_RESEARCH_HPL_1D
+    one_session_synthetic_unit_ratio: EXACT_ALLOCATION_AMOUNT_DIVIDED_BY_ORIGIN_RAW_CLOSE
+    one_session_hpl_formula: D025_RAW_CLOSE_SPLIT_DIVIDEND_HPL
+    ten_session_realization_policy_id: STATIC_TARGET_WEIGHT_TOTAL_RETURN_RESEARCH_10D_REALIZATION
+    ten_session_realization_formula: SUM_ALLOCATION_TIMES_TERMINAL_OVER_ORIGIN_ADJUSTED_CLOSE_MINUS_ONE
+    ten_session_distribution_policy: PROVIDER_DEFINED_WITHIN_SECURITY_REINVESTMENT
+    horizon_realization_reconciliation_or_pooling: PROHIBITED
+    fractional_shares_or_residual_cash: PROHIBITED
+    positive_price_long_only_loss_bound: ENTERED_PORTFOLIO_AMOUNT
+  acquisition:
+    workflow_type: MARKET_DATA_ACQUISITION
+    deterministic_financial_calculation: false
+    identity_layers:
+      - acquisition_request_id
+      - acquisition_attempt_id
+      - content_addressed_snapshot_ids
+      - downstream_calculation_id
+      - downstream_financial_attempt_id
+    canonical_provider_work_payload: SYMBOLS_AND_DATE_RANGES_ONLY
+    provider_request_excludes: [portfolio_amount, weights, analytics, results]
+    outbound_transport_authentication: IN_MEMORY_SECRET_OUTSIDE_IDENTITY_AND_SAFE_METADATA
+    adapter_policy_id: TIINGO_EOD_V1
+    finalized_session_policy_id: TIINGO_EOD_FINALIZED_SESSION_V1
+    finalized_session_cutoff: "20:15 America/New_York"
+    provider_mix_or_silent_fallback: PROHIBITED
+    stale_cache_policy: EXPLICIT_USER_CONSENT_WITH_DISTINCT_IDENTITY
+    stale_cache_max_completed_sessions: 3
+    stale_cache_max_calendar_days: 7
+    stale_cache_expiry_rule: EARLIER_LIMIT_GOVERNS
+    credential_policy_id: OS_CREDENTIAL_STORE_OR_NAMED_DEVELOPMENT_ENVIRONMENT
+    credentials_present_in_example: false
+    historical_mode: RECONSTRUCTED_RESEARCH
+    allowed_historical_modes: [RECONSTRUCTED_RESEARCH, STRICT_POINT_IN_TIME]
+    history_origin: PROVIDER_CURRENT_RECONSTRUCTION
+    history_origin_candidates:
+      PROVIDER_CURRENT_RECONSTRUCTION:
+        required_historical_mode: RECONSTRUCTED_RESEARCH
+        display_label: RECONSTRUCTED_PROVIDER_HISTORY
+      ENGINE_ARCHIVED_VINTAGE:
+        strict_only_when_captured_before_forecast_issue: true
+        display_label: ARCHIVED_POINT_IN_TIME
+      EXTERNAL_ARCHIVED_VINTAGE:
+        required_historical_mode: STRICT_POINT_IN_TIME
+        display_label: STRICT_POINT_IN_TIME
+    market_data_cutoff_semantics: SELECTED_OFFICIAL_SESSION_CLOSE
+    forecast_issued_at_semantics: LATER_AWARE_FORECAST_SEAL_INSTANT
+    strict_forward_issue_deadline: BEFORE_NEXT_TARGET_SESSION_OPEN
+  calculation_boundary:
+    network_access_after_snapshot_seal: false
+    report_network_access: false
+    benchmark_policy_id: BROAD_US_EQUITY_BENCHMARK_V1
+    benchmark_provider_symbol: SPY
+  filtered_historical_simulation:
+    model_semantic_version: "2.0.0-ACCEPTED-DESIGN"
+    one_session_method: DETERMINISTIC_FILTERED_HISTORICAL_1D
+    one_session_enumeration: EACH_COMPLETE_NORMALIZED_RESIDUAL_ROW_ONCE
+    ten_session_method: DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D
+    ten_session_enumeration: EXACT_1241_OVERLAPPING_NONCIRCULAR_BLOCKS
+    required_latest_consecutive_residual_sessions: 1250
+    scenario_weighting: EQUAL_EMPIRICAL
+    rng_or_requested_scenario_count: NOT_APPLICABLE
+    within_horizon_rebalancing: PROHIBITED
+    square_root_of_time_scaling: PROHIBITED
+    minimum_block_tail_arithmetic:
+      block_count: 1241
+      var_99_order_statistic: THIRTEENTH_WORST_LOSS
+      es_97_5_tail: THIRTY_ONE_FULL_PLUS_0_025_OF_THIRTY_SECOND_WORST
+  direct_historical_10d_control:
+    method: DIRECT_HISTORICAL_10D_CONTROL
+    aligned_session_set: SAME_AS_DETERMINISTIC_FHS_10D
+    required_latest_consecutive_sessions: 1250
+    enumeration: EXACT_1241_OVERLAPPING_NONCIRCULAR_TEN_RETURN_BLOCKS
+    filtering_or_recursion: NONE
+    scenario_weighting: EQUAL_EMPIRICAL
+    rng_or_scaling_or_rebalancing: PROHIBITED
+  risk_outputs:
+    one_session:
+      var: ["0.95", "0.975", "0.99"]
+      expected_shortfall: ["0.975", "0.99"]
+    required_ten_session_methods:
+      - DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D
+      - DIRECT_HISTORICAL_10D_CONTROL
+    ten_session_each_required_method:
+      public_var: ["0.99"]
+      public_expected_shortfall: ["0.975"]
+      stored_matching_var_for_joint_score: ["0.975"]
+    unsupported_model_horizon_state: NOT_APPLICABLE
+  backtest:
+    ten_session_ledger: OVERLAP_AWARE_SEPARATE_LEDGER
+    pooled_iid_tests: PROHIBITED
+    dependence_policy: OVERLAP_AWARE_SEGMENTED_STATIONARY_BOOTSTRAP_10D_V1
+    pooled_base_block_length: MAX_10_OR_CEIL_CUBE_ROOT_N
+    pooled_sensitivity_block_lengths:
+      - MAX_10_OR_CEIL_HALF_BASE
+      - MIN_N_OR_TWO_TIMES_BASE
+    gap_bridging: PROHIBITED
+    contiguous_segment_resampling: INDEPENDENT_TO_ORIGINAL_SEGMENT_LENGTH
+    segments_shorter_than_ten: DESCRIPTIVE_ONLY
+    complete_origin_count: ALL_COMPLETE_FORECAST_REALIZATION_VECTORS
+    inferential_origin_count: COMPLETE_VECTORS_IN_SEGMENTS_OF_AT_LEAST_TEN
+    evidence_tier_denominator: INFERENTIAL_ORIGIN_COUNT_ONLY
+    pooled_iid_or_clopper_pearson_intervals: PROHIBITED
+    staggered_cohorts: 10
+    staggered_cohort_key: IMMUTABLE_EXPECTED_SCHEDULE_INDEX_MOD_10
+    failed_or_missing_schedule_slots: PRESERVE_INDEX_WITHOUT_RENUMBERING
+    empty_cohort_deep_tier_cap: DIAGNOSTIC_EVIDENCE
+    reconstructed_static_weight_evidence_is_promotion_eligible: false
+    static_target_weight_maximum_tier: TARGET_DIAGNOSTIC_DEPTH
+    missing_required_ten_session_method_result: PARTIAL
+    partial_result_success_headline: PROHIBITED
+  dashboard:
+    primary_surface: LOCAL_BROWSER_ON_127_0_0_1
+    sections:
+      - PORTFOLIO_BUILDER
+      - ANALYSIS_OVERVIEW
+      - RISK_AND_MODEL_COMPARISON
+      - RISK_DRIVERS
+      - BACKTESTING
+      - DATA_METHODOLOGY_AND_LINEAGE
+    displayed_financial_source: COMPATIBLE_SEALED_RESULT_CELLS_ONLY
+    recommendation_or_safe_pass_language: PROHIBITED
+    sector_concentration: NOT_AVAILABLE_UNDER_TIINGO_EOD_V1
+    workflow_resources:
+      - PROVIDER_CONNECTION_STATUS_AND_CREDENTIAL_SETUP
+      - PORTFOLIO_INTENT_RESOLUTION
+      - ANALYSIS_PROGRESS_AND_EVENTS
+      - EXPLICIT_STALE_CACHE_CONSENT
+      - CANCELLATION
+      - EXACT_SEALED_ATTEMPT_READ
+    api_resources:
+      - "POST /api/v1/portfolio-intents:validate"
+      - "GET /api/v1/provider-connections/tiingo"
+      - "PUT /api/v1/provider-connections/tiingo/credential"
+      - "DELETE /api/v1/provider-connections/tiingo/credential"
+      - "POST /api/v1/portfolio-intents:resolve"
+      - "POST /api/v1/analysis-workflows"
+      - "GET /api/v1/analysis-workflows/{workflow_id}"
+      - "GET /api/v1/analysis-workflows/{workflow_id}/events"
+      - "POST /api/v1/analysis-workflows/{workflow_id}:use-stale-cache"
+      - "POST /api/v1/analysis-workflows/{workflow_id}:cancel"
+      - "GET /api/v1/attempts/{attempt_id}/dashboard"
+      - "POST /api/v1/report-renders"
+      - "GET /api/v1/attempts/{attempt_id}"
+    descriptive_analytics:
+      policy_id: RETAIL_ANALYTICS_V1
+      target_weight_daily_rebalanced_reconstruction: true
+      volatility_window_sessions: 252
+      annualization_factor: SQRT_252
+      beta_correlation_benchmark_policy_id: BROAD_US_EQUITY_BENCHMARK_V1
+      beta_correlation_window_sessions: 252
+      drawdown_target_window_sessions: 1250
+      drawdown_short_history_range_sessions: [750, 1249]
+      concentration: HHI_SUM_WEIGHT_SQUARED
+      effective_holdings: ONE_DIVIDED_BY_HHI
+      diversification_benefit:
+        - WEIGHTED_STANDALONE_VOL_MINUS_PORTFOLIO_VOL
+        - DIFFERENCE_DIVIDED_BY_WEIGHTED_STANDALONE_VOL
+      missing_observations: NO_FILL
+      feeds_models_or_backtests: false
+  performance:
+    policy_id: RETAIL_PERFORMANCE_BUDGET_V1
+    synthetic_acquisition_replay: {maximum_seconds: 30, maximum_gib: 2}
+    quota_preflight_workflow_ceiling_minutes: 15
+    financial_calculation: {maximum_seconds: 300, maximum_gib: 4}
+    aspirational_dashboard_calculation_seconds: 60
+    dashboard_projection: {maximum_seconds: 2, maximum_mib: 512}
+    initial_overview_render_maximum_seconds: 2
+    ordinary_interaction_maximum_milliseconds: 100
+    report_render: {maximum_seconds: 60, maximum_gib: 1}
+    live_provider_timing: OBSERVATIONAL_ONLY

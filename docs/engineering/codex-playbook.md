@@ -14,6 +14,19 @@ Codex acts as:
 
 Codex must not silently decide public financial conventions or expand scope.
 
+While the design-finalization gate is active, Codex may synchronize and verify design
+artifacts and create the audited candidate baseline commit, but must not create
+application code, executable schemas, application tests, runtime dependencies, or
+locks. After exact-hash owner confirmation, a separate gate-closure commit, dependency
+qualification, and the exact accepted milestone gate still precede implementation.
+
+DR-09/D087–D107 and ADR-0005–ADR-0007 were owner-accepted on 2026-08-08. Acceptance
+does not close the design-finalization gate or authorize application implementation.
+Phase 0 remains open for synchronization, audit, candidate-baseline creation, exact-hash
+confirmation, and separate gate closure. DR-01–DR-07 remain historical accepted
+records; D076/D080–D083 are withdrawn/superseded, and only
+D077–D079/D084–D086 remain proposed post-Release-1.
+
 ## How to start a milestone
 
 Ask Codex to inspect:
@@ -25,14 +38,24 @@ Ask Codex to inspect:
 
 Then request a decision-complete plan before implementation.
 
+Codex must also verify the accepted design-baseline commit, clean worktree, supported
+locked environment, and predecessor milestone evidence before changing application
+behavior.
+
+Under the accepted DR-09 sequence, the first implementation milestone is the contract
+spine, followed by governed acquisition/valuation/local-workflow evidence. Market
+models do not begin until those boundaries are accepted and verified.
+
 Example:
 
 ```text
-Start Milestone 1. Read the project charter, conventions, data contract,
-acceptance criteria, architecture, and active milestone. Inspect the repository.
-Explain the concepts I need to understand, identify any remaining ambiguity,
-and propose a bounded implementation plan. Do not implement until the plan is
-decision-complete.
+After the exact candidate hash is confirmed, the gate is closed in a separate verified
+commit, and dependencies are qualified, start Milestone 1 contract spine. Read the
+project charter, conventions, data/acquisition/result/API contracts,
+acceptance criteria, ADR-0005–ADR-0007, architecture, and active milestone. Inspect
+the repository. Explain the concepts I need to understand, identify any remaining
+ambiguity, and propose a bounded implementation plan. Do not implement until the plan
+is decision-complete.
 ```
 
 ## How to request implementation
@@ -40,11 +63,10 @@ decision-complete.
 Good request:
 
 ```text
-Implement work item M1-001 only: immutable position and portfolio snapshot
-objects. Follow the accepted data contract. Add unit tests for long and short
-positions, duplicate security IDs, inconsistent as-of timestamps, unsupported
-currency, and non-positive prices. Do not implement file ingestion or models.
-Run the focused tests and report evidence.
+Implement accepted work item M1-001 only: versioned calendar, decimal, identifier,
+canonicalization, and order primitives. Follow the accepted contracts. Add the exact
+boundary/hash/calendar tests specified by the milestone. Do not implement a provider,
+API runtime, browser, valuation, or model. Run the focused tests and report evidence.
 ```
 
 Why it works:
@@ -105,8 +127,34 @@ Codex should report:
 - what changed;
 - why it satisfies the requirement;
 - tests and direct inspection performed;
+- which related documents and offline-reference sections were synchronized;
 - limitations or deferred work;
 - next ready work item.
+
+Before reporting completion, Codex must perform a cross-document impact scan and update
+all affected Markdown/configuration artifacts plus
+`docs/equity-risk-engine-design.html`. Proposed decisions remain visibly proposed;
+owner-accepted decisions must not remain labeled open or proposed anywhere.
+
+For accepted DR-09 work, the evidence report must distinguish:
+
+- nondeterministic provider acquisition request/attempts from downstream financial
+  calculations and attempts;
+- `market_data_cutoff`, actual `forecast_issued_at`, and the forward seal deadline;
+- `STATIC_TARGET_WEIGHT_RESEARCH` plus `history_origin` from the retained closed
+  historical modes and quantity-snapshot evidence, including separate one-session D025
+  HPL and ten-session provider-reinvested realization identities;
+- browser/API/presentation orchestration from financial computation;
+- exact deterministic FHS and direct-HS count/order/tail evidence from Student-t/
+  normal-MC stochastic precision;
+- one-session tests from the separate overlap-aware ten-session ledger, bootstrap,
+  immutable schedule-index cohorts, complete/inferential denominators, evidence tier,
+  and required-method `PARTIAL` behavior;
+- functional browser results from accessibility and loopback-security evidence.
+
+Never include real provider tokens, authorization headers, private portfolios, or
+licensed raw market-data payloads in prompts, fixtures, logs, commits, reports, or
+completion evidence.
 
 ## When to use additional agents
 

@@ -1,5 +1,14 @@
 # Development Workflow
 
+## Current design-gate overlay
+
+DR-09/D087–D107 and ADR-0005–ADR-0007 are the **accepted** Release 1 replacement as of
+2026-08-08. Phase 0 remains open and application implementation is prohibited. Until
+fresh synchronization/audit, exact candidate-hash confirmation, separate gate closure,
+and dependency qualification, work is limited to permitted documentation and read-only
+verification. DR-01–DR-07 remain historical accepted records; D076/D080–D083 are
+withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
+
 ## Branch and change model
 
 Use small, reviewable changes tied to one backlog item.
@@ -28,6 +37,10 @@ Every change should state:
 4. **Review** — evidence assembled; independent review when required.
 5. **Done** — criteria met, documentation current, no material open issue.
 
+For a proposed package, `Ready` means ready for design disposition and documentation
+verification, not ready for application implementation. A proposed backlog item cannot
+enter implementation `In progress` merely because its interface is described.
+
 ## Implementation loop
 
 1. Establish current behavior.
@@ -46,6 +59,9 @@ Each commit should:
 - avoid unrelated formatting;
 - include tests where behavior changes;
 - keep generated data and reports out of source control;
+- start accepted milestone, regression, benchmark, backtest, and release evidence from
+  a clean commit; explicitly labeled dirty-source development evidence is never
+  accepted evidence;
 - use an imperative summary.
 
 Examples:
@@ -68,11 +84,31 @@ Independent audit is required for:
 - destructive migrations;
 - release candidates.
 
+Under the accepted retail package this includes provider/credential boundaries, the
+loopback API and workflow state machine, public dashboard/result interfaces,
+accessibility-critical behavior, deterministic FHS enumeration/recursion, and
+ten-session overlap-aware backtesting.
+
 Routine wording or isolated low-risk refactors may use main-agent self-review.
 
 ## Documentation rule
 
-Update documentation in the same change when behavior or a public contract changes. Do not maintain a separate undocumented implementation truth.
+Update documentation in the same change when an owner-approved requirement, behavior,
+public contract, financial convention, interface, milestone, or policy changes. Do not
+maintain a separate undocumented implementation truth.
+
+For every such change:
+
+1. perform an impact scan across definitions, architecture, ADRs/decision log,
+   planning, engineering guidance, configuration examples, acceptance criteria, risk
+   register, README/index, and repository maps;
+2. update every affected source document and
+   `docs/equity-risk-engine-design.html` in the same bounded change;
+3. preserve explicit `PROPOSED` versus `ACCEPTED` state everywhere;
+4. verify terminology, decision IDs, interfaces, examples, links, anchors, diagrams,
+   and rendered offline HTML before completion.
+
+An incomplete cross-document update is unfinished work, not a documentation follow-up.
 
 ## Dependency policy
 
@@ -84,9 +120,65 @@ Add a dependency only when:
 - version bounds are recorded;
 - an ADR is created for material statistical or storage dependencies.
 
+Accepted Release 1 uses `uv`, one universal `uv.lock`, and the bounded responsibilities
+in ADR-0003. Before any M1 application code:
+
+1. qualify exact initial versions/bounds, licenses, maintenance, and required wheels;
+2. update `pyproject.toml` under that ADR;
+3. pin the accepted `uv` release and create `.python-version`, `.python-versions`, and
+   `uv.lock`;
+4. prove `uv lock --check` and recreate environments with `uv sync --locked`;
+5. record the lock hash in code-source and numerical-execution lineage.
+
+The active design gate intentionally prohibits those runtime/dependency mutations until
+the owner confirms the design baseline.
+
+Under accepted DR-09, ADR-0003 qualification must also cover the Python loopback/API
+stack, browser build/runtime stack, accessibility/browser-test tooling, licenses,
+supported Node/browser versions, deterministic build inputs, supply-chain scanning,
+and exact locks. Accepted ADR-0005 selects React/TypeScript and FastAPI/Python at the
+architecture level; no exact version or dependency is activated during Phase 0.
+
 ## Security and privacy
 
 - never commit licensed market data, credentials, or private portfolios;
 - use synthetic or deliberately shareable fixtures;
 - keep local data directories ignored;
-- sanitize generated reports before sharing.
+- sanitize generated reports before sharing;
+- calculations/reports require no network and configuration contains no credentials;
+- restrict inputs/artifacts to approved roots; reject traversal, symlinks, unsafe YAML,
+  duplicate keys, unbounded input, and external report resources.
+
+Accepted DR-09 refines the network rule as follows:
+
+- only `acquisition` may reach the allowlisted provider TLS endpoint;
+- a fresh acquisition is separately identified and sealed before calculation;
+- calculation, backtesting, dashboard-result reads, and report rendering consume
+  compatible sealed artifacts with network access disabled;
+- tokens remain in the OS credential store or narrowly named development environment
+  path and never enter requests from the browser, URLs, logs, hashes, artifacts, or
+  reports;
+- the service binds only to loopback and enforces Host/Origin, anti-CSRF, CSP,
+  response/input bounds, redirect-host rejection, and no telemetry/CDN/browser
+  persistence;
+- provider fixtures are synthetic or deliberately redistributable and licensing/
+  attribution evidence accompanies release work.
+
+## Accepted Release 1 implementation order
+
+After exact-hash confirmation, separate gate closure, and dependency qualification,
+follow this accepted order:
+
+1. contract spine with synthetic fixtures and fake adapters;
+2. governed acquisition, sealed snapshots, valuation, local API, and minimal
+   accessible portfolio workflow;
+3. risk primitives and baseline models;
+4. deterministic 1D/10D FHS and Student-t;
+5. complete sealed-result retail dashboard;
+6. one-session and separate overlap-aware ten-session backtesting;
+7. compatibility, accessibility, security/privacy/licensing, performance, audit, and
+   release hardening.
+
+Do not start market-model code before the accepted portfolio/security/session/vintage/
+horizon/sealed-interface spine and the acquisition/valuation vertical slice are
+verified.

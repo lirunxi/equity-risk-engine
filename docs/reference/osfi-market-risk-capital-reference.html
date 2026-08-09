@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical reference to OSFI CAR 2026 market-risk capital: standardized approach, internal models approach, RWA conversion, and the Canadian regulatory capital stack.">
+  <title>OSFI Market-Risk Capital Reference — SA, IMA, RWA &amp; Capital Stack</title>
+  <style>
+    :root {
+      --ink: #172238;
+      --muted: #5e6a7f;
+      --navy: #0b1f3a;
+      --navy-2: #15375f;
+      --blue: #1769aa;
+      --cyan: #1d91a7;
+      --gold: #d39a22;
+      --red: #b83b49;
+      --green: #18815a;
+      --paper: #f4f7fb;
+      --card: #ffffff;
+      --line: #dbe3ed;
+      --soft-blue: #eaf4fb;
+      --soft-gold: #fff6df;
+      --soft-red: #fff0f1;
+      --soft-green: #eaf8f2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: Iowan Old Style, Charter, Georgia, serif;
+      --shadow: 0 12px 34px rgba(18, 41, 70, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 15.5px/1.66 var(--sans);
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--blue); text-decoration-thickness: .08em; text-underline-offset: .15em; }
+    a:hover { color: #0d4f86; }
+    code, .formula { font-family: var(--mono); }
+    code { font-size: .93em; }
+    sub, sup { line-height: 0; }
+
+    .layout { display: grid; grid-template-columns: 282px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 28px 22px;
+      color: #dfeaf7;
+      background: linear-gradient(165deg, var(--navy), #071629 78%);
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+    .brand { display: grid; gap: 5px; margin-bottom: 22px; }
+    .brand .eyebrow { color: #8fd8e7; font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .brand strong { color: #fff; font: 700 21px/1.15 var(--serif); }
+    .brand small { color: #aebed2; line-height: 1.4; }
+    .sidebar nav { display: grid; gap: 3px; }
+    .sidebar nav a {
+      display: block;
+      padding: 7px 9px;
+      color: #b9c8da;
+      border-left: 2px solid transparent;
+      border-radius: 0 7px 7px 0;
+      font-size: 12.5px;
+      line-height: 1.3;
+      text-decoration: none;
+    }
+    .sidebar nav a:hover,
+    .sidebar nav a.active { color: #fff; background: rgba(255,255,255,.07); border-left-color: #58c4d5; }
+    .sidebar .nav-label { margin: 16px 9px 6px; color: #6f879f; font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .side-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 24px; }
+    button {
+      appearance: none;
+      padding: 8px 9px;
+      color: #dce9f6;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 7px;
+      font: 700 11px var(--sans);
+      cursor: pointer;
+    }
+    button:hover { background: rgba(255,255,255,.13); }
+
+    main { min-width: 0; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 68px clamp(28px, 6vw, 88px) 58px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 84% 10%, rgba(66,190,210,.28), transparent 32%),
+        linear-gradient(125deg, #102f52 0%, #0d4773 58%, #176478 100%);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      bottom: -180px;
+      width: 480px;
+      height: 480px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 50%;
+      box-shadow: 0 0 0 55px rgba(255,255,255,.035), 0 0 0 115px rgba(255,255,255,.025);
+    }
+    .hero > * { position: relative; z-index: 1; max-width: 1040px; }
+    .hero .kicker { margin: 0 0 12px; color: #93e1eb; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 920px; margin: 0; font: 700 clamp(38px, 5.8vw, 68px)/1.02 var(--serif); letter-spacing: -.035em; }
+    .hero .dek { max-width: 830px; margin: 22px 0 0; color: #dcebf6; font-size: clamp(17px, 2vw, 21px); line-height: 1.5; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: #e8f4fb; background: rgba(255,255,255,.08); font-size: 12px; }
+    .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #80d5c2; }
+
+    .content { max-width: 1210px; margin: 0 auto; padding: 34px clamp(24px, 5vw, 72px) 90px; }
+    section { margin: 0 0 66px; }
+    section[id] { scroll-margin-top: 18px; }
+    h2 { margin: 0 0 14px; color: var(--navy); font: 700 clamp(28px, 3vw, 39px)/1.15 var(--serif); letter-spacing: -.02em; }
+    h3 { margin: 30px 0 10px; color: var(--navy-2); font: 700 22px/1.25 var(--serif); }
+    h4 { margin: 20px 0 7px; color: #244666; font-size: 15.5px; }
+    p { margin: 9px 0 14px; }
+    .section-lead { max-width: 860px; margin: 0 0 24px; color: var(--muted); font-size: 17px; }
+    .eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 11px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .rule { height: 1px; margin: 25px 0; background: var(--line); }
+
+    .notice, .callout {
+      margin: 22px 0;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--blue);
+      border-radius: 9px;
+      background: var(--card);
+      box-shadow: 0 5px 20px rgba(17, 48, 78, .04);
+    }
+    .notice.warning, .callout.warning { border-left-color: var(--gold); background: var(--soft-gold); }
+    .callout.danger { border-left-color: var(--red); background: var(--soft-red); }
+    .callout.success { border-left-color: var(--green); background: var(--soft-green); }
+    .notice strong, .callout strong { color: var(--navy); }
+
+    .grid-2, .grid-3, .grid-4 { display: grid; gap: 17px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card {
+      min-width: 0;
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      box-shadow: var(--shadow);
+    }
+    .card h3, .card h4 { margin-top: 0; }
+    .card .number { display: block; margin-bottom: 8px; color: var(--cyan); font: 800 29px/1 var(--serif); }
+    .card p:last-child, .callout p:last-child { margin-bottom: 0; }
+    .metric { display: grid; gap: 5px; align-content: start; }
+    .metric .value { color: var(--navy); font: 800 30px/1 var(--serif); }
+    .metric .label { color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .03em; text-transform: uppercase; }
+
+    .formula {
+      display: block;
+      overflow-x: auto;
+      margin: 18px 0;
+      padding: 16px 18px;
+      color: #102d4a;
+      background: #eef5fa;
+      border: 1px solid #cfdfeb;
+      border-radius: 8px;
+      font-size: clamp(14px, 1.55vw, 17px);
+      line-height: 1.6;
+      white-space: nowrap;
+    }
+    .formula.primary { color: #fff; background: linear-gradient(105deg, var(--navy-2), #176278); border: 0; box-shadow: var(--shadow); }
+    .formula small { font-family: var(--sans); font-size: 12px; opacity: .85; }
+    .formula-stack { display: grid; gap: 10px; margin: 18px 0; }
+    .formula-stack .formula { margin: 0; }
+
+    .flow { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 23px; margin: 24px 0; }
+    .flow .step { position: relative; padding: 17px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 22px rgba(16,45,73,.06); }
+    .flow .step:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: #8aa2b8; font-weight: 800; }
+    .flow .step b { display: block; margin-bottom: 5px; color: var(--navy); }
+    .flow .step span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+    .table-wrap { overflow-x: auto; margin: 17px 0 25px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.3px; line-height: 1.45; }
+    caption { padding: 13px 15px; color: var(--navy); background: #eaf1f7; font-weight: 800; text-align: left; }
+    th { color: #fff; background: var(--navy-2); font-size: 11.5px; letter-spacing: .025em; text-align: left; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:nth-child(even) { background: #f9fbfd; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    td.center, th.center { text-align: center; }
+    .tight th, .tight td { padding: 7px 9px; }
+    .good { color: var(--green); font-weight: 800; }
+    .amber { color: #9d6810; font-weight: 800; }
+    .bad { color: var(--red); font-weight: 800; }
+
+    details { margin: 14px 0; background: #fff; border: 1px solid var(--line); border-radius: 9px; }
+    details[open] { box-shadow: 0 10px 24px rgba(17, 48, 78, .05); }
+    summary { padding: 14px 17px; color: var(--navy-2); font-weight: 800; cursor: pointer; }
+    details > .details-body { padding: 0 17px 18px; }
+    ul, ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+    .compact li { margin: 3px 0; }
+
+    .source { color: var(--muted); font-size: 12px; }
+    .source a { font-weight: 700; }
+    .tag { display: inline-block; margin: 2px 3px 2px 0; padding: 2px 7px; border-radius: 999px; color: #31526d; background: #e8f1f7; font-size: 10.5px; font-weight: 750; white-space: nowrap; }
+    .tag.sa { color: #5d4800; background: #fff0b8; }
+    .tag.ima { color: #075a6b; background: #dff5f6; }
+    .tag.capital { color: #315f45; background: #e0f3e8; }
+    .mini { color: var(--muted); font-size: 12px; }
+
+    .stack-visual { display: grid; gap: 4px; max-width: 720px; margin: 24px auto; text-align: center; }
+    .stack-visual div { padding: 13px 16px; color: #fff; font-weight: 800; border-radius: 6px; }
+    .stack-visual .t2 { margin: 0 8%; background: #58718a; }
+    .stack-visual .at1 { margin: 0 4%; background: #287d87; }
+    .stack-visual .cet1 { background: #174e78; }
+    .stack-visual small { display: block; font-weight: 500; opacity: .85; }
+
+    .checklist { display: grid; gap: 9px; padding: 0; list-style: none; }
+    .checklist li { position: relative; margin: 0; padding: 12px 14px 12px 42px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+    .checklist li::before { content: "✓"; position: absolute; left: 14px; top: 11px; width: 19px; height: 19px; color: #fff; background: var(--green); border-radius: 50%; font-size: 12px; font-weight: 900; line-height: 19px; text-align: center; }
+
+    .footnotes { counter-reset: source; display: grid; gap: 12px; padding: 0; list-style: none; }
+    .footnotes li { position: relative; margin: 0; padding: 14px 16px 14px 48px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+    .footnotes li::before { counter-increment: source; content: counter(source); position: absolute; left: 15px; top: 14px; width: 23px; height: 23px; color: #fff; background: var(--navy-2); border-radius: 50%; font-size: 11px; font-weight: 800; line-height: 23px; text-align: center; }
+
+    .back-top { display: inline-block; margin-top: 16px; font-size: 12px; }
+    footer { padding: 26px clamp(24px, 5vw, 72px); color: #9fb0c3; background: var(--navy); font-size: 12px; }
+    footer div { max-width: 1100px; margin: 0 auto; }
+
+    @media (max-width: 1050px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; padding: 17px 22px; }
+      .sidebar nav, .side-actions { display: none; }
+      .brand { margin: 0; }
+      .flow { grid-template-columns: 1fr 1fr; }
+      .flow .step::after { display: none; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .hero { padding: 44px 24px; }
+      .content { padding: 28px 18px 70px; }
+      .grid-2, .grid-3, .grid-4, .flow { grid-template-columns: 1fr; }
+      th, td { padding: 8px 9px; }
+      table { font-size: 12.3px; }
+    }
+    @media print {
+      @page { margin: 14mm 13mm; size: A4; }
+      body { color: #111; background: #fff; font-size: 10pt; }
+      .layout { display: block; }
+      .sidebar, .side-actions, .back-top { display: none !important; }
+      .hero { padding: 20mm 12mm 14mm; color: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .content { max-width: none; padding: 10mm 4mm; }
+      section { margin-bottom: 12mm; }
+      h2, h3, h4 { break-after: avoid; }
+      .card, .callout, .notice, .table-wrap, details { break-inside: avoid; box-shadow: none; }
+      details > .details-body { display: block !important; }
+      details:not([open]) > .details-body { display: block !important; }
+      summary { list-style: none; }
+      summary::-webkit-details-marker { display: none; }
+      .formula { white-space: normal; overflow: visible; }
+      a { color: inherit; text-decoration: none; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; color: #555; font-size: 7pt; overflow-wrap: anywhere; }
+      footer { color: #333; background: #fff; border-top: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="layout">
+    <aside class="sidebar" aria-label="Document navigation">
+      <div class="brand">
+        <span class="eyebrow">Reference guide</span>
+        <strong>OSFI Market Risk</strong>
+        <small>CAR 2026 · verified 1 Aug 2026</small>
+      </div>
+      <nav id="toc">
+        <div class="nav-label">Orientation</div>
+        <a href="#status">Status &amp; scope</a>
+        <a href="#map">End-to-end map</a>
+        <a href="#boundary">Perimeter &amp; book boundary</a>
+        <div class="nav-label">Standardized approach</div>
+        <a href="#sa">SA architecture</a>
+        <a href="#sbm">SBM mechanics</a>
+        <a href="#classifications">SBM classifications</a>
+        <a href="#drc">Default risk charge</a>
+        <a href="#rrao">Residual-risk add-on</a>
+        <a href="#sa-example">Worked SA example</a>
+        <div class="nav-label">Internal models</div>
+        <a href="#ima">IMA eligibility</a>
+        <a href="#ima-es">ES to capital</a>
+        <a href="#ima-tests">Tests &amp; fallback</a>
+        <a href="#outputs">SA vs IMA outputs</a>
+        <div class="nav-label">Capital layer</div>
+        <a href="#rwa">RWA &amp; 12.5×</a>
+        <a href="#capital">Capital stack &amp; buffers</a>
+        <a href="#whole-bank">Whole-bank example</a>
+        <a href="#floor">Output floor</a>
+        <div class="nav-label">Reference</div>
+        <a href="#controls">Controls &amp; pitfalls</a>
+        <a href="#canada-us">Canada–U.S. appendix</a>
+        <a href="#glossary">Glossary</a>
+        <a href="#sources">Primary sources</a>
+      </nav>
+      <div class="side-actions">
+        <button type="button" onclick="toggleDetails(true)">Expand all</button>
+        <button type="button" onclick="toggleDetails(false)">Collapse</button>
+        <button type="button" onclick="window.print()" style="grid-column:1/-1">Print / Save PDF</button>
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <p class="kicker">Canadian prudential regulation · deposit-taking institutions</p>
+        <h1>Market-risk capital, from risk factor to bank capital</h1>
+        <p class="dek">A calculation-first guide to OSFI’s standardized approach (SA), internal models approach (IMA), market-risk RWA, and the CET1 / Tier 1 / Total Capital tests that sit above them.</p>
+        <div class="hero-meta">
+          <span class="pill">Binding basis: CAR 2026</span>
+          <span class="pill">Effective Nov 2025 / Jan 2026</span>
+          <span class="pill">Last verified 1 Aug 2026</span>
+        </div>
+      </header>
+
+      <article class="content">
+        <section id="status">
+          <p class="eyebrow">Read this first</p>
+          <h2>Status, audience and limits</h2>
+          <p class="section-lead">This reference explains the federal Canadian prudential framework for banks and other deposit-taking institutions that OSFI subjects to Chapter 9. It is designed to answer the practical question: “what calculation happens, what comes out, and how does that output affect the bank’s capital ratios?”</p>
+
+          <div class="notice warning">
+            <strong>Regulatory research reference—not a filing opinion.</strong> The controlling source is OSFI’s Capital Adequacy Requirements (CAR) Guideline and institution-specific supervisory direction. This file does not establish that the equity-risk-engine project implements regulatory capital, does not change the project’s accepted Release 1 scope, and is not legal, accounting or prudential advice.
+          </div>
+
+          <div class="grid-3">
+            <div class="card metric">
+              <span class="label">Binding edition used</span>
+              <span class="value">CAR 2026</span>
+              <p>Chapter 9 was published 11 September 2025 and is effective in November 2025 or January 2026, depending on fiscal year-end.</p>
+            </div>
+            <div class="card metric">
+              <span class="label">2027 text</span>
+              <span class="value">Draft only</span>
+              <p>OSFI’s Chapter 9 consultation closed 18 February 2026. The posted draft is not substituted for the current rule here.</p>
+            </div>
+            <div class="card metric">
+              <span class="label">Time-sensitive items</span>
+              <span class="value">1 Aug 2026</span>
+              <p>Buffer levels, implementation status and foreign comparisons should be rechecked before future use.</p>
+            </div>
+          </div>
+
+          <h3>The single most important distinction</h3>
+          <div class="grid-2">
+            <div class="callout">
+              <strong>Risk demand: the denominator side</strong>
+              <p>SA or IMA produces a positive dollar market-risk capital charge, <code>K<sub>market</sub></code>. Multiplying by 12.5 expresses it as market-risk RWA. It tells the bank how much risk the rules recognize.</p>
+            </div>
+            <div class="callout success">
+              <strong>Capital supply: the numerator side</strong>
+              <p>CET1, Additional Tier 1 and Tier 2 are eligible loss-absorbing resources, net of deductions. The bank compares those numerators with total RWA. They are not outputs of the market-risk engine.</p>
+            </div>
+          </div>
+          <p class="source">Sources: <a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-9-market-risk">OSFI CAR 2026, Chapter 9, notice and paras. 1–3</a>; <a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-1-overview-risk-based-capital-requirements">Chapter 1, paras. 7 and 41–42</a>; <a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-2-definition-capital">Chapter 2, paras. 2–3, 12 and 26</a>.</p>
+        </section>
+
+        <section id="map">
+          <p class="eyebrow">The whole chain</p>
+          <h2>End-to-end map: position → charge → RWA → capital ratio</h2>
+          <p class="section-lead">There is no duplicate charge in this chain. Each step changes the unit or combines the result with other risks.</p>
+
+          <div class="flow" aria-label="End-to-end capital calculation">
+            <div class="step"><b>1 · Classify</b><span>Book, desk, instrument, issuer, sector, quality, maturity and risk factors</span></div>
+            <div class="step"><b>2 · Measure</b><span>SA sensitivities/JTD/residual notional or IMA ES/SES/DRC</span></div>
+            <div class="step"><b>3 · Produce K</b><span>Positive dollar market-risk capital charge</span></div>
+            <div class="step"><b>4 · Convert</b><span>Market RWA = 12.5 × K</span></div>
+            <div class="step"><b>5 · Test capital</b><span>CET1, Tier 1 and Total Capital ÷ total RWA</span></div>
+          </div>
+
+          <div class="formula primary">SA: K<sub>market</sub> = K<sub>SA</sub> = K<sub>SBM</sub> + K<sub>DRC</sub> + K<sub>RRAO</sub></div>
+          <div class="formula primary">IMA: K<sub>market</sub> = ACR<sub>total</sub> = hybrid IMA charge + SA fallback/out-of-scope components, subject to the OSFI aggregation formula</div>
+          <div class="formula primary">For either route: RWA<sub>market</sub> = 12.5 × K<sub>market</sub></div>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Five things that sound similar but are not interchangeable</caption>
+              <thead><tr><th>Item</th><th>Unit</th><th>What it means</th><th>Where it goes next</th></tr></thead>
+              <tbody>
+                <tr><td>Sensitivity, <code>s<sub>k</sub></code></td><td>Dollars per prescribed normalized shock</td><td>How a position’s value responds to a risk factor</td><td>Apply a regulatory risk weight and correlations in SBM</td></tr>
+                <tr><td>Weighted sensitivity, <code>WS<sub>k</sub></code></td><td>Dollars</td><td><code>RW<sub>k</sub> × s<sub>k</sub></code></td><td>Aggregate inside/between buckets</td></tr>
+                <tr><td>Market-risk charge, <code>K</code></td><td>Dollars</td><td>SA or IMA capital requirement before RWA conversion</td><td>Multiply by 12.5</td></tr>
+                <tr><td>Market-risk RWA</td><td>RWA dollars</td><td>A common denominator-equivalent risk amount</td><td>Add to other RWA categories</td></tr>
+                <tr><td>Eligible capital</td><td>Dollars</td><td>CET1 / AT1 / Tier 2 resources after regulatory adjustments</td><td>Use as numerator in three nested ratios</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="boundary">
+          <p class="eyebrow">Before calculation</p>
+          <h2>Institutional perimeter and trading-book boundary</h2>
+          <p class="section-lead">The first regulatory decision is not SA versus IMA. It is whether the institution and position are in Chapter 9, and whether the position belongs in the trading book or banking book.</p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Who is in scope?</h3>
+              <ul class="compact">
+                <li>Internationally active institutions.</li>
+                <li>All OSFI-designated domestic systemically important banks (D-SIBs).</li>
+                <li>Other institutions if OSFI applies the framework case by case.</li>
+                <li>For small and medium-sized deposit-taking institutions, Chapter 9 application follows OSFI designation; category thresholds do not by themselves trigger FRTB.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>What risks enter Chapter 9?</h3>
+              <ul class="compact">
+                <li>Trading book: default, general interest rate, credit spread, equity, FX and commodity risks.</li>
+                <li>Banking book: FX and commodity risks also enter market-risk capital.</li>
+                <li>Trading-book derivatives, repos and securities lending can also attract counterparty-credit-risk capital. Market risk does not replace CCR.</li>
+                <li>CVA risk is a separate CAR Chapter 8 calculation.</li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>Trading book versus banking book</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Question</th><th>Trading-book direction</th><th>Banking-book direction / restriction</th></tr></thead>
+              <tbody>
+                <tr><td>Purpose and valuation</td><td>Trading intent, no legal impediment to sale or full hedge, and daily fair value through P&amp;L.</td><td>Positions that do not qualify or are mandatorily assigned to banking book.</td></tr>
+                <tr><td>Presumptive items</td><td>Accounting trading assets/liabilities, market-making instruments, listed equity, qualifying funds, trading repos and certain embedded options.</td><td>Unlisted equity, direct real estate, retail/SME credit, securitization warehousing, hedge funds, most non-look-through funds, and derivatives/hedges on mandatory banking-book items.</td></tr>
+                <tr><td>Reassignment</td><td colspan="2">Exceptional, documented, senior-management and prior-OSFI approved, generally irrevocable, publicly disclosed, and cannot create a capital benefit. OSFI can override inappropriate assignment.</td></tr>
+                <tr><td>Internal risk transfers</td><td colspan="2">Credit/equity transfers receive recognition only under strict matching/external-hedge conditions; CVA transfers have their own rules. Book labels alone do not move risk capital.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout warning">
+            <strong>Boundary errors can dominate model differences.</strong> A perfectly coded SA or IMA calculation is still wrong if the position population, book assignment, desk mapping, CVA hedge treatment or counterparty-risk treatment is wrong.
+          </div>
+          <p class="source">Sources: OSFI CAR 2026 Chapter 9, paras. 40–47 and 57–92; <a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/small-medium-sized-deposit-taking-institutions-smsbs-capital-liquidity-requirements-guideline-2026">SMSB Capital and Liquidity Requirements Guideline 2026</a>; <a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-8-credit-valuation-adjustment-cva-risk">CAR 2026 Chapter 8 — CVA risk</a>.</p>
+        </section>
+
+        <section id="sa">
+          <p class="eyebrow">Route 1</p>
+          <h2>Standardized approach (SA): architecture and final output</h2>
+          <p class="section-lead">SA is not “one risk weight × market value.” It is a portfolio calculation with three additive modules. An instrument may contribute to several modules and risk classes at once.</p>
+
+          <div class="formula primary">K<sub>SA</sub> = K<sub>SBM</sub> + K<sub>DRC</sub> + K<sub>RRAO</sub></div>
+
+          <div class="grid-3">
+            <div class="card">
+              <span class="number">01</span>
+              <h3>Sensitivities-based method</h3>
+              <p>Delta for linear market moves; vega for volatility; curvature for nonlinear loss beyond delta. Prescribed risk weights and correlations aggregate seven risk classes.</p>
+              <span class="tag sa">SBM</span><span class="tag">Delta</span><span class="tag">Vega</span><span class="tag">Curvature</span>
+            </div>
+            <div class="card">
+              <span class="number">02</span>
+              <h3>Default risk charge</h3>
+              <p>Jump-to-default loss after limited same-obligor netting, maturity adjustment, bucketing, hedge-benefit restriction and default risk weights.</p>
+              <span class="tag sa">DRC</span><span class="tag">JTD</span><span class="tag">LGD</span>
+            </div>
+            <div class="card">
+              <span class="number">03</span>
+              <h3>Residual-risk add-on</h3>
+              <p>Gross-notional add-on for exotic underlyings and specified non-vanilla/path-dependent/correlation/behavioural residual risks.</p>
+              <span class="tag sa">RRAO</span><span class="tag">Gross notional</span>
+            </div>
+          </div>
+
+          <h3>Who must calculate SA?</h3>
+          <ul>
+            <li>Every institution subject to Chapter 9 calculates SA.</li>
+            <li>An IMA institution still calculates SA across all instruments and all desks.</li>
+            <li>It also calculates standalone SA for every IMA-eligible desk, without cross-desk offsetting, to support fallback, benchmarking and the IMA aggregation formula.</li>
+            <li>Securitizations and specified non-look-through trading-book funds are mandatory SA positions.</li>
+            <li>OSFI requires SA to be calculated and reported monthly, subject to a narrow approved quarterly treatment for market risk in certain non-bank subsidiaries.</li>
+          </ul>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Typical instrument-to-charge map (one instrument can hit multiple columns)</caption>
+              <thead><tr><th>Instrument</th><th>Typical SBM</th><th>DRC?</th><th>RRAO possibility</th></tr></thead>
+              <tbody>
+                <tr><td>Cash equity</td><td>Equity spot delta</td><td>Yes—equity LGD 100%</td><td>Usually no</td></tr>
+                <tr><td>Equity option</td><td>Equity delta, vega, curvature</td><td>Yes—default loss of option</td><td>Yes if exotic/path-dependent</td></tr>
+                <tr><td>Corporate bond</td><td>GIRR delta + CSR delta</td><td>Yes—LGD depends on seniority</td><td>Usually no</td></tr>
+                <tr><td>Callable/optioned bond</td><td>GIRR/CSR delta, vega, curvature</td><td>Yes</td><td>Possible for multiple calls or behavioural features</td></tr>
+                <tr><td>CDS</td><td>CSR; possible GIRR cash-flow risk</td><td>Yes</td><td>Possible if structure is exotic</td></tr>
+                <tr><td>FX forward</td><td>FX plus relevant interest-rate risks</td><td>Generally no issuer JTD</td><td>Usually no</td></tr>
+                <tr><td>FX option</td><td>FX delta, vega, curvature</td><td>Usually no issuer JTD</td><td>Possible if exotic</td></tr>
+                <tr><td>Commodity future / option</td><td>Commodity delta; option also vega/curvature</td><td>No ordinary issuer JTD</td><td>Possible if exotic</td></tr>
+                <tr><td>Securitization tranche</td><td>CSR non-CTP or CTP</td><td>Mandatory SA DRC</td><td>Possible for CTP/residual features</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="source">Source: OSFI CAR 2026 Chapter 9, paras. 48–51 and 108–114.</p>
+        </section>
+
+        <section id="sbm">
+          <p class="eyebrow">SA module 1</p>
+          <h2>How a sensitivity becomes a dollar SBM charge</h2>
+          <p class="section-lead">A raw valuation change is normalized into a sensitivity, assigned to a prescribed factor and bucket, weighted, correlated and stressed across three correlation scenarios.</p>
+
+          <div class="flow" aria-label="SBM calculation sequence">
+            <div class="step"><b>1 · Revalue</b><span>Bump one prescribed risk factor</span></div>
+            <div class="step"><b>2 · Normalize</b><span>Divide the P&amp;L change by bump size</span></div>
+            <div class="step"><b>3 · Net &amp; weight</b><span>Net identical factor; WS = RW × s</span></div>
+            <div class="step"><b>4 · Correlate</b><span>Within bucket ρ; between buckets γ</span></div>
+            <div class="step"><b>5 · Stress</b><span>Largest low/medium/high scenario</span></div>
+          </div>
+
+          <h3>Step 1 — calculate normalized sensitivities</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Risk</th><th>Prescribed small bump</th><th>Normalized sensitivity</th><th>Interpretation</th></tr></thead>
+              <tbody>
+                <tr><td>GIRR</td><td>+1 basis point = 0.0001</td><td><code>[V(r+0.0001) − V(r)] / 0.0001</code></td><td>PV01 scaled to a unit absolute rate move</td></tr>
+                <tr><td>CSR</td><td>+1 basis point = 0.0001</td><td><code>[V(cs+0.0001) − V(cs)] / 0.0001</code></td><td>CS01 scaled to a unit absolute spread move</td></tr>
+                <tr><td>Equity spot</td><td>+1% relative price</td><td><code>[V(1.01P) − V(P)] / 0.01</code></td><td>Dollar exposure to a 100% normalized relative move</td></tr>
+                <tr><td>Equity repo</td><td>+1 basis point curve</td><td><code>[V(repo+0.0001) − V(repo)] / 0.0001</code></td><td>Repo-rate curve sensitivity</td></tr>
+                <tr><td>Commodity</td><td>+1% relative price</td><td><code>[V(1.01P) − V(P)] / 0.01</code></td><td>Commodity price sensitivity by tenor/location</td></tr>
+                <tr><td>FX</td><td>+1% relative FX rate</td><td><code>[V(1.01FX) − V(FX)] / 0.01</code></td><td>Exchange-rate sensitivity in reporting currency</td></tr>
+                <tr><td>Vega</td><td>Implied-volatility risk</td><td><code>vega × implied volatility</code></td><td>Normalized sensitivity to a relative volatility change</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>All sensitivities are expressed in the institution’s reporting currency and must be based on pricing models used by the independent risk-control function. Delta applies broadly; vega and curvature apply to positions with optionality or nonlinear cash flows.</p>
+
+          <h3>Steps 2–4 — weight and aggregate</h3>
+          <div class="formula-stack">
+            <div class="formula">WS<sub>k</sub> = RW<sub>k</sub> × s<sub>k</sub></div>
+            <div class="formula">K<sub>b</sub> = √max[0, Σ<sub>k</sub>WS<sub>k</sub><sup>2</sup> + Σ<sub>k</sub>Σ<sub>l≠k</sub>ρ<sub>kl</sub>WS<sub>k</sub>WS<sub>l</sub>]</div>
+            <div class="formula">K<sub>risk class</sub> = √[Σ<sub>b</sub>K<sub>b</sub><sup>2</sup> + Σ<sub>b</sub>Σ<sub>c≠b</sub>γ<sub>bc</sub>S<sub>b</sub>S<sub>c</sub>] <small>(subject to OSFI’s negative-radicand/capping treatment)</small></div>
+          </div>
+          <p><code>ρ</code> controls diversification within a bucket; <code>γ</code> controls diversification between buckets. The full rules include alternative capped <code>S<sub>b</sub></code> treatment where the cross-bucket expression would otherwise be negative.</p>
+
+          <h3>Step 5 — correlation scenarios</h3>
+          <div class="grid-3">
+            <div class="card"><h4>Medium</h4><p>Use the prescribed <code>ρ</code> and <code>γ</code>.</p></div>
+            <div class="card"><h4>High</h4><p>Use <code>1.25ρ</code> and <code>1.25γ</code>, each capped at 100%.</p></div>
+            <div class="card"><h4>Low</h4><p><code>max(2ρ − 100%, 75%ρ)</code>, and the same transformation for <code>γ</code>.</p></div>
+          </div>
+          <div class="formula primary">K<sub>SBM</sub> = largest total of delta + vega + curvature across the three correlation scenarios</div>
+          <div class="callout">
+            <strong>Why the sensitivity itself is not the charge.</strong> A C$10 million equity delta sensitivity is an exposure measure. If its spot risk weight is 30%, the weighted sensitivity is C$3 million. Portfolio correlations may then increase or reduce the aggregate—but only within the bounds OSFI permits.
+          </div>
+          <p class="source">Source: OSFI CAR 2026 Chapter 9, paras. 113–152, especially 118–119 and 127–137.</p>
+        </section>
+
+        <section id="classifications">
+          <p class="eyebrow">SA module 1 · reference tables</p>
+          <h2>SBM classifications by risk class</h2>
+          <p class="section-lead">Classification is risk-factor specific. The tables below summarize the prescribed buckets and headline delta weights; the full correlation matrices, index qualifications and special cases remain in CAR Chapter 9.</p>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Seven Chapter 9 SBM risk classes</caption>
+              <thead><tr><th>Risk class</th><th>Primary risk factors</th><th>Core classification dimensions</th><th>CAR paras.</th></tr></thead>
+              <tbody>
+                <tr><td>GIRR</td><td>Yield curves, inflation, cross-currency basis</td><td>Currency × curve × tenor</td><td>120, 153–162</td></tr>
+                <tr><td>CSR non-securitization</td><td>Bond/CDS issuer spread curves</td><td>Credit quality × sector × issuer × tenor</td><td>121, 163–169</td></tr>
+                <tr><td>CSR securitization—CTP</td><td>Spreads of underlying names</td><td>CTP eligibility × underlying name/sector/quality</td><td>112, 123, 170–173</td></tr>
+                <tr><td>CSR securitization—non-CTP</td><td>Tranche spread curves</td><td>Seniority/quality × asset class</td><td>122, 174–183</td></tr>
+                <tr><td>Equity</td><td>Spot prices and repo curves</td><td>Market cap × economy × sector/index</td><td>124, 184–192</td></tr>
+                <tr><td>Commodity</td><td>Spot/forward prices</td><td>Commodity group × location × tenor</td><td>125, 193–197</td></tr>
+                <tr><td>FX</td><td>Exchange rates</td><td>Currency pair versus reporting/base currency</td><td>126, 198–201</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mini">OSFI’s separate crypto-asset guideline supplies an additional crypto risk class where applicable; it is not reproduced here.</p>
+
+          <details open>
+            <summary>GIRR — general interest-rate risk</summary>
+            <div class="details-body">
+              <p>Each currency is a bucket. OIS and benchmark offered-rate curves are distinct; different BOR tenors and onshore/offshore curves remain distinct. Delta tenors are 0.25, 0.5, 1, 2, 3, 5, 10, 15, 20 and 30 years. Inflation and cross-currency basis are flat factors by currency.</p>
+              <div class="table-wrap">
+                <table class="tight">
+                  <caption>GIRR delta risk weights</caption>
+                  <thead><tr><th>Tenor</th><th class="num">RW</th><th>Tenor</th><th class="num">RW</th></tr></thead>
+                  <tbody>
+                    <tr><td>0.25y</td><td class="num">1.7%</td><td>5y</td><td class="num">1.1%</td></tr>
+                    <tr><td>0.5y</td><td class="num">1.7%</td><td>10y</td><td class="num">1.1%</td></tr>
+                    <tr><td>1y</td><td class="num">1.6%</td><td>15y</td><td class="num">1.1%</td></tr>
+                    <tr><td>2y</td><td class="num">1.3%</td><td>20y</td><td class="num">1.1%</td></tr>
+                    <tr><td>3y</td><td class="num">1.2%</td><td>30y</td><td class="num">1.1%</td></tr>
+                    <tr><td>Inflation</td><td class="num">1.6%</td><td>Cross-currency basis</td><td class="num">1.6%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <ul class="compact">
+                <li>For EUR, USD, GBP, AUD, JPY, SEK, CAD and the domestic reporting currency, specified GIRR weights may be divided by <code>√2</code>.</li>
+                <li>Cross-currency bucket correlation is 50%.</li>
+                <li>Lease-rate exposures for precious-metal forwards may, subject to pricing availability and the election, enter GIRR.</li>
+              </ul>
+              <p class="source">OSFI CAR 2026 Chapter 9, paras. 120 and 153–162, Tables 1–2.</p>
+            </div>
+          </details>
+
+          <details open>
+            <summary>CSR non-securitization — issuer credit-spread risk</summary>
+            <div class="details-body">
+              <p>Risk factors are issuer bond and CDS spread curves at 0.5, 1, 3, 5 and 10 years. Bond and CDS curves remain distinct so basis risk is not erased. External ratings follow OSFI’s rating-use rules; “IG,” “HY” and “NR” drive bucketing.</p>
+              <div class="table-wrap">
+                <table class="tight">
+                  <caption>CSR non-securitization delta buckets and weights</caption>
+                  <thead><tr><th>Bucket</th><th>Quality</th><th>Sector</th><th class="num">RW</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td>IG</td><td>Sovereigns, central banks, MDBs</td><td class="num">0.5%</td></tr>
+                    <tr><td>2</td><td>IG</td><td>Local government, government-backed non-financials, education, public administration</td><td class="num">1.0%</td></tr>
+                    <tr><td>3</td><td>IG</td><td>Financials, including government-backed financials</td><td class="num">5.0%</td></tr>
+                    <tr><td>4</td><td>IG</td><td>Basic materials, energy, industrials, agriculture, manufacturing, mining/quarrying</td><td class="num">3.0%</td></tr>
+                    <tr><td>5</td><td>IG</td><td>Consumer goods/services, transportation/storage, administrative/support</td><td class="num">3.0%</td></tr>
+                    <tr><td>6</td><td>IG</td><td>Technology, telecommunications</td><td class="num">2.0%</td></tr>
+                    <tr><td>7</td><td>IG</td><td>Health care, utilities, professional/technical</td><td class="num">1.5%</td></tr>
+                    <tr><td>8</td><td>IG</td><td>Covered bonds</td><td class="num">2.5%</td></tr>
+                    <tr><td>9</td><td>HY/NR</td><td>Sovereigns, central banks, MDBs</td><td class="num">2.0%</td></tr>
+                    <tr><td>10</td><td>HY/NR</td><td>Local government, government-backed non-financials, education, public administration</td><td class="num">4.0%</td></tr>
+                    <tr><td>11</td><td>HY/NR</td><td>Financials, including government-backed financials</td><td class="num">12.0%</td></tr>
+                    <tr><td>12</td><td>HY/NR</td><td>Basic materials, energy, industrials, agriculture, manufacturing, mining/quarrying</td><td class="num">7.0%</td></tr>
+                    <tr><td>13</td><td>HY/NR</td><td>Consumer goods/services, transportation/storage, administrative/support</td><td class="num">8.5%</td></tr>
+                    <tr><td>14</td><td>HY/NR</td><td>Technology, telecommunications</td><td class="num">5.5%</td></tr>
+                    <tr><td>15</td><td>HY/NR</td><td>Health care, utilities, professional/technical</td><td class="num">5.0%</td></tr>
+                    <tr><td>16</td><td>N/A</td><td>Other sector</td><td class="num">12.0%</td></tr>
+                    <tr><td>17</td><td>IG</td><td>Qualified indices</td><td class="num">1.5%</td></tr>
+                    <tr><td>18</td><td>HY</td><td>Qualified indices</td><td class="num">5.0%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="source">OSFI CAR 2026 Chapter 9, paras. 121 and 163–169, Tables 3–5.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>CSR securitization — CTP and non-CTP</summary>
+            <div class="details-body">
+              <h4>Correlation trading portfolio (CTP)</h4>
+              <p>CTP eligibility is restrictive: positions generally reference liquid single-name credit products, cannot be resecuritizations, and cannot reference specified retail/mortgage/SPV exposures. Eligible non-securitization hedges can enter. Delta is measured against the names underlying the tranche or nth-to-default instrument—not simply the tranche’s own spread.</p>
+              <div class="table-wrap">
+                <table class="tight">
+                  <caption>CTP CSR weights — same sector pattern as non-securitization buckets 1–16</caption>
+                  <thead><tr><th>Bucket</th><th class="num">RW</th><th>Bucket</th><th class="num">RW</th><th>Bucket</th><th class="num">RW</th><th>Bucket</th><th class="num">RW</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td class="num">4%</td><td>5</td><td class="num">4%</td><td>9</td><td class="num">13%</td><td>13</td><td class="num">12%</td></tr>
+                    <tr><td>2</td><td class="num">4%</td><td>6</td><td class="num">3%</td><td>10</td><td class="num">13%</td><td>14</td><td class="num">12%</td></tr>
+                    <tr><td>3</td><td class="num">8%</td><td>7</td><td class="num">2%</td><td>11</td><td class="num">16%</td><td>15</td><td class="num">12%</td></tr>
+                    <tr><td>4</td><td class="num">5%</td><td>8</td><td class="num">6%</td><td>12</td><td class="num">10%</td><td>16</td><td class="num">13%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Securitization non-CTP</h4>
+              <p>Delta is measured against each tranche spread. Buckets 1–8 are senior IG; 9–16 are non-senior IG; 17–24 are HY/unrated; bucket 25 is “other.” Within each eight-bucket band, the underlying asset classes repeat.</p>
+              <div class="table-wrap">
+                <table class="tight">
+                  <caption>Non-CTP CSR asset-class sequence and weights</caption>
+                  <thead><tr><th>Position in each band</th><th>Underlying asset class</th><th class="num">Senior IG<br>(buckets 1–8)</th><th class="num">Non-senior IG<br>(base × 1.25)</th><th class="num">HY/NR<br>(base × 1.75)</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td>Prime RMBS</td><td class="num">0.90%</td><td class="num">1.125%</td><td class="num">1.575%</td></tr>
+                    <tr><td>2</td><td>Mid-prime RMBS</td><td class="num">1.50%</td><td class="num">1.875%</td><td class="num">2.625%</td></tr>
+                    <tr><td>3</td><td>Sub-prime RMBS</td><td class="num">2.00%</td><td class="num">2.50%</td><td class="num">3.50%</td></tr>
+                    <tr><td>4</td><td>CMBS</td><td class="num">2.00%</td><td class="num">2.50%</td><td class="num">3.50%</td></tr>
+                    <tr><td>5</td><td>ABS student loans</td><td class="num">0.80%</td><td class="num">1.00%</td><td class="num">1.40%</td></tr>
+                    <tr><td>6</td><td>ABS credit cards</td><td class="num">1.20%</td><td class="num">1.50%</td><td class="num">2.10%</td></tr>
+                    <tr><td>7</td><td>ABS auto</td><td class="num">1.20%</td><td class="num">1.50%</td><td class="num">2.10%</td></tr>
+                    <tr><td>8</td><td>Non-CTP CLO</td><td class="num">1.40%</td><td class="num">1.75%</td><td class="num">2.45%</td></tr>
+                    <tr><td>25</td><td>Other</td><td class="num" colspan="3">3.50%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>OSFI recognizes no cross-bucket diversification between non-CTP buckets 1–24; the “other” bucket is added under its prescribed treatment.</p>
+              <p class="source">OSFI CAR 2026 Chapter 9, paras. 112, 122–123 and 170–183, Tables 6–8.</p>
+            </div>
+          </details>
+
+          <details open>
+            <summary>Equity — spot and repo classifications</summary>
+            <div class="details-body">
+              <ul class="compact">
+                <li><strong>Large cap:</strong> market capitalization ≥ C$2.5 billion; small cap is below C$2.5 billion.</li>
+                <li><strong>Advanced economy:</strong> Canada, United States, Mexico, euro area, specified non-euro western Europe, Japan, Australia/New Zealand, Singapore and Hong Kong SAR.</li>
+                <li>Issuer classification uses its most material operating region and sector, with detailed OSFI rules for global firms and indices.</li>
+              </ul>
+              <div class="table-wrap">
+                <table class="tight">
+                  <caption>Equity delta buckets and weights</caption>
+                  <thead><tr><th>Bucket</th><th>Size / economy</th><th>Sector</th><th class="num">Spot RW</th><th class="num">Repo RW</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td>Large / emerging</td><td>Consumer, transport/storage, admin/support, health care, utilities</td><td class="num">55%</td><td class="num">0.55%</td></tr>
+                    <tr><td>2</td><td>Large / emerging</td><td>Telecommunications, industrials</td><td class="num">60%</td><td class="num">0.60%</td></tr>
+                    <tr><td>3</td><td>Large / emerging</td><td>Basic materials, energy, agriculture, manufacturing, mining/quarrying</td><td class="num">45%</td><td class="num">0.45%</td></tr>
+                    <tr><td>4</td><td>Large / emerging</td><td>Financials, real estate, technology</td><td class="num">55%</td><td class="num">0.55%</td></tr>
+                    <tr><td>5</td><td>Large / advanced</td><td>Consumer, transport/storage, admin/support, health care, utilities</td><td class="num">30%</td><td class="num">0.30%</td></tr>
+                    <tr><td>6</td><td>Large / advanced</td><td>Telecommunications, industrials</td><td class="num">35%</td><td class="num">0.35%</td></tr>
+                    <tr><td>7</td><td>Large / advanced</td><td>Basic materials, energy, agriculture, manufacturing, mining/quarrying</td><td class="num">40%</td><td class="num">0.40%</td></tr>
+                    <tr><td>8</td><td>Large / advanced</td><td>Financials, real estate, technology</td><td class="num">50%</td><td class="num">0.50%</td></tr>
+                    <tr><td>9</td><td>Small / emerging</td><td>All sectors in buckets 1–4</td><td class="num">70%</td><td class="num">0.70%</td></tr>
+                    <tr><td>10</td><td>Small / advanced</td><td>All sectors in buckets 5–8</td><td class="num">50%</td><td class="num">0.50%</td></tr>
+                    <tr><td>11</td><td>N/A</td><td>Other sector</td><td class="num">70%</td><td class="num">0.70%</td></tr>
+                    <tr><td>12</td><td>Large / advanced</td><td>Non-sector-specific equity indices</td><td class="num">15%</td><td class="num">0.15%</td></tr>
+                    <tr><td>13</td><td>N/A</td><td>Other non-sector-specific equity indices</td><td class="num">25%</td><td class="num">0.25%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Cross-bucket <code>γ</code> is 15% within buckets 1–10, zero for pairs involving bucket 11, 75% between buckets 12 and 13, and 45% between an index bucket and buckets 1–10. OSFI also prescribes within-bucket spot/repo correlations.</p>
+              <p class="source">OSFI CAR 2026 Chapter 9, paras. 124 and 184–192, Tables 9–10.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Commodity — eleven groups, location and tenor</summary>
+            <div class="details-body">
+              <p>Commodity delta is classified by group, contractual delivery location and tenor: 0, 0.25, 0.5, 1, 2, 3, 5, 10, 15, 20 and 30 years. Spot is tenor zero; futures/forwards use their current prices and contract tenor.</p>
+              <div class="table-wrap">
+                <table class="tight">
+                  <caption>Commodity delta buckets</caption>
+                  <thead><tr><th>Bucket</th><th>Commodity group</th><th>Examples</th><th class="num">RW</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td>Energy—solid combustibles</td><td>Coal, charcoal, wood pellets, uranium</td><td class="num">30%</td></tr>
+                    <tr><td>2</td><td>Energy—liquid combustibles</td><td>Crude oil, biofuels, petrochemicals, refined fuels</td><td class="num">35%</td></tr>
+                    <tr><td>3</td><td>Electricity and carbon trading</td><td>Power products, emissions/renewable certificates</td><td class="num">60%</td></tr>
+                    <tr><td>4</td><td>Freight</td><td>Dry/liquid bulk shipping routes</td><td class="num">80%</td></tr>
+                    <tr><td>5</td><td>Non-precious metals</td><td>Base, steel raw, and minor metals</td><td class="num">40%</td></tr>
+                    <tr><td>6</td><td>Gaseous combustibles</td><td>Natural gas, LNG</td><td class="num">45%</td></tr>
+                    <tr><td>7</td><td>Precious metals, including gold</td><td>Gold, silver, platinum, palladium</td><td class="num">20%</td></tr>
+                    <tr><td>8</td><td>Grains and oilseed</td><td>Wheat, corn, soy, canola, rice and related oils</td><td class="num">35%</td></tr>
+                    <tr><td>9</td><td>Livestock and dairy</td><td>Cattle, hogs, poultry, dairy</td><td class="num">25%</td></tr>
+                    <tr><td>10</td><td>Softs and other agriculturals</td><td>Cocoa, coffee, tea, sugar, cotton, lumber, rubber</td><td class="num">35%</td></tr>
+                    <tr><td>11</td><td>Other commodities</td><td>Industrial minerals, rare earths and unclassified products</td><td class="num">50%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Cross-bucket correlation is 20% among buckets 1–10 and zero where bucket 11 is involved.</p>
+              <p class="source">OSFI CAR 2026 Chapter 9, paras. 125 and 193–197, Table 11.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>FX — currency-pair buckets</summary>
+            <div class="details-body">
+              <ul>
+                <li>Each exchange rate against the reporting currency is a bucket. Subject to OSFI approval, an institution may use a base currency instead.</li>
+                <li>The uniform delta risk weight is <strong>15%</strong>.</li>
+                <li>Specified liquid USD pairs and first-order crosses may divide the weight by <code>√2</code>.</li>
+                <li>Cross-bucket correlation is <strong>60%</strong>.</li>
+                <li>Transactions between two non-reporting currencies generate factors to both currencies versus the reporting currency.</li>
+              </ul>
+              <p class="source">OSFI CAR 2026 Chapter 9, paras. 126 and 198–201.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Vega and curvature overlays</summary>
+            <div class="details-body">
+              <p>Vega reuses the delta buckets but has option-maturity dimensions and liquidity-horizon-based weights. The table gives the headline vega weight by risk class.</p>
+              <div class="table-wrap">
+                <table class="tight">
+                  <thead><tr><th>Risk class</th><th class="num">Liquidity horizon</th><th class="num">Vega RW</th></tr></thead>
+                  <tbody>
+                    <tr><td>GIRR</td><td class="num">60 days</td><td class="num">100%</td></tr>
+                    <tr><td>CSR non-securitization</td><td class="num">120 days</td><td class="num">100%</td></tr>
+                    <tr><td>CSR securitization CTP</td><td class="num">120 days</td><td class="num">100%</td></tr>
+                    <tr><td>CSR securitization non-CTP</td><td class="num">120 days</td><td class="num">100%</td></tr>
+                    <tr><td>Equity—large cap and indices</td><td class="num">20 days</td><td class="num">77.78%</td></tr>
+                    <tr><td>Equity—small cap and other</td><td class="num">60 days</td><td class="num">100%</td></tr>
+                    <tr><td>Commodity</td><td class="num">120 days</td><td class="num">100%</td></tr>
+                    <tr><td>FX</td><td class="num">40 days</td><td class="num">100%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>Curvature</strong> uses up/down regulatory shocks to capture nonlinear loss beyond delta. Equity and FX use their delta weights as shocks. GIRR, CSR and commodity shift all curve tenors using the highest delta weight for the bucket. Curvature correlations are the squared corresponding delta correlations.</p>
+              <p class="source">OSFI CAR 2026 Chapter 9, paras. 202–213, Tables 12–14.</p>
+            </div>
+          </details>
+        </section>
+
+        <section id="drc">
+          <p class="eyebrow">SA module 2</p>
+          <h2>Default risk charge (DRC): classification by asset and default loss</h2>
+          <p class="section-lead">DRC captures sudden jump-to-default loss that gradual credit-spread shocks do not. Classification depends first on non-securitization versus securitization, then on instrument type, seniority, maturity, obligor/bucket, credit quality and permitted hedges.</p>
+
+          <div class="flow" aria-label="Default risk charge sequence">
+            <div class="step"><b>1 · Gross JTD</b><span>Loss or gain if the legal entity defaults</span></div>
+            <div class="step"><b>2 · Maturity</b><span>Scale below one year, minimum 3 months</span></div>
+            <div class="step"><b>3 · Net obligor</b><span>Limited by seniority and maturity</span></div>
+            <div class="step"><b>4 · Bucket &amp; RW</b><span>Obligor/tranche classification and default weight</span></div>
+            <div class="step"><b>5 · HBR &amp; sum</b><span>Restrict short-hedge benefit; no broad diversification</span></div>
+          </div>
+
+          <h3>A. Non-securitizations, including equity</h3>
+          <p><strong>Direction is economic:</strong> a “long” JTD position loses when the issuer defaults; a “short” gains. Transaction labels can mislead—a sold put on a bond is a long credit exposure.</p>
+          <div class="formula-stack">
+            <div class="formula">gross JTD<sub>long</sub> = max(LGD × notional + P&amp;L, 0)</div>
+            <div class="formula">gross JTD<sub>short</sub> = min(LGD × notional + P&amp;L, 0)</div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Loss-given-default classification</caption>
+              <thead><tr><th>Instrument/default claim</th><th class="num">Regulatory LGD</th><th>Rationale / treatment</th></tr></thead>
+              <tbody>
+                <tr><td>Equity</td><td class="num">100%</td><td>Issuer default is assumed to eliminate equity value.</td></tr>
+                <tr><td>Non-senior debt</td><td class="num">100%</td><td>Subordinated loss severity.</td></tr>
+                <tr><td>Senior debt</td><td class="num">75%</td><td>Prescribed senior recovery assumption.</td></tr>
+                <tr><td>Covered bond</td><td class="num">25%</td><td>Recognizes covered-bond structure, subject to qualification.</td></tr>
+                <tr><td>Recovery-independent payoff</td><td class="num">No LGD multiplier</td><td>Where price is not linked to recovery, use the specified direct payoff treatment.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Instrument-specific notional and P&amp;L mapping</caption>
+              <thead><tr><th>Instrument</th><th>Notional used for gross JTD</th><th>Important detail</th></tr></thead>
+              <tbody>
+                <tr><td>Bond</td><td>Face value</td><td>Apply LGD for covered/senior/non-senior status and include current P&amp;L.</td></tr>
+                <tr><td>CDS</td><td>CDS notional</td><td>Determine long/short from default outcome, not bought/sold wording alone.</td></tr>
+                <tr><td>Sold put on a bond</td><td>Option notional</td><td>Creates long credit exposure.</td></tr>
+                <tr><td>Bought call on a bond</td><td>Zero</td><td>Loss of the option’s value is captured through P&amp;L.</td></tr>
+                <tr><td>Convertible bond</td><td>Debt notional under the rule</td><td>Include P&amp;L from the embedded equity option.</td></tr>
+                <tr><td>Multi-name product</td><td>Constituent-level</td><td>Look through and default each referenced legal entity separately.</td></tr>
+                <tr><td>Cash equity</td><td>Equity notional/value under JTD treatment</td><td>LGD 100%; elect either &gt;1-year or exactly 3-month maturity treatment.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>Maturity adjustment</h4>
+          <ul>
+            <li>Maturity ≥ 1 year: no scaling.</li>
+            <li>Maturity &lt; 1 year: multiply JTD by maturity / one year, subject to a 3-month (0.25) floor.</li>
+            <li>Cash equity: the institution elects either greater-than-one-year or 3-month treatment—no intermediate maturity.</li>
+            <li>Derivative maturity is the contractual derivative maturity, not the maturity of its underlying.</li>
+          </ul>
+
+          <h4>Same-obligor netting</h4>
+          <p>Netting is not a general portfolio correlation benefit. The short must have the same or lower seniority than the long to offset it; a short equity can offset a long bond, but a short bond cannot offset a long equity. Maturity mismatches also reduce recognition.</p>
+
+          <div class="table-wrap">
+            <table class="tight">
+              <caption>Non-securitization DRC default risk weights</caption>
+              <thead><tr><th>Credit quality</th><th class="num">RW</th><th>Credit quality</th><th class="num">RW</th><th>Credit quality</th><th class="num">RW</th></tr></thead>
+              <tbody>
+                <tr><td>AAA</td><td class="num">0.5%</td><td>BBB</td><td class="num">6%</td><td>CCC</td><td class="num">50%</td></tr>
+                <tr><td>AA</td><td class="num">2%</td><td>BB</td><td class="num">15%</td><td>Unrated</td><td class="num">15%</td></tr>
+                <tr><td>A</td><td class="num">3%</td><td>B</td><td class="num">30%</td><td>Defaulted</td><td class="num">100%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Non-securitizations are separated into <strong>corporate</strong>, <strong>sovereign</strong>, and <strong>local-government/municipality</strong> buckets, with no hedge recognition across those buckets. Qualifying Canadian and U.S. sovereign/central-bank/public-sector exposures and qualifying zero-weight MDBs receive special 0% treatment; specified other locally funded investment-grade sovereign exposures can receive 0.5%. Apply the exact eligibility conditions—do not assign zero merely because an issuer is public-sector.</p>
+
+          <div class="formula-stack">
+            <div class="formula">HBR = Σ net JTD<sub>long</sub> / [Σ net JTD<sub>long</sub> + Σ |net JTD<sub>short</sub>|]</div>
+            <div class="formula">DRC<sub>b</sub> = max[Σ RW<sub>i</sub>netJTD<sub>long,i</sub> − HBR × Σ RW<sub>i</sub>|netJTD<sub>short,i</sub>|, 0]</div>
+            <div class="formula">K<sub>DRC, non-sec</sub> = Σ<sub>buckets</sub> DRC<sub>b</sub></div>
+          </div>
+          <p class="source">Source: OSFI CAR 2026 Chapter 9, paras. 214–239, especially 220 and 223–238, Table 15.</p>
+
+          <h3>B. Securitizations outside the CTP</h3>
+          <div class="grid-2">
+            <div class="card">
+              <h4>JTD and netting</h4>
+              <ul class="compact">
+                <li>Gross JTD is the tranche’s market value; there is no separate LGD because tranche risk weights already embed loss severity.</li>
+                <li>Offsetting generally requires the same underlying pool and same tranche.</li>
+                <li>Different pools or tranches do not ordinarily offset.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4>Risk weights</h4>
+              <ul class="compact">
+                <li>Use the CAR Chapter 6 banking-book securitization hierarchy at the underlying-pool level.</li>
+                <li>Apply the specified one-year/zero-maturity-component treatment.</li>
+                <li>A cash-securitization charge may be capped at fair value under the rule.</li>
+              </ul>
+            </div>
+          </div>
+          <p>Buckets comprise one corporate bucket excluding SMEs; eleven asset classes × four regions; and an “other” bucket. Asset classes are ABCP, auto loans/leases, RMBS, credit cards, CMBS, CLO, CDO-squared, SMEs, student loans, other retail and other wholesale. Regions are Asia, Europe, North America and other. There is no hedging between buckets; charges are summed.</p>
+          <p class="source">Source: OSFI CAR 2026 Chapter 9, paras. 240–248; <a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-6-securitization">CAR 2026 Chapter 6 — Securitization</a>.</p>
+
+          <h3>C. Securitizations in the CTP</h3>
+          <ul>
+            <li>Securitization JTD follows the market-value treatment; single-name/index hedges also use market value.</li>
+            <li>Nth-to-default is treated as a tranche with attachment <code>A = (N−1)/number of names</code> and detachment <code>D = N/number of names</code>.</li>
+            <li>Offsetting is restricted to matching index family, series and tranche, or perfect replication/decomposition.</li>
+            <li>Each index is a bucket; bespoke tranches map to the relevant index.</li>
+            <li>Tranched weights come from Chapter 6 with one-year maturity; non-tranched products use the non-securitization rating weights above.</li>
+          </ul>
+          <div class="formula">DRC<sub>CTP</sub> = max{Σ<sub>b</sub>[max(DRC<sub>b</sub>,0) + 0.5 × min(DRC<sub>b</sub>,0)], 0}</div>
+          <p>Unlike ordinary DRC buckets, a CTP index-bucket result may be negative, but only 50% of a negative bucket is recognized in the final CTP aggregation.</p>
+          <p class="source">Source: OSFI CAR 2026 Chapter 9, paras. 249–258.</p>
+        </section>
+
+        <section id="rrao">
+          <p class="eyebrow">SA module 3</p>
+          <h2>Residual-risk add-on (RRAO)</h2>
+          <p class="section-lead">RRAO is an additive gross-notional charge for risks that the prescribed delta/vega/curvature and DRC framework does not adequately describe. It does not replace SBM or DRC.</p>
+
+          <div class="formula primary">K<sub>RRAO</sub> = Σ (gross notional × prescribed RRAO weight)</div>
+          <div class="grid-2">
+            <div class="card">
+              <span class="number">1.0%</span>
+              <h3>Exotic underlying</h3>
+              <p>The underlying itself is outside the scope of all SBM delta, vega and curvature treatments and the standardized DRC.</p>
+            </div>
+            <div class="card">
+              <span class="number">0.1%</span>
+              <h3>Other residual risk</h3>
+              <p>Payoff cannot be perfectly replicated as a finite linear combination of vanilla single-underlying options, plus specified CTP and internal-risk-transfer residuals.</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Risk family</th><th>Examples that can trigger RRAO</th><th>Important boundary</th></tr></thead>
+              <tbody>
+                <tr><td>Gap / path dependence</td><td>Barrier, Asian and digital options; bonds with multiple call dates</td><td>Plain vanilla optionality already captured by SBM is not automatically residual.</td></tr>
+                <tr><td>Correlation</td><td>Basket, best-of, spread, basis, Bermudan and quanto options</td><td>Certain ordinary index/multi-underlying and vanilla correlation features do not alone trigger RRAO.</td></tr>
+                <tr><td>Behavioural</td><td>Retail exercise or prepayment behaviour</td><td>Separate from simple contractual optionality.</td></tr>
+                <tr><td>CTP / internal transfer</td><td>Qualifying CTP positions other than recognized hedges; specified residual mismatches</td><td>Apply detailed exclusions and matching requirements.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Exact back-to-back matches are generally excluded. Listing or central-clearing eligibility can remove “other residual risk” treatment, but does not remove the exotic-underlying add-on. Cheapest-to-deliver risk, volatility smile, certain dividend risk and ordinary qualified index treatment are not by themselves sufficient.</p>
+          <p class="source">Source: OSFI CAR 2026 Chapter 9, paras. 259–266.</p>
+        </section>
+
+        <section id="sa-example">
+          <p class="eyebrow">Worked example</p>
+          <h2>SA cash-equity example: sensitivity → dollars of K → RWA</h2>
+          <p class="section-lead">This simplified single-position example isolates the mechanics. A real portfolio has many factors, buckets, correlations, hedges, currencies and P&amp;L adjustments.</p>
+
+          <div class="notice">
+            <strong>Assumptions.</strong> C$10 million long cash shares in a hypothetical BBB-rated large Canadian consumer issuer; trading book; equity bucket 5; no hedge; position acquired at current value so JTD P&amp;L adjustment is zero; cash-equity maturity election is &gt;1 year; no exotic feature. The example ignores any separate counterparty, CVA, operational or credit risk outside Chapter 9.
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Step</th><th>Calculation</th><th class="num">Result</th><th>Why</th></tr></thead>
+              <tbody>
+                <tr><td>1. Revalue +1%</td><td>C$10m × 1%</td><td class="num">C$100,000</td><td>Plain cash share moves approximately one-for-one.</td></tr>
+                <tr><td>2. Normalize delta</td><td>C$100,000 ÷ 0.01</td><td class="num">C$10.0m</td><td>The sensitivity is normalized; it is not yet a charge.</td></tr>
+                <tr><td>3. Weight equity delta</td><td>30% bucket-5 spot RW × C$10m</td><td class="num">C$3.0m</td><td>With one factor and no hedge, aggregate SBM delta equals weighted sensitivity.</td></tr>
+                <tr><td>4. Vega/curvature</td><td>No optionality</td><td class="num">C$0</td><td>Cash equity is linear in this simplified case.</td></tr>
+                <tr><td>5. Gross JTD</td><td>100% LGD × C$10m + C$0 P&amp;L</td><td class="num">C$10.0m</td><td>Equity is assumed worthless on issuer default.</td></tr>
+                <tr><td>6. DRC</td><td>6% BBB RW × C$10m</td><td class="num">C$0.6m</td><td>No short hedge; &gt;1-year election means no maturity scaling.</td></tr>
+                <tr><td>7. RRAO</td><td>No residual feature</td><td class="num">C$0</td><td>Ordinary cash equity.</td></tr>
+                <tr><td><strong>8. K<sub>SA</sub></strong></td><td>C$3.0m + C$0.6m + C$0</td><td class="num"><strong>C$3.6m</strong></td><td>This is the SA market-risk capital charge.</td></tr>
+                <tr><td><strong>9. Market RWA</strong></td><td>C$3.6m × 12.5</td><td class="num"><strong>C$45.0m</strong></td><td>Same requirement expressed in the common RWA unit.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="formula primary">8% × C$45.0m market RWA = C$3.6m = K<sub>SA</sub></div>
+          <div class="callout warning">
+            <strong>Cash-equity maturity election matters.</strong> If the institution instead makes the permitted 3-month election, JTD is multiplied by 0.25: DRC becomes C$0.15m, K<sub>SA</sub> becomes C$3.15m and market RWA becomes C$39.375m. The election and consistency rules must be documented; it is not a free position-by-position optimization.
+          </div>
+        </section>
+
+        <section id="ima">
+          <p class="eyebrow">Route 2</p>
+          <h2>Internal models approach (IMA): approval and eligibility</h2>
+          <p class="section-lead">IMA is not a bank-wide switch that replaces SA. It is an OSFI-approved, desk-by-desk model route with continuing quantitative tests, SA fallback and a mandatory whole-bank SA benchmark.</p>
+
+          <div class="grid-4">
+            <div class="card"><span class="number">1</span><h4>Institution approval</h4><p>Sound governance, infrastructure, independent control, skilled staff, validation, stress testing and accurate data/model operation.</p></div>
+            <div class="card"><span class="number">2</span><h4>Desk nomination</h4><p>Institution nominates in-scope and out-of-scope desks in writing; it cannot exclude a desk simply because SA is cheaper.</p></div>
+            <div class="card"><span class="number">3</span><h4>Desk approval</h4><p>OSFI approves individual desks. Each must pass desk backtesting and profit-and-loss attribution.</p></div>
+            <div class="card"><span class="number">4</span><h4>Factor eligibility</h4><p>Risk factors pass RFET into ES; failed/non-modellable factors receive a separate stress-scenario charge.</p></div>
+          </div>
+
+          <div class="callout">
+            <strong>Canadian 50% coverage condition.</strong> Ongoing IMA coverage must be at least 50%, measured as SA capital of approved in-scope desks divided by SA capital of all desks, excluding mandatory-SA portfolios identified by OSFI and their hedges.
+          </div>
+
+          <h3>What is always outside modeled IMA?</h3>
+          <ul>
+            <li>Securitization exposures remain under SA.</li>
+            <li>Specified non-look-through trading-book funds remain under SA.</li>
+            <li>Out-of-scope desks and desks that fail eligibility tests contribute SA capital to the aggregate IMA institution charge.</li>
+            <li>A risk factor that fails RFET is not ignored: it becomes a non-modellable risk factor (NMRF) and attracts stress-scenario capital (SES).</li>
+          </ul>
+
+          <h3>Risk-factor eligibility test (RFET)</h3>
+          <p>A “real price” must be representative and come from the institution’s own transaction, a verifiable arm’s-length transaction, an eligible committed quote, or qualifying vendor data. Collateral reconciliation/valuation marks are not real prices. A risk factor passes the quarterly observation test through either route:</p>
+          <div class="grid-2">
+            <div class="card metric">
+              <span class="value">24 + 4/90</span>
+              <span class="label">Route A</span>
+              <p>At least 24 observations in the prior year, maximum one per day, with no 90-day period containing fewer than four; monitored monthly.</p>
+            </div>
+            <div class="card metric">
+              <span class="value">100</span>
+              <span class="label">Route B</span>
+              <p>At least 100 observations in the prior 12 months, maximum one per day.</p>
+            </div>
+          </div>
+          <p class="source">Source: OSFI CAR 2026 Chapter 9, paras. 267–314, especially 268, 270 and 302–306.</p>
+        </section>
+
+        <section id="ima-es">
+          <p class="eyebrow">IMA calculation engine</p>
+          <h2>How expected shortfall becomes the IMA market-risk charge</h2>
+          <p class="section-lead">Expected shortfall is the central modeled market-loss measure, but it is only the beginning. OSFI applies liquidity horizons, stress calibration, a diversification constraint, NMRF stress capital, a multiplier, default-risk capital, SA fallback and an amber-desk surcharge.</p>
+
+          <h3>VaR versus ES—and where each is used</h3>
+          <div class="grid-2">
+            <div class="card">
+              <h4>Value at risk (VaR)</h4>
+              <p>A loss quantile. A 99% VaR is the threshold exceeded in about 1% of modelled cases; it says little about the average severity beyond that point.</p>
+              <p><strong>IMA uses VaR for:</strong> daily one-day institution/desk backtesting and the separate weekly 99.9% default-risk model.</p>
+            </div>
+            <div class="card">
+              <h4>Expected shortfall (ES)</h4>
+              <p>The average loss conditional on being in the tail beyond the VaR threshold. It captures tail severity and is more responsive to the shape of extreme losses.</p>
+              <p><strong>IMA uses ES for:</strong> daily 97.5% one-tailed modeled market risk, stress-scaled and liquidity-horizon adjusted.</p>
+            </div>
+          </div>
+          <div class="callout warning">
+            <strong>There is no direct rule “ES × one percentage = capital.”</strong> ES becomes IMCC only after the prescribed stress and diversification treatment. IMCC then enters <code>C<sub>A</sub></code>, which also includes SES and a multiplier/average floor. IMA DRC and SA components are then added through the final aggregation.
+          </div>
+
+          <h3>Step 1 — daily 97.5% ES with liquidity horizons</h3>
+          <p>IMA starts with a 10-day base horizon and directly measures changes over that horizon. Risk factors are assigned to 10, 20, 40, 60 or 120-day liquidity horizons—the assumed time to exit or hedge in stressed markets.</p>
+          <div class="formula">ES<sub>LH</sub> = √{ ES<sub>T</sub>(P)<sup>2</sup> + Σ<sub>j=2…5</sub>[ ES<sub>T</sub>(P,j) × √((LH<sub>j</sub>−LH<sub>j−1</sub>)/T) ]<sup>2</sup> }, &nbsp; T = 10 days</div>
+          <p><code>P,j</code> is the portfolio with only risk factors whose liquidity horizons are at least <code>LH<sub>j</sub></code>. This nested construction avoids simply scaling one short-horizon VaR or ES number by square root of time.</p>
+
+          <div class="table-wrap">
+            <table class="tight">
+              <caption>Selected prescribed IMA liquidity-horizon floors</caption>
+              <thead><tr><th>Risk factor</th><th class="num">LH</th><th>Risk factor</th><th class="num">LH</th></tr></thead>
+              <tbody>
+                <tr><td>Specified-currency interest rate</td><td class="num">10d</td><td>Other-currency interest rate</td><td class="num">20d</td></tr>
+                <tr><td>Interest-rate volatility / other</td><td class="num">60d</td><td>Credit-spread volatility / other</td><td class="num">120d</td></tr>
+                <tr><td>Sovereign IG / HY spread</td><td class="num">20d / 40d</td><td>Corporate IG / HY spread</td><td class="num">40d / 60d</td></tr>
+                <tr><td>Large / small-cap equity price</td><td class="num">10d / 20d</td><td>Large / small-cap equity volatility</td><td class="num">20d / 60d</td></tr>
+                <tr><td>Specified / other FX pair</td><td class="num">10d / 20d</td><td>FX volatility / other</td><td class="num">40d</td></tr>
+                <tr><td>Energy/carbon &amp; major-metal price</td><td class="num">20d</td><td>Other commodity price</td><td class="num">60d</td></tr>
+                <tr><td>Energy/major-metal volatility</td><td class="num">60d</td><td>Other commodity volatility</td><td class="num">120d</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mini">These are floors. OSFI can approve or require longer desk-specific horizons. CAR Table 20 contains the full mapping, including equity repo/dividend factors.</p>
+
+          <h3>Step 2 — stress scaling</h3>
+          <p>OSFI approves a reduced set of modellable risk factors that must explain at least 75% of full current ES on a 12-week average. The reduced set is calibrated to the most severe available continuous 12-month stress period; the observation history must include 2007–09.</p>
+          <div class="formula">IMCC(C) = ES<sub>R,S</sub> × max( ES<sub>F,C</sub> / ES<sub>R,C</sub>, 1 )</div>
+          <ul class="compact">
+            <li><code>ES<sub>R,S</sub></code>: reduced-factor ES in the stress period.</li>
+            <li><code>ES<sub>F,C</sub></code>: full-factor ES in the current period.</li>
+            <li><code>ES<sub>R,C</sub></code>: reduced-factor ES in the current period.</li>
+            <li>The ratio floor of one prevents stress-scaled capital from being reduced because the reduced set currently exceeds the full set.</li>
+          </ul>
+
+          <h3>Step 3 — constrain diversification across broad classes</h3>
+          <div class="formula">IMCC = 0.5 × IMCC(C) + 0.5 × Σ<sub>i</sub> IMCC(C<sub>i</sub>)</div>
+          <p>The five constrained classes are interest rate, equity, FX, commodity and credit spread. Half the charge recognizes full diversification; half is the sum of class-constrained stress-scaled ES, limiting cross-class diversification benefits.</p>
+
+          <h3>Step 4 — add NMRF stress-scenario capital (SES)</h3>
+          <p>Every factor failing RFET receives a stress scenario at least as prudent as 97.5% stressed ES. Its liquidity horizon is the greater of the normal prescribed horizon and 20 days. If no acceptable scenario exists, the charge is the maximum possible loss. Idiosyncratic credit and equity NMRFs receive root-sum-square aggregation; other NMRFs use OSFI’s 0.6 correlation structure.</p>
+          <div class="formula">SES = √Σ ISES<sub>credit,i</sub><sup>2</sup> + √Σ ISES<sub>equity,j</sub><sup>2</sup> + √{(0.6Σ SES<sub>k</sub>)<sup>2</sup> + (1−0.6<sup>2</sup>)Σ SES<sub>k</sub><sup>2</sup>}</div>
+
+          <h3>Step 5 — apply the multiplier and averaging floor</h3>
+          <div class="formula">C<sub>A</sub> = max{ IMCC<sub>t−1</sub> + SES<sub>t−1</sub>, &nbsp; m<sub>c</sub> × average<sub>60 days</sub>(IMCC) + average<sub>60 days</sub>(SES) }</div>
+          <p>The base <code>m<sub>c</sub></code> is 1.5, subject to backtesting and qualitative add-ons. Notice that the multiplier applies to average IMCC, not average SES.</p>
+
+          <h3>Step 6 — add the separate IMA default-risk model</h3>
+          <p>IMA DRC is a weekly, one-tailed 99.9% VaR, generally over a one-year horizon, with at least two systematic factor types and at least ten years of correlation calibration data including stress. It includes sovereigns, equities, defaulted debt and all other default-risk positions on IMA desks. Equity issuer default means price zero.</p>
+          <div class="formula-stack">
+            <div class="formula">DRC<sub>IMA</sub> = max(latest weekly 99.9% DRC VaR, prior 12-week average)</div>
+            <div class="formula">IMA<sub>G,A</sub> = C<sub>A</sub> + DRC<sub>IMA</sub></div>
+          </div>
+
+          <h3>Step 7 — combine modeled, amber and SA desks</h3>
+          <div class="formula-stack">
+            <div class="formula">k = 0.5 × [Σ SA<sub>amber desks</sub> / Σ SA<sub>green + amber desks</sub>]</div>
+            <div class="formula">surcharge = k × max(0, SA<sub>G,A</sub> − IMA<sub>G,A</sub>)</div>
+            <div class="formula primary">ACR<sub>total</sub> = min{IMA<sub>G,A</sub> + surcharge + C<sub>U</sub>, SA<sub>all desks</sub>} + max{0, IMA<sub>G,A</sub> − SA<sub>G,A</sub>}</div>
+          </div>
+          <ul class="compact">
+            <li><code>C<sub>U</sub></code>: aggregate SA charge for out-of-scope/model-ineligible desks.</li>
+            <li><code>SA<sub>G,A</sub></code>: standalone-SA benchmark for green and amber IMA desks.</li>
+            <li><code>SA<sub>all desks</sub></code>: whole-book SA benchmark.</li>
+            <li><code>ACR<sub>total</sub></code>: final dollar market-risk capital charge for an IMA institution.</li>
+          </ul>
+          <div class="formula primary">RWA<sub>market, IMA</sub> = 12.5 × ACR<sub>total</sub></div>
+          <p class="source">Source: OSFI CAR 2026 Chapter 9, paras. 362–407, especially Tables 19–20 and paras. 367, 376–383 and 401–407.</p>
+
+          <h3>Worked IMA aggregation example</h3>
+          <p>Amounts below are C$ millions and deliberately simplified. Assume all desks are green and IMA-approved, so there is no amber surcharge or <code>C<sub>U</sub></code>.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Step</th><th>Inputs / calculation</th><th class="num">Result</th></tr></thead>
+              <tbody>
+                <tr><td>Stress-scaled diversified IMCC(C)</td><td><code>ES<sub>R,S</sub>=48 × max(ES<sub>F,C</sub>40 / ES<sub>R,C</sub>32, 1)</code></td><td class="num">60.0</td></tr>
+                <tr><td>Diversification constraint</td><td><code>0.5 × 60 + 0.5 × Σ class-constrained IMCC 72</code></td><td class="num">66.0</td></tr>
+                <tr><td>Current limb of C<sub>A</sub></td><td><code>current IMCC 66 + current SES 8</code></td><td class="num">74.0</td></tr>
+                <tr><td>Average/multiplier limb</td><td><code>1.5 × 60-day average IMCC 64 + average SES 7.5</code></td><td class="num">103.5</td></tr>
+                <tr><td><strong>C<sub>A</sub></strong></td><td><code>max(74, 103.5)</code></td><td class="num"><strong>103.5</strong></td></tr>
+                <tr><td>IMA DRC</td><td><code>max(latest 12, 12-week average 11)</code></td><td class="num">12.0</td></tr>
+                <tr><td>IMA<sub>G,A</sub></td><td><code>103.5 + 12</code></td><td class="num">115.5</td></tr>
+                <tr><td>Final ACR<sub>total</sub></td><td>All green/in scope; SA benchmark 150; no surcharge or C<sub>U</sub></td><td class="num"><strong>115.5</strong></td></tr>
+                <tr><td>Market RWA</td><td><code>12.5 × 115.5</code></td><td class="num"><strong>1,443.75</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="ima-tests">
+          <p class="eyebrow">IMA control gates</p>
+          <h2>Backtesting, PLA and fallback</h2>
+          <p class="section-lead">ES determines modeled capital; VaR backtesting and PLA determine whether the model/desk may be used and how high the multiplier or surcharge becomes.</p>
+
+          <h3>Institution-wide VaR backtesting multiplier</h3>
+          <p>OSFI compares one-day 99% VaR with both actual P&amp;L (APL) and hypothetical P&amp;L (HPL) over 250 observations; the greater exception count governs.</p>
+          <div class="table-wrap">
+            <table class="tight">
+              <thead><tr><th>Exceptions</th><th>Zone</th><th class="num">m<sub>c</sub> from table</th><th>Consequence</th></tr></thead>
+              <tbody>
+                <tr><td>0–4</td><td class="good">Green</td><td class="num">1.50</td><td>Base multiplier, subject to qualitative assessment.</td></tr>
+                <tr><td>5</td><td class="amber">Amber</td><td class="num">1.70</td><td rowspan="5">Progressive add-on; institution must explain exceptions and may face supervisory action.</td></tr>
+                <tr><td>6</td><td class="amber">Amber</td><td class="num">1.76</td></tr>
+                <tr><td>7</td><td class="amber">Amber</td><td class="num">1.83</td></tr>
+                <tr><td>8</td><td class="amber">Amber</td><td class="num">1.88</td></tr>
+                <tr><td>9</td><td class="amber">Amber</td><td class="num">1.92</td></tr>
+                <tr><td>≥10</td><td class="bad">Red</td><td class="num">2.00</td><td>Automatic maximum table add-on; OSFI may disallow the model.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Desk-level backtesting</h3>
+          <ul>
+            <li>Daily one-day VaR at both 97.5% and 99%, compared with APL and HPL.</li>
+            <li>If a desk has <strong>more than 12 exceptions at 99%</strong> or <strong>more than 30 at 97.5%</strong> over the latest 12 months, all positions on that desk revert to SA.</li>
+            <li>Initial approval normally requires a year of backtesting and PLA evidence.</li>
+          </ul>
+
+          <h3>Profit-and-loss attribution (PLA)</h3>
+          <p>PLA compares risk-theoretical P&amp;L (RTPL) from the desk risk model with frozen-position hypothetical P&amp;L (HPL) over the latest 250 days. It detects omitted risk factors and mismatches between risk and front-office valuation engines.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Zone</th><th>Spearman rank correlation</th><th>KS distribution distance</th><th>Capital consequence</th></tr></thead>
+              <tbody>
+                <tr><td class="good">Green</td><td>&gt; 0.80</td><td>&lt; 0.09</td><td>Desk remains IMA-eligible.</td></tr>
+                <tr><td class="amber">Amber</td><td colspan="2">Neither green nor red; exact boundary values are amber unless a red condition applies.</td><td>Desk remains eligible but attracts the amber surcharge.</td></tr>
+                <tr><td class="bad">Red</td><td>&lt; 0.70</td><td>&gt; 0.12</td><td>Desk becomes IMA-ineligible and reverts to SA until requalification.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="source">Source: OSFI CAR 2026 Chapter 9, paras. 317–360, Tables 17–18.</p>
+        </section>
+
+        <section id="outputs">
+          <p class="eyebrow">Convergence point</p>
+          <h2>At the end, what differs between SA and IMA?</h2>
+          <p class="section-lead">The engines differ radically in how they measure risk. Their final regulatory output has the same function: a positive dollar market-risk capital charge that becomes RWA through the same 12.5 multiplier.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Dimension</th><th>Standardized approach</th><th>Internal models approach</th></tr></thead>
+              <tbody>
+                <tr><td>Approval</td><td>Mandatory for all Chapter 9 institutions</td><td>Explicit OSFI approval at institution and desk level</td></tr>
+                <tr><td>Core market measure</td><td>Prescribed delta, vega and curvature sensitivities</td><td>Daily 97.5% stressed ES with 10–120 day liquidity horizons</td></tr>
+                <tr><td>Default</td><td>Standardized JTD DRC</td><td>Separate weekly 99.9% default-risk VaR model; SA DRC for SA desks</td></tr>
+                <tr><td>Hard-to-model risks</td><td>RRAO and conservative buckets/weights</td><td>NMRF stress-scenario capital (SES)</td></tr>
+                <tr><td>Diversification</td><td>Prescribed <code>ρ</code>/<code>γ</code>, three scenarios</td><td>Model correlations but 50% class-constrained IMCC plus supervisory controls</td></tr>
+                <tr><td>Fallback/benchmark</td><td>It is the benchmark</td><td>SA remains mandatory; red/ineligible/out-of-scope desks use SA; amber surcharge references SA</td></tr>
+                <tr><td>Final dollar charge</td><td><code>K<sub>SA</sub></code></td><td><code>ACR<sub>total</sub></code></td></tr>
+                <tr><td>Final RWA</td><td><code>12.5 × K<sub>SA</sub></code></td><td><code>12.5 × ACR<sub>total</sub></code></td></tr>
+                <tr><td>Capital-ratio use</td><td colspan="2">Added to the same institution-wide RWA denominator; tested against the same CET1, Tier 1 and Total Capital numerators.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout success">
+            <strong>The clean answer:</strong> SA ends in <code>K<sub>SA</sub></code>; IMA ends in <code>ACR<sub>total</sub></code>. Both are dollar capital charges. After multiplying either by 12.5, both become market RWA. The bank does not separately hold “SA capital” and then another “8% of SA RWA”—those are two expressions of the same base total-capital requirement.
+          </div>
+        </section>
+
+        <section id="rwa">
+          <p class="eyebrow">Common denominator</p>
+          <h2>RWA, the 12.5 multiplier, and why 8% appears</h2>
+          <p class="section-lead">Risk-weighted assets are a regulatory risk measure used as the denominator of capital ratios. RWA is neither an accounting asset balance nor cash that the bank puts in a vault.</p>
+
+          <div class="formula primary">12.5 = 1 / 8% &nbsp;&nbsp; ⇒ &nbsp;&nbsp; RWA<sub>market</sub> = K<sub>market</sub> / 8% = 12.5 × K<sub>market</sub></div>
+          <div class="formula">8% × RWA<sub>market</sub> = 8% × 12.5 × K<sub>market</sub> = K<sub>market</sub></div>
+
+          <div class="grid-3">
+            <div class="card"><span class="number">K</span><h3>Capital-charge unit</h3><p>If market-risk K is C$20m, the framework has directly calculated a C$20m base Total Capital requirement for that risk.</p></div>
+            <div class="card"><span class="number">×12.5</span><h3>Unit conversion</h3><p>C$20m × 12.5 = C$250m of market RWA. The multiplier does not add a second charge.</p></div>
+            <div class="card"><span class="number">×8%</span><h3>Reconciliation</h3><p>8% × C$250m = C$20m. This recovers K exactly at the base Total Capital minimum.</p></div>
+          </div>
+
+          <h3>Why translate to RWA at all?</h3>
+          <p>Credit, market, operational, CVA, counterparty and other prudential risks use different measurement engines. RWA gives them a common denominator so the institution can add the recognized risk and run one coherent set of capital-ratio tests.</p>
+          <div class="formula">RWA<sub>before floor</sub> ≈ RWA<sub>credit/CCR</sub> + RWA<sub>market</sub> + RWA<sub>operational</sub> + RWA<sub>CVA/other</sub></div>
+          <p>For market and operational risk, CAR Chapter 1 expressly converts the capital charges with 12.5. Credit-risk approaches commonly calculate RWA directly from exposure measures and risk weights/model formulas. The exact total also includes CAR-specified settlement, securitization, provisioning and other adjustments.</p>
+
+          <div class="callout danger">
+            <strong>Two common errors.</strong>
+            <ol>
+              <li>Adding <code>K</code> to <code>8% × RWA</code>. They are the same base Total Capital amount, so this double counts.</li>
+              <li>Applying 4.5%, 6% and 8% and then adding the three results. The CET1, Tier 1 and Total Capital tests are nested, not additive.</li>
+            </ol>
+          </div>
+          <p class="source">Source: OSFI CAR 2026 Chapter 1, paras. 5–8 and 41–42; Chapter 9, paras. 108 and 407.</p>
+        </section>
+
+        <section id="capital">
+          <p class="eyebrow">Capital supply</p>
+          <h2>The Canadian regulatory capital stack and buffers</h2>
+          <p class="section-lead">The bank compares three cumulative eligible-capital numerators with the same total-RWA denominator. Higher-quality capital counts toward every layer below it.</p>
+
+          <div class="stack-visual" aria-label="Nested regulatory capital stack">
+            <div class="t2">Tier 2 <small>gone-concern capital; completes Total Capital</small></div>
+            <div class="at1">Additional Tier 1 <small>going-concern capital; with CET1 forms Tier 1</small></div>
+            <div class="cet1">Common Equity Tier 1 <small>highest-quality going-concern capital</small></div>
+          </div>
+
+          <div class="formula-stack">
+            <div class="formula">Tier 1 = CET1 + Additional Tier 1</div>
+            <div class="formula">Total Capital = CET1 + Additional Tier 1 + Tier 2</div>
+            <div class="formula">Capital ratio = eligible capital numerator / total RWA</div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Base minimum capital ratios and the 2.5% capital conservation buffer</caption>
+              <thead><tr><th>Test</th><th>Eligible numerator</th><th class="num">Base minimum</th><th class="num">Conservation buffer</th><th class="num">Minimum + buffer</th></tr></thead>
+              <tbody>
+                <tr><td>CET1 ratio</td><td>CET1</td><td class="num">4.5%</td><td class="num">2.5% CET1</td><td class="num"><strong>7.0%</strong></td></tr>
+                <tr><td>Tier 1 ratio</td><td>CET1 + AT1</td><td class="num">6.0%</td><td class="num">2.5% CET1</td><td class="num"><strong>8.5%</strong></td></tr>
+                <tr><td>Total Capital ratio</td><td>CET1 + AT1 + Tier 2</td><td class="num">8.0%</td><td class="num">2.5% CET1</td><td class="num"><strong>10.5%</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The 2.5% conservation buffer is one CET1 buffer reflected in all three cumulative tests—not three separate buffers. Entering the buffer range primarily triggers increasingly strict limits on distributions and a restoration plan; it is not the same as immediately closing the bank.</p>
+
+          <h3>What qualifies in each category?</h3>
+          <div class="grid-3">
+            <div class="card">
+              <h4>CET1</h4>
+              <p>Qualifying common shares and premium, retained earnings, accumulated other comprehensive income/disclosed reserves, eligible minority interests and other specified elements, less regulatory adjustments. It is the first and highest-quality loss absorber.</p>
+            </div>
+            <div class="card">
+              <h4>Additional Tier 1</h4>
+              <p>Qualifying subordinated perpetual instruments and related premium/eligible subsidiary instruments, net of adjustments. Distributions must be cancellable at the bank’s discretion, and instruments must meet OSFI non-viability conversion requirements.</p>
+            </div>
+            <div class="card">
+              <h4>Tier 2</h4>
+              <p>Qualifying subordinated instruments, premium, eligible subsidiary instruments and certain allowances. Direct instruments generally have at least five years’ original maturity, regulatory amortization in the final five years and non-viability provisions.</p>
+            </div>
+          </div>
+
+          <div class="callout">
+            <strong>“Capital on hand” does not mean idle cash.</strong> Regulatory capital is eligible loss-absorbing equity, retained earnings and qualifying instruments after deductions. Liquidity rules separately determine liquid-asset and funding requirements.
+          </div>
+
+          <h3>Minimum-composition intuition for C$100 of RWA</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Incremental component</th><th class="num">Smallest illustrative increment</th><th class="num">Cumulative qualifying amount</th><th>Interpretation</th></tr></thead>
+              <tbody>
+                <tr><td>CET1</td><td class="num">C$4.50</td><td class="num">CET1 = C$4.50</td><td>Satisfies the 4.5% CET1 minimum.</td></tr>
+                <tr><td>AT1</td><td class="num">up to C$1.50</td><td class="num">Tier 1 = C$6.00</td><td>Fills the gap from 4.5% to 6%; CET1 may be used instead.</td></tr>
+                <tr><td>Tier 2</td><td class="num">up to C$2.00</td><td class="num">Total = C$8.00</td><td>Fills the gap from 6% to 8%; higher-quality capital may be used instead.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Additional buffers and current D-SIB targets</h3>
+          <div class="table-wrap">
+            <table>
+              <caption>Illustrative cumulative ratios before countercyclical and institution-specific add-ons</caption>
+              <thead><tr><th>Institution/test</th><th class="num">CET1</th><th class="num">Tier 1</th><th class="num">Total Capital</th><th>Capital quality of add-on</th></tr></thead>
+              <tbody>
+                <tr><td>Base minimum</td><td class="num">4.5%</td><td class="num">6.0%</td><td class="num">8.0%</td><td>Nested base requirements</td></tr>
+                <tr><td>Base + conservation buffer</td><td class="num">7.0%</td><td class="num">8.5%</td><td class="num">10.5%</td><td>2.5% CET1</td></tr>
+                <tr><td>D-SIB + 1% surcharge</td><td class="num">8.0%</td><td class="num">9.5%</td><td class="num">11.5%</td><td>1% CET1</td></tr>
+                <tr><td>D-SIB + current 3% DSB</td><td class="num"><strong>11.0%</strong></td><td class="num"><strong>12.5%</strong></td><td class="num"><strong>14.5%</strong></td><td>3% CET1 Pillar 2 buffer</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="notice warning">
+            <strong>Time-sensitive DSB.</strong> As of 1 August 2026, OSFI’s Domestic Stability Buffer is 3.0% of total RWA, effective 19 June 2026, and applies to D-SIBs. OSFI can change it. The table excludes any institution-specific countercyclical buffer, Pillar 2/supervisory target, stress-capital expectation, TLAC constraint and leverage-ratio constraint.
+          </div>
+          <ul>
+            <li><strong>Countercyclical buffer:</strong> institution-specific, geographically weighted, met with CET1 and added to the conservation range; it applies across total consolidated RWA.</li>
+            <li><strong>D-SIB surcharge:</strong> 1% CET1 for Canada’s D-SIBs.</li>
+            <li><strong>Domestic Stability Buffer:</strong> a D-SIB-only Pillar 2 CET1 buffer for system-wide vulnerabilities; unlike the conservation buffer, it does not automatically trigger the same distribution constraints.</li>
+            <li><strong>Supervisory capital:</strong> OSFI may set institution-specific targets above published minima and buffers.</li>
+          </ul>
+          <p class="source">Sources: OSFI CAR 2026 <a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-1-overview-risk-based-capital-requirements">Chapter 1, paras. 41–77</a>; <a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-2-definition-capital">Chapter 2, paras. 2–27</a>; <a href="https://www.osfi-bsif.gc.ca/en/supervision/financial-institutions/banks/domestic-stability-buffer">current OSFI Domestic Stability Buffer page</a>.</p>
+
+          <h3>How the SA equity example affects each capital test</h3>
+          <p>Recall the example’s C$3.6m market charge and C$45m market RWA. Looking only at that incremental market RWA:</p>
+          <div class="table-wrap">
+            <table class="tight">
+              <thead><tr><th>Capital test</th><th class="num">Base minimum</th><th class="num">Dollar requirement on C$45m RWA</th><th class="num">With 2.5% conservation buffer</th><th class="num">Dollar threshold with buffer</th></tr></thead>
+              <tbody>
+                <tr><td>CET1</td><td class="num">4.5%</td><td class="num">C$2.025m</td><td class="num">7.0%</td><td class="num">C$3.150m</td></tr>
+                <tr><td>Tier 1</td><td class="num">6.0%</td><td class="num">C$2.700m</td><td class="num">8.5%</td><td class="num">C$3.825m</td></tr>
+                <tr><td>Total Capital</td><td class="num">8.0%</td><td class="num"><strong>C$3.600m</strong></td><td class="num">10.5%</td><td class="num">C$4.725m</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The C$3.6m <code>K<sub>SA</sub></code> exactly equals the base 8% Total Capital requirement. The buffer raises the institution’s capital-ratio thresholds above that Pillar 1 base and requires more CET1—not because SA was charged twice, but because buffers sit above the base minima.</p>
+        </section>
+
+        <section id="whole-bank">
+          <p class="eyebrow">Worked consolidation</p>
+          <h2>Whole-bank RWA and capital-ratio example</h2>
+          <p class="section-lead">This example shows why the market-risk engine is only one input to the final bank capital determination. Figures are C$ millions; CVA, settlement, provisioning and output-floor adjustments are assumed zero solely to keep the arithmetic visible.</p>
+
+          <div class="grid-3">
+            <div class="card metric"><span class="label">Credit/CCR RWA</span><span class="value">900</span><p>Already expressed in RWA units.</p></div>
+            <div class="card metric"><span class="label">Market charge K</span><span class="value">20</span><p>Converts to 250 RWA.</p></div>
+            <div class="card metric"><span class="label">Operational charge K</span><span class="value">8</span><p>Converts to 100 RWA.</p></div>
+          </div>
+          <div class="formula primary">Total RWA = 900 + (12.5 × 20) + (12.5 × 8) = C$1,250m</div>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Capital requirements/targets on C$1.25bn total RWA</caption>
+              <thead><tr><th>Layer</th><th class="num">CET1 ratio / amount</th><th class="num">Tier 1 ratio / amount</th><th class="num">Total ratio / amount</th></tr></thead>
+              <tbody>
+                <tr><td>Base minima</td><td class="num">4.5% / C$56.25m</td><td class="num">6.0% / C$75.00m</td><td class="num">8.0% / C$100.00m</td></tr>
+                <tr><td>With conservation buffer</td><td class="num">7.0% / C$87.50m</td><td class="num">8.5% / C$106.25m</td><td class="num">10.5% / C$131.25m</td></tr>
+                <tr><td>D-SIB + 1% surcharge + current 3% DSB</td><td class="num">11.0% / C$137.50m</td><td class="num">12.5% / C$156.25m</td><td class="num">14.5% / C$181.25m</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Compare eligible capital actually available</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Capital resource</th><th class="num">Amount</th><th>Ratio calculation</th><th class="num">Ratio</th><th>Illustrative D-SIB target result</th></tr></thead>
+              <tbody>
+                <tr><td>CET1</td><td class="num">C$145m</td><td>145 / 1,250</td><td class="num">11.6%</td><td class="good">Above 11.0%</td></tr>
+                <tr><td>Tier 1 = CET1 + AT1</td><td class="num">C$160m</td><td>(145 + 15) / 1,250</td><td class="num">12.8%</td><td class="good">Above 12.5%</td></tr>
+                <tr><td>Total = Tier 1 + Tier 2</td><td class="num">C$185m</td><td>(160 + 25) / 1,250</td><td class="num">14.8%</td><td class="good">Above 14.5%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>This hypothetical bank clears the displayed D-SIB targets, but the conclusion could change after the output floor, countercyclical buffer, institution-specific supervisory targets, deductions, provisioning adjustments, or a separate leverage/TLAC constraint. In practice, “required capital” is the maximum constraint across all applicable tests, not one market-risk number.</p>
+        </section>
+
+        <section id="floor">
+          <p class="eyebrow">Model constraint</p>
+          <h2>The aggregate capital/output floor</h2>
+          <p class="section-lead">The floor limits how far approved internal models across credit, counterparty and market risk can reduce institution-wide RWA relative to standardized calculations.</p>
+
+          <div class="formula primary">Conceptually: reported RWA ≈ max(model-based adjusted RWA, 67.5% × standardized-floor adjusted RWA)</div>
+          <p>OSFI’s exact calculation applies specified provision/general-allowance adjustments before comparing the floor amount with the adjusted capital requirement. If the floor amount is higher, the positive difference is added to otherwise-calculated RWA.</p>
+          <div class="grid-3">
+            <div class="card metric"><span class="label">Current Canadian factor</span><span class="value">67.5%</span><p>Set until further notice; OSFI committed to at least two years’ notice before resuming an increase and may set a higher institution-specific factor.</p></div>
+            <div class="card metric"><span class="label">Market risk in floor base</span><span class="value">SA</span><p>Chapter 9 standardized market-risk RWA enters the standardized floor calculation.</p></div>
+            <div class="card metric"><span class="label">What cannot enter floor base</span><span class="value">IMA</span><p>Market-risk IMA is prohibited directly or indirectly in the standardized floor base.</p></div>
+          </div>
+          <div class="callout warning">
+            <strong>Do not apply 67.5% desk by desk.</strong> The floor is an aggregate institution-level RWA comparison across multiple risk categories. It is not a rule that each IMA desk must equal at least 67.5% of that desk’s SA charge. IMA banks still need SA market RWA to populate the floor base.
+          </div>
+          <p class="source">Source: OSFI CAR 2026 Chapter 1, paras. 30–40, especially 33, 36 and 38.</p>
+        </section>
+
+        <section id="controls">
+          <p class="eyebrow">Implementation and review</p>
+          <h2>Control checklist and common failure modes</h2>
+          <p class="section-lead">Regulatory market risk is as much a classification, data and governance problem as a formula problem. A reproducible engine should be able to explain every assignment and reconcile every layer.</p>
+
+          <ul class="checklist">
+            <li><strong>Applicability:</strong> record why the entity is subject to Chapter 9, its consolidation level, reporting currency and fiscal effective date.</li>
+            <li><strong>Boundary:</strong> inventory every position, its book/desk, trading intent, presumptive or mandatory assignment, transfer approvals and CVA/CCR interactions.</li>
+            <li><strong>Instrument taxonomy:</strong> preserve legal entity, seniority, rating, sector, region/economy, market cap, maturity, option/path dependence, securitization/CTP status and look-through evidence.</li>
+            <li><strong>Sensitivity lineage:</strong> store base and shocked valuations, bump conventions, normalized sensitivities, pricing-model version, currency conversion and calculation timestamp.</li>
+            <li><strong>SA aggregation:</strong> retain identical-factor netting, bucket assignments, weights, <code>ρ</code>/<code>γ</code>, low/medium/high scenario results and the selected maximum.</li>
+            <li><strong>DRC lineage:</strong> show economic long/short direction, notional, P&amp;L, LGD, maturity scaling, obligor netting, seniority restrictions, HBR, bucket and default weight.</li>
+            <li><strong>RRAO:</strong> maintain a documented payoff/underlying analysis and any exact back-to-back or listing/clearing exclusion.</li>
+            <li><strong>IMA governance:</strong> retain OSFI institution/desk approvals, 50% coverage evidence, stable desk set, RFET prices, NMRF mapping, stress period, reduced-factor 75% test and daily/weekly histories.</li>
+            <li><strong>P&amp;L controls:</strong> reconcile APL, HPL and RTPL definitions, valuation engines, new/intraday trades, fees, time effects and valuation-adjustment exclusions.</li>
+            <li><strong>Capital reconciliation:</strong> distinguish charge from RWA; reconcile SA and IMA components to whole-bank RWA, floor calculations, BCAR returns and eligible capital after deductions.</li>
+          </ul>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Frequent conceptual mistakes</caption>
+              <thead><tr><th>Mistake</th><th>Why it fails</th><th>Correct view</th></tr></thead>
+              <tbody>
+                <tr><td>“An equity has one regulatory risk weight.”</td><td>It can create spot/repo/volatility/nonlinearity and issuer-default risk.</td><td>Map every instrument to every applicable SBM class, DRC category and RRAO test.</td></tr>
+                <tr><td>“IMA capital is just 97.5% ES.”</td><td>Ignores stress scaling, liquidity horizons, constrained diversification, SES, multiplier, IMA DRC, SA desks and surcharge.</td><td>Follow the full <code>ACR<sub>total</sub></code> chain.</td></tr>
+                <tr><td>“IMA means the bank no longer needs SA.”</td><td>OSFI requires whole-book and desk-level SA calculations; SA also enters fallback and the floor.</td><td>Treat SA as a permanent parallel regulatory engine.</td></tr>
+                <tr><td>“12.5 adds capital.”</td><td>It converts a charge to RWA using the reciprocal of 8%.</td><td>Reconcile <code>8% × 12.5 × K = K</code>.</td></tr>
+                <tr><td>“CET1 + Tier 1 + Total Capital are three amounts to add.”</td><td>Tier 1 already contains CET1; Total already contains Tier 1.</td><td>Run three nested ratio tests on the same RWA.</td></tr>
+                <tr><td>“Capital is a cash reserve.”</td><td>Confuses solvency with liquidity.</td><td>Capital is eligible loss-absorbing funding/equity after deductions; liquidity has separate rules.</td></tr>
+                <tr><td>“The output floor is 67.5% per IMA desk.”</td><td>The floor is institution-wide and spans risk categories.</td><td>Calculate the CAR aggregate floor with SA market RWA in its standardized base.</td></tr>
+                <tr><td>“Current U.S. and Canadian market RWA are comparable.”</td><td>The binding U.S. rule is still a pre-FRTB VaR/stressed-VaR architecture as of the status date.</td><td>Align legal status, scope, boundary, metric and components before comparing.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="canada-us">
+          <p class="eyebrow">Appendix · status-sensitive</p>
+          <h2>Canada–U.S. market-risk framework at a glance</h2>
+          <p class="section-lead">Canada already has a binding Basel-FRTB architecture. As of 1 August 2026, the binding U.S. rule remains the Basel 2.5-era framework; a March 2026 FRTB-like proposal is not final. Do not compare the outputs as though the engines were identical.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Topic</th><th>Canada — binding OSFI CAR 2026</th><th>United States — binding rule at 1 Aug 2026</th></tr></thead>
+              <tbody>
+                <tr><td>Legal architecture</td><td>Basel FRTB in CAR Chapter 9</td><td>12 CFR part 217, subpart F (parallel OCC/FDIC rules), pre-FRTB</td></tr>
+                <tr><td>Institutional scope</td><td>Internationally active institutions, all D-SIBs, others case by case</td><td>Trading assets + liabilities generally ≥10% of total assets or ≥US$1bn, subject to rule details and reservations of authority</td></tr>
+                <tr><td>Boundary</td><td>Revised Basel-style trading/banking-book boundary and strict transfer rules</td><td>“Covered positions” tied principally to accounting trading assets/liabilities, FX/commodity positions and hedges, with exclusions</td></tr>
+                <tr><td>Standardized route</td><td>SBM (delta/vega/curvature) + DRC + RRAO</td><td>No FRTB SBM/RRAO; standardized specific-risk treatments coexist with models</td></tr>
+                <tr><td>Internal-model metric</td><td>97.5% stressed ES with 10–120 day liquidity horizons</td><td>Daily 99% 10-day VaR plus stressed VaR</td></tr>
+                <tr><td>Default / specific risk</td><td>Standardized DRC; separate weekly 99.9% IMA DRC</td><td>Specific-risk add-ons, incremental-risk charge and comprehensive-risk measure</td></tr>
+                <tr><td>Modellability / desks</td><td>RFET/NMRF, PLA, desk backtesting and desk-level OSFI approval</td><td>No binding FRTB RFET/NMRF or PLA desk regime</td></tr>
+                <tr><td>Output floor</td><td>67.5% aggregate floor until further notice; SA market RWA in floor base</td><td>No binding Basel 72.5% output floor</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="notice warning">
+            <strong>Pending U.S. proposal—not a current capital rule.</strong> U.S. agencies issued a new notice of proposed rulemaking on 19 March 2026 (published 27 March; comments closed 18 June). It proposes an FRTB-like SA/ES framework but includes material U.S. choices, including Type A/Type B NMRFs, a single standardized DRC design rather than Basel/Canada’s separate IMA DRC model, and a proposed cap structure rather than the Basel output floor. No compliance date exists until a final rule is adopted. The agencies’ 2026 notice states that the 2023 proposal was rescinded.
+          </div>
+          <p class="source">U.S. primary sources: <a href="https://www.federalreserve.gov/frrs/regulations/section-217201-purpose-applicability-and-reservation-of-authority.htm">12 CFR 217.201 — applicability</a>; <a href="https://www.federalreserve.gov/frrs/regulations/section-217204-measure-for-market-risk.htm">§217.204 — market-risk measure</a>; <a href="https://www.federalreserve.gov/frrs/regulations/section-217205-var-based-measure.htm">§217.205 — VaR measure</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/bcreg20260319a.htm">19 March 2026 joint proposal release</a>; <a href="https://www.govinfo.gov/content/pkg/FR-2026-03-27/pdf/2026-05959.pdf">official NPR, 91 FR 14952</a>.</p>
+        </section>
+
+        <section id="glossary">
+          <p class="eyebrow">Quick lookup</p>
+          <h2>Glossary of key terms</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Term</th><th>Meaning in this reference</th></tr></thead>
+              <tbody>
+                <tr><td><strong>ACR<sub>total</sub></strong></td><td>Aggregate dollar market-risk capital requirement for an IMA institution after modeled, SA, amber and cap/excess components.</td></tr>
+                <tr><td><strong>APL</strong></td><td>Actual P&amp;L, including intraday/new/modified deals and specified time effects, with regulatory exclusions.</td></tr>
+                <tr><td><strong>AT1</strong></td><td>Additional Tier 1 going-concern regulatory capital.</td></tr>
+                <tr><td><strong>CAR</strong></td><td>OSFI Capital Adequacy Requirements Guideline.</td></tr>
+                <tr><td><strong>CET1</strong></td><td>Common Equity Tier 1, the highest-quality going-concern regulatory capital.</td></tr>
+                <tr><td><strong>CSR</strong></td><td>Credit-spread risk.</td></tr>
+                <tr><td><strong>CTP</strong></td><td>Correlation trading portfolio meeting Chapter 9’s eligibility criteria.</td></tr>
+                <tr><td><strong>DRC</strong></td><td>Default risk charge; standardized JTD charge in SA or separate default-risk model in IMA.</td></tr>
+                <tr><td><strong>DSB</strong></td><td>Domestic Stability Buffer for Canadian D-SIBs; time-varying Pillar 2 CET1 buffer.</td></tr>
+                <tr><td><strong>ES</strong></td><td>Expected shortfall: average loss beyond a selected VaR quantile.</td></tr>
+                <tr><td><strong>FRTB</strong></td><td>Fundamental Review of the Trading Book—the revised Basel market-risk architecture.</td></tr>
+                <tr><td><strong>GIRR</strong></td><td>General interest-rate risk.</td></tr>
+                <tr><td><strong>HBR</strong></td><td>Hedge benefit ratio restricting recognition of short JTD hedges in SA DRC.</td></tr>
+                <tr><td><strong>HPL</strong></td><td>Hypothetical P&amp;L from revaluing prior-day frozen positions with current-day market data, subject to regulatory exclusions.</td></tr>
+                <tr><td><strong>IMA</strong></td><td>Internal models approach for OSFI-approved institution/desks.</td></tr>
+                <tr><td><strong>IMCC</strong></td><td>Internal models capital charge for modellable factors after stress scaling and diversification constraint.</td></tr>
+                <tr><td><strong>JTD</strong></td><td>Jump-to-default exposure: loss or gain from sudden issuer default.</td></tr>
+                <tr><td><strong>K</strong></td><td>Positive dollar regulatory capital charge before conversion to RWA.</td></tr>
+                <tr><td><strong>NMRF</strong></td><td>Non-modellable risk factor failing RFET, subject to SES rather than modeled ES.</td></tr>
+                <tr><td><strong>PLA</strong></td><td>Profit-and-loss attribution test comparing RTPL and HPL.</td></tr>
+                <tr><td><strong>RFET</strong></td><td>Risk-factor eligibility test based on representative real-price observations and controls.</td></tr>
+                <tr><td><strong>RRAO</strong></td><td>Residual-risk add-on for exotic underlyings and specified other residual risks.</td></tr>
+                <tr><td><strong>RTPL</strong></td><td>Risk-theoretical P&amp;L predicted by the desk risk model, including NMRFs.</td></tr>
+                <tr><td><strong>RWA</strong></td><td>Risk-weighted assets, the common denominator of risk-based capital ratios.</td></tr>
+                <tr><td><strong>SA</strong></td><td>Standardized approach; in market risk, SBM + DRC + RRAO.</td></tr>
+                <tr><td><strong>SBM</strong></td><td>Sensitivities-based method for delta, vega and curvature.</td></tr>
+                <tr><td><strong>SES</strong></td><td>Stress-scenario capital for NMRFs.</td></tr>
+                <tr><td><strong>Tier 1</strong></td><td>CET1 + AT1.</td></tr>
+                <tr><td><strong>Tier 2</strong></td><td>Gone-concern regulatory capital; with Tier 1 forms Total Capital.</td></tr>
+                <tr><td><strong>VaR</strong></td><td>Value at risk: a loss quantile over a stated confidence level and horizon.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sources">
+          <p class="eyebrow">Authority and further reading</p>
+          <h2>Primary sources</h2>
+          <p class="section-lead">Paragraph references in this document refer to the linked OSFI CAR 2026 text unless stated otherwise. Always recheck the source and institution-specific direction before using the guide for a live regulatory conclusion.</p>
+
+          <ol class="footnotes">
+            <li><a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-9-market-risk"><strong>OSFI CAR 2026, Chapter 9 — Market Risk</strong></a>. Controlling Canadian market-risk source used for perimeter, SA, IMA, formulas, weights, correlations, tests and RWA conversion.</li>
+            <li><a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-1-overview-risk-based-capital-requirements"><strong>OSFI CAR 2026, Chapter 1 — Overview of Risk-based Capital Requirements</strong></a>. Total RWA, 12.5 conversion, minimum ratios, buffers and capital floor.</li>
+            <li><a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-2-definition-capital"><strong>OSFI CAR 2026, Chapter 2 — Definition of Capital</strong></a>. CET1, AT1, Tier 2 eligibility and deductions.</li>
+            <li><a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-6-securitization"><strong>OSFI CAR 2026, Chapter 6 — Securitization</strong></a>. Tranche risk-weight hierarchy referenced by SA DRC.</li>
+            <li><a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-car-2026-chapter-8-credit-valuation-adjustment-cva-risk"><strong>OSFI CAR 2026, Chapter 8 — CVA Risk</strong></a>. Separate CVA framework and hedge interaction context.</li>
+            <li><a href="https://www.osfi-bsif.gc.ca/en/data-forms/reporting-returns/filing-financial-returns/financial-reporting-instructions/2026-basel-capital-adequacy-reporting-bcar"><strong>OSFI 2026 Basel Capital Adequacy Reporting (BCAR) instructions</strong></a>. Regulatory reporting and reconciliation layer.</li>
+            <li><a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/assessment-regulatory-capital-models-deposit-taking-institutions"><strong>OSFI — Assessment of Regulatory Capital Models for Deposit-Taking Institutions</strong></a>. Supervisory model-assessment expectations.</li>
+            <li><a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/small-medium-sized-deposit-taking-institutions-smsbs-capital-liquidity-requirements-guideline-2026"><strong>OSFI SMSB Capital and Liquidity Requirements Guideline 2026</strong></a>. Proportionality and designation context.</li>
+            <li><a href="https://www.osfi-bsif.gc.ca/en/supervision/financial-institutions/banks/domestic-stability-buffer"><strong>OSFI Domestic Stability Buffer</strong></a>. Current buffer level and D-SIB CET1 composition; recheck because this page is time-varying.</li>
+            <li><a href="https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/capital-adequacy-requirements-guideline-2026-letter"><strong>OSFI CAR 2026 final letter</strong></a>. Implementation decisions and responses to consultation comments.</li>
+            <li><a href="https://www.bis.org/basel_framework/chapter/MAR/20.htm?inforce=20230101&amp;published=20200327"><strong>Basel Framework MAR20</strong></a>, <a href="https://www.bis.org/basel_framework/chapter/MAR/30.htm"><strong>MAR30</strong></a>, <a href="https://www.bis.org/basel_framework/chapter/MAR/31.htm?inforce=20230101&amp;published=20200605"><strong>MAR31</strong></a>, <a href="https://www.bis.org/basel_framework/chapter/MAR/32.htm"><strong>MAR32</strong></a> and <a href="https://www.bis.org/basel_framework/chapter/MAR/33.htm?inforce=20230101&amp;published=20200605"><strong>MAR33</strong></a>. International FRTB benchmark from which OSFI’s text is drawn, subject to Canadian modifications.</li>
+            <li><a href="https://www.bis.org/basel_framework/chapter/RBC/25.htm?inforce=20230101&amp;published=20200327"><strong>Basel Framework RBC25</strong></a> and <a href="https://www.bis.org/basel_framework/chapter/RBC/20.htm"><strong>RBC20</strong></a>. International book boundary, RWA and output-floor benchmark.</li>
+            <li><a href="https://www.federalreserve.gov/frrs/regulations/section-217201-purpose-applicability-and-reservation-of-authority.htm"><strong>Federal Reserve Regulation Q, §217.201</strong></a>, <a href="https://www.federalreserve.gov/frrs/regulations/section-217204-measure-for-market-risk.htm"><strong>§217.204</strong></a> and <a href="https://www.federalreserve.gov/frrs/regulations/section-217205-var-based-measure.htm"><strong>§217.205</strong></a>. Binding U.S. scope and market-risk measures at the status date.</li>
+            <li><a href="https://www.federalreserve.gov/newsevents/pressreleases/bcreg20260319a.htm"><strong>U.S. agencies’ 19 March 2026 proposal release</strong></a>, <a href="https://www.govinfo.gov/content/pkg/FR-2026-03-27/pdf/2026-05959.pdf"><strong>91 FR 14952 — official proposed rule</strong></a> and <a href="https://www.federalreserve.gov/newsevents/pressreleases/files/fact-sheet-20260319.pdf"><strong>Federal Reserve fact sheet</strong></a>. Proposal only; not included as binding U.S. capital rules.</li>
+          </ol>
+
+          <h3>Formula-to-source crosswalk</h3>
+          <div class="table-wrap">
+            <table class="tight">
+              <thead><tr><th>Formula / rule</th><th>Primary location</th></tr></thead>
+              <tbody>
+                <tr><td><code>K<sub>SA</sub> = SBM + DRC + RRAO</code></td><td>CAR Ch. 9 para. 111</td></tr>
+                <tr><td>SBM weighting/correlation scenarios</td><td>CAR Ch. 9 paras. 113–119</td></tr>
+                <tr><td>Non-securitization JTD, HBR and DRC</td><td>CAR Ch. 9 paras. 223–239</td></tr>
+                <tr><td>RRAO gross-notional weights</td><td>CAR Ch. 9 paras. 259–266</td></tr>
+                <tr><td>IMA liquidity-horizon ES</td><td>CAR Ch. 9 paras. 363–365, Table 19</td></tr>
+                <tr><td>Stress scaling and constrained IMCC</td><td>CAR Ch. 9 paras. 366–376</td></tr>
+                <tr><td>SES and IMA DRC</td><td>CAR Ch. 9 paras. 377–400</td></tr>
+                <tr><td><code>C<sub>A</sub></code>, amber surcharge and <code>ACR<sub>total</sub></code></td><td>CAR Ch. 9 paras. 401–406</td></tr>
+                <tr><td><code>RWA = 12.5 × K</code></td><td>CAR Ch. 9 paras. 108 and 407; CAR Ch. 1 para. 41</td></tr>
+                <tr><td>4.5% / 6% / 8% minimums</td><td>CAR Ch. 1 para. 42, Table 2</td></tr>
+                <tr><td>2.5% conservation buffer</td><td>CAR Ch. 1 para. 50, Table 4</td></tr>
+                <tr><td>67.5% floor and SA market-risk floor base</td><td>CAR Ch. 1 paras. 30–40</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="notice">
+            <strong>Future-use update protocol.</strong> Before relying on this file after 1 August 2026, recheck: (1) whether final CAR 2027 has replaced CAR 2026; (2) the current DSB and countercyclical buffer; (3) OSFI reporting instructions and institution-specific approvals; and (4) whether the March 2026 U.S. proposal has been finalized, withdrawn or changed.
+          </div>
+          <a class="back-top" href="#top">↑ Back to top</a>
+        </section>
+      </article>
+
+      <footer>
+        <div>OSFI Market-Risk Capital Reference · research reference, not legal advice or an OSFI filing determination · last verified 1 August 2026.</div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function toggleDetails(open) {
+      document.querySelectorAll('details').forEach(function (node) { node.open = open; });
+    }
+    const links = Array.from(document.querySelectorAll('#toc a'));
+    const sections = links.map(function (link) {
+      return document.querySelector(link.getAttribute('href'));
+    }).filter(Boolean);
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(function (entries) {
+        const visible = entries.filter(function (entry) { return entry.isIntersecting; })
+          .sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; })[0];
+        if (!visible) return;
+        links.forEach(function (link) {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + visible.target.id);
+        });
+      }, { rootMargin: '-10% 0px -72% 0px', threshold: [0, .15, .5] });
+      sections.forEach(function (section) { observer.observe(section); });
+    }
+  </script>
+</body>
+</html>

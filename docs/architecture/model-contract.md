@@ -1,122 +1,610 @@
 # Market-Model Contract
 
-## Purpose
+> **Accepted baseline:** The main body preserves the pre-DR-09 D074 / D001–D075
+> contract where it remains compatible. The final DR-09 section is the owner-approved
+> semantic-major replacement accepted 2026-08-08. Pre-v2 randomized FHS remains
+> historical truth only for artifacts carrying its original identifiers. The active
+> design-finalization gate still prohibits executable schema or code activation.
 
-Every market model must fit historical information and produce either joint return scenarios or an analytical result compatible with the shared risk layer.
+## Purpose and boundary
 
-## Conceptual interface
+Every Release 1 market model fits only validated, as-of-eligible market information and
+returns either joint market returns or an analytical risk result through one closed,
+typed protocol. A model never selects source data, derives portfolio marks, values
+positions, calculates scenario P&L, persists artifacts, or renders reports. Valuation
+produces analytical exposure inputs and translates scenario returns into position and
+portfolio P&L; shared risk services calculate empirical risk and contributions.
 
-```python
-class MarketModel:
-    def fit(
-        self,
-        returns,
-        as_of_date,
-        configuration,
-    ) -> FittedModel: ...
+This document is the accepted concrete protocol defined by D074. Changes to its
+identifiers, operations, discriminants, request fields, or outcome meaning require a
+decision-log or ADR update and a compatible schema-version change.
 
-    def capability(self) -> ModelCapability: ...
+## Registered model and evaluation identifiers
 
-    def evaluate(
-        self,
-        fitted_model,
-        request,
-        random_stream=None,
-    ) -> ScenarioModelOutput | AnalyticalRiskOutput: ...
+Closed Release 1 `model_family` values are:
 
-    def diagnostics(self, fitted_model) -> ModelDiagnostics: ...
+- `DELTA_NORMAL`;
+- `HISTORICAL_SIMULATION`;
+- `FILTERED_HISTORICAL_SIMULATION`;
+- `STUDENT_T`.
+
+Closed Release 1 combinations are:
+
+| Model family | Registered slug | Evaluation method | Output discriminant | Random stream | Forecast/promotion candidate |
+|---|---|---|---|---|---|
+| `DELTA_NORMAL` | `delta-normal` | `ANALYTICAL` | `ANALYTICAL_RISK` | prohibited | yes, as the delta-normal family |
+| `DELTA_NORMAL` | `delta-normal` | `NORMAL_MONTE_CARLO_VALIDATION` | `SCENARIO` | required | no |
+| `HISTORICAL_SIMULATION` | `historical-simulation` | `EMPIRICAL_HISTORICAL` | `SCENARIO` | prohibited | yes |
+| `FILTERED_HISTORICAL_SIMULATION` | `filtered-historical-simulation` | `FILTERED_HISTORICAL` | `SCENARIO` | required | yes |
+| `STUDENT_T` | `student-t` | `STUDENT_T_MONTE_CARLO` | `SCENARIO` | required | yes |
+
+No other family/method pair is a Release 1 public value. Normal Monte Carlo is
+validation evidence within `DELTA_NORMAL`, not a fifth model, independent forecast
+family, or promotion candidate.
+
+## Model identity
+
+`ModelDescriptor` contains:
+
+```text
+model_definition_id
+model_configuration_id
+model_id
+model_family
+registered_model_slug
+model_semantic_version
+fit_algorithm_id
+supported_evaluation_capabilities[]
+code_source_id
+configuration_schema_version
+diagnostics_schema_version
 ```
 
-`ModelCapability` is a discriminant with `SCENARIO` and `ANALYTICAL` values. The orchestration layer exhaustively handles the returned union:
+Identifier meanings are distinct:
 
-- `ScenarioModelOutput` flows through shared valuation and risk measurement.
-- `AnalyticalRiskOutput` flows directly to typed risk-result persistence and comparison and identifies unavailable scenario-only outputs.
+- `model_definition_id` is
+  `ere:<registered_model_slug>:<MAJOR.MINOR.PATCH>`;
+- `model_configuration_id` is
+  `config-sha256-<64-lowercase-hex>`, the SHA-256 of canonical UTF-8 JSON containing
+  only validated normalized model-specific configuration;
+- `model_id` is `model-sha256-<64-lowercase-hex>` and identifies one configured
+  candidate implementation, not a fit or calculation;
+- `fitted_model_id` is `fitted-model-sha256-<64-lowercase-hex>` and commits to the
+  model ID plus immutable fitted state.
 
-The concrete typed protocol will be finalized in Milestone 2.
+The `model_id` preimage contains exactly:
 
-## Fit contract
+```json
+{
+  "code_source_id": "...",
+  "evaluation_capabilities": [
+    {
+      "evaluation_algorithm_id": "...",
+      "evaluation_method": "...",
+      "output_discriminant": "..."
+    }
+  ],
+  "fit_algorithm_id": "...",
+  "model_configuration_id": "config-sha256-...",
+  "model_family": "...",
+  "model_identity_schema_version": "1.0",
+  "model_semantic_version": "MAJOR.MINOR.PATCH",
+  "registered_model_slug": "..."
+}
+```
 
-Inputs:
+Capability rows use the table order above. The derived `model_id` is absent from its
+preimage. The payload uses the canonical JSON rules in the result contract; the ID is
+the literal prefix plus the lowercase SHA-256 hex digest of those bytes. Identical
+payloads have identical IDs. Any configuration, capability algorithm, fit algorithm,
+semantic version, or code-source change changes the ID, allowing multiple same-family
+variants without collision.
 
-- aligned returns available at or before the as-of date;
-- stable ordered security or factor identifiers;
-- validated configuration;
-- optional prior approved model state.
+Within a calculation there may be at most one result for each
+`(model_id, evaluation_method)` pair. A duplicate is a validation error, never an
+overwrite.
 
-Outputs:
+## Protocol operations
 
-- model name and semantic version;
-- as-of date;
-- estimation-window boundaries;
-- fitted parameters;
-- input snapshot hash;
-- configuration hash;
-- convergence status;
-- parameter and residual diagnostics;
-- warnings;
-- approved fallback metadata if used.
+The language-neutral `MarketModel` protocol has exactly five operations:
 
-## Scenario-model output contract
+```text
+descriptor() -> ModelDescriptor
+capabilities() -> ordered EvaluationCapability[]
+fit(ModelFitRequest) -> ModelFitOutcome
+evaluate(FittedModel, ModelEvaluationRequest, RandomStream?) -> ModelEvaluationOutcome
+diagnostics(FittedModel) -> ModelDiagnostics
+```
 
-Each scenario batch contains:
+### Fit request and outcome
 
-- model ID;
-- run ID;
-- scenario IDs;
-- ordered risk-factor IDs;
-- horizon;
-- simulated log-return matrix;
-- optional standardized innovations;
-- optional weights;
-- seed or random-stream lineage;
-- warning state.
+`ModelFitRequest` contains:
 
-Requirements:
+- child calculation ID and code-source/numerical-execution-profile IDs;
+- forecast as-of timestamp and session;
+- return-snapshot ID/hash, exact selected dates, ordered risk-factor IDs, and validated
+  finite return matrix;
+- point-in-time/data-vintage mode and source hashes;
+- estimation-window and data-quality policy IDs;
+- normalized model and optimizer configuration ID/hash.
 
-- scenario identifiers are stable within a reproducible run;
-- output contains finite values;
-- asset ordering cannot be implicit;
-- weights default to equal only when explicitly encoded;
-- model code cannot directly value the portfolio.
+It contains no portfolio positions, marks, scenario prices, report settings, or mutable
+runtime services. Every Release 1 method prohibits an optional prior state; a future
+state-reuse capability requires a separately accepted exact cache identity.
 
-## Diagnostics contract
+`ModelFitOutcome` is exhaustive:
 
-Common fields:
+- `FIT_COMPLETED` or `FIT_COMPLETED_WITH_WARNINGS` with exactly one immutable
+  `FittedModel`;
+- `FIT_FAILED` with typed `ControlFinding` records and no fitted state.
 
-- convergence;
-- effective observations;
-- missing or excluded observations;
-- parameter-boundary warnings;
-- covariance eigenvalue and conditioning status;
-- residual mean and scale;
-- residual autocorrelation;
-- squared-residual autocorrelation;
-- tail diagnostics;
-- runtime.
+`FittedModel` contains the exact descriptor, fit boundary, ordered factors, estimation
+dates and effective count, input/configuration/code/dependency/numerical-profile
+lineage, finite parameters, algorithm IDs, convergence/fallback records, and common
+plus model-specific diagnostics. Its content-addressed ID includes `model_id`.
+Attempt ID, host, start/end time, and duration are excluded. A failed or partial object
+is never a fitted state.
 
-Model-specific diagnostics are allowed but must not replace common fields.
+### Evaluation request and outcome
 
-## Model policies
+`ModelEvaluationRequest` contains:
 
-### Historical Simulation
+- child calculation ID, `fitted_model_id`, and requested `evaluation_method`;
+- one-US-session horizon and exact requested confidence levels;
+- ordered risk-factor IDs exactly equal to fitted order;
+- requested output capabilities and storage profile;
+- scenario count/profile and semantic stream identity only for stochastic methods;
+- `AnalyticalExposureInput` only for `DELTA_NORMAL/ANALYTICAL`.
 
-- preserves same-date vector alignment;
-- reports sample length and tail observation count.
+`AnalyticalExposureInput` is produced by valuation and contains portfolio snapshot hash,
+valuation-policy ID, USD current value, ordered signed dollar exposure vector, gross
+market exposure, and exposure-vector hash. The model cannot derive quantities, marks,
+cash, or portfolio value.
 
-### FHS
+`ModelEvaluationOutcome` is exhaustive:
 
-- reports volatility-model convergence per asset;
-- samples complete residual rows;
-- reports standardized-residual health;
-- never independently resamples asset residuals in the joint model.
+- `EVALUATION_COMPLETED` or `EVALUATION_COMPLETED_WITH_WARNINGS` with exactly one
+  `ScenarioModelOutput` or `AnalyticalRiskOutput`;
+- `EVALUATION_FAILED` with typed findings and no success payload.
 
-### Student-t
+`ScenarioModelOutput` contains joint finite log returns in exact factor order, unique
+stable scenario IDs, explicit weights, horizon, algorithm/version IDs, applicable
+stream lineage, availability states, and diagnostics. It contains no portfolio value,
+position P&L, portfolio P&L, or loss.
 
-- reports degrees of freedom;
-- standardizes innovation variance consistently;
-- validates the dependence matrix;
-- documents parameter bounds and estimator.
+`AnalyticalRiskOutput` contains exposure-input hash, covariance/state lineage, formula
+IDs, supported levels, raw/public VaR and ES, units, approved contributions,
+availability states, and reproduction diagnostics. It contains no fabricated scenario
+rows, weights, empirical tail, or worst-scenario output.
 
-### Analytical model
+### Protocol validation and errors
 
-An analytical model returns `AnalyticalRiskOutput`, containing covariance or volatility inputs, the portfolio exposure vector, formula version, supported confidence levels, risk results, units, and diagnostics required for independent reproduction. It cannot claim scenario P&L, worst scenarios, or empirical ES unless it declares and implements a separate scenario capability.
+- The requested family/method must appear in `capabilities()`.
+- Descriptor, fitted state, code source, configuration, factor order, as-of boundary,
+  and lineage must match exactly.
+- A random stream is mandatory for stochastic capabilities and rejected for
+  deterministic capabilities.
+- Analytical exposure is mandatory only for `DELTA_NORMAL/ANALYTICAL` and rejected
+  elsewhere.
+- Scenario count is mandatory only for scenario capabilities.
+- Expected data, validation, matrix, calibration, or numerical failures return stable
+  typed findings; they are not exceptions or empty success payloads.
+- Unexpected software defects propagate as internal errors and cannot be relabeled as
+  model failure.
+- Outputs are validated before completion and then mapped exhaustively to the
+  capability and whole-attempt status contracts.
+
+## Capability-aware result availability
+
+Every optional or capability-dependent output uses exactly one envelope:
+
+| State | Meaning | Required accompanying data |
+|---|---|---|
+| `AVAILABLE` | Requested output completed | typed value and lineage |
+| `NOT_APPLICABLE` | Capability cannot meaningfully produce it | stable reason code |
+| `NOT_REQUESTED` | Capability exists but request disabled it | request/configuration reference |
+| `FAILED` | Requested output did not complete | stable error code and diagnostic reference |
+
+Absent fields are reserved for schema evolution. They never encode a business state.
+Analytical delta-normal marks scenarios, scenario weights, and worst scenarios
+`NOT_APPLICABLE`, rather than emitting empty arrays.
+
+## Common estimation and risk primitives
+
+### Estimation window
+
+Baseline fitting uses the most recent 1,250 eligible aligned daily log returns ending
+at the forecast boundary. The common minimum is 750. Counts from 750 through 1,249
+complete with a short-history warning; fewer than 750 fail. Missing rows are never
+filled. A non-default/model-specific window is a calculation input and must be common
+across compared models unless an approved requirement is disclosed.
+
+Covariance estimation centers its sample, but the one-day forecast mean is zero.
+Analytical normal and normal Monte Carlo therefore use zero-mean shocks. Historical
+Simulation uses observed aligned vectors unchanged, with no centering, scaling,
+clipping, or winsorization.
+
+### Finite weighted VaR
+
+For finite loss `L` and confidence `c`, algorithm
+`WEIGHTED_EMPIRICAL_INVERSE_CDF_V1` uses:
+
+```text
+q_c = inf { l : F_L(l) >= c }
+raw_var = q_c
+public_var = max(0, q_c)
+```
+
+Validate finite losses and weights; sort ascending by loss and use `scenario_id` only
+as deterministic tie-breaker; combine equal-loss mass for cumulative evaluation; use
+compensated summation; select the first loss whose cumulative mass reaches `c`; retain
+before/after mass, boundary IDs, raw value, and algorithm ID. It never interpolates
+between observed losses. Public levels are 0.95, 0.975, and 0.99.
+
+### Finite weighted Expected Shortfall
+
+`WEIGHTED_EXACT_TAIL_MASS_ES_V1` averages exactly `alpha = 1-c` worst loss mass. Sort
+losses descending, consume each full weight and then the required fractional boundary
+weight, divide weighted loss by `alpha`, and retain raw ES, boundary fraction, effective
+full-equivalent tail count, and selected IDs. Tied boundary mass is allocated
+proportionally over every tied scenario, never arbitrarily by ID. Public ES is
+`max(0, raw_es)`; flooring never changes tail membership or raw contributions. Public
+levels are 0.975 and 0.99.
+
+### Analytical delta-normal
+
+For ordered signed current dollar exposure `x`, validated one-day covariance `Sigma`,
+`sigma_p = sqrt(x' Sigma x)`, standard-normal quantile `z_c`, and density `phi`:
+
+```text
+raw VaR(c) = z_c * sigma_p
+raw ES(c)  = phi(z_c) / (1-c) * sigma_p
+```
+
+Cash exposure is zero. Negative portfolio variance is an error unless the matrix-health
+service first classifies the value under its approved floating-point policy; there is
+no silent floor. Zero variance produces zero raw/public risk and a zero-risk
+diagnostic. Absolute-dollar risk remains valid for zero or negative net portfolio
+value; percentage risk may be unavailable.
+
+### Covariance and matrix health
+
+Delta-normal, normal Monte Carlo, and Student-t use the accepted Ledoit-Wolf linear
+shrinkage estimator with scaled-identity target on centered aligned daily log returns.
+Record estimator mathematical/implementation versions, shrinkage intensity, target
+scale, observations, and ordered assets.
+
+Matrix-health order is:
+
+1. all entries finite and diagonal variances strictly positive;
+2. measure relative symmetry residual before normalization;
+3. residual at most `1e-12` permits recorded `(Sigma + Sigma') / 2`; larger fails;
+4. compute eigenvalues with a symmetric eigensolver; minimum must be strictly positive;
+5. condition number above `1e8` warns and above `1e12` fails;
+6. Cholesky must succeed before normal or Student-t scenario generation.
+
+Release calculations never clip eigenvalues, add unrecorded jitter, substitute sample
+covariance, reuse prior covariance, or drop a security to pass.
+
+### Scenario weights and finite values
+
+Every stored scenario has an explicit finite, non-negative binary64 weight. Compensated
+summation is mandatory. A total within `1e-12` absolute of one is explicitly normalized
+under a versioned policy and the prior sum/factor are retained; larger deviation fails.
+Zero-weight scenarios are not stored. Returns, prices, values, P&L, losses, weights,
+parameters, and statistics must be finite. Overflow fails the affected model without
+clipping or maximum-loss substitution. Scenario IDs are stable and unique, and factor
+ordering must exactly match valuation.
+
+Historical Simulation uses one equal-weight scenario per aligned historical date and
+no random stream.
+
+## Random streams
+
+Every accepted stochastic calculation uses an explicit NumPy `Generator` backed by
+`PCG64DXSM`. A user-supplied unsigned 128-bit root seed is mandatory. `SeedSequence`
+derives independent children from versioned integer codes for:
+
+```text
+calculation schema version
+child calculation ID
+model family
+evaluation method
+purpose (fit / scenario / uncertainty)
+forecast session and target session when time-indexed
+replication index
+```
+
+No global generator, time seed, OS entropy, worker/scheduling key, cross-family common
+random numbers, or cross-date common random numbers is permitted. Adding/reordering
+models and changing worker count cannot change another stream. Scenario order is stable
+within each replication. Batching must equal the unbatched sequence or batch size
+becomes a calculation input. Record generator, bit generator, SeedSequence, NumPy,
+distribution-transform, draw-order, and stream-derivation versions. Development tooling
+may generate a seed only if it records it before the first draw.
+
+Student-t normal and chi-square draws use separate named purpose substreams. Normal MC
+uses its own delta-normal validation stream. FHS records every sampled residual-row
+date/index.
+
+## Contributions
+
+For delta-normal:
+
+```text
+marginal_sigma_i = (Sigma x)_i / sigma_p
+sigma_contribution_i = x_i * marginal_sigma_i
+VaR_contribution_i = z_c * sigma_contribution_i
+ES_contribution_i = phi(z_c)/(1-c) * sigma_contribution_i
+```
+
+Contributions are signed loss contributions; negative values identify hedges. Position
+rows reconcile to raw portfolio VaR/ES within the versioned tolerance. Cash is zero.
+Groups are exact sums using snapshot classifications, and `UNKNOWN` remains visible.
+
+Scenario ES contributions retain additive position scenario P&L, convert it to loss,
+and apply the exact portfolio ES tail weights including proportional tied-boundary
+mass. Positions plus cash reconcile to raw ES. Contributions are never individually
+floored; if public ES is zero while raw ES is negative, reports label them raw
+diagnostic contributions.
+
+Availability is fixed:
+
+- analytical delta-normal VaR and ES contributions: required;
+- HS, FHS, and Student-t scenario ES contributions: required;
+- scenario VaR contributions: `NOT_APPLICABLE`;
+- normal-MC contributions: validation evidence, not promoted output.
+
+## Replicated Monte Carlo precision
+
+Every stochastic scenario method reports a pooled point estimate and deterministic
+replicated precision evidence. `total_scenario_count = N` is the pooled total. Release 1
+uses exactly 20 independent semantic child streams. Replication `r` receives
+`N // 20 + 1` scenarios when `r < N % 20`, otherwise `N // 20`.
+
+IDs are `rep-rrrr/scenario-ssssssss`; pooled order is ascending replication and
+within-replication index. FHS, Student-t, and normal-MC weights are `1/N`. Retain the
+root/child streams, allocation vector, and ID ranges.
+
+For statistic `T`, calculate all `T_r`, their mean, full-sample standard error
+`sample_std(T_r)/sqrt(20)`, and 95% Student-t half-width
+`h = t_(0.975,19) * sample_std(T_r)/sqrt(20)`. The pooled estimate is public; report
+both estimates and their difference.
+
+FHS and Student-t require VaR at 0.95/0.975/0.99 and ES at 0.975/0.99. Every replication
+must satisfy `n_r * (1 - max_requested_confidence) >= 20`. Let `G` be valuation's gross
+market exposure, excluding cash:
+
+```text
+VaR tolerance = max(0.02 * abs(T_pooled), 0.0001 * G, USD 1)
+ES tolerance  = max(0.05 * abs(T_pooled), 0.0002 * G, USD 1)
+```
+
+Require `h <= tolerance` and
+`abs(T_pooled - mean(T_r)) <= max(h, tolerance)`. Exactly one status applies in
+precedence order: `NONFINITE`, `INSUFFICIENT_REPLICATION_TAIL`,
+`INTERVAL_TOO_WIDE`, `POOLED_REPLICATION_MISMATCH`, `PRECISION_PASS`.
+
+Accepted release, promotion, benchmark, and regression evidence requires every required
+statistic to be `PRECISION_PASS`. Research may retain a non-passing precision result with
+`COMPLETED_WITH_WARNINGS`. Increasing `N` creates a new configuration/calculation; it
+is never automatic. Holdout `N` is locked before opening.
+
+Profiles are `DEVELOPMENT = 10,000`, `DAILY_FINAL = 100,000`, and
+`CONVERGENCE_SLOW >= 1,000,000` pooled scenarios. Historical Simulation uses its
+observed count.
+
+Normal MC must also pass fixed-seed reproducibility, moment/covariance tolerances, and
+at the final synthetic ladder count both:
+
+- VaR and ES absolute error no greater than three estimated standard errors;
+- relative error no greater than 2% when the analytical value is materially non-zero.
+
+The ladder must statistically demonstrate reduced error or interval width versus a
+smaller sample, without requiring monotonic improvement at every step.
+
+## Advanced-model contracts consumed by this protocol
+
+FHS uses one zero-mean univariate conditional-volatility fit per ordered factor. The
+fitted state retains specification/version, factor, dates, return hash, constraints,
+presample variance, optimizer/multistart policy, termination, diagnostics, fallback,
+and one-step positive variance. Invalid variance or failed calibration emits no
+residuals or forecast. GJR-GARCH(1,1) is primary; explicitly enabled symmetric
+GARCH(1,1) is the only fallback and makes the result
+`COMPLETED_WITH_WARNINGS` and promotion-ineligible. No EWMA, constant/stale/prior, or
+cross-security substitution is allowed.
+
+The conditional-volatility boundary has exactly four operations:
+
+```text
+fit(ordered_returns, as_of_timestamp, configuration) -> FittedVolatilityModel
+filter(FittedVolatilityModel, ordered_returns) -> ConditionalVarianceSeries
+forecast_one_step(FittedVolatilityModel, latest_return, latest_variance) -> PositiveVariance
+diagnostics(FittedVolatilityModel, variance_series, standardized_residuals) -> VolatilityDiagnostics
+```
+
+It cannot select data, generate cross-asset dependence, or value positions. Variance
+and residual dates must equal input dates; conditional variances and the one-step
+forecast must be finite and strictly positive.
+
+FHS centers and sample-standardizes aligned residual columns, requires post-normalized
+mean/variance reconciliation within `1e-12`, and resamples complete same-date rows
+uniformly with replacement. It preserves sampled date/index lineage, uses one-step
+forecast volatility, and never adds drift or recursively evolves volatility.
+
+Student-t is a zero-location multivariate t with one fitted common `nu`, accepted
+Ledoit-Wolf covariance, and one common chi-square scale per joint scenario:
+
+```text
+return* = sqrt((nu - 2) / u) * chol(C) * z
+```
+
+Conditional fitting uses `2.05 <= nu <= 200`. It has no Gaussian, fixed-`nu`, or stale
+fallback; invalid likelihood, optimizer, covariance, Cholesky, or lower-bound result
+fails.
+
+## Diagnostics
+
+Common model diagnostics include effective/excluded observations, convergence and
+boundary states, covariance health, residual moments and dependence diagnostics,
+algorithm/configuration IDs, warnings, fallback records, stream/scenario lineage, and
+precision evidence where applicable. Operational host and duration belong to the
+attempt manifest, not fitted-state identity.
+
+## Accepted DR-09 deterministic-FHS and horizon-control contract
+
+The owner approved DR-09 / D095–D101 on 2026-08-08. The following semantic-major-v2 FHS contract
+and deterministic direct-HS control replace or extend only the accepted FHS
+evaluation, random-stream, replication, and horizon rules above. They preserve the
+common five-operation model boundary, deterministic GJR-GARCH/GARCH fit and fallback
+policy, shared valuation, finite weighted VaR/ES, scenario ES contributions, sign
+conventions, and all stochastic Student-t/normal-MC behavior.
+
+### Accepted capability matrix
+
+The registered FHS family and slug stay `FILTERED_HISTORICAL_SIMULATION` and
+`filtered-historical-simulation`, but FHS moves to semantic major version 2. The
+accepted `HISTORICAL_SIMULATION` / `historical-simulation` family gains the separately
+identified ten-session control. Accepted capabilities are:
+
+| Model family | Evaluation method | Horizon | Output | Random stream | Requested scenario count | Point estimator |
+|---|---|---:|---|---|---|---|
+| `FILTERED_HISTORICAL_SIMULATION` | `DETERMINISTIC_FILTERED_HISTORICAL_1D` | one US session | `SCENARIO` | prohibited | prohibited | enumerate each eligible normalized residual row once |
+| `FILTERED_HISTORICAL_SIMULATION` | `DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D` | ten US sessions | `SCENARIO` | prohibited | prohibited | enumerate each eligible chronological residual ten-row block once |
+| `HISTORICAL_SIMULATION` | `DIRECT_HISTORICAL_10D_CONTROL` | ten US sessions | `SCENARIO` | prohibited | prohibited | enumerate each eligible chronological observed-return ten-row block once |
+
+The one-session public output grid remains VaR at 95%, 97.5%, and 99% and ES at 97.5%
+and 99% for every capable Release 1 family. The ten-session grid applies to
+deterministic FHS and the direct-HS control only; each contains public 99% VaR, public
+97.5% ES, and stored 97.5% VaR for the matching joint VaR/ES score. The two methods are
+displayed side by side and never averaged or silently substituted. Every other
+family/horizon/measure combination is explicit
+`NOT_APPLICABLE` with a stable reason; no layer may manufacture a result using
+square-root-of-time scaling.
+
+`ModelEvaluationRequest` therefore carries a versioned exact horizon capability rather
+than assuming one session. It carries scenario count/profile, semantic stream, and
+replication inputs only for stochastic Student-t and normal-MC methods. Both accepted
+FHS methods and `DIRECT_HISTORICAL_10D_CONTROL` reject an RNG, root seed, stream,
+replication, and requested scenario count if present. The existing
+`FILTERED_HISTORICAL` method and semantic-major-v1 IDs remain readable historical
+values but are not valid v2 requests and cannot be pooled with v2.
+
+### Accepted shared residual construction
+
+For each ordered factor `i`, fit the accepted deterministic zero-mean
+GJR-GARCH(1,1) Gaussian-QMLE model. The only allowed fallback remains the explicitly
+enabled accepted symmetric GARCH(1,1); it sets `gamma[i] = 0`, retains its warning and
+eligibility effects, and is never silently selected.
+
+For each complete aligned eligible session `t`, form the fitted standardized innovation
+and then normalize each residual column by its own sample mean and sample standard
+deviation. The result `Z[t,i]` is ordered by source session and must satisfy the
+accepted mean, unit-sample-variance, and dependence reconciliation checks. Missing or
+excluded sessions are never filled, independently selected, or joined across a gap.
+
+With zero conditional mean, the normalization is:
+
+```text
+e[t,i] = r[t,i] / sqrt(h[t,i])
+Z[t,i] = (e[t,i] - sample_mean(e[:,i])) / sample_sd(e[:,i], denominator=n-1)
+```
+
+### Accepted exact one-session enumeration
+
+Let `h[T+1,i]` be the accepted positive one-step conditional-variance forecast and `n`
+the number of complete normalized residual rows. In source-session order:
+
+```text
+r_star[t,i] = sqrt(h[T+1,i]) * Z[t,i]
+scenario_weight[t] = 1 / n
+```
+
+Each row appears exactly once. Scenario identity and lineage contain its exact source
+session and residual-row identity. Sampling, replacement, bootstrapping, drift,
+replication, random ordering, and scenario-budget truncation are prohibited.
+
+### Accepted exact ten-session recursive enumeration
+
+Use the latest 1,250 aligned residual rows only when they span 1,250 consecutive
+eligible US-equity sessions, then enumerate their 1,241 chronological, non-circular,
+overlapping ten-row blocks exactly once. Any missing or excluded row inside the window
+makes the ten-session capability unavailable; the method does not bridge the gap,
+substitute older disjoint rows, or reduce the scenario count. Thus `n = 1,250` and
+`m = n - 9 = 1,241` in the Release 1 ten-session contract.
+
+For block start `b`, factor `i`, and step `k = 1..10`:
+
+```text
+v[1,i] = h[T+1,i]
+r_star[k,i] = sqrt(v[k,i]) * Z[b+k-1,i]
+v[k+1,i] = omega[i]
+             + alpha[i] * r_star[k,i]^2
+             + gamma[i] * I(r_star[k,i] < 0) * r_star[k,i]^2
+             + beta[i] * v[k,i]
+R_star_10D[b,i] = sum(k=1..10, r_star[k,i])
+scenario_weight[b] = 1 / m
+```
+
+The scenario output retains block start/end sessions, all ten ordered residual-row
+identities, every intermediate conditional-variance state, recursion/fitted-state
+identity, terminal factor return, and equal weight.
+It never wraps, selects factors or days independently, inserts drift, rebalances the
+portfolio within the horizon, or applies square-root-of-ten scaling. Shared valuation
+applies the terminal ten-session return once to the frozen starting allocation.
+
+Ten-session FHS requires that exact consecutive 1,250-row window and exactly 1,241
+blocks. Failure produces an explicit unavailable ten-session
+capability; it does not fail an otherwise valid one-session result. The reverse is not
+allowed. The result records exact row/block count, ordering, equal-weight policy,
+earliest/latest block, effective 99% VaR and 97.5% ES tail mass, boundary fractions,
+and distinct tail clusters. At 1,241 blocks it reports the unrounded 12.41-block 99%
+tail probability mass and 31.025-block 97.5% ES mass. Under the accepted weighted
+inverse-CDF and exact-tail-mass algorithms, this means the 13th-worst block is the 99%
+VaR boundary and 97.5% ES consumes the 31 worst blocks plus 2.5% of the 32nd-worst
+block's probability mass.
+
+### Accepted direct Historical Simulation control
+
+`DIRECT_HISTORICAL_10D_CONTROL` uses the same latest 1,250 consecutive aligned sessions
+and enumerates their 1,241 chronological, overlapping, non-circular ten-row blocks
+from the observed log-return matrix. For block start `b` and factor `i`:
+
+```text
+R_star_10D[b,i] = sum(k=1..10, r[b+k-1,i])
+scenario_weight[b] = 1 / m
+```
+
+Any gap in the required window makes the ten-session method unavailable; the method
+never emits a reduced block set. It preserves complete cross-factor rows,
+applies the terminal total-return relative once to the same frozen starting allocation,
+and retains all ten source-session identities. It has no volatility filter, conditional
+variance recursion, resampling, RNG, drift, square-root scaling, circular wrap, or
+within-horizon rebalancing. Its method/profile identity is distinct from FHS and from
+DR-08's withdrawn `MANAGEMENT_HS_10D_99`; it is a visible simple challenger, not a
+replacement, average, promotion choice, or regulatory-capital measure.
+
+Both ten-session methods forecast a provider-adjusted total-return wealth process and
+are scored against the distinct
+`STATIC_TARGET_WEIGHT_TOTAL_RETURN_RESEARCH_10D_REALIZATION`. This realization
+includes provider-defined within-security distribution reinvestment and may not be
+reconciled to or relabeled as accepted cash-dividend D025 HPL. The accepted primary
+one-session HPL ledger remains separate.
+
+### Accepted FHS evidence and backtest boundary
+
+FHS v2 and the direct-HS control have no Monte Carlo point-estimate or precision
+contract. Replication estimates,
+Monte Carlo standard errors/intervals, random-stream lineage, and
+`requested_scenario_count` are `NOT_APPLICABLE` or absent exactly as the future
+machine-readable schema declares. Required evidence proves exact enumeration, count,
+order, equal weight, complete-row/source lineage, gap handling, worker-count
+invariance, finite weighted-tail boundary handling, and scenario/tail-cluster
+concentration. The direct control also proves that filtering/recursion, not a hidden
+horizon or portfolio change, explains dispersion from FHS.
+
+Student-t and normal-MC retain the accepted PCG64DXSM semantic-stream, replication,
+precision, and convergence contracts unchanged. Both ten-session methods are evaluated
+only through the separate common-schedule overlap-aware result/backtest contract in
+[`result-contract.md`](result-contract.md); pooled iid exception tests, ES pass/fail,
+and automated model promotion are prohibited.

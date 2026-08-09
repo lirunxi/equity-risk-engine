@@ -16,9 +16,54 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
 - Keep valuation independent of scenario generation.
 - Treat VaR as a positive loss number in public results.
 - Store raw scenario P&L internally as signed values: gains positive, losses negative.
-- Require deterministic seeds and complete run lineage.
+- Require deterministic seeds and complete calculation/attempt lineage.
 - Never silently repair missing prices, invalid covariance matrices, failed calibrations, or unsupported instruments.
 - Prefer explicit failures or documented approved fallbacks.
+
+## Active design-finalization gate
+
+- Status: **ACTIVE** until the project owner explicitly confirms the exact candidate
+  design-baseline commit.
+- Accepted design package: the project owner accepted DR-09/D087–D107 and
+  ADR-0005–ADR-0007 on 2026-08-08. This records the design decision only; the
+  synchronized candidate baseline, exact-hash confirmation, separate gate-closure
+  commit, and dependency qualification are still required before implementation.
+- While active, do not create or modify application/runtime code, executable public
+  schemas or interfaces, models, valuation, simulation, risk, backtesting, reporting,
+  CLI behavior, migrations, application tests, or runtime dependencies.
+- Permitted work is limited to requirements, design documents, diagrams, ADRs,
+  decision records, design reviews, documentation-artifact validation, read-only
+  audits, safe environment diagnostics, and clearly non-executable examples.
+- A later request to implement application behavior does not silently override this
+  gate. Record and resolve the applicable design decision first, then obtain the
+  owner's explicit final-design confirmation.
+- Create the candidate design-baseline commit only after accepted decisions are
+  synchronized, the final audit passes, and worktree-artifact disposition is explicit.
+  Report its exact hash to the owner.
+- Close this gate only after the owner confirms that exact candidate commit. Record
+  the confirmation and gate change in a separate gate-closure commit, and verify it
+  before dependency qualification or application implementation.
+
+## Cross-document synchronization rule
+
+- Every owner-approved requirement change and every accepted design, contract,
+  behavior, interface, convention, milestone, or policy change must be propagated in
+  the same bounded change across every affected project artifact.
+- The impact scan must include, as applicable: `README.md`, `AGENTS.md`, the definition
+  pack, architecture documents, ADRs and decision log, planning documents, engineering
+  workflow/testing/quality/release guidance, configuration examples, repository maps,
+  acceptance criteria, risk register, and documentation index.
+- `docs/equity-risk-engine-design.html` is a mandatory synchronized Design &
+  Engineering Reference. Update it whenever any source content it summarizes changes;
+  keep its status labels, terminology, interfaces, diagrams, navigation, and decision
+  state consistent with the Markdown sources.
+- A proposal must be labeled as proposed everywhere it appears. Once the owner accepts
+  it, update the authoritative documents, derived reference HTML, trackers, and
+  decision records together; do not leave mixed proposed/accepted states.
+- Before declaring the change complete, verify affected links and anchors, decision
+  identifiers and statuses, terminology, examples, interfaces, and rendered HTML.
+  If synchronization cannot be completed, report the inconsistency as a blocker and
+  do not claim the task is done.
 
 ## Verification rules
 
