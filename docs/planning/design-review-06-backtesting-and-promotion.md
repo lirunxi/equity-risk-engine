@@ -5,7 +5,9 @@
 - Design-finalization items: DF-301, DF-302, DF-303
 - Existing decisions addressed: D012, D020, D022
 - Accepted decision records: D058-D065
-- Application implementation: Not authorized
+- Current implementation state: Not authorized pending pre-M1 dependency qualification;
+  design gate closed 2026-08-08 for confirmed baseline
+  `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
 > **Historical record and accepted Release 1 overlay:** This file preserves the
 > owner-accepted 2026-07-25 one-session walk-forward and promotion framework.
@@ -15,7 +17,8 @@
 > ten-session ledger for deterministic FHS and its mandatory direct-HS control,
 > segment-preserving stationary bootstrap, ten sensitivity-only staggered cohorts, and
 > predeclared evidence tiers; pooled iid tests, ES pass/fail, and automated promotion
-> remain prohibited. Implementation remains gated.
+> remain prohibited. Current implementation remains blocked by pre-M1 dependency
+> qualification.
 
 ## Review outcome
 
@@ -987,5 +990,7 @@ forecast, backtest, and promotion artifacts remain immutable.
 
 The project owner accepted DR-06 as recommended on 2026-07-25, including decisions
 D058–D065. This acceptance authorizes synchronization of the design documents; it does
-not by itself authorize application implementation while the design-finalization gate
-remains active.
+not by itself authorize application implementation. The design gate was later closed
+on 2026-08-08 for confirmed baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047`; pre-M1 dependency qualification still
+precedes implementation.

@@ -8,11 +8,12 @@
 - [Factor FHS Process Guide](reference/factor-fhs-process.html) — self-contained
   conceptual walkthrough from multi-asset risk factors to CAD scenario P&L, VaR, and
   Expected Shortfall; it is explicitly non-normative and not implemented behavior.
-- Current Phase 0 status: **reopened by accepted DR-09/D107**. The owner accepted
-  DR-09/D087–D107 and ADR-0005–ADR-0007 on 2026-08-08; the implementation gate remains
-  active pending synchronized verification/audit, a candidate design-baseline commit,
-  exact-hash owner confirmation, and a separate gate-closure commit. Under accepted
-  D106, DR-08 D076/D080–D083 are withdrawn as superseded; only
+- Current Phase 0 status: **design finalization complete**. The owner confirmed exact
+  candidate design-baseline commit
+  `b4aed678ebe3ca518fb6676eb991702894fe9047` on 2026-08-08, and the separate
+  gate-closure record closes the design-finalization gate. Application implementation
+  remains unauthorized until the ADR-0003 pre-M1 dependency qualification passes.
+  Under accepted D106, DR-08 D076/D080–D083 are withdrawn as superseded; only
   D077–D079/D084–D086 remain as a narrowed **proposed post-Release-1** track with no
   retail implementation effect.
 

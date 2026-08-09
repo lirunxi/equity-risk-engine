@@ -1,7 +1,8 @@
 # ADR-0003: Bound the numerical runtime and dependency responsibilities
 
 - Status: Accepted
-- Activation: Deferred until design-gate closure and pre-M1 qualification
+- Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Activation: Deferred pending successful pre-M1 dependency qualification
 - Date: 2026-07-25
 - Amended: 2026-08-08 by accepted DR-09
 - Decisions: D049, D050, D067–D071
@@ -14,9 +15,10 @@
 > refined: FHS leaves stochastic runtime/replication ownership, while the prior
 > CLI-only dependency posture is replaced. This acceptance does not select or activate
 > a package manager, exact dependency version, lock, executable schema, or application
-> asset. After explicit design-gate closure, this ADR must be amended through its
-> existing dependency-qualification process for the Python, Node, build, browser-test,
-> accessibility, API-schema, and security surface before
+> asset. Gate closure was confirmed on 2026-08-08, but closure alone does not activate
+> dependencies. ADR-0003 must next be amended through a separate successful pre-M1
+> dependency-qualification package covering the Python, Node, build, browser-test,
+> accessibility, API-schema, and security surfaces before any bounded milestone
 > implementation. The accepted numerical profile and numerical-library boundaries
 > remain unchanged. See [DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md)
 > and [ADR-0005](0005-local-retail-dashboard-and-api-boundary.md).
@@ -26,9 +28,10 @@
 Covariance, random streams, optimization, distributions, Parquet, calendars, strict
 YAML, deterministic reporting, and benchmark measurement require mature libraries.
 These dependencies can change numerical results, serialization, random sequences,
-platform support, security exposure, and artifact bytes. Installing packages or
-generating a lock before the design gate closes would prematurely change the executable
-project.
+platform support, security exposure, and artifact bytes. Before the design gate
+closed, installing packages or generating a lock would have
+prematurely changed the executable project. Gate closure now satisfies only that first
+condition; qualification and bounded implementation authorization are still required.
 
 ## Decision drivers
 
@@ -122,7 +125,7 @@ behavior, schema inference, calendar rule, or report security behavior.
 
 Under the accepted DR-09 boundary, this last rule remains exact for
 financial calculations and reports; only the separate pre-calculation
-the nondeterministic `MARKET_DATA_ACQUISITION` request/attempt boundary may use an
+and nondeterministic `MARKET_DATA_ACQUISITION` request/attempt boundary may use an
 allowlisted provider network before content-addressed inputs seal.
 
 ## Deferred activation and qualification gate
@@ -136,9 +139,10 @@ policy, and `uv` strategy. It deliberately does **not** yet:
 - install or import a dependency;
 - create executable schemas, wrappers, application code, or tests.
 
-Those actions occur only after the owner explicitly closes the active design-finalization
-gate and before M1 implementation begins. The pre-M1 dependency-qualification change
-must provide, for every direct dependency:
+Those actions occur only in a separate pre-M1 dependency-qualification change after
+the confirmed gate closure and before M1 implementation begins. Gate closure itself is
+not activation. The qualification change must pass and provide, for every direct
+dependency:
 
 - exact initial version/bounds and lock resolution;
 - license and maintenance evidence;

@@ -2,9 +2,11 @@
 
 > **Accepted baseline:** The main body preserves the D001–D075 contract where DR-09
 > does not replace or refine it. The final section is the owner-approved DR-09
-> major-version contract accepted 2026-08-08. The design-finalization gate remains
-> **ACTIVE**, so acceptance does not activate executable schemas, code, dependencies,
-> or migrations.
+> major-version contract accepted 2026-08-08. **Design-finalization gate: CLOSED** on
+> 2026-08-08 against the owner-confirmed exact baseline
+> `b4aed678ebe3ca518fb6676eb991702894fe9047`. Executable schemas, code, dependencies,
+> and migrations remain deferred until pre-M1 dependency qualification passes and
+> bounded milestone work is authorized.
 
 ## Purpose
 

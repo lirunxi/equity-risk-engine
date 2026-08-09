@@ -124,11 +124,14 @@ Simple verified models remain in the system after advanced models are added. The
 
 ## Accepted DR-09 Release 1 replacement
 
-**Status: OWNER-ACCEPTED on 2026-08-08; the design-finalization gate remains ACTIVE.**
-D087–D107 and this replacement section are the current Release 1 design. The charter
-above remains historical authority only where DR-09 did not supersede or refine it.
-Design acceptance does not authorize executable schemas, implementation, dependencies,
-or runtime behavior.
+**Status: OWNER-ACCEPTED; exact baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and the
+design-finalization gate CLOSED on 2026-08-08.** D087–D107 and this replacement section
+are the current Release 1 design. The charter above remains historical authority only
+where DR-09 did not supersede or refine it. Executable schema, runtime/application, and
+dependency work remains blocked until the separate gate-closure commit exists and
+pre-Milestone-1 dependency qualification passes; only accepted bounded Milestone 1
+work may follow that pass.
 
 Accepted DR-09 changes the primary user from an owner/quantitative reviewer to
 a self-directed retail investor while retaining progressively disclosed reviewer

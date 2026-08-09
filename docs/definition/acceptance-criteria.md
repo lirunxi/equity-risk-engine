@@ -201,10 +201,12 @@ scenario-capable production method:
 
 ## Accepted DR-09 acceptance addendum
 
-**Status: OWNER-ACCEPTED on 2026-08-08; design-finalization gate ACTIVE.** These are
-the current Release 1 acceptance criteria where DR-09 supersedes or refines D001–D075.
-They become executable implementation/release gates only after synchronization, audit,
-candidate-baseline confirmation, gate closure, and dependency qualification.
+**Status: OWNER-ACCEPTED; exact baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and design-finalization
+gate CLOSED on 2026-08-08.** These are the current Release 1 acceptance criteria where
+DR-09 supersedes or refines D001–D075. They remain non-executable until the separate
+gate-closure commit exists and pre-Milestone-1 dependency qualification passes; after
+that pass, they authorize only accepted bounded Milestone 1 work.
 
 ### Accepted retail portfolio and dashboard evidence
 
@@ -368,7 +370,8 @@ candidate-baseline confirmation, gate closure, and dependency qualification.
   adversarial and end-to-end tests.
 - Browser assets are bundled; there is no CDN, telemetry, remote persistence, hosted or
   LAN service, browser financial storage, or inline untrusted HTML. Dependency versions
-  remain unactivated until ADR-0003 qualification after gate closure.
+  remain unactivated. Qualification under ADR-0003 occurs only after the gate-closure
+  commit, and application work remains blocked until that qualification passes.
 - The 100-position benchmark measures acquisition separately from network-isolated risk
   calculation. Source, lock, candidate config, synthetic fixtures, artifacts, reports,
   licenses, security scans, accessibility evidence, Markdown/ADR/config/diagram/roadmap/

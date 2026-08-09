@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-08-03
 - Accepted: 2026-08-08
-- Activation: Deferred while the design-finalization gate remains active
+- Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Activation: Deferred pending successful pre-M1 dependency qualification and bounded milestone authorization
 - Deciders: Project owner, Codex
 - Related decisions: D095–D101, D106
 

@@ -3,14 +3,15 @@
 ## Status and entry gate
 
 - Design: **Accepted under DR-09/D087–D107 and ADR-0005–ADR-0007 on 2026-08-08.**
+- Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Design-finalization gate: **CLOSED 2026-08-08** through the separate closure record
 - Historical baseline: DR-01–DR-07 remain accepted records; their unaffected controls
   are incorporated here without rewriting those reviews.
-- Implementation: not authorized while the project-level design-finalization gate is
-  active.
-- Entry requires completed cross-document synchronization, independent audit, an exact
-  owner-confirmed candidate design-baseline, verified gate-closure commit, qualified
-  dependencies/locks, clean worktree, supported environments, and passing baseline
-  checks.
+- Implementation: **not authorized; pre-M1 dependency qualification has not passed.**
+- Entry status: synchronization, audit, exact-hash confirmation, and design-gate
+  closure are complete; exact dependencies/locks, licenses, wheels/builds, tooling,
+  supported environments, clean-worktree evidence, and baseline checks remain the
+  required pre-M1 qualification.
 
 ## Objective
 
@@ -56,7 +57,8 @@ than input or orchestration accidents.
 - synthetic/shareable fixtures and deterministic in-memory fake adapters.
 
 These are documented implementation contracts. Exact executable schemas are generated
-only after the design gate closes and the bounded implementation item authorizes them.
+only after pre-M1 dependency qualification passes and the bounded implementation item
+authorizes them.
 
 ## Out of scope
 
@@ -67,8 +69,9 @@ only after the design gate closes and the bounded implementation item authorizes
 - current/scenario/HPL valuation, returns, VaR, ES, covariance, model fitting,
   Historical Simulation, Monte Carlo, GARCH, FHS, Student-t, backtest inference,
   promotion, report rendering, or dashboard charts;
-- dependency activation, lock creation, or executable public schema while the design
-  gate remains active;
+- unqualified dependency activation or executable public schemas before pre-M1
+  qualification passes; dependency/lock qualification itself is a separate pre-M1
+  action;
 - DR-08 regulatory or direct-HS management-risk profiles.
 
 ## Accepted synthetic fixture catalog
@@ -128,7 +131,7 @@ payload may enter the repository.
     synchronization, and the required public-interface/security audit pass after
     implementation is authorized.
 
-## Recommended implementation sequence after gate closure
+## Recommended implementation sequence after pre-M1 qualification
 
 1. M1-001 calendar/decimal/identifier/canonicalization primitives.
 2. M1-002 status/finding/error/capability/evidence vocabulary.
@@ -141,11 +144,12 @@ payload may enter the repository.
 9. M1-009 presentation/accessibility/reconciliation contracts.
 10. M1-010 complete synthetic fixture and fake-adapter package.
 
-## First Codex instruction after the gate closes
+## First Codex instruction after pre-M1 qualification passes
 
 ```text
-Start M1-001 only after verifying that the exact design-baseline hash is confirmed, the gate-closure
-commit is verified, and dependencies are qualified. Read AGENTS.md, the accepted
+Start M1-001 only after verifying confirmed design baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047`, the separate gate-closure commit, and a
+passing pre-M1 dependency qualification. Read AGENTS.md, the accepted
 definition/architecture contracts, testing strategy, backlog, and this milestone.
 Teach me the primitives and failure modes, inspect the clean baseline, and propose the
 exact bounded interfaces/tests/files. Do not implement until the work-item plan is

@@ -1,9 +1,10 @@
 # Design Review Decision Sheet
 
-- Status: **DR-09 Release 1 replacement accepted 2026-08-08; DR-08 narrowed post-R1 proposal remains**
+- Status: **Release 1 design finalized; Phase 0 complete 2026-08-08**
 - Updated: 2026-08-08
-- Application implementation: Not authorized
-- Design-finalization gate: Active; Phase 0 reopened
+- Confirmed candidate baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Design-finalization gate: **CLOSED 2026-08-08** through the separate closure record
+- Application implementation: **Not authorized pending pre-M1 dependency qualification**
 
 ## Purpose
 
@@ -11,7 +12,9 @@ This is the owner's short control surface for the detailed design-review package
 The owner accepted DR-09/D087–D107 and ADR-0005–ADR-0007 as one Release 1 replacement
 package on 2026-08-08. D106 withdrew D076/D080–D083; only D077–D079/D084–D086 remain
 as a separate post-Release-1 proposal and may not fill, replace, or reinterpret an
-accepted DR-09 requirement.
+accepted DR-09 requirement. On the same date the owner confirmed exact candidate
+baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` and directed this separate gate
+closure. Dependency qualification, not design disposition, is now the next control.
 
 ## Historical accepted packages
 
@@ -26,8 +29,9 @@ accepted DR-09 requirement.
 | DR-07 | immutable artifacts, schemas, offline reports, benchmark, runtime, security, release, and documentation policy | D066–D073 | 2026-07-25 |
 
 These remain accepted historical records. Accepted DR-09 supersedes only conflicting
-Release 1 portions; unaffected controls are retained. Design acceptance does not
-authorize application implementation or close the active gate.
+Release 1 portions; unaffected controls are retained. Package acceptance alone did not
+authorize application implementation; the later exact-hash confirmation closed only
+the design-finalization gate.
 
 ## Accepted Release 1 package
 
@@ -90,8 +94,9 @@ activate dependencies, create executable schemas, or authorize code.
   and report gates;
 - missing history or either required ten-session method yields a sealed `PARTIAL`
   result with no success headline, even when one-session detail is preserved;
-- Phase 0 is reopened and contract spine/acquisition/valuation/local workflow precede
-  all market-model implementation.
+- Phase 0 was reopened by D107 and is now complete; contract
+  spine/acquisition/valuation/local workflow still precede all market-model
+  implementation.
 
 ## Separate proposed post-Release-1 package
 
@@ -104,24 +109,26 @@ track, as superseded. Only D077–D079/D084–D086 remain as a narrowed post-R1 
 regulatory proposal, with no retail implementation effect. The withdrawn identities,
 evidence, and promotion state may never be pooled with or substituted for DR-09.
 
-## Historical audit evidence
+## Audit and candidate-baseline evidence
 
 The 2026-07-25 read-only re-audit and aggregate SHA-256
 `40cb773023c0973013e9a6b9d24cfd9b8670e55dc50a4c46e271e2bf590e56ff` remain valid
 only for the exact historical package reviewed. They do not cover retained DR-08,
-accepted DR-09, ADR-0004–ADR-0007, or current synchronization. A new independent audit
-is required before any new candidate-baseline claim.
+accepted DR-09, ADR-0004–ADR-0007, or current synchronization. Fresh validation and an
+independent audit of the synchronized Release 1 package were completed before creating
+candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`; the owner confirmed
+that exact hash on 2026-08-08.
 
-## Pending baseline actions
+## Finalization and next-action record
 
-| Order | Item | Owner action now? |
+| Order | Item | State |
 |---:|---|---|
-| 1 | Complete cross-document synchronization and source/link/anchor/terminology/HTML plus browser checks | No; in progress |
-| 2 | Obtain a new independent audit of one immutable synchronized package and resolve material findings | Follows synchronization |
-| 3 | Create and verify the candidate design-baseline commit | Follows audit |
-| 4 | Review the synchronized reference and confirm the exact candidate commit hash | **Yes, after Codex reports that hash** |
-| 5 | Record exact-hash confirmation and close the gate in a separate verified commit | Follows confirmation |
-| 6 | Qualify exact Python/Node/browser dependencies and locks before M1 implementation | Follows gate closure |
+| 1 | Complete cross-document synchronization and source/link/anchor/terminology/HTML plus browser checks | **Complete** |
+| 2 | Obtain a new independent audit of one immutable synchronized package and resolve material findings | **Complete** |
+| 3 | Create and verify candidate design-baseline commit `b4aed678ebe3ca518fb6676eb991702894fe9047` | **Complete** |
+| 4 | Confirm that exact candidate commit hash | **Owner confirmed 2026-08-08** |
+| 5 | Record exact-hash confirmation and close the gate in a separate record | **Complete in this gate-closure change** |
+| 6 | Qualify exact Python/Node/browser dependencies, versions, licenses, wheels, locks, tooling, and supported environments before M1 implementation | **Next action; not yet passed** |
 
 ## Worktree-artifact disposition
 
@@ -130,12 +137,11 @@ removed intact from the worktree and quarantined outside it; the retained
 `docs/equity-risk-engine-design.html` remains the offline reference. The temporary
 quarantine location is operational and is intentionally not recorded in the baseline.
 
-## Final confirmation
+## Owner confirmation record
 
-Do not use this statement until the final tracker and fresh audit show every exit
-criterion is satisfied:
-
-> I confirm that the Equity Risk Engine design requirements in candidate baseline
-> commit `<COMMIT_SHA>` are finalized. Record this acceptance and close the design gate.
-> Do not begin application implementation until the gate-closure commit and pre-M1
-> dependency qualification pass.
+On 2026-08-08 the project owner confirmed that the Equity Risk Engine design
+requirements in candidate baseline commit
+`b4aed678ebe3ca518fb6676eb991702894fe9047` are finalized and directed this separate
+gate closure. Do not begin application implementation until the gate-closure commit is
+verified and the pre-M1 dependency qualification passes. After qualification, work on
+only one bounded accepted M1 item at a time.

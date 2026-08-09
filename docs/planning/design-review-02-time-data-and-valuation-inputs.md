@@ -4,7 +4,9 @@
 - Owner approval: Accepted 2026-07-25
 - Design-finalization items: DF-004, DF-005, DF-007, DF-008, DF-011, DF-013, DF-015
 - Accepted decision records: D031–D038
-- Application implementation: Not authorized
+- Current implementation state: Not authorized pending pre-M1 dependency qualification;
+  design gate closed 2026-08-08 for confirmed baseline
+  `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
 > **Historical record and accepted Release 1 overlay:** This file preserves the
 > owner-accepted 2026-07-25 decisions. Owner-accepted DR-09/D087–D107 (2026-08-08)
@@ -13,7 +15,8 @@
 > `STATIC_TARGET_WEIGHT_RESEARCH`; it retains the closed
 > `RECONSTRUCTED_RESEARCH`/`STRICT_POINT_IN_TIME` historical modes, adds
 > `history_origin`, and preserves the local quantity-snapshot path for secondary CLI
-> and strict historical evidence. Implementation remains gated.
+> and strict historical evidence. Current implementation remains blocked by pre-M1
+> dependency qualification.
 
 ## Review outcome
 
@@ -482,5 +485,7 @@ revision lifecycles would expand the schema and require an ADR.
 
 The project owner accepted DR-02 as recommended on 2026-07-25, including the cash-only
 ordinary-run rule and decisions D031–D038. This acceptance authorizes synchronization
-of the design documents; it does not by itself authorize application implementation
-while the design-finalization gate remains active.
+of the design documents; at that historical review point it did not by itself authorize
+application implementation. The design gate was later closed on 2026-08-08 for
+confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`; pre-M1 dependency
+qualification still precedes implementation.

@@ -14,18 +14,18 @@ Codex acts as:
 
 Codex must not silently decide public financial conventions or expand scope.
 
-While the design-finalization gate is active, Codex may synchronize and verify design
-artifacts and create the audited candidate baseline commit, but must not create
-application code, executable schemas, application tests, runtime dependencies, or
-locks. After exact-hash owner confirmation, a separate gate-closure commit, dependency
-qualification, and the exact accepted milestone gate still precede implementation.
+DR-09/D087–D107 and ADR-0005–ADR-0007 were owner-accepted on 2026-08-08. The owner
+confirmed candidate design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on that
+date, and the separate gate-closure record closed the design-finalization gate and
+Phase 0. Application code, executable schemas, application tests, and implementation
+work remain unauthorized until pre-M1 dependency qualification establishes the exact
+Python/Node/browser/tooling versions, licenses, wheels/builds, deterministic locks,
+supported environments, and passing baseline checks.
 
-DR-09/D087–D107 and ADR-0005–ADR-0007 were owner-accepted on 2026-08-08. Acceptance
-does not close the design-finalization gate or authorize application implementation.
-Phase 0 remains open for synchronization, audit, candidate-baseline creation, exact-hash
-confirmation, and separate gate closure. DR-01–DR-07 remain historical accepted
-records; D076/D080–D083 are withdrawn/superseded, and only
-D077–D079/D084–D086 remain proposed post-Release-1.
+DR-01–DR-07 remain historical accepted records; D076/D080–D083 are
+withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
+After dependency qualification passes, Codex must still satisfy the exact accepted
+milestone gate and work on only one bounded accepted M1 item at a time.
 
 ## How to start a milestone
 
@@ -49,9 +49,10 @@ models do not begin until those boundaries are accepted and verified.
 Example:
 
 ```text
-After the exact candidate hash is confirmed, the gate is closed in a separate verified
-commit, and dependencies are qualified, start Milestone 1 contract spine. Read the
-project charter, conventions, data/acquisition/result/API contracts,
+After pre-M1 dependency qualification passes for confirmed design baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` and its separate gate-closure commit, start
+only accepted work item M1-001. Read the project charter, conventions,
+data/acquisition/result/API contracts,
 acceptance criteria, ADR-0005–ADR-0007, architecture, and active milestone. Inspect
 the repository. Explain the concepts I need to understand, identify any remaining
 ambiguity, and propose a bounded implementation plan. Do not implement until the plan

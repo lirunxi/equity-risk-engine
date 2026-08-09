@@ -1,36 +1,40 @@
 # Design Finalization
 
-- Status: **Release 1 design accepted 2026-08-08; Phase 0 synchronization/audit and exact candidate-hash confirmation pending**
+- Status: **COMPLETE — Release 1 design finalized and Phase 0 closed 2026-08-08**
 - Owner: Project owner
 - Facilitator: Codex
-- Design-finalization gate: **ACTIVE**; application implementation prohibited
+- Design-finalization gate: **CLOSED 2026-08-08** through this separate gate-closure record
+- Confirmed candidate baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Application implementation: **NOT AUTHORIZED** until the pre-M1 dependency
+  qualification passes
 - Historical owner acceptance: DR-01 through DR-07 accepted 2026-07-25
 - Release 1 replacement acceptance: DR-09/D087–D107 and ADR-0005–ADR-0007 accepted 2026-08-08
 - Separate post-Release-1 proposal: D077–D079/D084–D086 and ADR-0004; D076/D080–D083 withdrawn/superseded
 
 ## Purpose
 
-This document controls the review required before application implementation begins.
-The design is finalized only when the project owner explicitly accepts the exact
-synchronized and audited candidate Git baseline. Until then, work is limited to
-requirements, documentation, diagrams, decisions, reviews, safe diagnostics, and
-creation of that candidate documentation commit.
+This document records completion of design finalization and the separate closure of
+the design-finalization gate. On 2026-08-08 the project owner explicitly confirmed
+candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. This gate-closure
+record closes Phase 0 without authorizing application implementation.
 
 DR-01–DR-07 remain accepted historical records. On 2026-08-08 the owner accepted
 DR-09/D087–D107 and ADR-0005–ADR-0007 as the Release 1 replacement for conflicting
 product, interface, data-acquisition, FHS, horizon, presentation, and sequencing
-decisions. That acceptance authorizes synchronization and audit, not implementation.
-Complete synchronization, audit, exact candidate-hash confirmation, and separate gate
-closure remain mandatory.
+decisions. Synchronization, deterministic validation, independent audit, candidate
+baseline creation and verification, and exact-hash owner confirmation are complete.
+The next action is pre-M1 dependency qualification; application implementation remains
+prohibited until that qualification passes.
 
 Accepted D106 withdrew D076 and D080–D083 as superseded. Only
 D077–D079/D084–D086 remain as a narrowed proposed post-Release-1 Canadian regulatory
 research track. No withdrawn direct-HS/FHS
 management identity supplies either DR-09 retail ten-session method.
 
-## Exit criteria
+## Satisfied exit criteria
 
-The design-finalization gate may be satisfied only when:
+The following criteria were satisfied for confirmed candidate baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` before this separate closure record:
 
 1. the supported Release 1 product boundary and ordinary user workflow are internally
    consistent;
@@ -57,8 +61,8 @@ The design-finalization gate may be satisfied only when:
 11. unrelated/nested worktree artifacts have an explicit safe disposition;
 12. a candidate design-baseline commit is created and its content/checks are verified;
 13. the project owner explicitly confirms that exact candidate commit; and
-14. a separate gate-closure commit records the confirmation and passes its affected
-    checks before dependency qualification or application implementation.
+14. this separate gate-closure record records the exact-hash confirmation and its
+    affected checks pass before dependency qualification begins.
 
 An item may be deferred beyond design finalization only when its present contract
 defines the boundary, owner, permitted choices, evidence, and latest decision point
@@ -114,17 +118,17 @@ by approval or by this synchronization alone.
 | Retail product, local API/dashboard | DR-09 / D087–D089, D094, D102–D105 / ADR-0005 | Accepted 2026-08-08 |
 | Governed online EOD acquisition | DR-09 / D089–D093, D104–D105 / ADR-0006 | Accepted 2026-08-08; nondeterministic acquisition request/attempt stays distinct from financial identity |
 | Deterministic 1D/10D FHS, direct-HS control, and ten-session evidence | DR-09 / D095–D101 / ADR-0007 | Accepted 2026-08-08 |
-| Phase 0 and milestone resequencing | DR-09 / D107 | Accepted; Phase 0 reopened pending baseline completion |
+| Phase 0 and milestone resequencing | DR-09 / D107 | Accepted; Phase 0 completed and design gate closed 2026-08-08 |
 | Canadian regulatory research | DR-08 / D077–D079, D084–D086 / ADR-0004 | Narrowed post-R1 proposal; D076/D080–D083 withdrawn/superseded 2026-08-08 |
 | Worktree artifact disposition | DR-07 / D073 | Complete 2026-08-08: starter removed intact and quarantined outside worktree; offline HTML retained |
-| Final baseline acceptance | exit criteria 10–14 | Pending new audit, candidate commit, exact-hash confirmation, and gate closure |
+| Final baseline acceptance | exit criteria 10–14 | Complete 2026-08-08; owner confirmed `b4aed678ebe3ca518fb6676eb991702894fe9047`; this separate record closes the gate |
 
 ## Safely outcome-deferred decisions
 
 - D022 primary-model selection remains an owner decision only after the applicable
   locked holdout is spent; no automated promotion is permitted.
 - Exact Python/Node/browser dependency versions and locks remain deferred to ADR-0003
-  qualification after gate closure and before application implementation.
+  pre-M1 qualification and must pass before application implementation.
 - Additional provider adapters require a decision update, contract/security/licensing
   evidence, and new provider-policy identity; they are never silent fallback.
 - Hosted, LAN, multi-user, authenticated, telemetry, or shared-provider-token operation
@@ -146,8 +150,10 @@ by approval or by this synchronization alone.
 | DR-07 | artifacts, reports, performance, runtime, security, and release | D066–D073 | 2026-07-25 |
 | DR-09 | retail dashboard, governed online EOD, deterministic FHS/direct-HS control, professional backtesting, and resequencing | D087–D107; ADR-0005–ADR-0007 | 2026-08-08 |
 
-Package acceptance authorized synchronized design-document updates. It did not close
-the implementation gate or authorize destructive worktree cleanup.
+Package acceptance authorized synchronized design-document updates. The owner's later
+confirmation of candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` closed
+the design-finalization gate through this separate record, but did not authorize
+application implementation.
 
 ## Accepted current package and retained post-R1 proposal
 
@@ -156,7 +162,7 @@ the implementation gate or authorize destructive worktree cleanup.
 | DR-09 | Replace conflicting Release 1 product/interface/data/FHS/horizon/presentation/sequencing decisions with the retail dashboard, governed online EOD, deterministic FHS plus direct-HS ten-session control, and professional one-/ten-session evidence package | D087–D107 and ADR-0005–ADR-0007 | Accepted 2026-08-08 |
 | DR-08 | Narrowed Canadian regulatory research after Release 1 | D077–D079/D084–D086 and ADR-0004 | Proposed; D076/D080–D083 withdrawn/superseded |
 
-## Audit history and current verification
+## Audit and candidate-baseline verification
 
 The 2026-07-25 independent work and aggregate digest
 `40cb773023c0973013e9a6b9d24cfd9b8670e55dc50a4c46e271e2bf590e56ff` remain
@@ -164,33 +170,39 @@ historical evidence for the exact pre-DR-08/pre-DR-09 package reviewed. They do 
 cover the accepted DR-09 package, derived-reference changes, new architecture records,
 or new provider/security/accessibility/statistical requirements.
 
-A current candidate-baseline claim requires fresh deterministic source/link/anchor/
-terminology/HTML checks, rendered browser QA where applicable, and a new independent
-audit over one immutable synchronized package. Historical
-passes cannot be reused as current approval.
+Fresh deterministic source/link/anchor/terminology/HTML checks, rendered browser QA,
+and an independent audit were completed over the synchronized Release 1 package. The
+resulting candidate design-baseline commit was verified as
+`b4aed678ebe3ca518fb6676eb991702894fe9047`, and the project owner confirmed that exact
+hash on 2026-08-08. The 2026-07-25 evidence remains historical and was not reused as
+current approval.
 
-## Remaining actions before Milestone 1
+## Completed finalization actions
 
-1. Synchronize the owner-accepted package across every affected Markdown, example,
-   diagram, tracker, risk, acceptance, and offline-reference artifact.
-2. Run deterministic source/link/anchor/terminology/HTML checks and visual browser QA.
-3. Obtain an independent audit of the immutable synchronized package and resolve all
-   material findings.
-4. Create and verify the candidate design-baseline commit and report its exact hash.
-5. Obtain the owner's confirmation of that exact hash.
-6. Record the confirmation and close the design gate in a separate verified commit.
-7. After gate closure, qualify dependencies/locks and establish the clean engineering
-   baseline before starting M1 contract-spine behavior.
+1. **Complete** — synchronized the owner-accepted package across the affected source
+   and derived artifacts.
+2. **Complete** — ran deterministic documentation and rendered-reference checks.
+3. **Complete** — obtained an independent audit of the immutable synchronized package
+   and resolved material findings.
+4. **Complete** — created and verified candidate design-baseline commit
+   `b4aed678ebe3ca518fb6676eb991702894fe9047`.
+5. **Complete** — the project owner confirmed that exact hash on 2026-08-08.
+6. **Complete in this separate record** — closed the design-finalization gate and
+   Phase 0 without authorizing application implementation.
 
-## Final confirmation
+## Next action before Milestone 1
 
-Use the following only after the synchronized tracker and fresh audit satisfy every
-exit criterion:
+Qualify the exact Python, Node, browser, and tooling dependency versions, licenses,
+wheels/build availability, supported environments, and deterministic locks under
+ADR-0003. Application implementation remains unauthorized until that pre-M1
+qualification passes. After it passes, start only one bounded accepted M1 item at a
+time, beginning with M1-001 and its decision-complete plan.
 
-> I confirm that the Equity Risk Engine design requirements in candidate baseline
-> commit `<COMMIT_SHA>` are finalized. Record this acceptance and close the design gate.
-> Do not begin application implementation until the gate-closure commit and pre-M1
-> dependency qualification pass.
+## Owner confirmation record
 
-That confirmation does not waive milestone boundaries, testing, review, ADR,
-cross-document synchronization, or change-control requirements.
+On 2026-08-08 the project owner confirmed that the Equity Risk Engine design
+requirements in candidate baseline commit
+`b4aed678ebe3ca518fb6676eb991702894fe9047` are finalized and directed this separate
+gate closure. The confirmation does not waive pre-M1 dependency qualification,
+milestone boundaries, testing, review, ADR, cross-document synchronization, or
+change-control requirements.

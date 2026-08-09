@@ -145,7 +145,7 @@ results do not receive an approval or filing-eligible state from application cod
 
 ## Verification
 
-After acceptance and gate closure:
+After separate owner acceptance and bounded implementation authorization:
 
 - a calculation cannot validate with two profiles;
 - changing profile, horizon, rule set, reporting currency, approach, supervisor, legal

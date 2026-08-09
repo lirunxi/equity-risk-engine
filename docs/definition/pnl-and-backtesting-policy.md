@@ -467,11 +467,14 @@ primary model is selected and Release 1 remains a research preview.
 
 ## Accepted DR-09 deterministic FHS and retail backtesting policy
 
-**Status: OWNER-ACCEPTED on 2026-08-08; design-finalization gate ACTIVE.** D095–D101
-and the following policy are the current Release 1 design. They replace random FHS
-point estimation, add the narrow FHS/direct-HS ten-session horizon, and add retail
-static-target-weight evidence without weakening the accepted strict quantity-snapshot
-HPL path. Acceptance does not authorize executable schemas or implementation.
+**Status: OWNER-ACCEPTED; exact baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and design-finalization
+gate CLOSED on 2026-08-08.** D095–D101 and the following policy are the current Release
+1 design. They replace random FHS point estimation, add the narrow FHS/direct-HS ten-
+session horizon, and add retail static-target-weight evidence without weakening the
+accepted strict quantity-snapshot HPL path. This policy remains non-executable until
+the gate-closure commit exists and pre-Milestone-1 dependency qualification passes;
+only accepted bounded Milestone 1 work may follow that pass.
 
 ### Accepted retail P&L target
 

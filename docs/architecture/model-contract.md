@@ -3,8 +3,11 @@
 > **Accepted baseline:** The main body preserves the pre-DR-09 D074 / D001–D075
 > contract where it remains compatible. The final DR-09 section is the owner-approved
 > semantic-major replacement accepted 2026-08-08. Pre-v2 randomized FHS remains
-> historical truth only for artifacts carrying its original identifiers. The active
-> design-finalization gate still prohibits executable schema or code activation.
+> historical truth only for artifacts carrying its original identifiers.
+> **Design-finalization gate: CLOSED** on 2026-08-08 against the owner-confirmed exact
+> baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. Executable schema and code work
+> remain deferred until pre-M1 dependency qualification passes and bounded milestone
+> implementation is authorized.
 
 ## Purpose and boundary
 

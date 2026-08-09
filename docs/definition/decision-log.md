@@ -15,8 +15,13 @@
 - The project owner accepted DR-09, D087–D107, and ADR-0005–ADR-0007 in full on
   2026-08-08. They are the current Release 1 design and supersede or refine only the
   identified portions of D001–D075.
-- Design acceptance does not close the active design-finalization gate or authorize
-  executable schemas, implementation, dependencies, or runtime behavior.
+- On 2026-08-08 the owner confirmed exact candidate design-baseline commit
+  `b4aed678ebe3ca518fb6676eb991702894fe9047` and directed this separate closure record;
+  the design-finalization gate is **CLOSED**.
+- No executable schema, runtime/application work, or dependency activation is
+  authorized until the gate-closure commit exists and pre-Milestone-1 dependency
+  qualification passes. After that pass, only accepted bounded Milestone 1 work is
+  authorized.
 - Accepted D106 withdraws D076 and D080–D083 as superseded. D077–D079 and D084–D086
   remain proposed, narrowed post-Release-1 Canadian regulatory research.
 
@@ -104,7 +109,8 @@
 Accepted D106 withdrew D076 and D080–D083 on 2026-08-08. The other decisions below
 remain proposed by
 [DR-08](../planning/design-review-08-canadian-regulatory-alignment.md); they do not
-change the accepted Release 1 retail design or active implementation gate.
+change the accepted Release 1 retail design, the closed design-finalization gate, or
+the remaining pre-Milestone-1 dependency-qualification hold.
 
 | ID | Proposed decision | Status or detailed source |
 |---|---|---|
@@ -128,9 +134,12 @@ and ADR-0005/0006/0007. They supersede or refine the conflicting
 portions of D001, D004, D008, D010, D011, D030–D031, D035, D039–D040, D044, D050,
 D056, D058, D061–D064, D066–D071, D074, and D075 and preserve unaffected D001–D075
 controls. D076 and D080–D083 are withdrawn/superseded; D077–D079 and D084–D086 remain
-a narrowed proposed post-Release-1 Canadian regulatory-research package. The active
-design-finalization gate still prohibits executable schemas, implementation, runtime
-dependencies, and application behavior.
+a narrowed proposed post-Release-1 Canadian regulatory-research package. The owner
+confirmed exact candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` and
+closed the design-finalization gate on 2026-08-08 through this separate closure record.
+Executable schema, dependency, runtime, and application work remains blocked until the
+gate-closure commit exists and pre-Milestone-1 dependency qualification passes; only
+accepted bounded Milestone 1 work may follow that pass.
 
 | ID | Accepted decision | Status or detailed source |
 |---|---|---|

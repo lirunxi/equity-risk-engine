@@ -1,9 +1,13 @@
 # Quality Gates
 
 The DR-09/D087–D107 retail Release 1 replacement and ADR-0005–ADR-0007 are **accepted**
-as of 2026-08-08. These gates describe required future evidence; design acceptance does
-not authorize code, executable schemas, tests, dependencies, or locks while the
-design-finalization gate is active.
+as of 2026-08-08. The owner confirmed candidate design baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` on that date, and the separate closure
+record closed the design-finalization gate and Phase 0. These gates describe required
+future evidence. Application code, executable schemas, and application tests remain
+unauthorized until the pre-M1 dependency qualification of exact versions, licenses,
+wheels/builds, Node/browser stack, locks, tooling, supported environments, and baseline
+checks passes.
 
 ## Gate 0 — Requirement readiness
 

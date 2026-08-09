@@ -671,7 +671,7 @@
         <span>Design &amp; engineering reference</span>
       </div>
     </div>
-    <div class="sidebar-status"><span class="status-dot"></span> DR-09 accepted 2026-08-08 · gate active</div>
+    <div class="sidebar-status"><span class="status-dot"></span> Phase 0 complete · gate closed 2026-08-08</div>
     <input class="search" id="navSearch" type="search" placeholder="Filter sections…" aria-label="Filter navigation">
 
     <nav aria-label="Document sections">
@@ -679,7 +679,7 @@
         <h2>Orientation</h2>
         <a href="#overview">Project overview</a>
         <a href="#scope">Release 1 scope transition</a>
-        <a href="#status">Phase 0 gate &amp; status</a>
+        <a href="#status">Phase 0 completion &amp; status</a>
         <a href="#retail-flow">Retail portfolio flow</a>
         <a href="#dashboard-ia">Dashboard architecture</a>
         <a href="#canadian-proposal">Proposed Canadian alignment</a>
@@ -751,7 +751,7 @@
     </div>
   </aside>
 
-  <div class="proposal-banner">Owner-approved DR-09 Release 1 design · accepted 2026-08-08 · implementation remains prohibited while the design-finalization gate is active</div>
+  <div class="proposal-banner">Design-finalization gate closed 2026-08-08 · confirmed baseline b4aed678ebe3ca518fb6676eb991702894fe9047 · application work awaits pre-M1 dependency qualification</div>
 
   <main>
     <section class="hero" id="overview" data-search="overview objective product release">
@@ -770,7 +770,8 @@
         <span class="badge accepted">DR-09 / D087–D107 accepted 2026-08-08</span>
         <span class="badge open">D077–D079 / D084–D086 proposed post-R1</span>
         <span class="badge accepted">Accepted replacement for Release 1</span>
-        <span class="badge current">Phase 0 gate active</span>
+        <span class="badge accepted">Phase 0 complete · gate closed</span>
+        <span class="badge current">Pre-M1 dependency qualification pending</span>
         <span class="badge warning">Educational · non-advisory · non-regulatory</span>
       </div>
       <div class="stat-grid">
@@ -854,7 +855,7 @@
         <article class="card">
           <span class="badge accepted">Accepted</span>
           <h3>DR-09 Release 1 design</h3>
-          <p>D087–D107 and ADR-0005/6/7 were owner-approved on 2026-08-08. They define the design, but implementation remains blocked until the active gate closes.</p>
+          <p>D087–D107 and ADR-0005/6/7 were owner-approved on 2026-08-08 and the design-finalization gate is closed. Application work remains blocked until pre-M1 dependency qualification passes.</p>
         </article>
         <article class="card">
           <span class="badge open">Separate proposal</span>
@@ -868,30 +869,31 @@
         </article>
       </div>
       <div class="callout critical">
-        <strong>Design-finalization gate remains active</strong>
-        <p>Owner approval of DR-09 is complete, but Phase 0 remains open. Full cross-document
-        synchronization, rendered-reference validation, independent audit, worktree-artifact
-        disposition, a candidate design-baseline commit, owner confirmation of that exact hash,
-        and a separate verified gate-closure commit are still required. No dashboard, API,
-        acquisition adapter, executable schema, dependency, FHS change, or runtime behavior is
-        implemented or authorized by this document.</p>
+        <strong>Design-finalization gate CLOSED · Phase 0 complete</strong>
+        <p>The owner confirmed candidate baseline
+        <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> on 2026-08-08 and directed the
+        separate gate closure. This closes design finalization; it does not claim or authorize
+        application implementation. No dashboard, API, acquisition adapter, executable schema,
+        qualified dependency lock, FHS runtime change, or operating risk engine exists yet.
+        Pre-M1 dependency qualification must pass before any application work begins.</p>
       </div>
       <div class="diagram">
-        <div class="diagram-title">Phase 0 exit path</div>
+        <div class="diagram-title">Phase 0 completion record and next authorization boundary</div>
         <div class="flow">
           <div class="flow-node lime">DR-09 approved<small>D087–D107 · 2026-08-08</small></div>
           <div class="arrow">→</div>
           <div class="flow-node amber">DR-08 narrowed<small>D076/D080–83 withdrawn</small></div>
           <div class="arrow">→</div>
-          <div class="flow-node cyan">Cross-document sync<small>Markdown + this HTML</small></div>
+          <div class="flow-node cyan">Synchronized + audited<small>accepted design package</small></div>
           <div class="arrow">→</div>
-          <div class="flow-node violet">Audit + disposition<small>new audit required · resolve nested site</small></div>
+          <div class="flow-node violet">Candidate baseline<small>b4aed678ebe3…fe9047</small></div>
           <div class="arrow">→</div>
-          <div class="flow-node amber">Candidate commit<small>report exact hash</small></div>
+          <div class="flow-node amber">Owner confirmed hash<small>2026-08-08</small></div>
           <div class="arrow">→</div>
-          <div class="flow-node rose">Owner confirms hash<small>then gate-closure commit</small></div>
+          <div class="flow-node lime">Gate closed<small>Phase 0 complete</small></div>
         </div>
       </div>
+      <div class="callout warn"><strong>Next gate: pre-M1 dependency qualification</strong><p>The separate engineering-baseline qualification must accept runtime/dependency versions, the governed lock, clean-environment checks, and required evidence before Milestone 1 application code. Gate closure does not make those prerequisites true.</p></div>
     </section>
 
     <section id="retail-flow" data-search="retail portfolio intent ticker weight amount resolution static weight research">
@@ -1095,7 +1097,7 @@
     <section id="local-api" data-search="local api workflow state attempt id sealed result SSE cancellation partial FastAPI React">
       <div class="section-head">
         <div><div class="kicker">Accepted ADR-0005 · D094–D105</div><h2>Loopback orchestration; no financial math at the edge</h2></div>
-        <p>The accepted design uses a bundled React/TypeScript client over a FastAPI/Python service bound to <code>127.0.0.1</code>. Versions and dependencies remain unactivated until ADR-0003 qualification after gate closure.</p>
+        <p>The accepted design uses a bundled React/TypeScript client over a FastAPI/Python service bound to <code>127.0.0.1</code>. Versions and dependencies remain unactivated until the post-closure, pre-M1 ADR-0003 qualification passes.</p>
       </div>
       <div class="diagram">
         <div class="diagram-title">Same-origin local API and module ownership</div>
@@ -1244,7 +1246,7 @@
         <strong>Overlapping backtest warning</strong>
         <p>Daily ten-day forecasts share nine realized daily returns. Use a separate ledger, staggered non-overlapping sensitivity, and dependence-preserving block-bootstrap or robust multi-period inference. Do not apply OSFI's one-day traffic-light table or iid test references directly to the overlapping series.</p>
       </div>
-      <h3>Implementation delta after acceptance and gate closure</h3>
+      <h3>Implementation delta only after future DR-08 acceptance and authorization</h3>
       <div class="grid-3">
         <article class="card"><h3>Data</h3><p>Institution/SMSB status and notice, supervisor(s), legal entity, prudential consolidation perimeter, reporting currency, book/desk, issuer, global market cap in CAD, economy, sector, rating, ETF/fund look-through, long stress and ten-year DRC histories, real-price/RFET, FX, APL, HPL, and RTPL.</p></article>
         <article class="card"><h3>Risk and valuation</h3><p>Ten-session total-return-equivalent <code>P*</code>, separate raw-close/action HPL, governed exclusions and equity/FX cut-offs; independent price verification and prudent valuation; partial SA SBM/DRC/RRAO; optional IMA ES/SES/DRC; one-step R1 FHS preserved and ten-step FHS separately identified.</p></article>
@@ -1437,9 +1439,9 @@
         <p>Generated, private, or licensed material stays outside source control. Tests are separated by the kind of evidence they provide.</p>
       </div>
       <div class="diagram"><div class="tree">equity-risk-engine/
-├── AGENTS.md               active gate + synchronization rule
-├── config/                 accepted provider/workflow design; executable config after gate
-├── schemas/                planned after design gate
+├── AGENTS.md               closed gate + qualification hold + synchronization rule
+├── config/                 accepted non-executable design example; activation after qualification
+├── schemas/                planned after qualification in an authorized bounded M1 item
 ├── data/
 │   ├── raw/                local/private or licensed provider inputs; never committed
 │   └── processed/          reproducible canonical caches
@@ -1452,7 +1454,7 @@
 │   ├── engineering/        build, test, review, release rules
 │   ├── planning/           roadmap, backlog, milestones
 │   └── adr/                material architecture decisions
-├── src/equity_risk_engine/ accepted application target after gate closure
+├── src/equity_risk_engine/ accepted target after pre-M1 qualification
 │   ├── acquisition/  application/  api/  presentation/  web/
 │   ├── domain/  data/  valuation/  models/  simulation/
 │   └── risk/  backtesting/  persistence/  reporting/  cli/
@@ -2033,7 +2035,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     <section id="python-api" data-search="python api marketmodel protocol implemented version">
       <div class="section-head">
         <div><div class="kicker">Developer interface</div><h2>Python API target</h2></div>
-        <p>The five-operation protocol and typed outcomes are accepted interface targets for Milestone 3, after Milestone 2 proves acquisition, valuation, and the local workflow boundary. The active design gate still prohibits executable protocol/schema/application work.</p>
+        <p>The five-operation protocol and typed outcomes are accepted interface targets for Milestone 3, after Milestone 2 proves acquisition, valuation, and the local workflow boundary. The design gate is closed, but executable protocol/schema/application work remains blocked until pre-M1 dependency qualification passes.</p>
       </div>
       <div class="grid-2">
         <article class="card">
@@ -2188,10 +2190,10 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     <section id="runtime-security" data-search="runtime python uv lock security privacy offline benchmark performance release evidence">
       <div class="section-head">
         <div><div class="kicker">Accepted DR-07 boundary</div><h2>Runtime, security, benchmark, and release evidence</h2></div>
-        <p>D069–D072 define the target environment and proof package. No dependency, lock, executable schema, benchmark result, or security execution evidence is claimed during the active design gate.</p>
+        <p>D069–D072 define the target environment and proof package. The design gate is closed, but no dependency, lock, executable schema, benchmark result, or security execution evidence is yet qualified or claimed.</p>
       </div>
       <div class="grid-3">
-        <article class="card"><h3>Supported runtime target</h3><p>Standard GIL-enabled CPython <code>&gt;=3.11,&lt;3.15</code> on macOS arm64 and Linux x86_64. One governed universal <code>uv.lock</code>, exact dependency bounds, numerical builds, and execution profile are qualified after gate closure and before implementation.</p></article>
+        <article class="card"><h3>Supported runtime target</h3><p>Standard GIL-enabled CPython <code>&gt;=3.11,&lt;3.15</code> on macOS arm64 and Linux x86_64. One governed universal <code>uv.lock</code>, exact dependency bounds, numerical builds, and execution profile must pass the pre-M1 qualification before implementation.</p></article>
         <article class="card"><h3>Local browser/API boundary</h3><p>Single user/process; <code>127.0.0.1</code> only; same origin with CORS disabled; strict Host/Origin checks; random per-launch anti-CSRF token; restrictive CSP; bundled assets; escaped metadata; no analytics, telemetry, remote errors, CDN, LAN, or hosted exposure.</p></article>
         <article class="card"><h3>Acquisition/credential boundary</h3><p>Only <code>acquisition</code> may reach allowlisted provider TLS endpoints. Reject redirects to new hosts; verify certificates; bound symbols/rows/bytes/time/retries. The dedicated ephemeral setup request is the only browser-origin request that may carry a token. Store it in the OS keychain with consent (session-only backend fallback; narrow dev environment exception), use it in memory for outbound authentication, redact at source, and prove absence from URLs, browser persistence, logs, errors, identities, hashes, manifests, reports, snapshots, and commits.</p></article>
         <article class="card"><h3>Licensing and non-goals</h3><p>Local personal use with per-user Tiingo token and attribution; never redistribute raw provider data. No hosted/shared token, multi-user authorization, live trading, advice, or regulatory claim. A hosted product requires new license, privacy, security, and architecture decisions.</p></article>
@@ -2292,8 +2294,8 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <p>Every later model depends on the same accepted deterministic foundation. Simple models remain permanent controls and challengers.</p>
       </div>
       <div class="roadmap">
-        <article class="roadmap-item"><span>PHASE 0 · CURRENT</span><h3>Approved DR-09 baseline finalization</h3><p>Owner approval and DR-08 narrowing are complete. Synchronize, render, audit, dispose worktree artifacts, create the candidate commit, confirm its exact hash, then close the gate separately.</p></article>
-        <article class="roadmap-item"><span>ENGINEERING BASELINE</span><h3>Qualify runtime</h3><p>Python/Node/browser dependencies, universal lock, clean smoke/lint/type/test evidence, and platform record.</p></article>
+        <article class="roadmap-item"><span>PHASE 0 · COMPLETE</span><h3>Design baseline confirmed</h3><p>DR-09 accepted, DR-08 narrowed, baseline <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> confirmed, and design-finalization gate closed on 2026-08-08.</p></article>
+        <article class="roadmap-item"><span>PRE-M1 · CURRENT BLOCKER</span><h3>Qualify runtime and dependencies</h3><p>Python/Node/browser dependencies, universal lock, clean smoke/lint/type/test evidence, and platform record must pass before application work.</p></article>
         <article class="roadmap-item"><span>MILESTONE 1</span><h3>Contract spine</h3><p>Calendar/decimal/identity/status/error primitives, retail intent, provider-neutral acquisition, sealed envelopes, synthetic fakes.</p></article>
         <article class="roadmap-item"><span>MILESTONE 2</span><h3>Acquisition + valuation slice</h3><p>Tiingo EOD, credential/freshness/cache boundaries, canonical data, notional valuation, separate one-session D025 HPL and ten-session provider-reinvested realization, complete local API workflow, minimal accessible dashboard.</p></article>
         <article class="roadmap-item"><span>MILESTONE 3</span><h3>Risk primitives + baselines</h3><p>Weighted VaR/ES, contributions, delta-normal, normal-MC convergence, Historical Simulation.</p></article>
@@ -2321,9 +2323,9 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
           <p>Production Tiingo calls, market models, VaR/ES, Monte Carlo, HS, GARCH/FHS/Student-t, full dashboard/report, and runtime dependencies before qualification.</p>
         </article>
       </div>
-      <div class="callout critical"><strong>Design-finalization gate remains ACTIVE</strong><p>Milestone 1 starts only after the owner confirms the exact candidate design-baseline commit, a separate verified commit records gate closure, dependency ADR/bounds and the universal lock are qualified, and clean-worktree/environment baseline checks pass. This documentation update does not authorize application code.</p></div>
+      <div class="callout critical"><strong>Design gate CLOSED; Milestone 1 still BLOCKED</strong><p>The owner confirmed baseline <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> and Phase 0 is complete. Milestone 1 starts only after dependency ADR/bounds, the universal lock, and clean-worktree/environment baseline checks pass the separate pre-M1 qualification. No application code is claimed or authorized yet.</p></div>
       <div class="diagram">
-        <div class="diagram-title">Accepted contract-spine execution sequence · executable only after gate closure</div>
+        <div class="diagram-title">Accepted contract-spine execution sequence · executable only after pre-M1 qualification</div>
         <div class="flow">
           <div class="flow-node">M1-001/002<small>primitives + typed vocabulary</small></div><div class="arrow">→</div>
           <div class="flow-node lime">M1-003/004<small>retail + retained portfolio modes</small></div><div class="arrow">→</div>
@@ -2345,7 +2347,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <div><div class="kicker">Work decomposition</div><h2>Backlog dependencies</h2></div>
         <p>Milestones 3–7 are deliberately elaborated only after predecessor acceptance, avoiding false precision before interfaces stabilize.</p>
       </div>
-      <div class="callout warn"><strong>Accepted design; not yet executable</strong><p>This is the synchronized replacement backlog. It becomes executable only after the exact candidate design-baseline hash is owner-confirmed, a separate gate-closure commit is verified, and dependencies are qualified.</p></div>
+      <div class="callout warn"><strong>Accepted design; not yet executable</strong><p>This synchronized backlog becomes executable only after pre-M1 runtime/dependency qualification passes. Exact baseline confirmation and design-gate closure are complete; dependency qualification and implementation are not.</p></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>ID</th><th>Work item</th><th>Depends on</th><th>Discriminating evidence</th></tr></thead>
@@ -2500,9 +2502,10 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     ADR-0005–0007, approved in full on 2026-08-08. D076/D080–D083 are withdrawn/superseded;
     only D077–D079/D084–D086 remain proposed post-R1.
     Derived from the repository definition, architecture, engineering, planning, and ADR documents;
-    those Markdown records remain normative. The accepted design is not implemented. The Phase 0
-    finalization gate remains active pending candidate-baseline exact-hash confirmation and a
-    separate verified gate-closure commit. This file claims no dashboard/API/provider,
+    those Markdown records remain normative. The owner confirmed candidate baseline
+    <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> on 2026-08-08; the design-finalization
+    gate is closed and Phase 0 is complete. The accepted design remains unimplemented and blocked
+    on pre-M1 dependency qualification. This file claims no dashboard/API/provider,
     deterministic-FHS, runtime, forward-evidence, advisory, or regulatory behavior.
   </footer>
 

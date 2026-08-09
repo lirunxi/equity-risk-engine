@@ -18,17 +18,23 @@ discriminated.
 
 ## Project status
 
-**Phase 0: DR-09/D087–D107 and ADR-0005–ADR-0007 owner-accepted on 2026-08-08;
-design-finalization gate remains active.**
+**Phase 0 design finalized: DR-09/D087–D107 and ADR-0005–ADR-0007 owner-accepted;
+exact baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and the
+design-finalization gate CLOSED on 2026-08-08.**
 
-DR-01 through DR-07 and decisions D028–D075 are owner-accepted. Application
-implementation remains unauthorized while the design-finalization gate in
-[`AGENTS.md`](AGENTS.md) is active. Normative documents and the offline HTML are
+DR-01 through DR-07 and decisions D028–D075 are owner-accepted. On 2026-08-08 the
+owner confirmed exact candidate design baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` and directed this separate gate-closure
+record. No executable schema, runtime/application work, or dependency activation is
+authorized until the gate-closure commit exists and pre-Milestone-1 dependency
+qualification passes. After that pass, only accepted bounded Milestone 1 work is
+authorized. Normative documents and the offline HTML are
 synchronized for the historical pre-DR-08 baseline; that package's source/browser
 checks passed, and the corrected 39-file package received a focused independent
 **PASS** with no remaining finding. D107 replaces that package's former candidate-
-baseline sequence with DR-09 synchronization, audit, approval, and a new candidate
-baseline before exact-hash owner confirmation and a verified gate-closure commit.
+baseline sequence: DR-09 synchronization, audit, approval, and the exact-hash owner
+confirmation above produced the finalized design; this change records the separate
+gate closure.
 
 [DR-08](docs/planning/design-review-08-canadian-regulatory-alignment.md) is narrowed by
 accepted D106. D076 and D080–D083 are **Withdrawn/Superseded**; D077–D079 and
@@ -47,9 +53,10 @@ is the **owner-accepted Release 1 design**, approved on 2026-08-08. D087–D107 
 [ADR-0006](docs/adr/0006-governed-online-eod-market-data.md), and
 [ADR-0007](docs/adr/0007-deterministic-fhs-and-ten-session-backtesting.md) make a local
 retail dashboard primary, add governed Tiingo EOD acquisition, and replace random FHS
-resampling with deterministic one- and ten-session FHS. This accepts the design only:
-the active gate still prohibits executable schemas, implementation, dependencies, and
-runtime behavior. DR-09 supersedes or refines the conflicting portions of
+resampling with deterministic one- and ten-session FHS. The owner-confirmed baseline
+finalizes that design and the separate closure record closes the design gate; the
+remaining dependency-qualification hold above still prohibits executable schema,
+runtime, and application work. DR-09 supersedes or refines the conflicting portions of
 D001, D004, D008, D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058,
 D061–D064, D066–D071, D074, and D075 while preserving unaffected D001–D075 controls.
 
@@ -64,7 +71,8 @@ D061–D064, D066–D071, D074, and D075 while preserving unaffected D001–D075
    [result contract](docs/architecture/result-contract.md).
 4. Follow the [development workflow](docs/engineering/development-workflow.md) and
    [Codex playbook](docs/engineering/codex-playbook.md).
-5. Begin implementation only after the design gate closes, starting with
+5. After the gate-closure commit exists and pre-Milestone-1 dependency qualification
+   passes, begin only the accepted bounded work in
    [Milestone 1](docs/planning/milestone-01-foundation.md).
 
 ## Accepted historical CLI targets; accepted secondary adapter
@@ -92,14 +100,18 @@ adapters.
 See [`config/development.example.yaml`](config/development.example.yaml) for the
 accepted configuration shape. It is deliberately research-labeled and is not accepted
 production or promotion evidence. Its accepted DR-09 mapping remains documentation-
-only outside executable schema 1.0 until gate closure, executable-schema generation,
-and dependency qualification.
+only outside executable schema 1.0. Closing the design gate does not activate it;
+dependency qualification must pass before separately accepted bounded Milestone 1
+schema or application work may begin.
 
 ## Accepted DR-09 retail product design
 
-The owner accepted this design on 2026-08-08. It remains non-executable while the
-design-finalization gate is active; after gate closure, the ordinary Release 1 workflow
-will ask a self-directed retail investor for exactly three kinds of business input:
+The owner accepted this design and confirmed exact baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` on 2026-08-08. The design-finalization
+gate is closed, but this design remains non-executable until the gate-closure commit
+exists and pre-Milestone-1 dependency qualification passes. The accepted Release 1
+design defines exactly three kinds of ordinary business input for a self-directed
+retail investor:
 
 - a positive USD portfolio amount;
 - one to 100 distinct supported US-listed common-equity or ETF tickers; and

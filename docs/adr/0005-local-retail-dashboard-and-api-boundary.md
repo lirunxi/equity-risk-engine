@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-08-03
 - Accepted: 2026-08-08
-- Activation: Deferred while the design-finalization gate remains active
+- Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Activation: Deferred pending successful pre-M1 dependency qualification and bounded milestone authorization
 - Deciders: Project owner, Codex
 - Related decisions: D087, D088, D089, D094, D102–D105
 
@@ -64,8 +65,9 @@ network-isolated calculation, dashboard projection/read, initial render and ordi
 interaction responsiveness, and report rendering. Live-provider timing is
 observational only.
 
-This ADR does not select or activate exact dependency versions. They require ADR-0003
-qualification after the design gate closes.
+This ADR does not select or activate exact dependency versions. Gate closure alone is
+not activation; the separate ADR-0003 pre-M1 qualification must pass before bounded
+milestone implementation is authorized.
 
 ## Alternatives considered
 

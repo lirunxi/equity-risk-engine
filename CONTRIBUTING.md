@@ -7,11 +7,13 @@
 3. Read applicable definitions, architecture documents, and ADRs.
 4. Confirm that acceptance criteria and failure behavior are explicit.
 
-DR-09/D087–D107 and ADR-0005–ADR-0007 were accepted on 2026-08-08, but contribution
-work remains documentation/review/verification only while the design-finalization gate
-is active. Do not implement the dashboard, provider, local API, deterministic FHS,
-ten-session risk, or accepted backlog until the owner confirms the exact audited
-candidate hash, a separate commit closes the gate, and dependency qualification passes.
+DR-09/D087–D107 and ADR-0005–ADR-0007 were accepted on 2026-08-08. The owner confirmed
+candidate design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on that date,
+and the separate gate-closure record closed Phase 0. Application implementation is
+still not authorized: do not implement the dashboard, provider, local API,
+deterministic FHS, ten-session risk, or any accepted backlog item until pre-M1
+dependency qualification passes. After it passes, work on only one bounded accepted
+M1 item at a time.
 
 ## During work
 
@@ -44,7 +46,7 @@ pytest
 
 Then complete the pull-request evidence template.
 
-After gate closure and browser/provider dependency qualification, use the exact locked
+After browser/provider dependency qualification passes, use the exact locked
 commands recorded by the project rather than inventing local frontend or provider
 checks. Review evidence must distinguish provider acquisition from
 network-disabled calculation/report execution and must never contain real tokens or

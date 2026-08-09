@@ -1,9 +1,11 @@
 # Repository Map
 
 > **Accepted baseline:** The first tree preserves the D001–D075 target where DR-09 does
-> not replace it. The later DR-09 delta is owner-approved as of 2026-08-08. The
-> design-finalization gate remains **ACTIVE**, so all marked modules, schemas,
-> dependencies, locks, and assets remain planned and uncreated.
+> not replace it. The later DR-09 delta is owner-approved as of 2026-08-08.
+> **Design-finalization gate: CLOSED** on 2026-08-08 against the owner-confirmed exact
+> baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. All marked modules, executable
+> schemas, dependencies, locks, and assets remain planned and uncreated until pre-M1
+> dependency qualification passes and bounded milestone work is authorized.
 
 The tree below is the accepted Release 1 target. Entries marked **planned** are design
 commitments, not evidence that executable schemas, dependencies, or application modules
@@ -129,8 +131,9 @@ compatibility; migrations produce new sealed artifacts and never rewrite sources
 Markdown architecture describes these contracts but is not a second schema
 implementation.
 
-Creating executable schema files remains prohibited while the design-finalization gate
-is active.
+Creating executable schema files remains prohibited in this gate-closure package and
+until pre-M1 dependency qualification passes and bounded milestone schema work is
+authorized.
 
 ### `artifacts`
 
@@ -225,8 +228,9 @@ references. Private or licensed data are forbidden.
 - `pyproject.toml` is the future direct dependency/build metadata source.
 - One universal `uv.lock` becomes authoritative only after the required material
   dependency ADR accepts exact initial versions and bounds.
-- `.python-version`, `.python-versions`, and the lock are created before application
-  implementation, not during the active design gate.
+- `.python-version`, `.python-versions`, and the lock are created only through the
+  separate successful pre-M1 dependency-qualification package, before application
+  implementation; they are not created by gate closure.
 - Build products, local environments, raw/processed private data, staging attempts,
   calculation/report artifacts, and ordinary benchmark output stay uncommitted.
 - Deliberately accepted golden fixtures, the offline design reference, and immutable

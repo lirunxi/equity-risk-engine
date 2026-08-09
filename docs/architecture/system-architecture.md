@@ -2,10 +2,12 @@
 
 > **Accepted baseline:** The main body preserves the accepted D001–D075 architecture
 > where DR-09 does not replace or refine it. The final section records the
-> owner-approved DR-09 / D087–D107 Release 1 design, accepted 2026-08-08. The
-> design-finalization gate remains **ACTIVE** pending confirmation of the exact
-> candidate-baseline commit, so this acceptance does not activate runtime code,
-> schemas, dependencies, or assets.
+> owner-approved DR-09 / D087–D107 Release 1 design, accepted 2026-08-08.
+> **Design-finalization gate: CLOSED** on 2026-08-08 against the owner-confirmed exact
+> baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. Gate closure alone does not
+> activate runtime code, executable schemas, dependencies, or assets. Those remain
+> deferred until the separate pre-M1 dependency qualification passes and bounded
+> milestone work is authorized.
 
 ## Architectural objective
 
@@ -372,8 +374,9 @@ service bound only to `127.0.0.1`, behind strict Host/Origin checks and a random
 per-launch anti-CSRF/session token, with cross-origin resource sharing disabled. Assets
 are bundled without a CDN, telemetry, remote
 error collection, LAN exposure, accounts, or hosted service. Exact versions and all
-new Python/Node/browser dependencies remain unselected and unactivated until ADR-0003
-is amended and qualified after gate closure.
+new Python/Node/browser dependencies remain unselected and unactivated until the
+separate ADR-0003 pre-M1 dependency qualification passes. This gate-closure package
+does not select or activate them.
 
 ### Accepted portfolio and workflow boundary
 

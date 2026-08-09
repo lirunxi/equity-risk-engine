@@ -4,9 +4,11 @@
 
 DR-09/D087–D107 and ADR-0005–ADR-0007 were accepted on 2026-08-08. The requirements
 below for provider acquisition, the local API/dashboard, accessibility, deterministic
-FHS, direct-HS control, and ten-session evidence are part of Release 1. They do not
-activate code, executable schemas, tests, dependencies, or locks while the
-design-finalization gate is active.
+FHS, direct-HS control, and ten-session evidence are part of Release 1. The owner
+confirmed candidate design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on
+2026-08-08, and the separate closure record closed the design-finalization gate and
+Phase 0. Application implementation remains unauthorized until pre-M1 dependency
+qualification passes.
 
 ## Versioning
 
@@ -51,9 +53,12 @@ Python prereleases, free-threaded builds, PyPy, GraalPy, Python 3.15, Windows, a
 unqualified platforms cannot supply Release 1 acceptance evidence. macOS x86_64 is
 best-effort only.
 
-No dependency, lock, or executable schema is created while the design-finalization gate
-is active. These are required pre-implementation actions after the owner explicitly
-finalizes the design.
+The design gate is closed. Exact dependency selection, license/wheel/build review,
+Node/browser/tooling qualification, lock creation and verification, supported
+environment checks, and clean baseline evidence are now the bounded pre-M1 action.
+They do not authorize executable public schemas or application implementation; that
+authorization begins only after the full qualification passes and one bounded accepted
+M1 item is selected.
 
 ## Release-candidate evidence
 

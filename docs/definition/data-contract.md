@@ -348,11 +348,13 @@ binaries.
 
 ## Accepted DR-09 retail and online-data contract
 
-**Status: OWNER-ACCEPTED on 2026-08-08; design-finalization gate ACTIVE.** This section
-is the current Release 1 retail/online-data design and supersedes or refines conflicting
-D001–D075 language. The accepted quantity-snapshot path remains available to the
-secondary research CLI. This contract is not yet an executable schema and does not
-authorize implementation or dependencies.
+**Status: OWNER-ACCEPTED; exact baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and design-finalization
+gate CLOSED on 2026-08-08.** This section is the current Release 1 retail/online-data
+design and supersedes or refines conflicting D001–D075 language. The accepted quantity-
+snapshot path remains available to the secondary research CLI. This contract remains
+non-executable until the gate-closure commit exists and pre-Milestone-1 dependency
+qualification passes; only accepted bounded Milestone 1 work may follow that pass.
 
 ### Retail portfolio intent
 

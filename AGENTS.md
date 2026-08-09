@@ -20,29 +20,27 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
 - Never silently repair missing prices, invalid covariance matrices, failed calibrations, or unsupported instruments.
 - Prefer explicit failures or documented approved fallbacks.
 
-## Active design-finalization gate
+## Closed design-finalization gate
 
-- Status: **ACTIVE** until the project owner explicitly confirms the exact candidate
-  design-baseline commit.
-- Accepted design package: the project owner accepted DR-09/D087–D107 and
-  ADR-0005–ADR-0007 on 2026-08-08. This records the design decision only; the
-  synchronized candidate baseline, exact-hash confirmation, separate gate-closure
-  commit, and dependency qualification are still required before implementation.
-- While active, do not create or modify application/runtime code, executable public
-  schemas or interfaces, models, valuation, simulation, risk, backtesting, reporting,
-  CLI behavior, migrations, application tests, or runtime dependencies.
-- Permitted work is limited to requirements, design documents, diagrams, ADRs,
-  decision records, design reviews, documentation-artifact validation, read-only
-  audits, safe environment diagnostics, and clearly non-executable examples.
-- A later request to implement application behavior does not silently override this
-  gate. Record and resolve the applicable design decision first, then obtain the
-  owner's explicit final-design confirmation.
-- Create the candidate design-baseline commit only after accepted decisions are
-  synchronized, the final audit passes, and worktree-artifact disposition is explicit.
-  Report its exact hash to the owner.
-- Close this gate only after the owner confirms that exact candidate commit. Record
-  the confirmation and gate change in a separate gate-closure commit, and verify it
-  before dependency qualification or application implementation.
+- Status: **CLOSED** by the separate gate-closure record after the project owner
+  explicitly confirmed candidate design-baseline commit
+  `b4aed678ebe3ca518fb6676eb991702894fe9047` on 2026-08-08.
+- Finalized design package: DR-09/D087–D107 and ADR-0005–ADR-0007, together with the
+  unaffected accepted controls retained in that exact baseline.
+- Gate closure finalizes the design but does not by itself authorize application or
+  runtime implementation. The bounded ADR-0003 pre-M1 dependency-qualification
+  package is explicitly authorized to select, install, import, scan, and verify
+  toolchain/runtime dependencies and to create or change only the dependency and
+  toolchain manifests, version pins, and lockfiles required to record that evidence.
+  It must not create application code, executable public schemas, or application tests.
+- Complete, independently audit, and record that qualification package before any M1
+  application code, executable public schema, or application test is created or
+  changed, or before dependencies are used to implement application behavior.
+- Until that qualification passes, permitted work remains gate-closure verification,
+  dependency/toolchain diagnostics and qualification, documentation synchronization,
+  and read-only audits. Do not begin M1 behavior early.
+- After qualification passes, work on one accepted bounded M1 item at a time, starting
+  with a decision-complete M1-001 plan and its smallest discriminating tests.
 
 ## Cross-document synchronization rule
 

@@ -239,10 +239,13 @@ calculation identity. Separate attempts may therefore share one `calculation_id`
 
 ## Accepted DR-09 conventions
 
-**Status: OWNER-ACCEPTED on 2026-08-08; design-finalization gate ACTIVE.** D087–D107
-and the following definitions are the current Release 1 design. They supersede or
-refine only conflicting D001–D075 text; unaffected accepted conventions remain in
-force. Acceptance does not create executable schemas or authorize implementation.
+**Status: OWNER-ACCEPTED; exact baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and design-finalization
+gate CLOSED on 2026-08-08.** D087–D107 and the following definitions are the current
+Release 1 design. They supersede or refine only conflicting D001–D075 text; unaffected
+accepted conventions remain in force. These definitions remain non-executable until
+the gate-closure commit exists and pre-Milestone-1 dependency qualification passes;
+only accepted bounded Milestone 1 work may follow that pass.
 
 ### Retail weight portfolio intent
 

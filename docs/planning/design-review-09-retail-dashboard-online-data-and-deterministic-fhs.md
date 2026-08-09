@@ -5,7 +5,9 @@
 - Owner approval: Accepted 2026-08-08
 - Decisions: D087–D107
 - Architecture records: accepted ADR-0005, ADR-0006, and ADR-0007
-- Application implementation: Not authorized while the design-finalization gate is active
+- Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Design-finalization gate: Closed 2026-08-08 through the separate closure record
+- Application implementation: Not authorized pending pre-M1 dependency qualification
 
 ## Owner acceptance
 
@@ -14,8 +16,10 @@ Release 1 replacement package on 2026-08-08. Acceptance records the polished loc
 dashboard, ticker/weight/portfolio-amount input, governed online market-data
 acquisition, deterministic rather than resampled FHS, ten-session 99% VaR,
 ten-session 97.5% ES, and professional backtesting boundaries below. It authorizes
-cross-document synchronization and audit, not application implementation while the
-design-finalization gate remains active.
+cross-document synchronization and audit, not application implementation. The owner
+later confirmed candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on
+2026-08-08 and directed the separate gate closure. Application implementation remains
+blocked until pre-M1 dependency qualification passes.
 
 Owner acceptance supersedes or refines the conflicting portions of D001, D004, D008,
 D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058, D061–D064,
@@ -346,8 +350,9 @@ Browser on 127.0.0.1
 
 The recommended surface stack is a bundled React/TypeScript single-page client and a
 FastAPI/Python loopback service. Exact versions and all runtime dependencies remain
-unactivated until ADR-0003 qualification after the design gate closes. Browser assets
-are bundled; there is no CDN. The backend binds to `127.0.0.1`, uses a random
+unactivated until ADR-0003 pre-M1 qualification passes; that qualification is the next
+action after design-gate closure. Browser assets are bundled; there is no CDN. The
+backend binds to `127.0.0.1`, uses a random
 per-launch anti-CSRF/session token, restricts Host/Origin, and does not expose a LAN or
 hosted service.
 
@@ -700,7 +705,8 @@ limited to `NOT_ENOUGH_EVIDENCE`, `NO_EVIDENCE_OF_MISCALIBRATION`, `WATCH`, and
 
 ## Local API and workflow contract
 
-The exact machine-readable schemas will be generated only after the design gate closes.
+The exact machine-readable schemas will be generated only after pre-M1 dependency
+qualification passes and a bounded accepted implementation item authorizes them.
 The accepted documented public resource shape is:
 
 | Method and path | Purpose | Financial computation? |
@@ -933,16 +939,19 @@ No implementation is acceptable without all of the following:
   but resolving it first prevents model code from binding to the wrong input and
   presentation contracts.
 
-## Build sequence after gate closure
+## Build sequence after design finalization
 
-1. **Accepted-design baseline:** synchronize the accepted DR-09 package and D106
-   disposition, validate/render the offline reference, obtain independent audit,
+1. **Complete 2026-08-08 — accepted-design baseline:** synchronize the accepted DR-09
+   package and D106 disposition, validate/render the offline reference, obtain independent audit,
    verify the completed worktree-artifact disposition, create and confirm the exact
-   design-baseline commit, then close the gate in a separate commit.
-2. **Clean engineering baseline:** qualify Python/Node/browser dependencies, create the
+   design-baseline commit `b4aed678ebe3ca518fb6676eb991702894fe9047`, then close the
+   gate in this separate closure record.
+2. **Next — clean engineering baseline:** qualify Python/Node/browser dependencies, create the
    lock, run the existing smoke/lint/type/test checks, record platform versions, and
-   tag the clean starting point.
-3. **Milestone 1 — contract spine:** implement calendar/decimal/identity/status/error
+   tag the clean starting point. Application implementation remains unauthorized until
+   this qualification passes.
+3. **After qualification — Milestone 1 contract spine:** implement one bounded accepted
+   M1 item at a time, beginning with calendar/decimal/identity/status/error
    primitives, portfolio intent, provider-neutral acquisition interfaces, sealed
    snapshot/result envelopes, synthetic fixtures, and in-memory fake adapters. No
    production provider or market model yet.

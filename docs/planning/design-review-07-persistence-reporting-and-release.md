@@ -5,7 +5,9 @@
 - Design-finalization items: DF-016, DF-304-DF-307
 - Existing decisions addressed: D010, D021
 - Accepted decision records: D066-D073
-- Application implementation: Not authorized
+- Current implementation state: Not authorized pending pre-M1 dependency qualification;
+  design gate closed 2026-08-08 for confirmed baseline
+  `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
 > **Historical record and accepted supersession notice:** This file preserves the
 > owner-accepted 2026-07-25 persistence/report/release decisions. Owner-accepted
@@ -14,7 +16,8 @@
 > sealed calculation/report paths remain network-disabled, and requalifies D069 for exact FHS,
 > the local API/dashboard, provider, accessibility, and security evidence. The
 > immutable artifact and sealed-cell reconciliation controls remain. Implementation
-> remains prohibited while the design gate is active.
+> remains prohibited pending pre-M1 dependency qualification; the design gate is
+> closed.
 
 ## Review outcome
 
@@ -920,7 +923,7 @@ The accepted D066–D073 design contract is synchronized through:
 - define the table/JSON schemas and version compatibility rules;
 - update reporting, security/privacy, release, rollback, and hotfix documentation;
 - ADR-0003, with exact `pyproject.toml` dependency activation and `uv.lock` generation
-  deliberately deferred until the design gate closes and before Milestone 1
+  deliberately deferred to the post-gate/pre-M1 qualification before Milestone 1
   implementation;
 - replace the ambiguous five-minute criterion with the calculation/report thresholds
   and add benchmark fixture/harness definitions;
@@ -1014,5 +1017,6 @@ The project owner accepted DR-07 as recommended on 2026-07-25, including decisio
 D066–D073. Separate authorization for the artifact disposition was later provided and
 executed on 2026-08-08: `engineering-docs-site/` was removed intact from the worktree
 and quarantined outside it, while `docs/equity-risk-engine-design.html` was retained.
-Application implementation remains unauthorized while the design-finalization gate is
-active.
+The design-finalization gate is now closed for confirmed baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047`, but application implementation remains
+unauthorized while pre-M1 dependency qualification is pending.

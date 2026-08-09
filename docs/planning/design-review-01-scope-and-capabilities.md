@@ -4,7 +4,9 @@
 - Owner approval: Accepted 2026-07-25
 - Design-finalization items: DF-001, DF-002, DF-003
 - Accepted decision records: D028, D029, D030
-- Application implementation: Not authorized
+- Current implementation state: Not authorized pending pre-M1 dependency qualification;
+  design gate closed 2026-08-08 for confirmed baseline
+  `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
 > **Historical record and accepted Release 1 overlay:** This file preserves the
 > owner-accepted 2026-07-25 decisions. Owner-accepted DR-09/D087–D107 (2026-08-08)
@@ -12,7 +14,8 @@
 > intent, FHS uses deterministic one- and ten-session capabilities, a distinct
 > direct-HS ten-session control is mandatory, and FHS Monte Carlo precision is
 > `NOT_APPLICABLE`; the research CLI and unaffected capability controls remain.
-> Application implementation is still prohibited while the design gate is active.
+> Application implementation is still prohibited pending pre-M1 dependency
+> qualification; the design gate is closed.
 
 ## Review outcome
 
@@ -333,5 +336,7 @@ On 2026-07-25, the project owner explicitly responded:
 
 > Approve DR-01 as recommended.
 
-D028, D029, and D030 are accepted. This acceptance does not open the
-design-finalization gate or authorize application implementation.
+D028, D029, and D030 are accepted. At that historical review point, this acceptance did
+not open the design-finalization gate or authorize application implementation. The gate
+was later closed on 2026-08-08 for the owner-confirmed Release 1 baseline; pre-M1
+dependency qualification still precedes implementation.

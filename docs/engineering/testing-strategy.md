@@ -10,8 +10,10 @@ never substitutes for direct tests of inputs, signs, lineage, or controls.
 Application tests are added only after implementation is authorized. This document
 preserves the evidence catalog accepted in D031–D075 and adds the **accepted** future
 catalog from DR-09/D087–D107 and ADR-0005–ADR-0007, approved 2026-08-08. Design
-acceptance does not authorize executable tests while the design-finalization gate is
-active.
+baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` was owner-confirmed on 2026-08-08,
+and the separate closure record closed the design-finalization gate and Phase 0.
+Executable application tests remain unauthorized until pre-M1 dependency qualification
+passes and one bounded accepted M1 item enters implementation.
 
 ## Evidence layers
 

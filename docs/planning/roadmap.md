@@ -1,24 +1,29 @@
 # Product Roadmap
 
-- Status: **Accepted Release 1 design under DR-09; not implementation-authorized**
+- Status: **Phase 0 design finalization complete; pre-M1 dependency qualification next**
 - Controlling decisions: DR-09/D087–D107 and ADR-0005–ADR-0007, accepted 2026-08-08
-- Design-finalization gate: **ACTIVE**
+- Confirmed candidate baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
+- Design-finalization gate: **CLOSED 2026-08-08** through the separate closure record
+- Application implementation: **NOT AUTHORIZED** until pre-M1 dependency
+  qualification passes
 
 This sequence is the accepted Release 1 roadmap. DR-01–DR-07 remain accepted historical
 records; their unaffected controls are carried forward. Every milestone begins only
-after its accepted predecessor evidence is preserved, and no application implementation
-begins until the owner confirms the exact audited candidate hash and a separate verified
-commit closes Phase 0.
+after its accepted predecessor evidence is preserved. The design gate is closed, but no
+application implementation begins until exact dependency versions, licenses, wheels,
+Node/browser stack, locks, tooling, supported environments, and baseline checks pass
+pre-M1 qualification.
 
-## Phase 0 — Reopened design baseline
+## Phase 0 — Completed design baseline
 
-Status: **Reopened by accepted D107; design accepted, synchronization/audit in
-progress.** The earlier DR-01–DR-07 audit and synchronization
+Status: **Complete 2026-08-08.** D107 reopened Phase 0; synchronization, validation,
+independent audit, candidate-baseline creation, exact-hash owner confirmation, and this
+separate gate closure are complete. The earlier DR-01–DR-07 audit and synchronization
 remain historical evidence for the exact package reviewed, but they do not cover the
 retail dashboard, ticker/weight intent, online provider, deterministic FHS, ten-session
 risk, or overlap-aware backtesting package accepted on 2026-08-08.
 
-Deliver:
+Completed evidence:
 
 - accepted DR-09/D087–D107 and ADR-0005–ADR-0007 synchronized across every artifact;
 - D106 applied: D076/D080–D083 withdrawn and superseded; only
@@ -30,14 +35,25 @@ Deliver:
 - completed disposition of the untracked `engineering-docs-site/` starter: removed
   intact from the worktree and quarantined outside it on 2026-08-08; the offline HTML
   reference was retained;
-- a verified candidate design-baseline commit and owner confirmation of its exact
-  hash; and
-- a separate verified gate-closure commit.
+- verified candidate design-baseline commit
+  `b4aed678ebe3ca518fb6676eb991702894fe9047`, confirmed by the owner on 2026-08-08;
+  and
+- this separate gate-closure record closing the design-finalization gate.
 
 No code, executable schema or interface, application test, runtime dependency, or lock
 is activated in Phase 0.
 
+## Pre-M1 dependency qualification — Next action
+
+Qualify exact Python, Node, browser, and tooling versions; licenses; supported wheels
+and builds; supported environments; deterministic locks; installation and baseline
+commands; and reversal/update procedures under ADR-0003. Application implementation
+remains unauthorized until this qualification passes. After it passes, only one
+bounded accepted M1 item may enter implementation at a time.
+
 ## Milestone 1 — Contract spine
+
+Status: **Accepted, not started; blocked pending pre-M1 dependency qualification.**
 
 Deliver:
 

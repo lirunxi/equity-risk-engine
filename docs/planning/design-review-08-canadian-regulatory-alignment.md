@@ -5,7 +5,9 @@
 - DR-09 disposition applied: 2026-08-08
 - Regulatory source date: 2026-07-29
 - Controlling regulatory baseline: OSFI CAR 2026, Chapter 9 — Market Risk
-- Implementation authorization: **None; the design-finalization gate remains active**
+- Implementation authorization: **None; DR-08 remains proposed and Release 1 pre-M1
+  dependency qualification is pending after gate closure**
+- Confirmed Release 1 design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 - Accepted Release 1 effect: **None; retained decisions remain post-Release-1 proposals**
 
 > **Accepted D106 disposition:** Owner acceptance of DR-09 on 2026-08-08 withdrew
@@ -488,8 +490,8 @@ versioned.
 ## Delivery sequence
 
 1. **DR-08 decision and applicability record** — resolve legal entity, regulator,
-   reporting currency, book/desk scope, accepted claims, and whether the proposal is
-   post-R1 or supersedes the candidate baseline.
+   reporting currency, book/desk scope, and accepted claims as a separate post-R1
+   proposal; accepted D106 forbids it from superseding the Release 1 baseline.
 2. **Management ten-day metric** — deterministic direct HS, terminal valuation,
    overlap-aware ledger, report labels, and independent fixtures.
 3. **OSFI cash-equity SA rules reference** — regulatory data taxonomy, equity/FX SBM,
@@ -597,7 +599,8 @@ Before D077–D079/D084–D086 can become accepted post-Release-1 design:
 - non-executable examples have no schema conflict with R1;
 - links, IDs, terminology, and the offline HTML pass validation;
 - an independent design audit reviews the complete changed package; and
-- the candidate design-baseline and gate sequence is re-established.
+- a new scoped baseline and change-control sequence is established for any accepted
+  post-R1 addition.
 
 Application acceptance later requires synthetic hand-calculated regulatory fixtures,
 future-data exclusion, scenario reproducibility, sign/quantile tests, independent

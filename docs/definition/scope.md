@@ -100,12 +100,15 @@ proposed for the repository itself.
 
 ## Accepted DR-09 Release 1 replacement scope
 
-**Status: OWNER-ACCEPTED on 2026-08-08; not yet executable.** D087–D107 supersede or
-refine the conflicting portions of D001, D004, D008, D010, D011,
-D030–D031, D035, D039–D040, D044, D050, D056, D058, D061–D064, D066–D071, D074,
-and D075 while preserving unaffected accepted controls. The design-finalization gate
-remains active and prohibits executable schemas, implementation, dependencies, and
-runtime behavior.
+**Status: OWNER-ACCEPTED; exact baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and design-finalization
+gate CLOSED on 2026-08-08; still non-executable.** D087–D107 supersede or refine the
+conflicting portions of D001, D004, D008, D010, D011, D030–D031, D035, D039–D040,
+D044, D050, D056, D058, D061–D064, D066–D071, D074, and D075 while preserving
+unaffected accepted controls. Executable schema, dependency, runtime, and application
+work remains blocked until the separate gate-closure commit exists and pre-Milestone-1
+dependency qualification passes; only accepted bounded Milestone 1 work may follow
+that pass.
 
 The accepted ordinary retail workflow design adds:
 

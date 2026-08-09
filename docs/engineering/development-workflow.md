@@ -1,13 +1,14 @@
 # Development Workflow
 
-## Current design-gate overlay
+## Current implementation-control overlay
 
 DR-09/D087–D107 and ADR-0005–ADR-0007 are the **accepted** Release 1 replacement as of
-2026-08-08. Phase 0 remains open and application implementation is prohibited. Until
-fresh synchronization/audit, exact candidate-hash confirmation, separate gate closure,
-and dependency qualification, work is limited to permitted documentation and read-only
-verification. DR-01–DR-07 remain historical accepted records; D076/D080–D083 are
-withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
+2026-08-08. The owner confirmed candidate design baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` on that date, and the separate closure
+record closed the design-finalization gate and Phase 0. Application implementation is
+still prohibited until pre-M1 dependency qualification passes. DR-01–DR-07 remain
+historical accepted records; D076/D080–D083 are withdrawn/superseded, and only
+D077–D079/D084–D086 remain proposed post-Release-1.
 
 ## Branch and change model
 
@@ -130,14 +131,16 @@ in ADR-0003. Before any M1 application code:
 4. prove `uv lock --check` and recreate environments with `uv sync --locked`;
 5. record the lock hash in code-source and numerical-execution lineage.
 
-The active design gate intentionally prohibits those runtime/dependency mutations until
-the owner confirms the design baseline.
+The design gate is closed. This bounded pre-M1 qualification is now the next authorized
+project action, but it does not authorize application code, executable public schemas,
+or application tests.
 
 Under accepted DR-09, ADR-0003 qualification must also cover the Python loopback/API
 stack, browser build/runtime stack, accessibility/browser-test tooling, licenses,
 supported Node/browser versions, deterministic build inputs, supply-chain scanning,
 and exact locks. Accepted ADR-0005 selects React/TypeScript and FastAPI/Python at the
-architecture level; no exact version or dependency is activated during Phase 0.
+architecture level; no exact version or dependency was activated during Phase 0, and
+none is treated as qualified until the pre-M1 evidence passes.
 
 ## Security and privacy
 
@@ -166,8 +169,9 @@ Accepted DR-09 refines the network rule as follows:
 
 ## Accepted Release 1 implementation order
 
-After exact-hash confirmation, separate gate closure, and dependency qualification,
-follow this accepted order:
+After pre-M1 dependency qualification passes for confirmed baseline
+`b4aed678ebe3ca518fb6676eb991702894fe9047` and its separate gate-closure commit,
+follow this accepted order, one bounded accepted item at a time:
 
 1. contract spine with synthetic fixtures and fake adapters;
 2. governed acquisition, sealed snapshots, valuation, local API, and minimal
