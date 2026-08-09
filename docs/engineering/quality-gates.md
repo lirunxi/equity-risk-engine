@@ -76,10 +76,8 @@ reference synchronization, and mandatory focused independent re-audit.
 - code and tests complete;
 - formatting, linting, and typing pass;
 - no unauthorized scope expansion;
-- all affected source documents and the offline Design & Engineering Reference HTML
-  are synchronized in the same change;
-- proposed/accepted states, decision IDs, terminology, interfaces, examples, diagrams,
-  links, and anchors agree;
+- focused tests pass for each completed item; full-suite execution is deferred until
+  every item in the milestone is locally complete;
 - no browser financial recalculation, secret persistence, provider mixing, unsealed
   result read, hidden fallback, silent weight normalization, or within-horizon
   rebalancing was introduced;
@@ -87,6 +85,9 @@ reference synchronization, and mandatory focused independent re-audit.
   and chart-table-equivalent behavior is complete for affected dashboard work.
 
 ## Gate 3 — Verification
+
+Run this full project gate exactly once after every item in the milestone is locally
+complete, not after each item.
 
 - smallest discriminating tests pass;
 - relevant suites pass;
@@ -116,6 +117,11 @@ reference synchronization, and mandatory focused independent re-audit.
 
 ## Gate 4 — Independent review
 
+Obtain exactly one independent read-only audit of the entire milestone after the one
+full-suite run. Fix material implementation findings and rerun affected focused tests;
+do not run a routine second full suite or re-audit. Reopen review only for a genuine
+accepted-design conflict requiring owner disposition.
+
 Required review package:
 
 - original requirement;
@@ -140,10 +146,10 @@ Material findings are fixed and affected verification rerun.
 ## Gate 5 — Milestone acceptance
 
 - all milestone criteria pass;
-- decision and risk logs updated;
-- accepted evidence comes from clean committed source and `REQUIRE_ALL_MODELS`;
-- cross-document impact scan is complete and the rendered offline reference matches
-  the accepted source documents;
+- accepted evidence is bound to the exact milestone candidate and `REQUIRE_ALL_MODELS`;
+- any intentional code/design difference is recorded only in the directly affected
+  authoritative source after required owner disposition;
+- exactly one checkpoint commit records the completed milestone;
 - known limitations accepted;
 - reconstructed/static-target-weight evidence is labeled and ineligible for promotion
   where required; provider data/license and local-only product limits are accepted;
@@ -187,4 +193,3 @@ Material findings are fixed and affected verification rerun.
   days, ticker-derived sector classification, credential material outside the dedicated
   ephemeral setup request, calculation-ID-only result reads, or an unmet
   `RETAIL_PERFORMANCE_BUDGET_V1` hard gate;
-- unsynchronized normative documents or offline reference.

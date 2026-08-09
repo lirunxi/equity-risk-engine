@@ -108,9 +108,8 @@ session. The application produces:
 - teaches the relevant concepts;
 - converts approved milestones into bounded plans;
 - implements and verifies scoped work;
-- maintains documentation and decision evidence;
-- synchronizes every affected document and the offline Design & Engineering Reference
-  whenever an accepted requirement or design changes;
+- updates only the directly affected authoritative design/decision source when final
+  code intentionally differs from accepted design;
 - raises ambiguity instead of silently changing conventions.
 
 ### Independent reviewer

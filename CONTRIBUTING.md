@@ -35,16 +35,11 @@ discriminating tests.
 - do not use future information;
 - do not commit private market or portfolio data;
 - record material decisions;
-- identify every document, ADR, plan, configuration example, interface description,
-  diagram, and acceptance criterion affected by the change;
-- update those related sources and the derived
-  `docs/equity-risk-engine-design.html` reference in the same bounded change.
-
-For the accepted retail Release 1 package, an impact scan must also cover portfolio
-intent, provider/acquisition identity, credential and licensed-data boundaries,
-freshness/cache behavior, loopback API state/errors, sealed-cell presentation,
-accessibility, deterministic FHS, ten-session overlap-aware evidence, roadmap order,
-and release qualification.
+- run focused tests for the current item;
+- defer the full suite, independent audit, and checkpoint until every item in the
+  milestone is complete;
+- update only the directly affected authoritative design source if final code
+  intentionally differs from it.
 
 ## Before review
 
@@ -74,15 +69,12 @@ the seven-day cooldown. Review evidence must distinguish provider acquisition fr
 network-disabled calculation/report execution and must never contain real tokens or
 licensed raw market-data fixtures.
 
-Documentation synchronization is part of completion, not follow-up cleanup. Before
-review, confirm that:
+At milestone close, run one full suite, obtain one independent audit, and create one
+checkpoint. There is no item-level audit or checkpoint and no routine re-audit. Before
+the milestone checkpoint, confirm that:
 
-- accepted versus proposed status is identical across the decision log, review
-  packages, trackers, roadmap, and offline reference;
-- interface names, formulas, thresholds, failure behavior, and milestone ownership
-  agree everywhere they appear;
-- Markdown links, HTML navigation anchors, and the self-contained offline rendering
-  still work;
+- any intentional code/design difference is recorded in the directly affected
+  authoritative source after any required owner decision;
 - no stale generated artifact or superseded contract remains in the worktree.
 - provider, API, browser, accessibility, local-security, deterministic-FHS, and
   one-/ten-session backtesting evidence is included when the changed behavior touches

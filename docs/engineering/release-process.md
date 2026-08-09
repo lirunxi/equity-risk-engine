@@ -237,9 +237,8 @@ or a failed precision gate invalidates the repetition.
 12. Review the risk register, provider licensing/attribution, local-only threat model,
     security/privacy limitations, model limitations, and
     licensed/private-data exclusions.
-13. Verify all affected documents and the rendered offline Design & Engineering
-    Reference are synchronized with the accepted code, contracts, decisions, and
-    release evidence.
+13. If final code intentionally differs from accepted design, update only the directly
+    affected authoritative source after required owner disposition.
 14. Assemble the immutable evidence tree and checksum manifest without credentials or
     licensed raw provider payloads.
 15. Obtain the independent release audit and resolve or explicitly accept permitted
@@ -272,19 +271,12 @@ A critical correction must:
 6. publish corrected results only as new calculation, attempt, and report artifacts;
 7. record whether prior reports must be withdrawn from use and why.
 
-## Documentation and offline-reference release gate
+## Code/design alignment release gate
 
-Every accepted requirement, behavior, public contract, financial convention, interface,
-milestone, policy, or release correction is incomplete until a cross-document impact
-scan has synchronized all affected definitions, architecture, decisions/ADRs, planning,
-engineering guidance, examples, acceptance criteria, risks, README/index, repository
-maps, and `docs/equity-risk-engine-design.html`.
-
-The offline HTML is an intentional derived teaching/navigation reference, not a second
-normative source or hosted application. It must show its baseline/status, contain no
-external runtime dependency, and pass HTML parsing, unique-ID, internal-anchor,
-local-link, navigation, responsive, print, and rendered-layout checks. Accepted
-decisions must not remain labeled proposed in any source or derived reference.
+Routine implementation and release progress does not trigger cross-document or offline-
+HTML synchronization. If final code intentionally differs from accepted design, update
+only the directly affected authoritative design or decision source after any required
+owner/ADR disposition. The offline HTML remains a non-authoritative snapshot.
 
 The unrelated `engineering-docs-site/` starter was not release evidence or application
 architecture. Its approved recoverability-aware disposition completed on 2026-08-08:

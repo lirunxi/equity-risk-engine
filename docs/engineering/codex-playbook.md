@@ -34,8 +34,9 @@ No executable public schema or M1-003+ implementation has started.
 
 DR-01–DR-07 remain historical accepted records; D076/D080–D083 are
 withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
-After formal dependency qualification, Codex must still satisfy the exact accepted
-milestone gate and work on only one bounded accepted M1 item at a time.
+After formal dependency qualification, Codex works on one bounded accepted item at a
+time, runs focused tests per item, and closes the whole milestone with one full suite,
+one independent audit, and one checkpoint.
 
 ## How to start a milestone
 
@@ -140,15 +141,16 @@ Codex should report:
 
 - what changed;
 - why it satisfies the requirement;
-- tests and direct inspection performed;
-- which related documents and offline-reference sections were synchronized;
+- focused tests per item and the single milestone full-suite result;
+- the one milestone-audit result and disposition of findings;
+- the one milestone checkpoint;
 - limitations or deferred work;
 - next ready work item.
 
-Before reporting completion, Codex must perform a cross-document impact scan and update
-all affected Markdown/configuration artifacts plus
-`docs/equity-risk-engine-design.html`. Proposed decisions remain visibly proposed;
-owner-accepted decisions must not remain labeled open or proposed anywhere.
+Routine implementation progress requires no documentation update. Only when final code
+intentionally differs from accepted design does Codex update the directly affected
+authoritative design or decision source before the milestone audit. No broad source or
+offline-HTML synchronization is performed.
 
 For accepted DR-09 work, the evidence report must distinguish:
 

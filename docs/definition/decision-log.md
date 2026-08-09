@@ -185,6 +185,7 @@ executable public schema or M1-003+ bounded item has started.
 | D106 | If DR-09 is accepted, withdraw proposed D076 and D080–D083 as superseded, and retain only D077–D079/D084–D086 as a narrowed, separate post-Release-1 Canadian regulatory research proposal with no retail implementation effect | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) |
 | D107 | Reopen Phase 0, replace the prior candidate-baseline sequence with DR-09 synchronization/audit/approval, and resequence the roadmap and Milestone 1 around the new contract spine before market-model implementation | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) |
 | D108 | Fix the project-owned `US_EQUITIES`/`XNYS` calendar construction domain at `1970-01-01` through `2100-12-31`, include both bounds and exact provider version in `calendar_version`, return stable project `ValueError` failures outside that domain or beyond first/last-session navigation, and never imply that calendar support proves price-history availability | Owner accepted 2026-08-09; [M1-001 plan and evidence](../planning/m1-001-domain-primitives.md) |
+| D109 | Prospectively close each remaining milestone as one delivery unit: implement its accepted items one at a time with focused tests per item; after all items are complete, run one full project suite, obtain one independent audit of the entire milestone, address ordinary findings with affected focused tests and no routine re-audit/full-suite loop, then create one milestone checkpoint. Routine progress does not synchronize documentation. If final code intentionally differs from accepted design, update only the directly affected authoritative source to match the code; change-controlled differences require owner disposition first. This supersedes D073's broad synchronization requirement for implementation progress. | Owner accepted 2026-08-09; [development workflow](../engineering/development-workflow.md) |
 
 ## Evidence-deferred outcome
 
@@ -197,6 +198,7 @@ executable public schema or M1-003+ bounded item has started.
 1. State the user outcome.
 2. List realistic alternatives.
 3. Compare statistical, engineering, operational, and reversal trade-offs.
-4. Record the decision, status, consequences, and affected documents.
+4. Record the decision, status, and consequences in the directly authoritative source.
 5. Add an ADR when the decision affects architecture or a public contract.
-6. Apply the cross-document synchronization rule, including the offline HTML reference.
+6. Do not propagate routine implementation status. Align only a directly affected
+   authoritative source when final code intentionally differs from accepted design.

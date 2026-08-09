@@ -93,9 +93,9 @@
 - [Deterministic FHS and ten-session backtesting](adr/0007-deterministic-fhs-and-ten-session-backtesting.md)
   — **accepted under DR-09 on 2026-08-08**
 
-## Synchronization rule
+## Milestone delivery rule
 
-Every owner-approved requirement or accepted design/behavior change updates every
-affected source document and the offline Design & Engineering Reference in the same
-bounded change. Proposed/accepted state, decision IDs, terminology, interfaces,
-examples, diagrams, links, and anchors must agree before completion.
+Run focused tests per item, then one full suite, one independent audit, and one
+checkpoint for the completed milestone. Routine progress does not synchronize this
+index or the derived offline reference. If final code intentionally differs from
+accepted design, update only the directly affected authoritative source.

@@ -242,10 +242,10 @@ See the [repository map](docs/architecture/repository-map.md).
 
 ## Documentation consistency
 
-Every owner-approved requirement or accepted design/behavior change must update every
-affected Markdown, configuration, planning, ADR, and engineering artifact plus the
-offline Design & Engineering Reference in the same bounded change. Mixed
-proposed/accepted states are not complete work.
+Routine implementation progress does not trigger documentation synchronization. Each
+item gets focused tests; each milestone gets one full suite, one independent audit, and
+one checkpoint. If final code intentionally differs from accepted design, update only
+the directly affected authoritative source after any required owner disposition.
 
 ## Important limitation
 

@@ -138,9 +138,10 @@ payload may enter the repository.
 10. Synthetic fake-adapter downstream content is deterministic across ordering and
     worker differences promised by the contract, while acquisition attempts preserve
     legitimate response/retry variation.
-11. Focused contract tests, relevant broader checks, documentation/offline-reference
-    synchronization, and the required public-interface/security audit pass after
-    implementation is authorized.
+11. Each item passes its focused contract tests. After M1-010, run one full project
+    suite, one independent M1 audit, and create one M1 checkpoint. Update documentation
+    only for a final intentional code/design difference in the directly affected
+    authoritative source.
 
 ## Recommended implementation sequence after formal pre-M1 qualification
 

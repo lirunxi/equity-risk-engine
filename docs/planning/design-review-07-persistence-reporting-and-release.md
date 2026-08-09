@@ -890,6 +890,12 @@ Accepted D073:
 
 Offline reference policy:
 
+> **Superseded for future implementation progress by owner-accepted D109
+> (2026-08-09):** the offline HTML remains a non-authoritative snapshot. Routine item
+> and milestone progress does not require same-change Markdown/HTML synchronization.
+> Only an intentional final code/design difference updates the directly affected
+> authoritative source.
+
 - Markdown definition, architecture, engineering, planning, and ADR documents remain
   normative;
 - the HTML file is a derived teaching/navigation reference and says so visibly;

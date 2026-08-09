@@ -42,27 +42,37 @@ Every change should state:
 - verification evidence;
 - residual limitations.
 
-## Work-item lifecycle
+## Work-item lifecycle inside an open milestone
 
 1. **Ready** — decision-complete, accepted criteria, dependencies available.
 2. **In progress** — one owner, bounded write scope.
-3. **Verification** — implementation finished; tests and artifact inspection running.
-4. **Review** — evidence assembled; independent review when required.
-5. **Done** — criteria met, documentation current, no material open issue.
+3. **Focused verification** — implementation finished; item-specific tests and artifact
+   inspection pass.
+4. **Locally complete** — the item waits inside the open milestone; there is no item-
+   level full suite, independent audit, documentation pass, or checkpoint.
 
 For a proposed package, `Ready` means ready for design disposition and documentation
 verification, not ready for application implementation. A proposed backlog item cannot
 enter implementation `In progress` merely because its interface is described.
 
-## Implementation loop
+## Per-item implementation loop
 
 1. Establish current behavior.
 2. Make one coherent change.
 3. Run the smallest discriminating test.
 4. Inspect the behavior or artifact.
-5. Run the relevant broader suite.
-6. Record improvement or regression.
-7. Preserve the verified state.
+5. Fix the item until its focused tests pass.
+6. Move to the next accepted item in the milestone.
+
+## Milestone close
+
+After every item in the milestone is locally complete:
+
+1. run the full project suite exactly once;
+2. obtain exactly one independent read-only audit of the entire milestone;
+3. address material implementation findings and rerun only affected focused tests;
+4. reopen design review only for a genuine accepted-design conflict; and
+5. create exactly one milestone checkpoint commit.
 
 ## Commit guidance
 
@@ -77,6 +87,9 @@ Each commit should:
   accepted evidence;
 - use an imperative summary.
 
+Do not create item-level checkpoint commits. The accepted checkpoint is the single
+milestone checkpoint created after the full suite and milestone audit.
+
 Examples:
 
 ```text
@@ -87,41 +100,19 @@ Prevent future observations in rolling return queries
 
 ## Review requirements
 
-Independent audit is required for:
-
-- public schema or interface changes;
-- look-ahead protections;
-- P&L, VaR, or ES calculations;
-- random-number and dependence logic;
-- model promotion;
-- destructive migrations;
-- release candidates.
-
-Under the accepted retail package this includes provider/credential boundaries, the
-loopback API and workflow state machine, public dashboard/result interfaces,
-accessibility-critical behavior, deterministic FHS enumeration/recursion, and
-ten-session overlap-aware backtesting.
-
-Routine wording or isolated low-risk refactors may use main-agent self-review.
+Exactly one independent read-only audit is required for the completed milestone, not
+for each item. Ordinary implementation findings are fixed and affected focused tests
+rerun without a routine re-audit or second full suite. Only a genuine accepted-design
+conflict may reopen design review or require another audit after owner disposition.
 
 ## Documentation rule
 
-Update documentation in the same change when an owner-approved requirement, behavior,
-public contract, financial convention, interface, milestone, or policy changes. Do not
-maintain a separate undocumented implementation truth.
-
-For every such change:
-
-1. perform an impact scan across definitions, architecture, ADRs/decision log,
-   planning, engineering guidance, configuration examples, acceptance criteria, risk
-   register, README/index, and repository maps;
-2. update every affected source document and
-   `docs/equity-risk-engine-design.html` in the same bounded change;
-3. preserve explicit `PROPOSED` versus `ACCEPTED` state everywhere;
-4. verify terminology, decision IDs, interfaces, examples, links, anchors, diagrams,
-   and rendered offline HTML before completion.
-
-An incomplete cross-document update is unfinished work, not a documentation follow-up.
+Routine implementation and milestone progress does not update documentation. If final
+code intentionally differs from accepted design, update only the directly affected
+authoritative design or decision record so it matches the code before the milestone
+audit. Do not perform a broad impact scan or synchronize README, trackers, status prose,
+configuration examples, the index, or the derived offline HTML. Change-controlled
+differences first require the applicable owner decision or ADR.
 
 ## Dependency policy
 

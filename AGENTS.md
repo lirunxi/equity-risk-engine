@@ -69,26 +69,29 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   reported to the owner. M1-003 is the next accepted bounded item and remains not
   started until its decision-complete plan and smallest discriminating tests are set.
 
-## Cross-document synchronization rule
+## Permanent milestone delivery policy
 
-- Every owner-approved requirement change and every accepted design, contract,
-  behavior, interface, convention, milestone, or policy change must be propagated in
-  the same bounded change across every affected project artifact.
-- The impact scan must include, as applicable: `README.md`, `AGENTS.md`, the definition
-  pack, architecture documents, ADRs and decision log, planning documents, engineering
-  workflow/testing/quality/release guidance, configuration examples, repository maps,
-  acceptance criteria, risk register, and documentation index.
-- `docs/equity-risk-engine-design.html` is a mandatory synchronized Design &
-  Engineering Reference. Update it whenever any source content it summarizes changes;
-  keep its status labels, terminology, interfaces, diagrams, navigation, and decision
-  state consistent with the Markdown sources.
-- A proposal must be labeled as proposed everywhere it appears. Once the owner accepts
-  it, update the authoritative documents, derived reference HTML, trackers, and
-  decision records together; do not leave mixed proposed/accepted states.
-- Before declaring the change complete, verify affected links and anchors, decision
-  identifiers and statuses, terminology, examples, interfaces, and rendered HTML.
-  If synchronization cannot be completed, report the inconsistency as a blocker and
-  do not claim the task is done.
+- This policy applies prospectively to the remaining work in the current milestone and
+  to every later milestone. It supersedes per-item audit, checkpoint, full-suite,
+  re-audit, and broad documentation-synchronization requirements elsewhere in the
+  repository. Earlier completed-item checkpoints remain historical evidence.
+- Implement one accepted bounded item at a time from the milestone and the normative
+  Design & Engineering requirements. Run only that item's focused discriminating tests
+  while the milestone remains open; fix the item until those tests pass.
+- After every item in the milestone is implemented, run the full project suite exactly
+  once, obtain exactly one independent read-only audit of the entire milestone, address
+  material implementation findings with affected focused tests, and create exactly one
+  milestone checkpoint commit. Do not create item-level checkpoints.
+- Do not start a routine second full suite, re-audit, or review loop. Additional review
+  is allowed only when implementation or the milestone audit exposes a genuine conflict
+  in the accepted design that requires an owner decision.
+- Routine implementation progress, tests, audit results, checkpoint hashes, and status
+  do not require documentation, tracker, configuration-example, index, or
+  `docs/equity-risk-engine-design.html` updates.
+- If final code intentionally differs from accepted design, update only the directly
+  affected authoritative design or decision record to match the code before the
+  milestone audit. A change-controlled financial, public-contract, or architecture
+  difference requires the applicable owner decision or ADR first.
 
 ## Verification rules
 
@@ -117,11 +120,16 @@ Changes to any of the following require an Architecture Decision Record (ADR) or
 
 ## Definition of done
 
-A task is complete only when:
+An item is locally complete when its implementation matches the accepted design and its
+focused tests pass. It remains part of the open, unaudited milestone. A milestone is
+complete only when:
 
-1. implementation matches an accepted requirement;
-2. tests demonstrate the intended behavior;
-3. lineage and error behavior are preserved;
-4. relevant documentation is updated;
-5. no unresolved material ambiguity is hidden;
-6. the worktree contains no accidental generated artifacts.
+1. every bounded item and its focused tests are complete;
+2. lineage and error behavior are preserved;
+3. any intentional code/design difference is recorded in the directly affected
+   authoritative source;
+4. the one full suite and one milestone audit are complete and material findings are
+   addressed;
+5. exactly one milestone checkpoint commit records the work;
+6. no unresolved material ambiguity is hidden; and
+7. the worktree contains no accidental generated artifacts.
