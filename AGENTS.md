@@ -64,8 +64,10 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   reference, and all local gates pass. The focused independent re-audit returned **PASS
   WITH LIMITATIONS** with no findings; the limitation is the same disclosed local
   macOS/CPython 3.13 execution boundary assigned to pinned CI. M1-002 is complete and
-  creates no executable public schema or M1-003+ behavior. Record and report its exact
-  checkpoint commit before beginning M1-003.
+  creates no executable public schema or M1-003+ behavior. Checkpoint commit
+  `49115104898abb2258b9badb02cda79b0528d42e` records that package and has been
+  reported to the owner. M1-003 is the next accepted bounded item and remains not
+  started until its decision-complete plan and smallest discriminating tests are set.
 
 ## Cross-document synchronization rule
 

@@ -191,5 +191,6 @@ M1-002 is complete only when:
   digest `7040f27a14ed8509a2771f6ba330f6cb7c191223485316aea1c0648bd156f72b`
   and returned **PASS WITH LIMITATIONS** with no findings. The sole limitation is local
   execution on macOS arm64 / CPython 3.13.5; the pinned CPython 3.11–3.14/Linux matrix
-  remains assigned to CI. M1-002 is complete. M1-003 remains blocked only until this
-  audited checkpoint commit is created and its exact hash is reported.
+  remains assigned to CI. M1-002 is complete. Checkpoint commit
+  `49115104898abb2258b9badb02cda79b0528d42e` records this audited package. M1-003 is
+  next and remains unstarted pending its decision-complete plan.

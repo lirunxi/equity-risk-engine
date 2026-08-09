@@ -75,7 +75,9 @@ synchronization and the mandatory focused re-audit of owner-accepted D108. M1-00
 implemented within its internal vocabulary/status-policy boundary. Its first audit's
 two Medium findings are corrected; 25 focused/64 full tests, documentation
 synchronization, and local gates pass. Focused re-audit returned PASS WITH LIMITATIONS
-with no findings. M1-002 is complete; M1-003 and later items have not started.
+with no findings. Checkpoint commit
+`49115104898abb2258b9badb02cda79b0528d42e` records the completed M1-002 package;
+M1-003 is next and has not started.
 DR-09 supersedes or refines the conflicting portions of
 D001, D004, D008, D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058,
 D061–D064, D066–D071, D074, and D075 while preserving unaffected D001–D075 controls.
@@ -124,8 +126,9 @@ accepted configuration shape. It is deliberately research-labeled and is not acc
 production or promotion evidence. Its accepted DR-09 mapping remains documentation-
 only outside executable schema 1.0. Closing the design gate did not activate it;
 the separately recorded pre-M1 dependency qualification now passes. The documentation-
-only mapping records M1-001 and M1-002 as complete; executable public schemas and
-M1-003+ items remain unstarted.
+only mapping records M1-001 and M1-002 as complete. M1-002 checkpoint commit
+`49115104898abb2258b9badb02cda79b0528d42e` is the next development baseline;
+executable public schemas and M1-003+ items remain unstarted.
 
 ## Accepted DR-09 retail product design
 

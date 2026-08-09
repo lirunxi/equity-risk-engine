@@ -144,7 +144,8 @@ operations:
 # gates, synchronization, and focused independent re-audit. M1-002 internal vocabulary,
 # pure status policy, fixture, and tests pass local gates after the first-audit fixes;
 # focused re-audit returned PASS WITH LIMITATIONS with no findings. M1-002 is complete,
-# and no executable public schema or M1-003+ application behavior exists.
+# checkpoint 49115104898abb2258b9badb02cda79b0528d42e records the package, and no
+# executable public schema or M1-003+ application behavior exists.
 accepted_dr09_nonexecutable_shape:
   status: OWNER_CONFIRMED_GATE_CLOSED_M1_002_COMPLETE
   owner_accepted_date: "2026-08-08"
@@ -164,6 +165,7 @@ accepted_dr09_nonexecutable_shape:
   executable_application_schema_started: false
   application_tests_started: true
   active_milestone_1_item: NONE
+  latest_milestone_1_checkpoint_commit: 49115104898abb2258b9badb02cda79b0528d42e
   later_milestone_1_items_started: true
   executable: false
   design_review_id: DR-09

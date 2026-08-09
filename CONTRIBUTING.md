@@ -22,8 +22,10 @@ runtime matrix limitation remains assigned to pinned CI. M1-001 is complete and 
 checkpoint commits were reported to the owner. M1-002's synchronized documentation
 and full local gates pass after correcting the
 first audit's two findings; focused re-audit returned PASS WITH LIMITATIONS with no
-findings. M1-002 is complete. Do not begin M1-003 until the exact M1-002 checkpoint
-commit is created and reported.
+findings. M1-002 is complete, and checkpoint commit
+`49115104898abb2258b9badb02cda79b0528d42e` records the audited package. M1-003 is
+the next bounded item and must begin from a decision-complete plan and its smallest
+discriminating tests.
 
 ## During work
 

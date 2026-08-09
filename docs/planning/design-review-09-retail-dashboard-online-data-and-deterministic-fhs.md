@@ -991,9 +991,9 @@ No implementation is acceptable without all of the following:
    primitives plus the D108 correction are implemented, locally verified, synchronized,
    and independently re-audited with no findings. M1-002's typed status/error
    vocabulary and pure policy are implemented, synchronized, fully tested, and focused-
-   re-audited with no findings; only its checkpoint commit/report remains pending. No
-   executable public schema or M1-003+ behavior has started. After that checkpoint is
-   recorded and reported, continue one bounded
+   re-audited with no findings. Checkpoint commit
+   `49115104898abb2258b9badb02cda79b0528d42e` records the package. No executable
+   public schema or M1-003+ behavior has started. Continue one bounded
    accepted item at a time through portfolio intent, provider-neutral acquisition
    interfaces, sealed snapshot/result envelopes, synthetic fixtures, and in-memory
    fake adapters. No production provider or market model yet.

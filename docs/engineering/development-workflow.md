@@ -17,7 +17,8 @@ focused independent re-audit returned PASS WITH LIMITATIONS with no findings; pi
 CI owns the disclosed wider runtime matrix. M1-001 is complete. M1-002's first-audit
 findings are corrected; its 25 focused/64 full tests, synchronized documents, local
 gates, and focused re-audit pass with no findings. M1-002 implementation and audit are
-complete; its checkpoint commit is pending and M1-003 has not started. DR-01–DR-07 remain
+complete; checkpoint commit `49115104898abb2258b9badb02cda79b0528d42e` records the
+package, and M1-003 has not started. DR-01–DR-07 remain
 historical accepted records; D076/D080–D083
 are withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
 
@@ -158,9 +159,10 @@ The qualification package itself contains no application code, executable public
 schema, or application test. M1-001 began only from that dedicated qualification
 commit and adds no executable public schema or later runtime behavior. M1-002 follows
 its recorded checkpoint and adds only internal vocabulary/status policy and tests; its
-boundary likewise creates no executable public schema. The M1-002 audit passes; M1-003
-remains blocked only until the M1-002 checkpoint commit is created and reported. The
-D108 calendar correction remains inside M1-001.
+boundary likewise creates no executable public schema. The M1-002 audit passes, and
+checkpoint commit `49115104898abb2258b9badb02cda79b0528d42e` records the package.
+M1-003 is next and may begin only from its decision-complete plan and smallest
+discriminating tests. The D108 calendar correction remains inside M1-001.
 
 Under accepted DR-09, ADR-0003 qualification must also cover the Python loopback/API
 stack, browser build/runtime stack, accessibility/browser-test tooling, licenses,

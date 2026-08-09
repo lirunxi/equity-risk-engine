@@ -15,7 +15,8 @@ and minimal accessible workflow ahead of market-model work. Exact dependency man
 and locks are formally qualified: technical checks and the mandatory independent audit
 pass, and qualification commit `15c96cc4388564868fe15abee900616dc870b490` records
 the package. One bounded accepted M1 item may be active at a time; M1-001 and M1-002
-are complete. M1-003 remains unstarted until the M1-002 checkpoint is reported.
+are complete. Checkpoint commit `49115104898abb2258b9badb02cda79b0528d42e`
+records M1-002. M1-003 is next and remains unstarted pending its decision-complete plan.
 
 ## Milestone 1 — Contract spine
 

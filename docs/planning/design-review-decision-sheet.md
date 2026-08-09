@@ -189,5 +189,6 @@ requirements in candidate baseline commit
 gate closure. Do not begin application implementation until the gate-closure commit is
 verified, the dependency independent audit passes, and the qualification commit is
 created and verified. After formal qualification, work on only one bounded accepted M1
-item at a time. M1-001 and M1-002 are complete; M1-003 remains unstarted until the
-M1-002 checkpoint is committed and reported.
+item at a time. M1-001 and M1-002 are complete; checkpoint commit
+`49115104898abb2258b9badb02cda79b0528d42e` records M1-002. M1-003 is the next
+bounded item and remains unstarted pending its decision-complete plan.
