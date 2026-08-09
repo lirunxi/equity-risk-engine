@@ -70,9 +70,14 @@ After every item in the milestone is locally complete:
 
 1. run the full project suite exactly once;
 2. obtain exactly one independent read-only audit of the entire milestone;
-3. address material implementation findings and rerun only affected focused tests;
-4. reopen design review only for a genuine accepted-design conflict; and
-5. create exactly one milestone checkpoint commit.
+3. for every audit finding, choose and automatically accept the smallest compliant
+   solution under D110, implement it, and rerun affected focused tests;
+4. record and automatically accept any required decision/ADR or directly affected
+   design update, and run a focused re-audit automatically if higher-level policy
+   requires one;
+5. record automatic milestone acceptance and create exactly one milestone checkpoint
+   commit; and
+6. immediately begin the next accepted milestone without asking for approval.
 
 ## Commit guidance
 
@@ -102,8 +107,10 @@ Prevent future observations in rolling return queries
 
 Exactly one independent read-only audit is required for the completed milestone, not
 for each item. Ordinary implementation findings are fixed and affected focused tests
-rerun without a routine re-audit or second full suite. Only a genuine accepted-design
-conflict may reopen design review or require another audit after owner disposition.
+rerun without a routine second full suite. The Main Agent's proposed remedy is deemed
+accepted under D110; record any change-controlled resolution before applying it. If
+higher-level policy requires a focused re-audit after the fix, run it automatically
+without asking the owner.
 
 ## Documentation rule
 
@@ -112,7 +119,8 @@ code intentionally differs from accepted design, update only the directly affect
 authoritative design or decision record so it matches the code before the milestone
 audit. Do not perform a broad impact scan or synchronize README, trackers, status prose,
 configuration examples, the index, or the derived offline HTML. Change-controlled
-differences first require the applicable owner decision or ADR.
+differences first require the applicable recorded decision or ADR, which the Main Agent
+may accept under D110 without separate owner approval.
 
 ## Dependency policy
 

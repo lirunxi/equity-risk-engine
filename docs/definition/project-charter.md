@@ -98,10 +98,12 @@ session. The application produces:
 
 ### Project owner
 
-- confirms requirements and material model decisions;
-- provides or approves representative portfolio and data fixtures;
-- accepts milestone outcomes;
-- decides model promotion.
+- grants D110 standing authorization for autonomous implementation, audit-remediation,
+  design/ADR, limitation, and milestone decisions without per-decision approval;
+- provides representative portfolio or data fixtures only when external information is
+  genuinely required;
+- retains the product-runtime decision to promote a model; implementation of the
+  owner-only promotion framework does not require a promotion outcome.
 
 ### Codex
 
@@ -110,7 +112,9 @@ session. The application produces:
 - implements and verifies scoped work;
 - updates only the directly affected authoritative design/decision source when final
   code intentionally differs from accepted design;
-- raises ambiguity instead of silently changing conventions.
+- chooses and accepts the smallest compliant solution to every audit finding or design
+  conflict, records change-controlled decisions, and continues under D110;
+- closes each verified milestone and immediately starts the next accepted milestone.
 
 ### Independent reviewer
 

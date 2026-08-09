@@ -75,7 +75,7 @@ simulation, backtest, or full report belongs in M1.
 - **M7 Hardening and Release 1:** compatibility, qualified dependencies/locks,
   provider/license/API/security/privacy/accessibility and exact
   `RETAIL_PERFORMANCE_BUDGET_V1` validation, release evidence, independent audit,
-  owner acceptance, rollback, and release.
+  automatic D110 release-milestone acceptance, rollback, and release readiness.
 
 Detailed items are decomposed only after the predecessor milestone and public contracts
 are accepted, so implementation cannot invent interface or financial decisions.

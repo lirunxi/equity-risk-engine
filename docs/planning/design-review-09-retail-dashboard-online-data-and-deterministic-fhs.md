@@ -1014,7 +1014,8 @@ No implementation is acceptable without all of the following:
    and reviewer evidence.
 9. **Milestone 7 — hardening and Release 1:** compatibility/migrations, end-to-end
    security/privacy/license/accessibility/performance validation, clean evidence bundle,
-   independent audit, owner acceptance, tag, rollback, and release.
+   independent audit, automatic D110 release-milestone acceptance, rollback, and
+   release readiness; tag/publication remains separately authorized.
 
 The contract spine and acquisition/valuation slice must precede market models because
 models are only meaningful after the engine knows exactly which security, session,

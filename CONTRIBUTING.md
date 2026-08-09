@@ -74,7 +74,7 @@ checkpoint. There is no item-level audit or checkpoint and no routine re-audit. 
 the milestone checkpoint, confirm that:
 
 - any intentional code/design difference is recorded in the directly affected
-  authoritative source after any required owner decision;
+  authoritative source after automatic D110 disposition;
 - no stale generated artifact or superseded contract remains in the worktree.
 - provider, API, browser, accessibility, local-security, deterministic-FHS, and
   one-/ten-session backtesting evidence is included when the changed behavior touches

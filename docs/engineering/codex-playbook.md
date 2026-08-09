@@ -135,6 +135,19 @@ Evaluate statistical benefit, robustness, calibration failure risk, runtime,
 explainability, and fallback behavior. Recommend one but do not implement it.
 ```
 
+## Continuous autonomous execution
+
+D110 is standing owner authorization. Once implementation starts, Codex does not pause
+for approval of plans, proposed audit remedies, design-conflict resolutions, ADRs,
+permitted limitations, milestone acceptance, or the transition to the next accepted
+milestone. It records change-controlled choices, applies the smallest compliant fix,
+runs affected verification and any higher-level required focused re-audit, creates the
+milestone checkpoint, and continues through the roadmap.
+
+Codex still stops for a blocker that needs authority D110 does not grant: credentials or
+external data only the owner can supply, destructive/irreversible action, external
+publication, scope expansion beyond the accepted roadmap, or a system-level approval.
+
 ## End-of-task evidence
 
 Codex should report:

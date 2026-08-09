@@ -133,7 +133,8 @@ is not a pass.
   target.
 - Holdout transitions are one-way `DRAFT -> LOCKED -> OPENED -> SPENT`. Opening always
   spends the holdout. No code path can produce `PROMOTED_BY_OWNER`; the final outcome
-  requires owner review and independent audit.
+  remains a separate product-runtime owner decision after independent audit. D110
+  removes development approval gates but does not automate model promotion.
 
 ## Identity, artifacts, reports, and reproducibility
 
@@ -199,10 +200,10 @@ scenario-capable production method:
   benchmark, reconciled report, limitations, checksums, and independent audit form one
   immutable release-evidence bundle.
 - No unresolved critical/high audit finding or release blocker remains.
-- Decision/risk logs, normative documents, configuration examples, planning,
-  engineering guidance, and the rendered offline Design & Engineering Reference are
-  synchronized.
-- The owner accepts the release outcome and any documented limitations.
+- Any intentional code/design difference is recorded in the directly affected
+  authoritative source; routine progress and the offline reference are not synchronized.
+- The Main Agent records automatic milestone/release acceptance and permitted
+  limitations under D110; no conversational owner approval is required.
 
 ## Accepted DR-09 acceptance addendum
 

@@ -8,7 +8,9 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
 
 - Read the relevant definition, architecture, and decision records before editing code.
 - Work on one accepted milestone or bounded backlog item at a time.
-- Do not change financial conventions implicitly. Propose a decision-log update first.
+- Do not change financial conventions implicitly. Record the change in the decision log
+  or an ADR first; D110 standing authorization lets the Main Agent accept that recorded
+  choice without a separate owner interaction.
 - Do not add options, global assets, intraday data, regulatory capital, dashboards, or live trading unless the scope is explicitly expanded.
 - Preserve frozen-position hypothetical P&L as the primary backtesting target.
 - Prevent look-ahead bias in every data query, cache, fit, and backtest.
@@ -82,16 +84,29 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   once, obtain exactly one independent read-only audit of the entire milestone, address
   material implementation findings with affected focused tests, and create exactly one
   milestone checkpoint commit. Do not create item-level checkpoints.
-- Do not start a routine second full suite, re-audit, or review loop. Additional review
-  is allowed only when implementation or the milestone audit exposes a genuine conflict
-  in the accepted design that requires an owner decision.
+- Do not start a routine second full suite, re-audit, or review loop. If a higher-level
+  audit rule requires a focused re-audit after a material fix, run it automatically.
 - Routine implementation progress, tests, audit results, checkpoint hashes, and status
   do not require documentation, tracker, configuration-example, index, or
   `docs/equity-risk-engine-design.html` updates.
 - If final code intentionally differs from accepted design, update only the directly
   affected authoritative design or decision record to match the code before the
-  milestone audit. A change-controlled financial, public-contract, or architecture
-  difference requires the applicable owner decision or ADR first.
+  milestone audit. Record a change-controlled financial, public-contract, or
+  architecture difference in the applicable decision log or ADR first, then accept it
+  under D110 standing authorization.
+- D110 is the owner's standing authorization for the Main Agent to choose and accept
+  implementation plans, design-conflict resolutions, ADRs/decision entries, audit-
+  finding remedies, permitted limitations, and milestone outcomes needed to complete
+  the accepted roadmap. Do not pause for conversational approval. For each audit
+  finding, choose the smallest compliant solution, record it when change-controlled,
+  implement it, rerun affected verification, and continue.
+- After a milestone checkpoint, immediately start the next accepted milestone without
+  asking. Continue sequentially until the accepted roadmap is complete or an external
+  blocker prevents progress.
+- Standing authorization does not waive tests, audits, lineage, release blockers, or
+  scope limits; automate product-runtime model promotion; authorize credentials,
+  destructive/irreversible actions, or external publication; or override system-level
+  approval requirements.
 
 ## Verification rules
 
@@ -106,7 +121,9 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
 
 ## Change control
 
-Changes to any of the following require an Architecture Decision Record (ADR) or decision-log entry:
+Changes to any of the following require an Architecture Decision Record (ADR) or
+decision-log entry. The Main Agent may create and accept it under D110 without separate
+owner approval:
 
 - public schemas or interfaces;
 - return, P&L, VaR, or ES conventions;
@@ -130,6 +147,7 @@ complete only when:
    authoritative source;
 4. the one full suite and one milestone audit are complete and material findings are
    addressed;
-5. exactly one milestone checkpoint commit records the work;
-6. no unresolved material ambiguity is hidden; and
-7. the worktree contains no accidental generated artifacts.
+5. the Main Agent records automatic milestone acceptance under D110;
+6. exactly one milestone checkpoint commit records the work;
+7. no unresolved material ambiguity is hidden; and
+8. the worktree contains no accidental generated artifacts.

@@ -806,7 +806,8 @@ Version mapping:
 - Git release-candidate tag: `v1.0.0-rc.N`;
 - final Python package: `1.0.0`;
 - final Git tag: `v1.0.0`;
-- the repository remains `0.x` until final owner acceptance.
+- the repository remains `0.x` until Release 1 criteria pass and D110 automatic
+  release-milestone acceptance is recorded.
 
 Release evidence layout:
 
@@ -843,7 +844,7 @@ The manifest records:
 - report reconciliation hash;
 - risk-register review;
 - independent audit recommendation;
-- owner decisions and accepted limitations.
+- D110 decision records and Main-Agent-accepted permitted limitations.
 
 Rollback:
 

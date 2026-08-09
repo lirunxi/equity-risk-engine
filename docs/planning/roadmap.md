@@ -20,6 +20,13 @@ range and version-identifies fixed bounds. M1-002 is complete after correcting i
 first-audit findings and passing focused re-audit. No executable public schema or
 M1-003+ item has started.
 
+Under D110 standing authorization, no conversational approval gate separates the
+remaining milestones. After each milestone's focused item tests, one full suite, audit,
+automatic finding disposition, and checkpoint, the Main Agent immediately begins the
+next accepted milestone and continues through the roadmap. Only an external-authority,
+credential/data, destructive-action, publication, scope, or system-approval blocker may
+pause execution.
+
 ## Phase 0 — Completed design baseline
 
 Status: **Complete 2026-08-08.** D107 reopened Phase 0; synchronization, validation,

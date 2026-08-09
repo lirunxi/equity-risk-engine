@@ -119,8 +119,9 @@ complete, not after each item.
 
 Obtain exactly one independent read-only audit of the entire milestone after the one
 full-suite run. Fix material implementation findings and rerun affected focused tests;
-do not run a routine second full suite or re-audit. Reopen review only for a genuine
-accepted-design conflict requiring owner disposition.
+do not run a routine second full suite. Under D110, the Main Agent chooses and accepts
+the remedy, records any required design/decision change, and continues without owner
+interaction. Run any focused re-audit required by higher-level policy automatically.
 
 Required review package:
 
@@ -148,15 +149,16 @@ Material findings are fixed and affected verification rerun.
 - all milestone criteria pass;
 - accepted evidence is bound to the exact milestone candidate and `REQUIRE_ALL_MODELS`;
 - any intentional code/design difference is recorded only in the directly affected
-  authoritative source after required owner disposition;
+  authoritative source after automatic D110 disposition;
 - exactly one checkpoint commit records the completed milestone;
-- known limitations accepted;
+- known limitations accepted by the Main Agent under D110;
 - reconstructed/static-target-weight evidence is labeled and ineligible for promotion
   where required; provider data/license and local-only product limits are accepted;
 - acquisition, calculation, dashboard, backtest, and report evidence reconcile without
   exposing credentials or licensed raw payloads;
 - rollback or last-known-good state exists;
-- project owner accepts outcome.
+- the Main Agent records automatic milestone acceptance under D110 and immediately
+  starts the next accepted milestone.
 
 ## Release blockers
 
