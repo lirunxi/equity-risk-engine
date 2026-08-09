@@ -21,8 +21,8 @@ or later application item has started.
 - Technical checks: **PASS**.
 - Formal independent audit: **PASS — no findings**.
 - Dedicated qualification commit: **PASS — this qualification baseline**.
-- Milestone 1: **IN PROGRESS; M1-001 COMPLETE, M1-002 NOT STARTED**.
-- Application implementation: **M1-001 ONLY; M1-002+ NOT STARTED**.
+- Milestone 1: **IN PROGRESS; M1-001 AND M1-002 COMPLETE, M1-003 NOT STARTED**.
+- Application implementation: **M1-001 AND M1-002 COMPLETE; M1-003+ NOT STARTED**.
 - Linux x86_64 native execution: enforced by pinned CI; it was not available in the
   local macOS qualification environment. Eight-cell wheel-only resolution/install
   satisfies this dependency-manifest gate; a successful native CI run is mandatory
@@ -36,7 +36,9 @@ The pre-M1 qualification gate passes. M1-001 satisfied its decision-complete,
 test-first entry conditions, owner-approved D108 correction, synchronized-document
 gate, and mandatory focused re-audit. Its PASS WITH LIMITATIONS result has no findings;
 the stated runtime-matrix limitation remains assigned to pinned CI. Gate 0 continues
-to apply separately to every later bounded item.
+to apply separately to every later bounded item. M1-002 passed exact-token/transition/
+precedence fixtures, the full deterministic Python gates, cross-document/offline-
+reference synchronization, and mandatory focused independent re-audit.
 
 ## Gate 0 — Requirement readiness
 

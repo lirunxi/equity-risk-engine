@@ -213,9 +213,12 @@ gate CLOSED on 2026-08-08 by
 acceptance criteria where DR-09 supersedes or refines D001–D075. Dependency manifests
 and locks are formally qualified: technical checks and the mandatory independent audit
 pass, and qualification commit `15c96cc4388564868fe15abee900616dc870b490` records
-the package. M1-001 now implements and locally verifies only the shared calendar,
-aware-instant, exact-decimal, identifier, canonicalization, hash, and order criteria.
-All retail portfolio/dashboard criteria below remain targets for later bounded work.
+the package. M1-001 implements and verifies the shared calendar, aware-instant,
+exact-decimal, identifier, canonicalization, hash, and order criteria. M1-002 implements
+the internal exact-token/code/transition/precedence subset; its first-audit fixes and
+local gates pass, and focused re-audit returned PASS WITH LIMITATIONS with no findings.
+M1-002 is complete. All retail portfolio/dashboard criteria below remain targets for
+later bounded work.
 
 ### Accepted retail portfolio and dashboard evidence
 

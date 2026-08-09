@@ -7,7 +7,7 @@
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Dependency qualification: **PASS — technical checks and mandatory independent audit
   pass; dedicated qualification commit records the package**
-- Milestone 1: **IN PROGRESS; M1-001 COMPLETE, M1-002 not started**
+- Milestone 1: **IN PROGRESS; M1-001 AND M1-002 COMPLETE, M1-003 not started**
 
 ## Purpose
 
@@ -27,6 +27,11 @@ the owner accepted D108 on 2026-08-09, fixing the project calendar domain at
 `1970-01-01` through `2100-12-31`. Documentation/offline-reference synchronization
 passes, and the focused independent re-audit returned PASS WITH LIMITATIONS with no
 findings; pinned CI owns the disclosed wider runtime matrix. M1-001 is complete.
+M1-002 internal closed vocabulary, typed stable codes, pure status policy, fixture,
+and deterministic tests now exist. The first audit's two Medium findings are corrected;
+25 focused/64 full tests, synchronization, and local gates pass. Focused re-audit
+returned PASS WITH LIMITATIONS with no findings. M1-002 is complete; no executable
+public schema or M1-003+ behavior has started.
 
 ## Historical accepted packages
 
@@ -165,8 +170,9 @@ that exact hash on 2026-08-08.
 - M1 state: **IN PROGRESS**; M1-001 is complete. Internal domain primitives, D108
   correction, 39 application tests, synchronized docs/offline reference, final gates,
   and focused re-audit pass. The audit has no findings and discloses only the pinned-CI
-  runtime-matrix limitation. No executable public schema or M1-002+ behavior has
-  started.
+  runtime-matrix limitation. M1-002's first-audit fixes/local gates pass, and focused
+  re-audit returned PASS WITH LIMITATIONS with no findings. M1-002 is complete; no
+  executable public schema or M1-003+ behavior has started.
 
 ## Worktree-artifact disposition
 
@@ -183,4 +189,5 @@ requirements in candidate baseline commit
 gate closure. Do not begin application implementation until the gate-closure commit is
 verified, the dependency independent audit passes, and the qualification commit is
 created and verified. After formal qualification, work on only one bounded accepted M1
-item at a time, beginning with M1-001.
+item at a time. M1-001 and M1-002 are complete; M1-003 remains unstarted until the
+M1-002 checkpoint is committed and reported.

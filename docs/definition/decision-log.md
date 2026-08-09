@@ -27,9 +27,12 @@
 - Pre-M1 dependency qualification **PASS**: technical checks passed and the mandatory
   independent read-only audit returned PASS with no findings. Qualification commit
   `15c96cc4388564868fe15abee900616dc870b490` records the audited package as the
-  development baseline. M1-001 subsequently implemented only the accepted internal
-  domain primitives, shareable fixture, and deterministic tests; local Python gates
-  pass. No executable public schema or M1-002+ behavior has started.
+  development baseline. M1-001 subsequently implemented the accepted internal domain
+  primitives and is complete. M1-002 internal closed tokens, typed stable codes, pure
+  status policy, shareable fixture, and deterministic tests now exist. Its first audit's
+  two Medium findings are corrected; 25 focused/64 full tests, synchronization, and
+  local gates pass. Focused re-audit returned PASS WITH LIMITATIONS with no findings.
+  M1-002 is complete; no executable public schema or M1-003+ behavior has started.
 - Accepted D106 withdraws D076 and D080–D083 as superseded. D077–D079 and D084–D086
   remain proposed, narrowed post-Release-1 Canadian regulatory research.
 
@@ -153,8 +156,10 @@ tests only. During its mandatory audit, the owner accepted D108 on 2026-08-09 to
 the calendar support domain reproducible; the bounded correction and regression tests
 are implemented. Final gates and synchronized documentation/offline reference pass,
 and the focused independent re-audit returned PASS WITH LIMITATIONS with no findings;
-pinned CI owns the disclosed wider runtime matrix. M1-001 is complete. No executable
-public schema or later bounded item has started.
+pinned CI owns the disclosed wider runtime matrix. M1-001 is complete. M1-002 internal
+vocabulary/status policy/tests pass local gates after the first-audit fixes; focused
+re-audit returned PASS WITH LIMITATIONS with no findings. M1-002 is complete; no
+executable public schema or M1-003+ bounded item has started.
 
 | ID | Accepted decision | Status or detailed source |
 |---|---|---|

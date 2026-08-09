@@ -18,8 +18,12 @@ gates pass. Owner-accepted D108 fixes the calendar domain at `1970-01-01` throug
 `2100-12-31` after the first mandatory audit identified clock-relative provider
 defaults. Documentation and the offline reference are synchronized, and the focused
 re-audit returned **PASS WITH LIMITATIONS** with no findings; the disclosed local-
-runtime matrix limitation remains assigned to pinned CI. M1-001 is complete. Do not
-begin M1-002 until the exact M1-001 checkpoint commit is reported to the owner.
+runtime matrix limitation remains assigned to pinned CI. M1-001 is complete and its
+checkpoint commits were reported to the owner. M1-002's synchronized documentation
+and full local gates pass after correcting the
+first audit's two findings; focused re-audit returned PASS WITH LIMITATIONS with no
+findings. M1-002 is complete. Do not begin M1-003 until the exact M1-002 checkpoint
+commit is created and reported.
 
 ## During work
 

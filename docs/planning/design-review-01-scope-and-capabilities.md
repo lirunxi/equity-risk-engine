@@ -4,8 +4,8 @@
 - Owner approval: Accepted 2026-07-25
 - Design-finalization items: DF-001, DF-002, DF-003
 - Accepted decision records: D028, D029, D030
-- Current implementation state: M1-001 internal domain primitives/tests implemented;
-  local Python gates pass; executable public schemas and M1-002+ are not started
+- Current implementation state: M1-001/M1-002 complete; public schemas and M1-003+
+  are not started
 - Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
@@ -17,8 +17,9 @@
 > `NOT_APPLICABLE`; the research CLI and unaffected capability controls remain.
 > Pre-M1 dependency qualification passes its technical checks and mandatory
 > independent audit; qualification commit `15c96cc4388564868fe15abee900616dc870b490`
-> records it. M1-001 implements shared domain primitives only; capability/model work
-> in this review remains unstarted.
+> records it. M1-001 implements shared domain primitives and M1-002 adds only shared
+> internal vocabulary/status policy; capability/model work in this review remains
+> unstarted.
 
 ## Review outcome
 
@@ -344,5 +345,5 @@ not open the design-finalization gate or authorize application implementation. T
 was later closed on 2026-08-08 by
 `4c5e47693f6482d781bb1bbb23886044d5606b65`; pre-M1 dependency qualification now
 passes its technical checks and mandatory independent audit, and the dedicated commit
-records the package. M1-001 implements shared domain primitives only; the capability
-and model work in this review remains unstarted.
+records the package. M1-001 implements shared domain primitives and M1-002 adds only
+shared internal vocabulary/status policy; capability/model work remains unstarted.

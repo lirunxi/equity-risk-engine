@@ -7,10 +7,10 @@
 > package contains exact Python/Node manifests, locks, runtime selectors, and CI.
 > Formal state is **PASS**: technical checks and the mandatory independent read-only
 > audit pass, and qualification commit
-> `15c96cc4388564868fe15abee900616dc870b490` records the package. M1-001 now
-> implements only the `domain` primitive modules and their focused synthetic tests.
-> Other application modules, executable schemas, and runtime assets remain planned and
-> uncreated.
+> `15c96cc4388564868fe15abee900616dc870b490` records the package. M1-001 implements
+> the foundational `domain` primitives. M1-002 adds only internal typed vocabulary,
+> pure status policy, and focused synthetic tests. Other application modules,
+> executable schemas, and runtime assets remain planned and uncreated.
 
 The tree below combines the accepted Release 1 target with the formally qualified
 dependency/toolchain infrastructure. Entries marked
@@ -44,11 +44,13 @@ equity-risk-engine/
 │   └── adr/
 ├── release-evidence/               planned immutable accepted-release bundles
 ├── src/equity_risk_engine/         bounded application package
-│   ├── domain/                     M1-001 implemented primitives
+│   ├── domain/                     M1-001/M1-002 implemented internal foundations
 │   │   ├── market_time.py          D108 fixed-range sessions and aware instants
 │   │   ├── decimal_values.py       exact decimal boundary
 │   │   ├── identifiers.py          NFC identifiers and ticker metadata
-│   │   └── canonical.py            JSON/hash/order primitives
+│   │   ├── canonical.py            JSON/hash/order primitives
+│   │   ├── vocabulary.py           exact tokens and stable typed codes
+│   │   └── status_policy.py        transition/precedence derivation
 │   ├── data/
 │   ├── valuation/
 │   ├── models/
@@ -59,7 +61,7 @@ equity-risk-engine/
 │   ├── reporting/
 │   └── cli/
 └── tests/
-    ├── unit/                       M1-001 focused tests implemented
+    ├── unit/                       M1-001/M1-002 focused tests implemented
     ├── integration/                M1-001 calendar test implemented
     ├── statistical/
     ├── regression/
@@ -117,8 +119,9 @@ SVG with table/text equivalents.
 
 These formally qualified files are not evidence that any target `web/`, provider,
 application-service, API, presentation, valuation, model, risk, or backtest entry has
-been instantiated. M1-001 instantiates only the internal `domain` primitives listed
-above; M1-002 and later work have not started.
+been instantiated. M1-001 instantiates the scalar/time/identity primitives listed
+above; M1-002 instantiates only internal vocabulary/status policy. M1-003 and later
+work have not started.
 
 Under accepted DR-09, provider-acquired raw response bytes are local, licensed, private
 acquisition inputs rather than repository fixtures. They may exist only in the
@@ -154,9 +157,9 @@ compatibility; migrations produce new sealed artifacts and never rewrite sources
 Markdown architecture describes these contracts but is not a second schema
 implementation.
 
-Creating executable schema files was prohibited in qualification and M1-001, and none
-exist. They remain deferred to the applicable separately accepted bounded milestone
-item.
+Creating executable schema files was prohibited in qualification and remains outside
+M1-001/M1-002; none exist. They remain deferred to the applicable separately accepted
+bounded milestone item.
 
 ### `artifacts`
 
@@ -212,16 +215,19 @@ Contains immutable, synthetic/shareable evidence bundles for accepted release
 candidates and releases. It is not an ordinary runtime output directory and contains no
 licensed or private source data.
 
-### `src/equity_risk_engine` — partially instantiated by M1-001
+### `src/equity_risk_engine` — partially instantiated by M1-001/M1-002
 
 Follows the module boundaries in `system-architecture.md`. In particular,
 model-specific code remains behind `models/`, valuation remains independent of models,
 and `persistence/` owns physical publication rather than `reporting/`.
 
 Current implementation is limited to `domain/market_time.py`,
-`domain/decimal_values.py`, `domain/identifiers.py`, and `domain/canonical.py`. They
-implement D031/D032/D067/D108 primitives without a root-package re-export or
-executable public schema. `market_time.py` explicitly constructs XNYS for
+`domain/decimal_values.py`, `domain/identifiers.py`, `domain/canonical.py`,
+`domain/vocabulary.py`, and `domain/status_policy.py`. The first four implement
+D031/D032/D067/D108 primitives; the last two implement accepted internal closed tokens,
+stable typed codes, transitions, availability, and warning/failure/partial precedence.
+There is no root-package re-export or executable public schema. `market_time.py`
+explicitly constructs XNYS for
 `1970-01-01` through `2100-12-31`, includes the bounds in calendar identity, and owns
 stable outside-range and end-navigation failures. Every other package directory
 remains an ownership placeholder.
@@ -234,7 +240,9 @@ domain, valuation, model, risk, backtest, persistence, or reporting behavior.
 ### `tests/unit`
 
 Small deterministic contract and failure-path tests. M1-001 implements the calendar,
-aware-instant, decimal, identifier, canonical JSON/hash, and order cases.
+aware-instant, decimal, identifier, canonical JSON/hash, and order cases. M1-002 adds
+exhaustive exact-token, typed-code, all-state-pair transition, availability, and
+terminal-status precedence cases.
 
 ### `tests/integration`
 

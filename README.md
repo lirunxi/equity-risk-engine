@@ -53,10 +53,11 @@ D084–D086 plus
 effect.
 
 The repository currently contains foundation package metadata, formally qualified
-Python and Node manifests/locks, pinned CI, and the bounded M1-001 implementation:
-fixed-domain versioned US-equity session/calendar and aware-instant utilities, exact-decimal and
-identifier validation, canonical JSON/SHA-256/order primitives, a shareable fixture,
-and deterministic tests. It still contains no dashboard, API, provider adapter,
+Python and Node manifests/locks, pinned CI, the completed M1-001 primitives, and the
+completed M1-002 implementation: closed internal status/finding/failure/
+availability/mode tokens, distinct stable code scalars, deterministic status policy,
+shareable fixtures, and tests. It still contains no executable public schema,
+dashboard, API, provider adapter,
 executable public schema, portfolio contract, valuation, risk model, or backtest
 implementation; those interfaces remain accepted targets rather than implemented
 behavior.
@@ -69,9 +70,12 @@ is the **owner-accepted Release 1 design**, approved on 2026-08-08. D087–D107 
 retail dashboard primary, add governed Tiingo EOD acquisition, and replace random FHS
 resampling with deterministic one- and ten-session FHS. The owner-confirmed baseline
 finalizes that design and the separate closure record closes the design gate; the
-pre-M1 dependency qualification now passes. M1-001 is the first bounded application
-item and is complete after documentation synchronization and the mandatory focused
-re-audit of owner-accepted D108; M1-002 and later items have not started.
+pre-M1 dependency qualification now passes. M1-001 is complete after documentation
+synchronization and the mandatory focused re-audit of owner-accepted D108. M1-002 is
+implemented within its internal vocabulary/status-policy boundary. Its first audit's
+two Medium findings are corrected; 25 focused/64 full tests, documentation
+synchronization, and local gates pass. Focused re-audit returned PASS WITH LIMITATIONS
+with no findings. M1-002 is complete; M1-003 and later items have not started.
 DR-09 supersedes or refines the conflicting portions of
 D001, D004, D008, D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058,
 D061–D064, D066–D071, D074, and D075 while preserving unaffected D001–D075 controls.
@@ -120,17 +124,19 @@ accepted configuration shape. It is deliberately research-labeled and is not acc
 production or promotion evidence. Its accepted DR-09 mapping remains documentation-
 only outside executable schema 1.0. Closing the design gate did not activate it;
 the separately recorded pre-M1 dependency qualification now passes. The documentation-
-only mapping records M1-001 as the active bounded implementation item; its primitives
-and tests exist, while executable public schemas and later items remain unstarted.
+only mapping records M1-001 and M1-002 as complete; executable public schemas and
+M1-003+ items remain unstarted.
 
 ## Accepted DR-09 retail product design
 
 The owner accepted this design and confirmed exact baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` on 2026-08-08. The design-finalization
 gate is closed, and the separately audited pre-M1 dependency qualification passes.
-The design is being implemented one bounded item at a time. M1-001 primitives and
-tests, including D108 fixed calendar-bound regressions, exist and pass their local
-gates; the remainder of Milestone 1 remains a target.
+The design is being implemented one bounded item at a time. M1-001 is complete. M1-002
+internal vocabulary and status policy, including exhaustive transition and precedence
+tests, exist and pass full local gates and synchronized-document checks. The first
+audit's two findings are corrected and focused re-audit returned PASS WITH LIMITATIONS
+with no findings. M1-002 is complete; the remainder of Milestone 1 remains a target.
 The accepted Release 1 design defines exactly
 three kinds of ordinary business input for a self-directed
 retail investor:

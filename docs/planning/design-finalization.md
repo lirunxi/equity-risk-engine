@@ -8,7 +8,7 @@
 - Confirmed candidate baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 - Dependency qualification: **PASS — technical checks and mandatory independent audit
   pass; dedicated qualification commit records the package**
-- Milestone 1: **IN PROGRESS; M1-001 COMPLETE, M1-002 not started**
+- Milestone 1: **IN PROGRESS; M1-001 AND M1-002 COMPLETE, M1-003 not started**
 - Historical owner acceptance: DR-01 through DR-07 accepted 2026-07-25
 - Release 1 replacement acceptance: DR-09/D087–D107 and ADR-0005–ADR-0007 accepted 2026-08-08
 - Post-baseline implementation decision: D108 deterministic calendar support domain accepted 2026-08-09
@@ -33,8 +33,13 @@ baseline. M1-001 subsequently implemented only the accepted internal domain prim
 and tests. Its first mandatory audit identified clock-relative calendar defaults; the
 owner accepted D108 on 2026-08-09, and the bounded fixed-range correction entered
 focused re-audit. The focused re-audit returned PASS WITH LIMITATIONS with no
-findings; pinned CI owns the disclosed wider runtime matrix. M1-001 is complete. This
-did not reopen the closed design gate or activate later M1 behavior.
+findings; pinned CI owns the disclosed wider runtime matrix. M1-001 is complete. M1-002
+now implements only the accepted internal typed vocabulary/status policy and tests.
+Its first audit's two Medium findings are corrected; 25 focused/64 full tests,
+synchronization, and local gates pass. Focused re-audit returned PASS WITH LIMITATIONS
+with no findings, and M1-002 is complete. This did not
+reopen the closed design gate or activate an executable public schema or M1-003+
+behavior.
 
 Accepted D106 withdrew D076 and D080–D083 as superseded. Only
 D077–D079/D084–D086 remain as a narrowed proposed post-Release-1 Canadian regulatory
@@ -228,8 +233,9 @@ with no findings, and qualification commit
 `15c96cc4388564868fe15abee900616dc870b490` records the package. M1-001 subsequently
 started with a decision-complete plan and completed as the first bounded item.
 Owner-accepted D108 corrects its audited calendar range; final gates, synchronized
-documentation, and the focused independent re-audit pass. No executable public schema
-or M1-002+ behavior has started.
+documentation, and the focused independent re-audit pass. M1-002's first-audit fixes,
+local gates, synchronization, and focused re-audit pass; it is complete. No executable
+public schema or M1-003+ behavior has started.
 
 ## Owner confirmation record
 

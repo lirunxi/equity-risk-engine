@@ -53,9 +53,19 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   WITH LIMITATIONS** with no findings; only the documented macOS/CPython 3.13 local-
   execution limitation remains assigned to pinned CI for the wider runtime matrix.
 - M1-001 creates no executable public schema and no provider, portfolio, API,
-  dashboard, valuation, model, risk, or backtest behavior. M1-002 is the next accepted
-  bounded item and remains not started; do not begin it until the exact M1-001
-  checkpoint commit is reported to the owner.
+  dashboard, valuation, model, risk, or backtest behavior. Its exact checkpoint commits
+  `696dfbbf14bb686757e9320edb45b8290373bd7e` and
+  `02a7588f4df1985f96fc7e4a1a91b93a716e0a7b` were reported to the owner.
+- M1-002 is the completed second bounded item. Its decision-complete plan, internal closed-token
+  vocabulary, stable typed code scalars, pure status-policy functions, fixture, and
+  deterministic tests exist. The first mandatory audit returned FAIL with two Medium
+  findings: plain-string code enforcement and contradictory candidate-status wording.
+  Both are corrected; 25 focused/64 full tests, synchronized documentation/offline
+  reference, and all local gates pass. The focused independent re-audit returned **PASS
+  WITH LIMITATIONS** with no findings; the limitation is the same disclosed local
+  macOS/CPython 3.13 execution boundary assigned to pinned CI. M1-002 is complete and
+  creates no executable public schema or M1-003+ behavior. Record and report its exact
+  checkpoint commit before beginning M1-003.
 
 ## Cross-document synchronization rule
 

@@ -366,9 +366,11 @@ accepted quantity-snapshot path remains available to the secondary research CLI.
 Dependency manifests and locks are formally qualified: technical checks and the
 mandatory independent audit pass, and qualification commit
 `15c96cc4388564868fe15abee900616dc870b490` records the package. M1-001 implements
-only the canonical time/calendar, decimal, identifier, JSON/hash, and order primitives
-used by this contract. Retail intent, resolution, snapshots, provider data, and
-executable schemas remain targets for M1-002 and later accepted items.
+the canonical time/calendar, decimal, identifier, JSON/hash, and order primitives used
+by this contract. M1-002 implements only shared internal tokens/code scalars and status
+policy; it does not instantiate a data record. Retail intent, resolution, snapshots,
+provider data, and executable schemas remain targets for M1-003 and later accepted
+items.
 
 ### Retail portfolio intent
 

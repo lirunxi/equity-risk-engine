@@ -20,7 +20,11 @@
   `1970-01-01` through `2100-12-31`. Documentation and the offline reference are
   synchronized, and the focused independent re-audit returned **PASS WITH
   LIMITATIONS** with no findings; the wider runtime matrix remains assigned to pinned
-  CI. M1-001 is complete and M1-002 has not started.
+  CI. M1-001 is complete. M1-002 internal closed vocabulary, typed code scalars,
+  deterministic status policy, fixture, and tests are implemented. The first audit's
+  two Medium findings are corrected; 25 focused/64 full tests, synchronized docs, and
+  local gates pass. Focused re-audit returned PASS WITH LIMITATIONS with no findings.
+  M1-002 is complete and M1-003 has not started.
   Under accepted D106, DR-08 D076/D080–D083 are withdrawn as superseded; only
   D077–D079/D084–D086 remain as a narrowed **proposed post-Release-1** track with no
   retail implementation effect.
@@ -59,6 +63,7 @@
 - [Initial backlog](planning/backlog.md)
 - [Milestone 1](planning/milestone-01-foundation.md)
 - [M1-001 domain primitives plan and evidence](planning/m1-001-domain-primitives.md)
+- [M1-002 typed vocabulary and status-policy plan](planning/m1-002-typed-vocabulary.md)
 - [Design finalization](planning/design-finalization.md)
 - [Design review decision sheet](planning/design-review-decision-sheet.md)
 - [Design review 01: scope and model capabilities](planning/design-review-01-scope-and-capabilities.md)

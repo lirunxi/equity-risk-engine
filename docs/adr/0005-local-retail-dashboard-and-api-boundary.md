@@ -72,9 +72,9 @@ and their frozen Python/Node graphs. It selects no chart dependency; later bound
 implementation owns an accessible project SVG with table/text equivalents. The
 dependency prerequisites are formally qualified: technical checks and the mandatory
 independent read-only audit pass, and the dedicated qualification commit records the
-package. M1-001 now implements shared internal domain primitives/tests only. No
-dashboard, API, executable schema, or runtime asset governed by this ADR has been
-implemented.
+package. M1-001 implements shared internal domain primitives/tests; M1-002 adds only
+internal vocabulary/status policy/tests. No dashboard, API, executable schema, or
+runtime asset governed by this ADR has been implemented.
 
 ## Alternatives considered
 

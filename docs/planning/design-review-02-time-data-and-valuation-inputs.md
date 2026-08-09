@@ -5,8 +5,8 @@
 - Design-finalization items: DF-004, DF-005, DF-007, DF-008, DF-011, DF-013, DF-015
 - Accepted decision records: D031–D038; post-baseline D108 calendar support-domain
   refinement
-- Current implementation state: M1-001 D031/D032 domain primitives/tests implemented;
-  local Python gates pass; data snapshots and valuation are not started
+- Current implementation state: M1-001/M1-002 complete; data snapshots and valuation
+  are not started
 - Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
@@ -21,7 +21,8 @@
 > checks and mandatory independent audit; qualification commit
 > `15c96cc4388564868fe15abee900616dc870b490` records it. M1-001 implements the
 > accepted calendar/time, decimal, identifier, canonicalization, hash, and order
-> primitives only; portfolio/data/valuation behavior remains unstarted. During the
+> primitives; M1-002 adds internal modes/status policy only. Portfolio/data/valuation
+> behavior remains unstarted. During the
 > M1-001 audit, the owner accepted D108 on 2026-08-09: the qualified XNYS construction
 > domain is fixed at `1970-01-01` through `2100-12-31`, appears in calendar identity,
 > and owns stable outside-range/navigation failures. This implementation refinement

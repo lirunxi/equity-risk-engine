@@ -9,9 +9,8 @@
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Historical baseline: DR-01–DR-07 remain accepted records; their unaffected controls
   are incorporated here without rewriting those reviews.
-- Implementation: **IN PROGRESS overall; M1-001 COMPLETE after D108, final gates,
-  synchronized documentation/offline reference, and focused re-audit. M1-002 has not
-  started.**
+- Implementation: **IN PROGRESS overall; M1-001 AND M1-002 COMPLETE. M1-002 FOCUSED
+  RE-AUDIT PASS WITH LIMITATIONS, NO FINDINGS. M1-003 has not started.**
 - Entry status: synchronization, audit, exact-hash confirmation, and design-gate
   closure are complete. Exact dependencies and locks are formally qualified: technical
   checks and the mandatory independent audit pass, and the dedicated qualification
@@ -20,7 +19,9 @@
   deterministic gates pass, including D108's fixed 1970-01-01..2100-12-31 calendar
   domain and stable boundary failures. Its focused independent re-audit returned PASS
   WITH LIMITATIONS with no findings; the wider runtime matrix remains assigned to
-  pinned CI. M1-002 has not started. Native Linux
+  pinned CI. M1-002's first-audit findings are corrected; 25 focused/64 full tests,
+  synchronized documents, and local gates pass. Focused re-audit returned PASS WITH
+  LIMITATIONS with no findings. M1-002 is complete and M1-003 has not started. Native Linux
   hosted CI remains pending its first run for later Linux behavioral and release
   claims; it is not an additional M1 entry condition.
 
@@ -145,7 +146,8 @@ payload may enter the repository.
 
 1. M1-001 calendar/decimal/identifier/canonicalization primitives — **complete with
    owner-accepted D108 correction; final documentation and focused re-audit pass**.
-2. M1-002 status/finding/error/capability/evidence vocabulary.
+2. M1-002 status/finding/error/capability/evidence vocabulary — **complete; first-audit
+   findings corrected; tests/synchronization/local gates and focused re-audit pass**.
 3. M1-003 retail portfolio intent.
 4. M1-004 retained quantity-snapshot and portfolio-mode separation.
 5. M1-005 provider-neutral resolution/acquisition interfaces.

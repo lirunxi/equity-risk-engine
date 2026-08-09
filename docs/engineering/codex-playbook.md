@@ -27,8 +27,10 @@ and deterministic application tests. The first audit exposed clock-relative prov
 calendar defaults; owner-accepted D108 fixes the range and identity. Its local gates,
 documentation synchronization, and focused independent re-audit pass. The re-audit
 returned PASS WITH LIMITATIONS with no findings; pinned CI owns the wider runtime
-matrix. M1-001 is complete. No executable public schema or M1-002+ implementation has
-started.
+matrix. M1-001 is complete. M1-002 internal vocabulary/status policy, synchronized
+documents, and local gates pass after correcting the first audit's two findings;
+focused re-audit returned PASS WITH LIMITATIONS with no findings. M1-002 is complete.
+No executable public schema or M1-003+ implementation has started.
 
 DR-01–DR-07 remain historical accepted records; D076/D080–D083 are
 withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.

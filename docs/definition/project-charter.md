@@ -132,9 +132,11 @@ are the current Release 1 design. The charter above remains historical authority
 where DR-09 did not supersede or refine it. Exact dependency manifests and locks are
 formally qualified: technical checks and the mandatory independent audit pass, and the
 qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
-package. M1-001 subsequently implemented only the accepted internal domain primitives
-and deterministic tests. No executable public schema or M1-002+ runtime/application
-work has started.
+package. M1-001 subsequently implemented the accepted internal domain primitives and
+is complete. M1-002 internal typed vocabulary/status policy and deterministic tests
+pass local gates after the first-audit fixes; focused re-audit returned PASS WITH
+LIMITATIONS with no findings. M1-002 is complete. No executable public schema or
+M1-003+ runtime/application work has started.
 
 Accepted DR-09 changes the primary user from an owner/quantitative reviewer to
 a self-directed retail investor while retaining progressively disclosed reviewer

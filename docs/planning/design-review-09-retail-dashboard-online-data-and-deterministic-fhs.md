@@ -11,11 +11,13 @@
 - Dependency qualification: **PASS** — technical checks and mandatory independent
   audit pass; qualification commit `15c96cc4388564868fe15abee900616dc870b490`
   records the package
-- Application implementation: **M1-001 complete** — internal domain primitives,
-  owner-accepted D108 fixed calendar-domain correction, shareable fixture, and 39
-  tests pass with synchronized documentation and final gates. The focused independent
-  re-audit returned PASS WITH LIMITATIONS with no findings; pinned CI owns the wider
-  runtime matrix. No executable public schema or M1-002+ behavior has started.
+- Application implementation: **M1-001 and M1-002 complete; M1-003 not started** — M1-001's
+  internal primitives/D108 correction passed 39 tests and focused re-audit. M1-002's
+  internal closed vocabulary, stable typed codes, pure status policy, fixture, and
+  tests exist. Its first audit's two Medium findings are corrected; 25 focused/64 full
+  tests, synchronization, and local gates pass. Focused re-audit returned PASS WITH
+  LIMITATIONS with no findings. No executable public schema or M1-003+ behavior has
+  started.
 
 ## Owner acceptance
 
@@ -30,12 +32,13 @@ later confirmed candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on
 `4c5e47693f6482d781bb1bbb23886044d5606b65`. Pre-M1 dependency qualification passes:
 technical checks and the mandatory independent audit pass, and the dedicated
 qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
-package. M1-001 subsequently entered as the only bounded implementation item. Its
+package. M1-001 subsequently entered as the first bounded implementation item. Its
 internal domain primitives, shareable fixture, tests, and owner-accepted D108
 correction are implemented and pass local gates; focused independent re-audit is
 complete with a PASS WITH LIMITATIONS recommendation and no findings. Its disclosed
-wider runtime-matrix limitation remains assigned to pinned CI. No executable public
-schema or M1-002+ behavior has started.
+wider runtime-matrix limitation remains assigned to pinned CI. M1-002 implements only
+internal vocabulary/status policy and tests; its first-audit fixes and focused re-audit
+pass, so it is complete. No executable public schema or M1-003+ behavior has started.
 
 The first mandatory M1-001 audit found that the underlying calendar provider's
 default construction range moved with wall-clock time. The owner accepted D108 on
@@ -983,13 +986,15 @@ No implementation is acceptable without all of the following:
    local three-browser checks pass. The mandatory independent audit returned PASS with
    no findings, and the dedicated qualification commit records the package. Native
    Linux hosted CI awaits its first run for later Linux evidence claims only.
-3. **In progress with M1-001 complete — Milestone 1 contract spine:**
+3. **In progress with M1-001 and M1-002 complete — Milestone 1 contract spine:**
    M1-001 calendar, aware-instant, decimal, identifier, canonicalization, and order
    primitives plus the D108 correction are implemented, locally verified, synchronized,
-   and independently re-audited with no findings. No executable public schema or
-   M1-002+ behavior has started. After the M1-001 checkpoint is recorded and reported,
-   continue one bounded accepted item at a time through typed
-   status/error vocabulary, portfolio intent, provider-neutral acquisition
+   and independently re-audited with no findings. M1-002's typed status/error
+   vocabulary and pure policy are implemented, synchronized, fully tested, and focused-
+   re-audited with no findings; only its checkpoint commit/report remains pending. No
+   executable public schema or M1-003+ behavior has started. After that checkpoint is
+   recorded and reported, continue one bounded
+   accepted item at a time through portfolio intent, provider-neutral acquisition
    interfaces, sealed snapshot/result envelopes, synthetic fixtures, and in-memory
    fake adapters. No production provider or market model yet.
 4. **Milestone 2 — acquisition and valuation vertical slice:** implement Tiingo EOD,

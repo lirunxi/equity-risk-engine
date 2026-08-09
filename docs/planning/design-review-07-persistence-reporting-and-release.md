@@ -5,8 +5,8 @@
 - Design-finalization items: DF-016, DF-304-DF-307
 - Existing decisions addressed: D010, D021
 - Accepted decision records: D066-D073
-- Current implementation state: M1-001 shared domain primitives/tests implemented;
-  persistence, reporting, performance, and release behavior is not started
+- Current implementation state: M1-001/M1-002 complete; persistence, reporting,
+  performance, and release work is not started
 - Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
@@ -18,8 +18,9 @@
 > the local API/dashboard, provider, accessibility, and security evidence. The
 > immutable artifact and sealed-cell reconciliation controls remain. Pre-M1 dependency
 > qualification passes its technical checks and mandatory independent audit; the
-> dedicated commit records it. M1-001 implements shared domain primitives only;
-> persistence, reporting, performance, and release behavior remains unstarted.
+> dedicated commit records it. M1-001 implements shared domain primitives and M1-002
+> adds only shared internal vocabulary/status policy; persistence, reporting,
+> performance, and release behavior remains unstarted.
 
 ## Review outcome
 
@@ -745,8 +746,9 @@ The dependency ADR must record:
 
 The lock was created after that ADR during pre-M1 qualification. Technical checks and
 the mandatory independent audit pass, and the dedicated qualification commit records
-the package. M1-001 implements shared domain primitives only; this decision's
-dependency and runtime controls remain as accepted.
+the package. M1-001 implements shared domain primitives and M1-002 adds only shared
+internal vocabulary/status policy; this decision's dependency/runtime controls remain
+as accepted.
 
 ## Decision 6: Local security and privacy boundary
 
@@ -1028,6 +1030,6 @@ The design-finalization gate is now closed for confirmed baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` by
 `4c5e47693f6482d781bb1bbb23886044d5606b65`. Pre-M1 dependency qualification passes:
 technical checks and the mandatory independent audit pass, and the dedicated
-qualification commit records the package. M1-001 shared domain primitives/tests now
-exist; persistence, reporting, performance, release, and all later application work
-remain unstarted.
+qualification commit records the package. M1-001 shared domain primitives are complete;
+M1-002 first-audit fixes/local gates and focused re-audit pass; it is complete.
+Persistence, reporting, performance, release, and M1-003+ work remain unstarted.

@@ -1,0 +1,207 @@
+{
+  "schema_version": "m1-002-vocabulary.v1",
+  "closed_tokens": {
+    "FindingSeverity": ["INFO", "WARNING", "ERROR"],
+    "FindingStage": [
+      "INGESTION",
+      "SELECTION",
+      "VALIDATION",
+      "VALUATION",
+      "FIT",
+      "SIMULATION",
+      "RISK",
+      "BACKTEST",
+      "PERSISTENCE",
+      "REPORT"
+    ],
+    "FindingScope": [
+      "DATASET",
+      "RECORD",
+      "PORTFOLIO",
+      "SECURITY",
+      "MODEL",
+      "CALCULATION",
+      "ATTEMPT"
+    ],
+    "FindingDisposition": [
+      "UNRESOLVED",
+      "ACCEPTED_LIMITATION",
+      "CORRECTED_BY_NEW_VINTAGE",
+      "NOT_APPLICABLE"
+    ],
+    "ValidationStatus": ["PASSED", "PASSED_WITH_WARNINGS", "FAILED"],
+    "AttemptStatus": [
+      "CREATED",
+      "RUNNING",
+      "COMPLETED",
+      "COMPLETED_WITH_WARNINGS",
+      "PARTIAL",
+      "FAILED",
+      "CANCELLED"
+    ],
+    "ModelResultStatus": [
+      "COMPLETED",
+      "COMPLETED_WITH_WARNINGS",
+      "FAILED",
+      "NOT_REQUESTED"
+    ],
+    "ResultAvailability": [
+      "AVAILABLE",
+      "NOT_APPLICABLE",
+      "NOT_REQUESTED",
+      "FAILED"
+    ],
+    "ModelFailurePolicy": ["REQUIRE_ALL_MODELS", "ALLOW_PARTIAL_MODELS"],
+    "HistoricalMode": ["STRICT_POINT_IN_TIME", "RECONSTRUCTED_RESEARCH"],
+    "PortfolioMode": [
+      "HISTORICAL_SNAPSHOT_SCHEDULE",
+      "STATIC_QUANTITY_RESEARCH",
+      "STATIC_TARGET_WEIGHT_RESEARCH"
+    ]
+  },
+  "valid_codes": [
+    "D042",
+    "STALE_PRICE_WARNING",
+    "MODEL_CALIBRATION_FAILED",
+    "POLICY_V1",
+    "Z2_ONE_SIDED_CONCERN"
+  ],
+  "invalid_codes": [
+    "",
+    "lowercase",
+    "MIXED_Case",
+    " LEADING_SPACE",
+    "TRAILING_SPACE ",
+    "1_LEADING_DIGIT",
+    "DOUBLE__UNDERSCORE",
+    "TRAILING_UNDERSCORE_",
+    "HYPHEN-CODE",
+    "UNICODE_É",
+    "CONTROL\nCODE",
+    null,
+    42
+  ],
+  "valid_attempt_transitions": [
+    ["CREATED", "RUNNING"],
+    ["RUNNING", "COMPLETED"],
+    ["RUNNING", "COMPLETED_WITH_WARNINGS"],
+    ["RUNNING", "PARTIAL"],
+    ["RUNNING", "FAILED"],
+    ["RUNNING", "CANCELLED"]
+  ],
+  "availability_mapping": {
+    "COMPLETED": "AVAILABLE",
+    "COMPLETED_WITH_WARNINGS": "AVAILABLE",
+    "FAILED": "FAILED",
+    "NOT_REQUESTED": "NOT_REQUESTED"
+  },
+  "validation_precedence": [
+    {"findings": [], "expected": "PASSED"},
+    {"findings": [["INFO", "UNRESOLVED"]], "expected": "PASSED"},
+    {"findings": [["WARNING", "UNRESOLVED"]], "expected": "PASSED_WITH_WARNINGS"},
+    {
+      "findings": [["ERROR", "CORRECTED_BY_NEW_VINTAGE"]],
+      "expected": "PASSED_WITH_WARNINGS"
+    },
+    {
+      "findings": [["ERROR", "NOT_APPLICABLE"]],
+      "expected": "PASSED_WITH_WARNINGS"
+    },
+    {"findings": [["ERROR", "ACCEPTED_LIMITATION"]], "expected": "FAILED"},
+    {"findings": [["ERROR", "UNRESOLVED"]], "expected": "FAILED"},
+    {
+      "findings": [
+        ["WARNING", "ACCEPTED_LIMITATION"],
+        ["ERROR", "UNRESOLVED"],
+        ["INFO", "UNRESOLVED"]
+      ],
+      "expected": "FAILED"
+    }
+  ],
+  "attempt_terminal_cases": [
+    {
+      "core": "FAILED",
+      "models": [],
+      "policy": "REQUIRE_ALL_MODELS",
+      "expected": "FAILED"
+    },
+    {
+      "core": "FAILED",
+      "models": ["COMPLETED", "FAILED"],
+      "policy": "ALLOW_PARTIAL_MODELS",
+      "expected": "FAILED"
+    },
+    {
+      "core": "PASSED",
+      "models": [],
+      "policy": "REQUIRE_ALL_MODELS",
+      "expected": "COMPLETED"
+    },
+    {
+      "core": "PASSED_WITH_WARNINGS",
+      "models": [],
+      "policy": "REQUIRE_ALL_MODELS",
+      "expected": "COMPLETED_WITH_WARNINGS"
+    },
+    {
+      "core": "PASSED",
+      "models": ["COMPLETED"],
+      "policy": "REQUIRE_ALL_MODELS",
+      "expected": "COMPLETED"
+    },
+    {
+      "core": "PASSED",
+      "models": ["COMPLETED_WITH_WARNINGS"],
+      "policy": "REQUIRE_ALL_MODELS",
+      "expected": "COMPLETED_WITH_WARNINGS"
+    },
+    {
+      "core": "PASSED",
+      "models": ["FAILED"],
+      "policy": "REQUIRE_ALL_MODELS",
+      "expected": "FAILED"
+    },
+    {
+      "core": "PASSED_WITH_WARNINGS",
+      "models": ["COMPLETED", "FAILED"],
+      "policy": "REQUIRE_ALL_MODELS",
+      "expected": "FAILED"
+    },
+    {
+      "core": "PASSED",
+      "models": ["COMPLETED", "FAILED"],
+      "policy": "ALLOW_PARTIAL_MODELS",
+      "expected": "PARTIAL"
+    },
+    {
+      "core": "PASSED_WITH_WARNINGS",
+      "models": ["COMPLETED_WITH_WARNINGS", "FAILED"],
+      "policy": "ALLOW_PARTIAL_MODELS",
+      "expected": "PARTIAL"
+    },
+    {
+      "core": "PASSED",
+      "models": ["FAILED", "FAILED"],
+      "policy": "ALLOW_PARTIAL_MODELS",
+      "expected": "FAILED"
+    },
+    {
+      "core": "PASSED",
+      "models": ["NOT_REQUESTED"],
+      "policy": "ALLOW_PARTIAL_MODELS",
+      "expected": "COMPLETED"
+    },
+    {
+      "core": "PASSED_WITH_WARNINGS",
+      "models": ["NOT_REQUESTED", "COMPLETED"],
+      "policy": "ALLOW_PARTIAL_MODELS",
+      "expected": "COMPLETED_WITH_WARNINGS"
+    },
+    {
+      "core": "PASSED",
+      "models": ["NOT_REQUESTED", "FAILED"],
+      "policy": "ALLOW_PARTIAL_MODELS",
+      "expected": "FAILED"
+    }
+  ]
+}

@@ -8,9 +8,9 @@
 > baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. Dependency prerequisites are
 > formally qualified: technical checks and the mandatory independent audit pass, and
 > the dedicated qualification commit records the package. Model schema, runtime code,
-> and model tests remain deferred. M1-001 implements only shared calendar, decimal,
-> identifier, canonicalization, hash, and order primitives and does not activate this
-> market-model contract.
+> and model tests remain deferred. M1-001 implements shared calendar, decimal,
+> identifier, canonicalization, hash, and order primitives; M1-002 adds only shared
+> internal vocabulary/status policy. Neither activates this market-model contract.
 
 ## Purpose and boundary
 

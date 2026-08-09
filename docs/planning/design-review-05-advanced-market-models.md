@@ -5,8 +5,8 @@
 - Design-finalization items: DF-201–DF-204
 - Existing decisions addressed: D016, D017, D018
 - Accepted decision records: D053–D057
-- Current implementation state: M1-001 shared domain primitives/tests implemented;
-  GARCH, FHS, Student-t, and all advanced-model tests are not started
+- Current implementation state: M1-001/M1-002 complete; GARCH, FHS, Student-t, and
+  model tests are not started
 - Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
@@ -17,8 +17,8 @@
 > `DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D` under accepted ADR-0007. The
 > GJR/GARCH fit and sole symmetric fallback remain. Pre-M1 dependency qualification
 > passes its technical checks and mandatory independent audit; the dedicated commit
-> records it. M1-001 implements shared domain primitives only; advanced market-model
-> work remains unstarted.
+> records it. M1-001 implements shared domain primitives and M1-002 adds only shared
+> internal vocabulary/status policy; advanced market-model work remains unstarted.
 
 ## Review outcome
 

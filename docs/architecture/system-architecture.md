@@ -8,8 +8,9 @@
 > locks, runtime selectors, browsers, and CI are formally qualified: technical checks
 > and the mandatory independent read-only audit pass, and qualification commit
 > `15c96cc4388564868fe15abee900616dc870b490` records the package. Bounded M1-001
-> domain primitives and deterministic tests now exist and pass local gates. Executable
-> public schemas, M1-002+, dashboard/API/provider runtime, valuation, and models remain
+> domain primitives are complete. M1-002 internal typed vocabulary/status policy and
+> deterministic tests are complete; focused re-audit passed with no findings. Executable public
+> schemas, M1-003+, dashboard/API/provider runtime, valuation, and models remain
 > deferred to their accepted bounded work.
 
 ## Architectural objective
@@ -94,6 +95,13 @@ includes those bounds in its identity, owns stable range/navigation failures, an
 converts third-party timestamps to standard-library UTC `datetime` values. Calendar
 support does not assert price availability. Pandas remains transitive and is not a
 project import.
+
+M1-002 implements the next internal subset: exact closed status, finding, failure,
+availability, mode, and failure-policy tokens; distinct stable finding/failure code
+scalars; validation precedence; legal calculation-attempt transitions; model-result
+availability; and terminal-attempt derivation. It does not instantiate the complete
+finding/result records, executable schemas, workflow state machine, or API boundary
+owned by later accepted items.
 
 ### `data`
 
@@ -199,9 +207,10 @@ still outstanding and is mandatory before Linux behavioral, statistical, perform
 or release claims, but it does not block formal manifest qualification.
 Exact Chromium 151 revision 1234, Firefox 153 revision 1538, and WebKit 26.5 revision
 2336 launch/render canaries pass locally. Formal qualification is **PASS**. That record
-is dependency evidence rather than application behavior. M1-001 subsequently uses
-only the qualified `exchange-calendars` responsibility and standard-library domain
-utilities; it activates no executable public schema or later runtime surface.
+is dependency evidence rather than application behavior. M1-001 uses only the
+qualified `exchange-calendars` responsibility and standard-library domain utilities.
+M1-002 uses only standard-library enum/dataclass/policy utilities. Neither activates
+an executable public schema or later runtime surface.
 
 ## Artifact publication boundary
 

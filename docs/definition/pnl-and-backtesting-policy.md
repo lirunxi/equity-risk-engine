@@ -476,8 +476,9 @@ FHS/direct-HS ten-session horizon, and add retail static-target-weight evidence 
 weakening the accepted strict quantity-snapshot HPL path. Dependency manifests and
 locks are formally qualified: technical checks and the mandatory independent audit
 pass, and qualification commit `15c96cc4388564868fe15abee900616dc870b490` records
-the package. M1-001 implements shared calendar/decimal/identity primitives only. This
-P&L and backtesting policy remains an unimplemented target for its later bounded work.
+the package. M1-001 implements shared calendar/decimal/identity primitives and M1-002
+adds only shared internal vocabulary/status policy. This P&L and backtesting policy
+remains an unimplemented target for its later bounded work.
 
 ### Accepted retail P&L target
 

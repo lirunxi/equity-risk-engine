@@ -5,8 +5,8 @@
 - Design-finalization items: DF-101–DF-109
 - Existing decisions addressed: D013, D015, D019
 - Accepted decision records: D045–D052, D074–D075
-- Current implementation state: M1-001 shared domain primitives/tests implemented;
-  risk primitives, market models, and statistical tests are not started
+- Current implementation state: M1-001/M1-002 complete; risk, models, and statistical
+  tests are not started
 - Design gate: Closed by `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 
@@ -18,8 +18,8 @@
 > deterministic FHS plus a mandatory separately identified direct-HS control.
 > Pre-M1 dependency qualification passes its technical checks and mandatory
 > independent audit; qualification commit `15c96cc4388564868fe15abee900616dc870b490`
-> records it. M1-001 implements shared domain primitives only; the risk and model
-> behavior in this review remains unstarted.
+> records it. M1-001 implements shared domain primitives and M1-002 adds only shared
+> internal vocabulary/status policy; risk/model behavior remains unstarted.
 
 ## Review outcome
 

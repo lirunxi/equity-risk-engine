@@ -16,9 +16,13 @@ design-finalization gate and Phase 0. The
 [pre-M1 dependency qualification](pre-m1-dependency-qualification.md) is **PASS**:
 technical checks passed and the mandatory independent read-only audit returned PASS
 with no findings. Qualification commit
-`15c96cc4388564868fe15abee900616dc870b490` is the M1 entry baseline. M1-001 now
-supplies the first executable application tests; its focused and full local Python
-suites pass. M1-002 and later behavior/tests have not started.
+`15c96cc4388564868fe15abee900616dc870b490` is the M1 entry baseline. M1-001 is
+complete. M1-002 now adds fixture-driven tests for exact closed tokens, distinct stable
+codes, every attempt-state pair, availability mappings, and warning/failure/partial
+precedence. After correcting the first audit's plain-string finding, 25 focused and 64
+full tests pass with 100% M1-002-module and 99.47% package coverage. Local gates and
+documentation synchronization pass; focused re-audit returned PASS WITH LIMITATIONS
+with no findings. M1-002 is complete. M1-003 and later behavior/tests have not started.
 
 The pre-M1 checks prove locked wheel availability, installation, dependency-graph and
 import health, the existing package smoke baseline, supply-chain state, and browser-
@@ -177,6 +181,15 @@ order, changed-business-value identity, duplicate-key failure, D108 fixed-bound 
 first/last/outside-range calendar behavior, and rejection of invalid canonical values.
 Portfolio/snapshot identity, data vintage, valuation, and model evidence remain owned
 by later accepted items.
+
+### M1-002 evidence implemented
+
+The shareable `m1_002_vocabulary.v1.json` fixture and focused unit tests enumerate all
+accepted closed tokens, valid attempt transitions, model-status availability mappings,
+finding-precedence cases, and deliberately invalid tokens/codes. They exhaust all 49
+attempt-status pairs, prove order-independent terminal-status derivation, distinguish
+all-failed from mixed partial outcomes, and reject aliasing, trimming, case repair, and
+cross-enum token confusion. The implementation is deterministic and performs no I/O.
 
 ## Identity, configuration, workflow/API, status, and CLI evidence
 
