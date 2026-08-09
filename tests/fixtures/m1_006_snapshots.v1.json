@@ -1,0 +1,62 @@
+{
+  "schema_version": "m1-006-snapshots.v1",
+  "timing": {
+    "market_data_cutoff": "2026-11-27T18:00:00.000000Z",
+    "forecast_issued_at": "2026-11-27T18:10:00.000000Z",
+    "next_session": "2026-11-30",
+    "forward_deadline": "2026-11-30T14:30:00.000000Z",
+    "tenth_session": "2026-12-11"
+  },
+  "history_pairs": [
+    ["PROVIDER_CURRENT_RECONSTRUCTION", "RECONSTRUCTED_RESEARCH", "RECONSTRUCTED_PROVIDER_HISTORY"],
+    ["ENGINE_ARCHIVED_VINTAGE", "STRICT_POINT_IN_TIME", "ARCHIVED_POINT_IN_TIME"],
+    ["EXTERNAL_ARCHIVED_VINTAGE", "STRICT_POINT_IN_TIME", "ARCHIVED_POINT_IN_TIME"]
+  ],
+  "source_vintage": {
+    "data_vintage_id": "SYNTHETIC-VINTAGE-001",
+    "source": "SYNTHETIC_EOD",
+    "available_at": "2026-11-27T18:05:00.000000Z",
+    "canonical_table_digest": "sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "prices": [
+    {
+      "security_id": "SECURITY-AAA",
+      "trading_date": "2026-11-27",
+      "close": "100.00",
+      "adjusted_close": "110.000",
+      "currency": "USD",
+      "source": "SYNTHETIC_EOD",
+      "ingestion_timestamp": "2026-11-27T18:05:00.000000Z",
+      "available_at": "2026-11-27T18:05:00.000000Z",
+      "data_vintage_id": "SYNTHETIC-VINTAGE-001",
+      "source_revision_id": "PRICE-AAA-REV-1"
+    },
+    {
+      "security_id": "SECURITY-LEV",
+      "trading_date": "2026-11-27",
+      "close": "50.00",
+      "adjusted_close": "52.50",
+      "currency": "USD",
+      "source": "SYNTHETIC_EOD",
+      "ingestion_timestamp": "2026-11-27T18:05:00.000000Z",
+      "available_at": "2026-11-27T18:05:00.000000Z",
+      "data_vintage_id": "SYNTHETIC-VINTAGE-001",
+      "source_revision_id": "PRICE-LEV-REV-1"
+    }
+  ],
+  "corporate_action": {
+    "corporate_action_id": "ACTION-AAA-001",
+    "security_id": "SECURITY-AAA",
+    "effective_timestamp": "2026-11-26T14:30:00.000000Z",
+    "sequence_number": 0,
+    "action_type": "SPLIT",
+    "split_ratio": "2",
+    "cash_dividend_per_post_action_share": null,
+    "available_at": "2026-11-26T13:00:00.000000Z",
+    "data_vintage_id": "SYNTHETIC-VINTAGE-001",
+    "source_revision_id": "ACTION-AAA-REV-1"
+  },
+  "selection_policy_version": "SYNTHETIC_SELECTION_V1",
+  "expected_market_snapshot_id": "sha256-3268786a8ba38f6bfbe33c30c1b8119c232d11cb7b7f254add589208d3783c7e",
+  "expected_retail_snapshot_id": "sha256-b2dcf9d3f23e9f79c9bd66850e01a8c4c4959b6e11b1723feada47f06c43ec02"
+}

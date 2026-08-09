@@ -1,0 +1,89 @@
+{
+  "fixture_version": "m1-003-retail-portfolio-intent.v1",
+  "schema_version": "RETAIL_WEIGHT_PORTFOLIO_V1",
+  "base_currency": "USD",
+  "canonical_example": {
+    "portfolio_amount": "1000.00",
+    "holding_rows": [
+      {"ticker": "AAPL", "weight": "0.600000000000"},
+      {"ticker": "spy", "weight": "0.4"}
+    ],
+    "expected_lookup_tickers": ["AAPL", "SPY"],
+    "expected_allocations": ["600", "400"],
+    "expected_canonical_json": "{\"base_currency\":\"USD\",\"holding_rows\":[{\"allocation_amount\":\"600\",\"entered_ticker\":\"AAPL\",\"lookup_ticker\":\"AAPL\",\"weight\":\"0.6\"},{\"allocation_amount\":\"400\",\"entered_ticker\":\"spy\",\"lookup_ticker\":\"SPY\",\"weight\":\"0.4\"}],\"intent_schema_version\":\"RETAIL_WEIGHT_PORTFOLIO_V1\",\"portfolio_amount\":\"1000\"}",
+    "expected_source_intent_id": "sha256-8c48a4ca22c26405240a9c8f3ed58fce9eab6698a60ecb790e979c47d6b02596"
+  },
+  "valid_amounts": [
+    "0.01",
+    "9999999999999999.99",
+    "999999999999999999",
+    "1e17",
+    "1.2300"
+  ],
+  "invalid_amounts": [
+    {"value": "0", "code": "RETAIL_INTENT_AMOUNT_INVALID"},
+    {"value": "-0.01", "code": "RETAIL_INTENT_AMOUNT_INVALID"},
+    {"value": "NaN", "code": "RETAIL_INTENT_AMOUNT_INVALID"},
+    {"value": " 1", "code": "RETAIL_INTENT_AMOUNT_INVALID"},
+    {"value": "1.001", "code": "RETAIL_INTENT_AMOUNT_PRECISION"},
+    {"value": "1000000000000000000", "code": "RETAIL_INTENT_AMOUNT_PRECISION"},
+    {"value": "1e18", "code": "RETAIL_INTENT_AMOUNT_PRECISION"},
+    {"value": "1e1000000", "code": "RETAIL_INTENT_AMOUNT_PRECISION"}
+  ],
+  "invalid_tickers": [
+    "",
+    " AAPL",
+    "AAPL ",
+    "BRK/B",
+    "TICKER%",
+    "AAAAAAAAAAAAAAAAAAAAA",
+    "Å"
+  ],
+  "invalid_weights": [
+    {"value": "0", "code": "RETAIL_INTENT_WEIGHT_INVALID"},
+    {"value": "-0.1", "code": "RETAIL_INTENT_WEIGHT_INVALID"},
+    {"value": "1.000000000001", "code": "RETAIL_INTENT_WEIGHT_INVALID"},
+    {"value": "NaN", "code": "RETAIL_INTENT_WEIGHT_INVALID"},
+    {"value": " 0.5", "code": "RETAIL_INTENT_WEIGHT_INVALID"},
+    {"value": "0.1234567890123", "code": "RETAIL_INTENT_WEIGHT_PRECISION"},
+    {"value": "1e-1000000", "code": "RETAIL_INTENT_WEIGHT_PRECISION"}
+  ],
+  "invalid_totals": [
+    ["0.5", "0.499999999999"],
+    ["0.5", "0.500000000001"]
+  ],
+  "duplicate_lookup_rows": [
+    {"ticker": "aapl", "weight": "0.5"},
+    {"ticker": "AAPL", "weight": "0.5"}
+  ],
+  "one_hundred_row_recipe": {
+    "ticker_prefix": "T",
+    "count": 100,
+    "weight": "0.01"
+  },
+  "ambient_context_example": {
+    "portfolio_amount": "9999999999999999.99",
+    "holding_rows": [
+      {"ticker": "LEFT", "weight": "0.123456789012"},
+      {"ticker": "RIGHT", "weight": "0.876543210988"}
+    ],
+    "expected_allocations": [
+      "1234567890119999.99876543210988",
+      "8765432109879999.99123456789012"
+    ]
+  },
+  "resolution_handoff_cases": [
+    {
+      "ticker": "SYNTH-P",
+      "lookup_ticker": "SYNTH-P",
+      "future_synthetic_outcome": "UNSUPPORTED",
+      "m1_003_state": "UNRESOLVED_SOURCE_INTENT"
+    },
+    {
+      "ticker": "abc",
+      "lookup_ticker": "ABC",
+      "future_synthetic_outcome": "AMBIGUOUS",
+      "m1_003_state": "UNRESOLVED_SOURCE_INTENT"
+    }
+  ]
+}

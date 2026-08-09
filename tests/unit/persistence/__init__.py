@@ -1,0 +1,1 @@
+"""Persistence contract unit tests."""

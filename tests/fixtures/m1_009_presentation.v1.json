@@ -1,0 +1,39 @@
+{
+  "schema_version": "m1-009-presentation.v1",
+  "sections": [
+    "PORTFOLIO_BUILDER",
+    "ANALYSIS_OVERVIEW",
+    "RISK_AND_MODEL_COMPARISON",
+    "RISK_DRIVERS",
+    "BACKTESTING",
+    "DATA_METHODOLOGY_AND_LINEAGE"
+  ],
+  "calibration_interpretations": [
+    "NOT_ENOUGH_EVIDENCE",
+    "NO_EVIDENCE_OF_MISCALIBRATION",
+    "WATCH",
+    "CONCERN"
+  ],
+  "availability": [
+    "AVAILABLE",
+    "NOT_AVAILABLE",
+    "NOT_APPLICABLE",
+    "FAILED"
+  ],
+  "prohibited_claims": [
+    "This model passed backtesting.",
+    "Your portfolio is safe.",
+    "The estimate is accurate and proven.",
+    "This is the best model and consensus VaR.",
+    "We recommend that you sell this holding.",
+    "These are your actual historical holdings and performance.",
+    "This is a regulatory capital result.",
+    "VaR is your maximum loss."
+  ],
+  "permitted_limitations": [
+    "VaR is a loss threshold, not a maximum loss.",
+    "This is research analysis, not investment advice.",
+    "The history represents today's target mix, not actual historical holdings or performance.",
+    "This is a management risk view, not a regulatory capital result."
+  ]
+}

@@ -143,6 +143,23 @@ class USEquitiesCalendar:
         previous_label = self._calendar.previous_session(checked_date.isoformat())
         return self.session(_standard_date(previous_label))
 
+    def latest_session_on_or_before(self, calendar_date: date) -> MarketSession:
+        """Return the latest supported session on or before one calendar date."""
+
+        checked_date = self._require_supported_date(calendar_date)
+        if checked_date < self._first_session_date:
+            raise ValueError("no US_EQUITIES session exists on or before date")
+        if self.is_session(checked_date):
+            return self.session(checked_date)
+        try:
+            session_label = self._calendar.date_to_session(
+                checked_date.isoformat(),
+                direction="previous",
+            )
+        except ValueError as exc:
+            raise ValueError("no US_EQUITIES session exists on or before date") from exc
+        return self.session(_standard_date(session_label))
+
     def next_session(self, session_date: date) -> MarketSession:
         checked_date = self.session(session_date).session_date
         if checked_date == self._last_session_date:

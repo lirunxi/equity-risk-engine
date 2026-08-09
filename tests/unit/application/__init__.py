@@ -1,0 +1,1 @@
+"""Application contract unit tests."""

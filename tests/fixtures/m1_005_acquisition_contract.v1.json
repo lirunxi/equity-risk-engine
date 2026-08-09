@@ -1,0 +1,79 @@
+{
+  "schema_version": "m1-005-acquisition-contract.v1",
+  "provider_policy": {
+    "provider_policy_id": "SYNTHETIC_PROVIDER_POLICY_V1",
+    "provider": "SYNTHETIC_EOD",
+    "provider_version": "1.0",
+    "endpoint_schema_version": "1.0",
+    "resolution_policy_version": "1.0",
+    "freshness_policy_version": "1.0",
+    "retry_policy_version": "1.0",
+    "attribution_version": "1.0",
+    "licensing_policy_version": "1.0"
+  },
+  "exact_candidate": {
+    "provider_symbol": "AAA",
+    "stable_provider_identifier": "PERMA-AAA",
+    "exchange": "XNYS",
+    "currency": "USD",
+    "instrument_class": "COMMON_EQUITY",
+    "active": true,
+    "security_name": "Synthetic Alpha Inc.",
+    "effective_from": "2000-01-03",
+    "effective_to": "2099-12-31",
+    "retrieval_instant": "2026-11-27T18:05:00.000000Z",
+    "response_digest": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "history_continuous": true,
+    "us_listed": true,
+    "metadata_consistent": true,
+    "security_id": "SECURITY-AAA",
+    "provider_resolution_id": "RESOLUTION-AAA-V1"
+  },
+  "complex_etf_candidate": {
+    "provider_symbol": "LEV",
+    "stable_provider_identifier": null,
+    "exchange": "XNAS",
+    "currency": "USD",
+    "instrument_class": "LEVERAGED_ETF",
+    "active": true,
+    "security_name": "Synthetic Leveraged ETF",
+    "effective_from": "2010-01-04",
+    "effective_to": "2099-12-31",
+    "retrieval_instant": "2026-11-27T18:05:00.000000Z",
+    "response_digest": "sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "history_continuous": true,
+    "us_listed": true,
+    "metadata_consistent": true,
+    "security_id": "SECURITY-LEV",
+    "provider_resolution_id": "RESOLUTION-LEV-V1"
+  },
+  "resolution_failures": [
+    ["inactive", "RESOLUTION_INACTIVE"],
+    ["non_us", "RESOLUTION_LISTING_UNSUPPORTED"],
+    ["non_usd", "RESOLUTION_CURRENCY_UNSUPPORTED"],
+    ["unsupported_type", "RESOLUTION_INSTRUMENT_UNSUPPORTED"],
+    ["discontinuous", "RESOLUTION_HISTORY_DISCONTINUOUS"],
+    ["inconsistent", "RESOLUTION_METADATA_INCONSISTENT"]
+  ],
+  "finalization_cutoff": {
+    "policy_id": "TIINGO_EOD_FINALIZED_SESSION_V1",
+    "immediately_before": "2026-11-27T20:14:59.999999-05:00",
+    "expected_before_session": "2026-11-25",
+    "at_cutoff": "2026-11-27T20:15:00.000000-05:00",
+    "expected_at_session": "2026-11-27",
+    "weekend_observation": "2026-11-28T12:00:00.000000-05:00",
+    "expected_weekend_session": "2026-11-27"
+  },
+  "acquisition": {
+    "start_date": "2026-11-25",
+    "end_date": "2026-11-27",
+    "finalized_session_date": "2026-11-27",
+    "expected_request_id": "sha256-958b2e0bc80aa776a9ce4cd3826cee2b2cb594a709f43708d9a1d0e21fee3b9b",
+    "raw_response_one": "AAA|2026-11-27|100\nLEV|2026-11-27|50\n",
+    "raw_response_permuted": "LEV|2026-11-27|50\nAAA|2026-11-27|100\n",
+    "canonical_records": [
+      ["PRICE", "SECURITY-AAA", "2026-11-27", "REV-1", "sha256-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
+      ["PRICE", "SECURITY-LEV", "2026-11-27", "REV-1", "sha256-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"]
+    ]
+  }
+}

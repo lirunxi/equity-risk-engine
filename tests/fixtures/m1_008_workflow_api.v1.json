@@ -1,0 +1,48 @@
+{
+  "schema_version": "m1-008-workflow-api.v1",
+  "workflow_states": [
+    "VALIDATING",
+    "RESOLVING",
+    "ACQUIRING",
+    "AWAITING_STALE_CACHE_CONSENT",
+    "SEALING_INPUTS",
+    "CALCULATING_1D",
+    "CALCULATING_10D",
+    "BACKTESTING",
+    "SEALING_RESULTS",
+    "RENDERING"
+  ],
+  "valid_transitions": [
+    ["VALIDATING", "RESOLVING"],
+    ["RESOLVING", "ACQUIRING"],
+    ["ACQUIRING", "AWAITING_STALE_CACHE_CONSENT"],
+    ["ACQUIRING", "SEALING_INPUTS"],
+    ["AWAITING_STALE_CACHE_CONSENT", "SEALING_INPUTS"],
+    ["SEALING_INPUTS", "CALCULATING_1D"],
+    ["CALCULATING_1D", "CALCULATING_10D"],
+    ["CALCULATING_10D", "BACKTESTING"],
+    ["BACKTESTING", "SEALING_RESULTS"],
+    ["SEALING_RESULTS", "RENDERING"]
+  ],
+  "resources": [
+    ["POST", "/api/v1/portfolio-intents:validate", "NONE"],
+    ["GET", "/api/v1/provider-connections/tiingo", "NONE"],
+    ["PUT", "/api/v1/provider-connections/tiingo/credential", "CREDENTIAL_CUSTODY_ONLY"],
+    ["DELETE", "/api/v1/provider-connections/tiingo/credential", "CREDENTIAL_CUSTODY_ONLY"],
+    ["POST", "/api/v1/portfolio-intents:resolve", "ACQUISITION_METADATA_ONLY"],
+    ["POST", "/api/v1/analysis-workflows", "ORCHESTRATION_ONLY"],
+    ["GET", "/api/v1/analysis-workflows/{workflow_id}", "NONE"],
+    ["GET", "/api/v1/analysis-workflows/{workflow_id}/events", "NONE"],
+    ["POST", "/api/v1/analysis-workflows/{workflow_id}:use-stale-cache", "ORCHESTRATION_ONLY"],
+    ["POST", "/api/v1/analysis-workflows/{workflow_id}:cancel", "ORCHESTRATION_ONLY"],
+    ["GET", "/api/v1/attempts/{attempt_id}/dashboard", "SEALED_READ_NO_RECALCULATION"],
+    ["POST", "/api/v1/report-renders", "RENDER_ONLY"],
+    ["GET", "/api/v1/attempts/{attempt_id}", "NONE"]
+  ],
+  "stale_candidates": [
+    [2, 6, true],
+    [3, 7, true],
+    [4, 6, false],
+    [2, 8, false]
+  ]
+}

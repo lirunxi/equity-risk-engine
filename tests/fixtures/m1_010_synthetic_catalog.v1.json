@@ -1,0 +1,150 @@
+{
+  "schema_version": "m1-010-synthetic-catalog.v1",
+  "expected_catalog_id": "sha256-5791780c095a9a7b37dd587317abc8464cf8b9fbb7cab55d2ac883752ea2c376",
+  "cases": [
+    {
+      "fixture_id": "RETAIL_VALID_BOUNDARIES",
+      "category": "RETAIL_AMOUNT_AND_WEIGHTS",
+      "source_paths": ["tests/fixtures/m1_003_retail_portfolio_intent.v1.json"],
+      "expected_codes": [],
+      "evidence_statement": "Exact amount, allocation, one-row, and one-hundred-row boundaries",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "RETAIL_INVALID_FAIL_CLOSED",
+      "category": "INVALID_RETAIL_INTENT",
+      "source_paths": ["tests/fixtures/m1_003_retail_portfolio_intent.v1.json"],
+      "expected_codes": ["RETAIL_INTENT_AMOUNT_INVALID", "RETAIL_INTENT_WEIGHT_INVALID", "RETAIL_INTENT_WEIGHT_TOTAL"],
+      "evidence_statement": "Invalid amount, weight, precision, duplicate, and total inputs fail without repair",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "RESOLUTION_EXACT_MATCH",
+      "category": "RESOLUTION_EXACT_MATCH",
+      "source_paths": ["tests/fixtures/m1_005_acquisition_contract.v1.json"],
+      "expected_codes": [],
+      "evidence_statement": "Exact provider security and resolution lineage are retained",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "RESOLUTION_FAILURE_MATRIX",
+      "category": "RESOLUTION_AMBIGUITY",
+      "source_paths": ["tests/fixtures/m1_005_acquisition_contract.v1.json"],
+      "expected_codes": ["RESOLUTION_AMBIGUOUS", "RESOLUTION_INACTIVE", "RESOLUTION_INSTRUMENT_UNSUPPORTED", "RESOLUTION_HISTORY_DISCONTINUOUS"],
+      "evidence_statement": "Ambiguous, inactive, unsupported, and discontinuous candidates fail closed",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "PROVIDER_RESPONSE_PERMUTATIONS",
+      "category": "PROVIDER_RESPONSE_PERMUTATIONS",
+      "source_paths": ["tests/fixtures/m1_005_acquisition_contract.v1.json"],
+      "expected_codes": [],
+      "evidence_statement": "Raw byte digests vary while canonical content identity is row-order independent",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "FINALIZED_SESSION_CUTOFF",
+      "category": "SESSION_CUTOFF",
+      "source_paths": ["tests/fixtures/m1_001_domain_primitives.v1.json", "tests/fixtures/m1_006_snapshots.v1.json"],
+      "expected_codes": ["ACQUISITION_FINALIZED_SESSION_INVALID"],
+      "evidence_statement": "Immediately before and at the provider cutoff select the previous and current qualified finalized sessions",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "HISTORICAL_PROVENANCE",
+      "category": "HISTORICAL_PROVENANCE",
+      "source_paths": ["tests/fixtures/m1_006_snapshots.v1.json"],
+      "expected_codes": ["HISTORY_MODE_ORIGIN_MISMATCH"],
+      "evidence_statement": "Reconstructed and archived history origins retain distinct evidence labels",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "FORECAST_TIMING_BOUNDARY",
+      "category": "FORECAST_TIMING",
+      "source_paths": ["tests/fixtures/m1_006_snapshots.v1.json"],
+      "expected_codes": ["FORECAST_TIMING_INVALID"],
+      "evidence_statement": "Cutoff, issue time, target session, and forward deadline remain distinct",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "ATTEMPT_RETRY_CANCEL_LINEAGE",
+      "category": "ATTEMPT_LINEAGE",
+      "source_paths": ["tests/fixtures/m1_007_result_seal.v1.json", "tests/fixtures/m1_008_workflow_api.v1.json"],
+      "expected_codes": ["WORKFLOW_TERMINAL", "ATTEMPT_RETRY_INVALID"],
+      "evidence_statement": "Retry and cancellation preserve prior attempts and sealed children",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "PARTIAL_MODEL_VISIBLE",
+      "category": "PARTIAL_MODEL_STATE",
+      "source_paths": ["tests/fixtures/m1_007_result_seal.v1.json", "tests/fixtures/m1_009_presentation.v1.json"],
+      "expected_codes": ["MODEL_RESULT_PARTIAL"],
+      "evidence_statement": "Partial status and unavailable comparison evidence remain visible",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "SEALED_SOURCE_CELL_EXACT",
+      "category": "SEALED_SOURCE_CELL",
+      "source_paths": ["tests/fixtures/m1_007_result_seal.v1.json", "tests/fixtures/m1_009_presentation.v1.json"],
+      "expected_codes": ["PRESENTATION_RECONCILIATION_FAILED", "SEALED_PACKAGE_CHECKSUM_MISMATCH"],
+      "evidence_statement": "Compatible exact source-cell reads succeed and identity or checksum mismatches fail",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "WORKFLOW_STATE_MACHINE",
+      "category": "WORKFLOW_STATE_MACHINE",
+      "source_paths": ["tests/fixtures/m1_008_workflow_api.v1.json"],
+      "expected_codes": ["WORKFLOW_TRANSITION_INVALID", "WORKFLOW_TERMINAL"],
+      "evidence_statement": "The synthetic trace, terminal behavior, stale consent, and cancellation are explicit",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "PRESENTATION_RECONCILIATION",
+      "category": "PRESENTATION_STATE",
+      "source_paths": ["tests/fixtures/m1_009_presentation.v1.json"],
+      "expected_codes": ["PRESENTATION_SOURCE_REQUIRED", "PRESENTATION_CLAIM_PROHIBITED"],
+      "evidence_statement": "Availability, units, method, horizon, provenance, warning, and source context are explicit",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "ACCESSIBILITY_STATIC_STATE",
+      "category": "ACCESSIBILITY_STATE",
+      "source_paths": ["tests/fixtures/m1_009_presentation.v1.json"],
+      "expected_codes": ["PRESENTATION_ACCESSIBILITY_INVALID"],
+      "evidence_statement": "Labels, error focus, keyboard reachability, chart alternatives, and non-color meaning are required",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "SHAREABLE_EVIDENCE_EXCLUSION",
+      "category": "SECRET_LICENSED_DATA_EXCLUSION",
+      "source_paths": ["tests/fixtures/m1_010_synthetic_catalog.v1.json"],
+      "expected_codes": ["SYNTHETIC_EVIDENCE_UNSAFE"],
+      "evidence_statement": "Shareable evidence excludes credentials, authorization values, private paths, and licensed payloads",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    },
+    {
+      "fixture_id": "OFFLINE_FAKE_BOUNDARY",
+      "category": "NETWORK_BOUNDARY",
+      "source_paths": ["tests/fixtures/m1_005_acquisition_contract.v1.json", "tests/fixtures/m1_008_workflow_api.v1.json", "tests/fixtures/m1_010_synthetic_catalog.v1.json"],
+      "expected_codes": ["SYNTHETIC_SCRIPT_EXHAUSTED"],
+      "evidence_statement": "Provider and application fakes make no network call and downstream reads require exact sealed attempts",
+      "network_allowed": false,
+      "synthetic_shareable": true
+    }
+  ]
+}

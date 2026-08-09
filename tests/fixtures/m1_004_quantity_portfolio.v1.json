@@ -1,0 +1,53 @@
+{
+  "schema_version": "m1-004-quantity-portfolio.v1",
+  "official_close": "2026-11-27T18:00:00.000000Z",
+  "valid_quantity_source": {
+    "portfolio_id": "RESEARCH-BOOK-1",
+    "base_currency": "USD",
+    "cash_balance": "-100.00",
+    "snapshot_source": "SYNTHETIC_M1_004",
+    "positions": [
+      {
+        "security_id": "SEC-LONG",
+        "ticker": "long",
+        "instrument_type": "EQUITY",
+        "quantity": "10.500",
+        "currency": "USD",
+        "price": "25.00",
+        "sector": "TECHNOLOGY",
+        "country": "US"
+      },
+      {
+        "security_id": "SEC-SHORT",
+        "ticker": "short-etf",
+        "instrument_type": "ETF",
+        "quantity": "-2.25",
+        "currency": "USD",
+        "price": "40.1250",
+        "sector": "UNKNOWN",
+        "country": "US"
+      }
+    ]
+  },
+  "cash_only": {
+    "portfolio_id": "CASH-ONLY",
+    "base_currency": "USD",
+    "cash_balance": "25.00",
+    "snapshot_source": "SYNTHETIC_CASH_ONLY"
+  },
+  "mode_matrix": [
+    ["QUANTITY_SNAPSHOT", "HISTORICAL_SNAPSHOT_SCHEDULE", true],
+    ["QUANTITY_SNAPSHOT", "STATIC_QUANTITY_RESEARCH", true],
+    ["QUANTITY_SNAPSHOT", "STATIC_TARGET_WEIGHT_RESEARCH", false],
+    ["RETAIL_WEIGHT_PORTFOLIO", "HISTORICAL_SNAPSHOT_SCHEDULE", false],
+    ["RETAIL_WEIGHT_PORTFOLIO", "STATIC_QUANTITY_RESEARCH", false],
+    ["RETAIL_WEIGHT_PORTFOLIO", "STATIC_TARGET_WEIGHT_RESEARCH", true]
+  ],
+  "invalid_position_fields": [
+    ["instrument_type", "BOND", "QUANTITY_POSITION_INSTRUMENT_UNSUPPORTED"],
+    ["quantity", "0", "QUANTITY_POSITION_QUANTITY_ZERO"],
+    ["currency", "CAD", "QUANTITY_POSITION_CURRENCY_UNSUPPORTED"],
+    ["price", "0", "QUANTITY_POSITION_PRICE_INVALID"],
+    ["country", "CA", "QUANTITY_POSITION_COUNTRY_UNSUPPORTED"]
+  ]
+}

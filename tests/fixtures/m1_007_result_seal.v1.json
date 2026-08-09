@@ -1,0 +1,34 @@
+{
+  "schema_version": "m1-007-result-seal.v1",
+  "calculation": {
+    "as_of_timestamp": "2026-11-27T18:10:00.000000Z",
+    "code_source_id": "git-clean-b4aed678",
+    "configuration_id": "config-synthetic-v1",
+    "market_snapshot_id": "sha256-1111111111111111111111111111111111111111111111111111111111111111",
+    "portfolio_snapshot_id": "sha256-2222222222222222222222222222222222222222222222222222222222222222",
+    "run_type": "DAILY_RISK",
+    "calculation_parameters": {
+      "horizon_sessions": 1,
+      "models": ["DELTA_NORMAL", "HISTORICAL_SIMULATION"]
+    },
+    "expected_calculation_id": "sha256-affa41a7d721ecc83c4cf9b5cab81a9f7821c5cf8a740ef5c06f86637a705f2b"
+  },
+  "attempt_id": "123e4567-e89b-42d3-a456-426614174000",
+  "retry_attempt_id": "123e4567-e89b-42d3-a456-426614174001",
+  "events": {
+    "created": "2026-11-27T18:10:01.000000Z",
+    "running": "2026-11-27T18:10:02.000000Z",
+    "terminal": "2026-11-27T18:10:03.000000Z"
+  },
+  "result_artifact": {
+    "path": "results/risk-result.v1.json",
+    "schema_name": "risk-result",
+    "writer_version": "1.1",
+    "supported_version": "1.0",
+    "rows": [
+      {"cell_id": "portfolio-var-99-1d", "units": "USD", "value": 125.5},
+      {"cell_id": "portfolio-es-975-1d", "units": "USD", "value": 140.25}
+    ]
+  },
+  "expected_checksum_manifest_hash": "sha256-626b201d415660b2845ee28be36debc62b4ecea0da240ce72ddbb60d3be99c49"
+}
