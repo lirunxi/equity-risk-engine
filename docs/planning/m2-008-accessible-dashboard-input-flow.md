@@ -150,5 +150,5 @@ browser reports, screenshots, traces, caches, or test artifacts.
    pinned CI.
 7. M2-008 and the complete eight-item M2 package passed the mandatory independent
    milestone audit after focused remedies. Focused re-audit returned PASS WITH
-   LIMITATIONS with no remaining findings, and this checkpoint records the M2 package
-   under D109.
+   LIMITATIONS with no remaining findings, and checkpoint
+   `744a07da5a9cd517a829c8a125eaf734d70e842d` records the M2 package under D109.

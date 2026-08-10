@@ -22,8 +22,10 @@ with no findings. Milestone 1 later completed at checkpoint
 `21af7d994e0389d474bd21df0adaeb8d6b586901`. All eight M2 items, D115's strict
 loopback workflow/API boundary, and D116's accessible bundled browser input flow are
 complete. The one M2 full suite and independent audit pass; focused re-audit returned
-PASS WITH LIMITATIONS with no remaining findings, and this checkpoint records the
-package.
+PASS WITH LIMITATIONS with no remaining findings, and checkpoint
+`744a07da5a9cd517a829c8a125eaf734d70e842d` records the package. The M3 D112
+foundation is READY under owner-accepted D118/ADR-0010 and begins after its dedicated
+gate-closure checkpoint; no M3 release evidence exists yet.
 
 D117/[ADR-0009](../adr/0009-analytical-delta-t.md) amends the Release 1 model package:
 Student-t semantic major 2 is analytical delta-t, with deterministic formula/Euler

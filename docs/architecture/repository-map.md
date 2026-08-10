@@ -12,7 +12,9 @@
 > freshness, canonical-data, adjusted-return, retail-valuation, D115 strict loopback
 > workflow/API, and D116 accessible bundled-browser boundaries. Models, risk results,
 > and backtesting remain uncreated; the one M2 suite and independent audit pass, and
-> this checkpoint records the package.
+> checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` records the package. The M3
+> D112 foundation is READY under owner-accepted D118/ADR-0010; no M3 source starts
+> before the dedicated gate-closure checkpoint.
 > Owner-accepted D111/ADR-0008 subsequently governs M2 resolution: OpenFIGI v3 is
 > mandatory identity/taxonomy evidence, Tiingo remains the sole price/action provider,
 > ordinary holdings are common stocks only, and SPY is a system-only pinned benchmark.

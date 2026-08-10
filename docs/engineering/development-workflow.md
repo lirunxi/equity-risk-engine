@@ -13,9 +13,11 @@ returned PASS with no findings. Qualification commit
 ten contract-spine items, full suite, independent milestone audit, and checkpoint
 `21af7d994e0389d474bd21df0adaeb8d6b586901` pass. All eight M2 items are locally
 complete under D109/D110: D115's strict loopback HTTP boundary and D116's accessible
-browser input workflow are executable locally. The M2 full suite, independent audit,
-and checkpoint remain pending after the single M2 full suite passed; no market model,
-risk calculation, or backtest exists.
+browser input workflow are executable locally. The M2 full suite and independent audit
+pass, and checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` records the
+package. The M3 D112 foundation is READY under owner-accepted D118/ADR-0010 and
+activates at its dedicated gate checkpoint; no market model, risk calculation, or
+backtest exists before that checkpoint.
 DR-01–DR-07 remain
 historical accepted records; D076/D080–D083
 are withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
@@ -220,8 +222,10 @@ schema, or application test. M1 began only from that dedicated qualification com
 and is now complete at checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901`.
 All eight M2 items are complete without item commits under D109; D115 activates the
 strict loopback workflow/API boundary and D116 activates its accessible bundled browser
-input flow. The one milestone-close suite and independent audit pass; this checkpoint
-records the package.
+input flow. The one milestone-close suite and independent audit pass; checkpoint
+`744a07da5a9cd517a829c8a125eaf734d70e842d` records the package. The M3
+foundation is READY under owner-accepted D118/ADR-0010 and begins after its dedicated
+gate-closure checkpoint.
 The D108 calendar correction remains inside M1-001.
 
 Under accepted DR-09, ADR-0003 qualification must also cover the Python loopback/API

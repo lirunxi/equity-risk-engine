@@ -22,7 +22,10 @@
 - Active-M2 refinements: D114 exact finalized-session age/cache qualification, D115
   strict loopback workflow/API, and D116 accessible bundled browser input contract;
   all eight M2 items/full suite, independent audit PASS WITH LIMITATIONS with no
-  remaining findings, and this checkpoint pass
+  remaining findings, and checkpoint
+  `744a07da5a9cd517a829c8a125eaf734d70e842d` pass
+- M3 Foundation Entry Gate: **READY** under owner-accepted D118/ADR-0010; implementation
+  begins only after the dedicated gate-closure checkpoint
 - Separate post-Release-1 proposal: D077–D079/D084–D086 and ADR-0004; D076/D080–D083 withdrawn/superseded
 
 ## Purpose
@@ -52,9 +55,10 @@ with no findings, and M1-002 is complete. M1-003 through M1-010 subsequently com
 the full M1 suite, independent milestone audit, and checkpoint pass. All eight M2 items
 are complete under D109/D110. D115 activates the strict loopback public
 schema/workflow boundary and D116 its bounded accessible browser input flow without
-reopening the closed design gate. The M2 full suite and independent audit pass, this
-checkpoint records the package, and market models, risk calculations, and backtests
-remain absent.
+reopening the closed design gate. The M2 full suite and independent audit pass,
+checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` records the package. The M3
+D112 foundation is READY under owner-accepted D118/ADR-0010 after its gate checkpoint;
+market models, risk calculations, and backtests remain absent before that checkpoint.
 
 The closed gate remains historically valid. Owner-accepted D111/ADR-0008 is a
 separately traceable post-gate amendment: M2-001 qualification activated ADR-0006's

@@ -45,7 +45,16 @@ the governed provider, credential, freshness, canonical-market-data, adjusted-re
 retail-valuation, D115 loopback workflow/API, and D116 accessible dashboard boundaries
 now exist. The single M2 full suite passes, and the mandatory independent audit returned
 PASS WITH LIMITATIONS with no remaining findings after focused remedies and re-audit.
-This milestone checkpoint records the accepted package.
+Checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` records the accepted package.
+
+Milestone 3 has completed its D112 Foundation Entry review but has not started
+implementation. The review confirmed the M2 predecessor and consistent financial
+methods, then exposed protected executable identity, covariance, RNG, reconciliation,
+and statistical-threshold decisions. The owner accepted
+[D118/ADR-0010](docs/adr/0010-milestone-3-executable-risk-contract.md) on 2026-08-10.
+The [M3 foundation](docs/planning/milestone-03-risk-primitives-and-baseline-models.md)
+is **READY**; no market-model, risk-measure, simulation, or backtest code starts before
+the dedicated gate-closure checkpoint.
 
 [DR-08](docs/planning/design-review-08-canadian-regulatory-alignment.md) is narrowed by
 accepted D106. D076 and D080–D083 are **Withdrawn/Superseded**; D077–D079 and
@@ -70,7 +79,8 @@ retail dashboard primary, add governed Tiingo EOD acquisition, and replace rando
 resampling with deterministic one- and ten-session FHS. The owner-confirmed baseline
 finalizes that design and the separate closure record closes the design gate; the
 pre-M1 dependency qualification and checkpointed Milestone 1 now pass. All eight M2
-items, the one milestone-close suite, the independent audit, and this checkpoint pass.
+items, the one milestone-close suite, the independent audit, and checkpoint
+`744a07da5a9cd517a829c8a125eaf734d70e842d` pass.
 DR-09 supersedes or refines the conflicting portions of
 D001, D004, D008, D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058,
 D061–D064, D066–D071, D074, and D075 while preserving unaffected D001–D075 controls.
@@ -93,8 +103,9 @@ and user-instrument boundary; they do not change the accepted financial methods.
    [pre-M1 dependency qualification record](docs/engineering/pre-m1-dependency-qualification.md),
    whose technical checks and independent audit pass; the
    [Milestone 1 foundation](docs/planning/milestone-01-foundation.md), whose checkpoint
-   is complete; and the [active backlog](docs/planning/backlog.md), which records the
-   completed M2 vertical slice and the next foundation gate.
+   is complete; the
+   [Milestone 3 foundation](docs/planning/milestone-03-risk-primitives-and-baseline-models.md),
+   which records the current D112 blocker; and the [active backlog](docs/planning/backlog.md).
 
 ## Accepted historical CLI targets; accepted secondary adapter
 
@@ -124,9 +135,10 @@ production or promotion evidence. Its accepted DR-09 mapping remains documentati
 only outside executable schema 1.0. Closing the design gate did not activate it;
 the separately recorded pre-M1 dependency qualification now passes. The documentation-
 only mapping is not an executable schema. Milestone 1 checkpoint
-`21af7d994e0389d474bd21df0adaeb8d6b586901` is the current committed contract-spine
-baseline; all eight M2 items and the milestone-wide suite pass, with audit/checkpoint
-also passing under the milestone's independent review and this checkpoint.
+`21af7d994e0389d474bd21df0adaeb8d6b586901` records the contract-spine baseline;
+Milestone 2 checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` records all
+eight M2 items after the milestone-wide suite and independent review. M3 remains
+unimplemented until the owner-accepted D118 gate package is checkpointed.
 
 ## Accepted DR-09 retail product design
 

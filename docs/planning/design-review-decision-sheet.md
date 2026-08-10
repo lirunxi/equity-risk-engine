@@ -10,7 +10,10 @@
 - Milestone 1: **COMPLETE; checkpoint
   `21af7d994e0389d474bd21df0adaeb8d6b586901`**
 - Milestone 2: **COMPLETE; M2-001–M2-008/full suite pass; independent audit PASS WITH
-  LIMITATIONS with no remaining findings; this checkpoint records the package**
+  LIMITATIONS with no remaining findings; checkpoint
+  `744a07da5a9cd517a829c8a125eaf734d70e842d` records the package**
+- Milestone 3 entry: **READY under owner-accepted D118/ADR-0010; implementation begins
+  only after the dedicated gate-closure checkpoint**
 
 ## Purpose
 
@@ -29,8 +32,10 @@ and checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` are complete. M2-001
 OpenFIGI/Tiingo wire qualification, M2-002 D113 credential custody, D114/M2-003 exact
 freshness/correction/cache consent, M2-004–M2-006 market-data/return/valuation
 boundaries, D115's M2-007 strict loopback workflow/API boundary, and D116's M2-008
-browser input flow are complete. The M2 full suite, independent audit, and this
-checkpoint pass; no risk model or backtest is claimed.
+browser input flow are complete. The M2 full suite, independent audit, and checkpoint
+`744a07da5a9cd517a829c8a125eaf734d70e842d` pass; owner-accepted D118/ADR-0010
+makes the M3 foundation READY after its gate checkpoint, and no risk model or backtest
+is claimed before that checkpoint.
 
 The owner separately accepted D117/ADR-0009 on 2026-08-09 under D112 change control.
 It replaces current Release 1 Student-t Monte Carlo in full with semantic-major-v2
@@ -193,8 +198,11 @@ that exact hash on 2026-08-08.
 - M1 state: **COMPLETE**; all ten items, full suite, independent milestone audit, and
   checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` pass.
 - M2 state: **COMPLETE**; all eight items and the one full suite pass; independent audit
-  returned PASS WITH LIMITATIONS with no remaining findings; this checkpoint records
-  the package under the focused-item cadence.
+  returned PASS WITH LIMITATIONS with no remaining findings; checkpoint
+  `744a07da5a9cd517a829c8a125eaf734d70e842d` records the package under the
+  focused-item cadence.
+- M3 state: **FOUNDATION READY**; D118/ADR-0010 was owner-accepted on 2026-08-10
+  under D112 and implementation begins after the dedicated gate-closure checkpoint.
 
 ## Worktree-artifact disposition
 
@@ -213,4 +221,6 @@ verified, the dependency independent audit passes, and the qualification commit 
 created and verified. That condition was satisfied. Milestone 1 is complete at
 checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901`; Milestone 2 is complete under
 D109/D110, with all eight items, the full suite, focused audit remedies, independent
-PASS WITH LIMITATIONS re-audit, and this checkpoint passing.
+PASS WITH LIMITATIONS re-audit, and checkpoint
+`744a07da5a9cd517a829c8a125eaf734d70e842d` passing. M3 is READY under
+owner-accepted D118/ADR-0010 after its dedicated gate-closure checkpoint.

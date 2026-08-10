@@ -30,7 +30,8 @@
   development baseline. Milestone 1's ten contract-spine items, full suite, independent
   audit, and checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` are complete.
   All eight M2 items and the one M2 full suite pass; the independent audit returned
-  PASS WITH LIMITATIONS with no remaining findings and this checkpoint records M2.
+  PASS WITH LIMITATIONS with no remaining findings and checkpoint
+  `744a07da5a9cd517a829c8a125eaf734d70e842d` records M2.
 - Accepted D106 withdraws D076 and D080–D083 as superseded. D077–D079 and D084–D086
   remain proposed, narrowed post-Release-1 Canadian regulatory research.
 - On 2026-08-09 the owner accepted the M2-001 resolution recommendation. Because a
@@ -60,6 +61,12 @@
   precision capabilities are removed from new Release 1 calculations. ADR-0009 records
   the exact formulas, Euler contributions, identity migration, availability, evidence,
   limitations, and historical-artifact treatment.
+- The M3 D112 Foundation Entry Gate verified the M2 predecessor and reconciled the
+  accepted financial methods, then identified protected missing executable identity,
+  covariance, RNG, reconciliation, and statistical-threshold decisions. The owner
+  accepted D118/ADR-0010 on 2026-08-10 as the consolidated resolution. The foundation
+  is READY pending its dedicated gate-closure checkpoint; no market-model code starts
+  before that checkpoint.
 
 ## Accepted decisions
 
@@ -216,6 +223,12 @@ checkpoint records the package and no risk model or backtest is claimed.
 | D115 | Activate `LOCAL_LOOPBACK_API_V1` with strict top-level versioned Pydantic JSON schemas, closed parent-versioned nested components, and safe typed errors; decimal strings; a dedicated no-echo `SecretStr` credential request; process-local resolved-intent/workflow records; exact stale/cancel/retry semantics; exact sealed-attempt revalidation; explicit unavailable dashboard/report behavior until later artifacts exist; `127.0.0.1`-only server configuration; strict Host/Origin/per-launch-CSRF enforcement; no CORS/query/docs/access logs/proxy trust; 64-KiB JSON bodies; restrictive CSP/security headers; 100-entry public collection bounds; and resumable SSE state events capped at signed-64 maximum | Main Agent accepted 2026-08-09 under owner-approved D110 for the already-active M2 boundary; exact fail-closed resource bounds recorded during its authorized audit remedy; [M2-007 plan](../planning/m2-007-loopback-workflow-api.md) and [ADR-0005](../adr/0005-local-retail-dashboard-and-api-boundary.md) |
 | D116 | Adopt `LOCAL_DASHBOARD_INPUT_FLOW_V1`: three-stage provider/portfolio/resolution-workflow UI; exact string/`BigInt` percent-to-fraction conversion with server-authoritative canonical allocations; explicit resolved-listing confirmation and edit invalidation; uncontrolled always-cleared credential input; CSRF only through one escaped bootstrap meta value; no browser persistence/telemetry/remote assets; immutable bounded Vite bundle with no inline runtime or SPA catch-all; safe typed errors/stale/cancel/retry state; and keyboard/screen-reader/contrast/reduced-motion/320-pixel reflow controls | Main Agent accepted 2026-08-09 under owner-approved D110 for the already-active M2 boundary; [M2-008 plan](../planning/m2-008-accessible-dashboard-input-flow.md) and [ADR-0005](../adr/0005-local-retail-dashboard-and-api-boundary.md) |
 | D117 | Replace `STUDENT_T_MONTE_CARLO` with semantic-major-2 `ANALYTICAL_DELTA_T`: retain the zero-location covariance-matched multivariate Student-t fit, common fitted `nu`, Ledoit-Wolf covariance, and no fallback; calculate delta-linear one-session VaR/ES in closed form from `x' C x` and `sqrt((nu-2)/nu)`; require signed analytical Euler VaR/ES contributions; prohibit Student-t scenarios, RNG, scenario counts, replications, empirical-tail outputs, and Monte Carlo precision; retain Student-t as an independent owner-promotable family; and preserve old semantic-major-v1 artifacts only under their original immutable identities | Owner accepted 2026-08-09 under D112; [ADR-0009](../adr/0009-analytical-delta-t.md) |
+
+## Accepted Milestone 3 executable-contract disposition
+
+| ID | Proposed outcome | Why owner disposition is required | Status |
+|---|---|---|---|
+| D118 | Freeze the M3 executable risk contract: exact delta-normal/HS fit and evaluation IDs; semantic/config/fitted-state identity; stochastic-only requested scenario counts; project-owned Ledoit–Wolf scaled-identity formula and matrix-health residual; negative-variance, finite-tail, ES/VaR, and contribution reconciliation tolerances; canonical PCG64DXSM/SeedSequence stream mapping and scenario-major normal draw order; and exact normal-MC materiality, moment/covariance, count-ladder, and precision-improvement gates | These choices affect public model/fitted identity, numerical and financial behavior, storage evidence, and release thresholds, so D112 reserved them to the owner. | **Owner accepted 2026-08-10 under D112; M3 Foundation Entry Gate READY after its dedicated checkpoint**; [ADR-0010](../adr/0010-milestone-3-executable-risk-contract.md) and [M3 foundation](../planning/milestone-03-risk-primitives-and-baseline-models.md) |
 
 ## Evidence-deferred outcome
 

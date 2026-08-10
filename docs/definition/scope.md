@@ -126,8 +126,10 @@ qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
 package. Milestone 1 is complete at checkpoint
 `21af7d994e0389d474bd21df0adaeb8d6b586901`. All eight M2 items, D115's strict
 loopback workflow/API boundary, and D116's bundled browser input flow are complete.
-The M2 full suite and independent audit pass; this checkpoint records the package, and
-market models, risk calculations, and backtests have not started.
+The M2 full suite and independent audit pass; checkpoint
+`744a07da5a9cd517a829c8a125eaf734d70e842d` records the package. The M3 D112
+foundation is READY under owner-accepted D118/ADR-0010; market models, risk
+calculations, and backtests begin only after the dedicated gate-closure checkpoint.
 
 The accepted ordinary retail workflow design adds:
 

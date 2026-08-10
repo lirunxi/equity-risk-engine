@@ -14,8 +14,10 @@ contract-spine items, full suite, independent milestone audit, and checkpoint
 under D109/D110. D115's strict loopback schema/workflow boundary and D116's accessible
 bundled browser input flow are executable. The one M2 full suite and independent audit
 pass; focused re-audit returned PASS WITH LIMITATIONS with no remaining findings, and
-this checkpoint records the package. No market model, risk calculation, or backtest
-exists.
+checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` records the package. The M3
+Foundation Entry Gate is **READY** under owner-accepted D118/ADR-0010 and activates at
+its dedicated gate checkpoint; no market model, risk calculation, or backtest exists
+before that checkpoint.
 
 D117/[ADR-0009](../adr/0009-analytical-delta-t.md) is the accepted Student-t gate
 amendment: semantic-major-v2 Student-t is deterministic analytical delta-t and must
@@ -28,7 +30,8 @@ not expose scenario, RNG, replication, or Monte Carlo precision capability.
 - Dedicated qualification commit: **PASS — this qualification baseline**.
 - Milestone 1: **COMPLETE; full suite, independent audit, and checkpoint pass**.
 - Application implementation: **M2 COMPLETE; M2-001–M2-008, FULL SUITE, INDEPENDENT
-  AUDIT PASS WITH LIMITATIONS / NO REMAINING FINDINGS, AND THIS CHECKPOINT PASS**.
+  AUDIT PASS WITH LIMITATIONS / NO REMAINING FINDINGS, AND CHECKPOINT
+  `744a07da5a9cd517a829c8a125eaf734d70e842d` PASS; M3 NOT STARTED**.
 - Linux x86_64 native execution: enforced by pinned CI; it was not available in the
   local macOS qualification environment. Eight-cell wheel-only resolution/install
   satisfies this dependency-manifest gate; a successful native CI run is mandatory
@@ -74,6 +77,13 @@ D112 applies this gate prospectively after the milestone already in progress on
 A faithful foundation with no material conflict passes without separate owner approval
 and becomes the active execution baseline. A genuine change-controlled conflict or
 missing decision blocks entry pending owner disposition under D112.
+
+Current application: the [M3 foundation](../planning/milestone-03-risk-primitives-and-baseline-models.md)
+passes predecessor verification and source synthesis. The owner accepted
+[D118/ADR-0010](../adr/0010-milestone-3-executable-risk-contract.md) on 2026-08-10,
+resolving the executable model/fitted identity, covariance/RNG semantics,
+reconciliation-tolerance, and normal-MC release-threshold gaps. M3-001 and all
+model/risk/simulation code remain prohibited until the synchronized gate checkpoint.
 
 During an open milestone, do not repeat repository-wide source discovery. The
 foundation and its mapped sources remain the working set unless code, tests, or audit

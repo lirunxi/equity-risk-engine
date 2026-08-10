@@ -40,8 +40,11 @@ internal vocabulary/status policy and tests; its first-audit fixes and focused r
 pass. M1-003 through M1-010 then completed, and the full M1 suite, independent audit,
 and checkpoint pass. All eight M2 items are complete under D109/D110. D115's executable
 strict loopback HTTP schema/workflow boundary and D116's accessible bundled browser
-input flow exist. The one M2 suite and independent audit pass; this checkpoint records
-the package. No market model, risk calculation, or backtest exists yet.
+input flow exist. The one M2 suite and independent audit pass; checkpoint
+`744a07da5a9cd517a829c8a125eaf734d70e842d` records the package. The M3 D112
+foundation is READY under owner-accepted D118/ADR-0010 and begins after its dedicated
+gate-closure checkpoint. No market model, risk calculation, or backtest exists before
+that checkpoint.
 
 The first mandatory M1-001 audit found that the underlying calendar provider's
 default construction range moved with wall-clock time. The owner accepted D108 on
@@ -1046,8 +1049,9 @@ No implementation is acceptable without all of the following:
 4. **Active — Milestone 2 acquisition and valuation vertical slice:** all eight
    provider, credential, freshness/cache, canonical-data, adjusted-return,
    retail-valuation, D115 strict loopback workflow/API, and D116 accessible bundled
-   browser-input boundaries and the one full suite pass. The independent audit and
-   checkpoint remain pending. No market model yet.
+   browser-input boundaries, one full suite, independent audit, and checkpoint
+   `744a07da5a9cd517a829c8a125eaf734d70e842d` pass. No market model yet; the M3
+   D112 foundation is READY under owner-accepted D118/ADR-0010 after its checkpoint.
 5. **Milestone 3 — risk primitives and baseline models:** weighted VaR/ES, contributions,
    delta-normal, normal-MC convergence, and Historical Simulation through shared
    valuation and sealed outputs.

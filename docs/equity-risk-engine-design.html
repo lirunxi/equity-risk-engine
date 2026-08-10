@@ -684,7 +684,7 @@
         <span>Design &amp; engineering reference</span>
       </div>
     </div>
-    <div class="sidebar-status"><span class="status-dot"></span> Milestone 2 COMPLETE · suite + audit + checkpoint PASS</div>
+    <div class="sidebar-status"><span class="status-dot"></span> M2 COMPLETE · M3 READY · D118 ACCEPTED</div>
     <input class="search" id="navSearch" type="search" placeholder="Filter sections…" aria-label="Filter navigation">
 
     <nav aria-label="Document sections">
@@ -753,6 +753,7 @@
       <div class="nav-group">
         <h2>Planning &amp; decisions</h2>
         <a href="#roadmap">Product roadmap</a>
+        <a href="#milestone-3">Milestone 3 foundation</a>
         <a href="#milestone-1">Milestone 1</a>
         <a href="#m1-001-primitives">M1-001 domain primitives</a>
         <a href="#m1-002-vocabulary">M1-002 typed vocabulary</a>
@@ -770,7 +771,7 @@
     </div>
   </aside>
 
-  <div class="proposal-banner">Design gate closed · D111/ADR-0008 + D113–D116 + D117/ADR-0009 accepted · Milestone 2 complete</div>
+  <div class="proposal-banner">Milestone 2 checkpoint 744a07d complete · D118/ADR-0010 accepted 2026-08-10 · M3 Foundation Entry Gate READY</div>
 
   <main>
     <section class="hero" id="overview" data-search="overview objective product release">
@@ -796,6 +797,8 @@
         <span class="badge accepted">Phase 0 complete · gate closed</span>
         <span class="badge accepted">Pre-M1 qualification PASS</span>
         <span class="badge accepted">Milestone 1 complete · audit + checkpoint pass</span>
+        <span class="badge accepted">Milestone 2 complete · checkpoint 744a07d</span>
+        <span class="badge accepted">M3 ready · D118 / ADR-0010 accepted</span>
         <span class="badge warning">Educational · non-advisory · non-regulatory</span>
       </div>
       <div class="stat-grid">
@@ -815,7 +818,8 @@
         <a href="../README.md">README.md</a> ·
         <a href="planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md">DR-09</a> ·
         <a href="adr/0008-openfigi-common-stock-resolution.md">ADR-0008</a> ·
-        <a href="adr/0009-analytical-delta-t.md">ADR-0009</a>
+        <a href="adr/0009-analytical-delta-t.md">ADR-0009</a> ·
+        <a href="adr/0010-milestone-3-executable-risk-contract.md">accepted ADR-0010</a>
       </div>
     </section>
 
@@ -886,7 +890,7 @@
         <article class="card">
           <span class="badge accepted">Accepted</span>
           <h3>DR-09 Release 1 design</h3>
-          <p>D087–D107 and ADR-0005/6/7 were owner-approved on 2026-08-08; commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate. D111/ADR-0008 and D113–D116 govern exact OpenFIGI/Tiingo common-stock resolution and the completed M2 controls. D117/ADR-0009 is the separately accepted analytical delta-t amendment. Pre-M1 qualification passes; Milestone 1 is checkpointed at <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code>. All eight M2 items, the full suite, independent audit, and this checkpoint pass.</p>
+          <p>D087–D107 and ADR-0005/6/7 were owner-approved on 2026-08-08; commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate. D111/ADR-0008 and D113–D116 govern exact OpenFIGI/Tiingo common-stock resolution and the completed M2 controls. D117/ADR-0009 is the separately accepted analytical delta-t amendment. Pre-M1 qualification passes; Milestone 1 is checkpointed at <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code>. All eight M2 items, the full suite, independent audit, and checkpoint <code>744a07da5a9cd517a829c8a125eaf734d70e842d</code> pass. The owner accepted D118/ADR-0010 on 2026-08-10 and the M3 foundation is READY at its dedicated gate checkpoint.</p>
         </article>
         <article class="card">
           <span class="badge open">Separate proposal</span>
@@ -911,8 +915,9 @@
         governed provider, credential, freshness, canonical-data, return, and valuation
         boundaries; D115/M2-007 adds the strict loopback workflow/API and D116/M2-008
         its bounded accessible browser input flow. The M2 full suite and independent
-        audit pass, and this checkpoint records the package.
-        No FHS/model runtime, risk engine, or backtest exists.</p>
+        audit pass, and checkpoint <code>744a07da5a9cd517a829c8a125eaf734d70e842d</code>
+        records the package. The M3 D112 gate is READY under owner-accepted D118/ADR-0010.
+        No FHS/model runtime, risk engine, or backtest exists before its gate checkpoint.</p>
       </div>
       <div class="diagram">
         <div class="diagram-title">Phase 0 completion record and next authorization boundary</div>
@@ -940,9 +945,11 @@
           <div class="flow-node lime">M2 suite PASS<small>253 Python · 27 final Vitest · 9 browser cells</small></div>
           <div class="arrow">→</div>
           <div class="flow-node lime">M2 complete<small>audit PASS WITH LIMITATIONS · checkpoint</small></div>
+          <div class="arrow">→</div>
+          <div class="flow-node teal">M3 ready<small>D118 / ADR-0010 accepted</small></div>
         </div>
       </div>
-      <div class="callout"><strong>Pre-M1, Milestone 1, and Milestone 2 complete</strong><p>The qualification package is preserved by commit <code>15c96cc4388564868fe15abee900616dc870b490</code>; Milestone 1's completed contract spine is checkpointed at <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code>. M2-001 through M2-008, the one full suite, focused audit remedies, and independent re-audit pass under D109/D110. The audit returned PASS WITH LIMITATIONS with no remaining findings, and this checkpoint records the accepted M2 package.</p></div>
+      <div class="callout"><strong>Pre-M1, Milestone 1, and Milestone 2 complete</strong><p>The qualification package is preserved by commit <code>15c96cc4388564868fe15abee900616dc870b490</code>; Milestone 1's completed contract spine is checkpointed at <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code>. M2-001 through M2-008, the one full suite, focused audit remedies, and independent re-audit pass under D109/D110. The audit returned PASS WITH LIMITATIONS with no remaining findings, and checkpoint <code>744a07da5a9cd517a829c8a125eaf734d70e842d</code> records the accepted M2 package. M3 begins after the owner-accepted D118 gate checkpoint.</p></div>
     </section>
 
     <section id="retail-flow" data-search="retail portfolio intent ticker weight amount resolution static weight research">
@@ -2489,8 +2496,8 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <article class="roadmap-item"><span>PHASE 0 · COMPLETE</span><h3>Design gate closed</h3><p>DR-09 accepted, DR-08 narrowed, baseline <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> confirmed, and commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate on 2026-08-08.</p></article>
         <article class="roadmap-item"><span>PRE-M1 · COMPLETE</span><h3>Formal qualification PASS</h3><p>The exact Python/Node/browser package, universal/frozen locks, security/license evidence, and platform record pass technical checks and independent audit; the dedicated qualification commit records the package.</p></article>
         <article class="roadmap-item"><span>MILESTONE 1 · COMPLETE</span><h3>Contract spine</h3><p>All ten bounded contract items, full-suite evidence, independent audit, and checkpoint <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code> are complete.</p></article>
-        <article class="roadmap-item"><span>MILESTONE 2 · COMPLETE</span><h3>Acquisition + valuation slice</h3><p>All eight items, the one full suite, focused audit remedies, PASS WITH LIMITATIONS independent re-audit with no remaining findings, and this checkpoint pass: provider wire, credentials, freshness/cache, canonical market data, adjusted returns, retail valuation/realizations, D115's strict loopback workflow/API, and D116's minimal accessible dashboard.</p></article>
-        <article class="roadmap-item"><span>MILESTONE 3</span><h3>Risk primitives + baselines</h3><p>Weighted VaR/ES, contributions, delta-normal, normal-MC convergence, Historical Simulation.</p></article>
+        <article class="roadmap-item"><span>MILESTONE 2 · COMPLETE</span><h3>Acquisition + valuation slice</h3><p>All eight items, the one full suite, focused audit remedies, PASS WITH LIMITATIONS independent re-audit with no remaining findings, and checkpoint <code>744a07da5a9cd517a829c8a125eaf734d70e842d</code> pass: provider wire, credentials, freshness/cache, canonical market data, adjusted returns, retail valuation/realizations, D115's strict loopback workflow/API, and D116's minimal accessible dashboard.</p></article>
+        <article class="roadmap-item"><span>MILESTONE 3 · READY</span><h3>Risk primitives + baselines</h3><p>The D112 foundation and M2 predecessor verification are complete. Owner-accepted D118/ADR-0010 freezes executable identity, covariance, RNG, reconciliation, and statistical thresholds. Weighted VaR/ES begins after the dedicated gate checkpoint.</p></article>
         <article class="roadmap-item"><span>MILESTONE 4</span><h3>Advanced + 10D</h3><p>GJR/GARCH, deterministic 1D FHS, exact 1,241-block FHS/direct-HS 10D from 1,250 consecutive sessions, analytical delta-t, capability-appropriate tails/Euler attribution, exact-enumeration evidence, and normal-MC-only precision.</p></article>
         <article class="roadmap-item"><span>MILESTONE 5</span><h3>Complete retail dashboard</h3><p>Overview, comparisons, drivers, episodes, methodology/lineage, sector-unavailable state, accessibility, local export.</p></article>
         <article class="roadmap-item"><span>MILESTONE 6</span><h3>Professional backtesting</h3><p>Separated 1D/10D realization ledgers, proper scores, gap-safe segmented bootstrap, immutable schedule-index cohorts, complete/inferential counts, diagnostic tiers, holdout.</p></article>
@@ -2498,6 +2505,49 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <article class="roadmap-item"><span>POST-R1 · NARROWED DR-08</span><h3>Canadian regulatory research only</h3><p>D076/D080–D083 are withdrawn/superseded; only D077–D079/D084–D086 remain as separate proposed and unimplemented questions.</p></article>
       </div>
       <div class="source">Source: <a href="planning/roadmap.md">planning/roadmap.md</a></div>
+    </section>
+
+    <section id="milestone-3" data-search="milestone 3 foundation ready accepted d118 adr 0010 risk covariance rng monte carlo historical simulation">
+      <div class="section-head">
+        <div><div class="kicker">D112 Foundation Entry Gate · D118 accepted 2026-08-10</div><h2>Milestone 3: the executable contract is accepted and the foundation is ready</h2></div>
+        <p>M2's suite, independent audit, and checkpoint pass. Source reconciliation found no conflict in the accepted financial formulas, and owner-accepted D118 now freezes the previously missing public identity and release-threshold choices.</p>
+      </div>
+      <div class="callout"><strong>Current status: READY for M3-001 after the gate checkpoint</strong><p>No market-model, risk-measure, simulation, or backtest code starts before the synchronized D118/ADR-0010 package is checkpointed. D118 was owner-accepted on 2026-08-10 under D112.</p></div>
+      <div class="diagram">
+        <div class="diagram-title">Foundation gate outcome</div>
+        <div class="flow compact">
+          <div class="flow-node lime">M2 evidence<small>suite · audit · 744a07d checkpoint</small></div><div class="arrow">→</div>
+          <div class="flow-node cyan">Source synthesis<small>definitions · architecture · code · tests</small></div><div class="arrow">→</div>
+          <div class="flow-node amber">Protected gaps<small>identity · covariance · RNG · thresholds</small></div><div class="arrow">→</div>
+          <div class="flow-node teal">Owner D118 decision<small>accepted 2026-08-10</small></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <article class="card"><h3>Already confirmed</h3><p>Gain-positive scenario P&amp;L; loss = −P&amp;L; positive-loss public VaR/ES; left-continuous weighted VaR; exact-tail-mass ES; latest 1,250/minimum 750 returns; zero-mean normal shocks; unchanged Historical Simulation rows; signed Euler/scenario-ES contributions; common valuation; fail-closed matrices; twenty normal-MC replications.</p></article>
+        <article class="card"><h3>Why D118 is material</h3><p>Model and fitted-state IDs, the exact Ledoit–Wolf formula, symmetry residual, negative-variance and reconciliation tolerances, semantic SeedSequence mapping, normal draw order, convergence materiality, moment/covariance tolerances, and the formal count ladder affect immutable identity, numerical meaning, or release acceptance.</p></article>
+      </div>
+      <h3>Accepted D118 package</h3>
+      <div class="table-wrap"><table><thead><tr><th>Decision block</th><th>Recommended exact outcome</th><th>Why it matters</th></tr></thead><tbody>
+        <tr><td>Capability applicability</td><td>Requested count/stream only for <code>NORMAL_MONTE_CARLO_VALIDATION</code>; plain HS rejects both and derives count from eligible rows.</td><td>Removes a public request-contract ambiguity.</td></tr>
+        <tr><td>Identity registry</td><td>Freeze delta-normal/HS semantic 1.0.0 fit/evaluation/contribution IDs, normalized config payloads, and one exact fitted-state preimage.</td><td>Prevents identical behavior receiving unstable or misleading identities.</td></tr>
+        <tr><td>Covariance</td><td>Project-owned centered <code>1/n</code> Ledoit–Wolf scaled-identity formula, Frobenius symmetry residual, ordered health gates, and no alternate covariance.</td><td>Makes the matrix auditable without adding scikit-learn.</td></tr>
+        <tr><td>Numerical reconciliation</td><td>Scale-aware binary64 bounds for negative variance, exact tail mass, ES-versus-VaR, and raw contribution sums; tolerances validate but never repair values.</td><td>Separates floating-point evidence from changed financial meaning.</td></tr>
+        <tr><td>Semantic streams</td><td>SHA-256 canonical stream key → fixed SeedSequence domain/words → PCG64DXSM; float64 scenario-major draws with factor-fastest order and batch-prefix invariance.</td><td>Reproduces scenarios independently of workers, batching, and model order.</td></tr>
+        <tr><td>Convergence</td><td>100k/250k/1m ladder; statistic-specific materiality; six-SE mean/covariance recovery; final analytical 3SE/2% gates; aggregate half-width improvement.</td><td>Creates a professional low-flake release threshold rather than an ad hoc test.</td></tr>
+      </tbody></table></div>
+      <h3>Execution after approval</h3>
+      <div class="roadmap">
+        <article class="roadmap-item"><span>M3-001</span><h3>Weighted tails</h3><p>Finite weights, inverse-CDF VaR, exact-mass ES, ties, raw/public evidence.</p></article>
+        <article class="roadmap-item"><span>M3-002</span><h3>Covariance health</h3><p>Ledoit–Wolf estimator, diagnostics, strict matrix gates.</p></article>
+        <article class="roadmap-item"><span>M3-003</span><h3>Model contract</h3><p>Typed protocol, outcomes, availability, model/fitted identity.</p></article>
+        <article class="roadmap-item"><span>M3-004</span><h3>Delta-normal</h3><p>Valuation exposure, analytical VaR/ES, signed Euler contributions.</p></article>
+        <article class="roadmap-item"><span>M3-005</span><h3>Semantic RNG</h3><p>PCG64DXSM streams, IDs, ordering, batch/worker invariance.</p></article>
+        <article class="roadmap-item"><span>M3-006</span><h3>Normal-MC precision</h3><p>Twenty replications, pooled result, intervals, status gates.</p></article>
+        <article class="roadmap-item"><span>M3-007</span><h3>Convergence</h3><p>Known-normal ladder, analytical, moment, covariance evidence.</p></article>
+        <article class="roadmap-item"><span>M3-008</span><h3>Historical Simulation</h3><p>Unchanged rows, shared valuation/tails/contributions, sealed results.</p></article>
+      </div>
+      <div class="callout"><strong>Why these baselines come first</strong><p>GARCH, FHS, analytical delta-t, and backtesting must inherit one meaning for loss, tail mass, covariance health, scenario identity, valuation, contributions, and evidence. Otherwise sophistication would only conceal inconsistent foundations.</p></div>
+      <div class="source">Sources: <a href="planning/milestone-03-risk-primitives-and-baseline-models.md">M3 foundation</a> · <a href="adr/0010-milestone-3-executable-risk-contract.md">accepted D118 / ADR-0010</a> · <a href="planning/backlog.md">backlog index</a></div>
     </section>
 
     <section id="milestone-1" data-search="milestone 1 deterministic foundation objective acceptance sequence">
@@ -2630,7 +2680,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <div><div class="kicker">Work decomposition</div><h2>Backlog dependencies</h2></div>
         <p>Milestones 3–7 are elaborated through the D112 Foundation Entry Gate only after predecessor suite, audit, and checkpoint evidence is complete, avoiding false precision before interfaces stabilize.</p>
       </div>
-      <div class="callout"><strong>M1 and M2 complete</strong><p>The audited M1 contract spine is checkpointed at <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code>. Under D109/D110, M2-001 through M2-008, the single full suite, focused audit remedies, independent re-audit, and this checkpoint pass without item commits. The M2 audit returned PASS WITH LIMITATIONS with no remaining findings.</p></div>
+      <div class="callout"><strong>M1 and M2 complete; M3 entry ready</strong><p>The audited M1 contract spine is checkpointed at <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code>. Under D109/D110, M2-001 through M2-008, the single full suite, focused audit remedies, independent re-audit, and checkpoint <code>744a07da5a9cd517a829c8a125eaf734d70e842d</code> pass without item commits. The M2 audit returned PASS WITH LIMITATIONS with no remaining findings. M3's D112 foundation is READY under owner-accepted D118/ADR-0010.</p></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>ID</th><th>Work item</th><th>Depends on</th><th>Discriminating evidence</th></tr></thead>
@@ -2653,6 +2703,14 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
             <tr><td>M2-006<br><span class="badge accepted">complete · audit pass</span></td><td>Exact retail allocation/current-mark valuation plus separate one-session HPL and ten-session total-return realizations</td><td>M2-004/005</td><td>Exact allocation, hand scenarios, loss bound, actions, horizon separation, divergence, and identity evidence</td></tr>
             <tr><td>M2-007<br><span class="badge accepted">complete · audit pass</span></td><td>D115 process-local workflow and strict <code>LOCAL_LOOPBACK_API_V1</code> vertical slice</td><td>M2-001–006</td><td>Strict schemas/errors, secret isolation, stale/cancel/retry, exact seals, Host/Origin/CSRF/CSP/body/SSE, no-network evidence</td></tr>
             <tr><td>M2-008<br><span class="badge accepted">complete · audit pass</span></td><td>Minimal accessible portfolio builder, resolution review, progress, failure/stale/cancel/retry, and sealed-input review</td><td>M2-007</td><td>27 exact-input/component cases, backend bootstrap checks, and nine Chromium/Firefox/WebKit keyboard, axe, reduced-motion, storage, same-origin, and 320-pixel flow cells pass</td></tr>
+            <tr><td>M3-001<br><span class="badge accepted">ready</span></td><td>Finite weighted inverse-CDF VaR, exact-tail-mass ES, and boundary evidence</td><td>M2 checkpoint; D118</td><td>Hand unequal/equal/tied/fractional/all-profitable tails and fail-closed weights</td></tr>
+            <tr><td>M3-002<br><span class="badge accepted">accepted sequence</span></td><td>Project-owned Ledoit–Wolf scaled-identity covariance and matrix health</td><td>M3-001; D118</td><td>Independent formula, threshold-both-sides matrices, and no-repair proof</td></tr>
+            <tr><td>M3-003<br><span class="badge accepted">accepted sequence</span></td><td>Closed model protocol, typed outcomes/availability, and stable model/fitted identities</td><td>M3-002; D118</td><td>Golden IDs, mutation/collision, capability/applicability/lineage boundaries</td></tr>
+            <tr><td>M3-004<br><span class="badge accepted">accepted sequence</span></td><td>Valuation-owned exposure and analytical delta-normal VaR/ES/Euler contributions</td><td>M3-002/003; D118</td><td>Independent formulas, hedges/cash/groups/zero/negative variance, raw reconciliation</td></tr>
+            <tr><td>M3-005<br><span class="badge accepted">accepted sequence</span></td><td>Canonical PCG64DXSM semantic streams and batch-invariant normal draw order</td><td>M3-003; D118</td><td>Golden streams, seed bounds, purpose/date/replication and worker/batch invariance</td></tr>
+            <tr><td>M3-006<br><span class="badge accepted">accepted sequence</span></td><td>Normal-MC validation with twenty-replication precision evidence</td><td>M3-001–005; D118</td><td>Allocation/order/tails/status/SE/interval/tolerances/replay</td></tr>
+            <tr><td>M3-007<br><span class="badge accepted">accepted sequence</span></td><td>Fixed analytical convergence ladder with moment/covariance evidence</td><td>M3-004/006; D118</td><td>100k/250k/1m, three-SE/two-percent/materiality, six-SE recovery, precision improvement</td></tr>
+            <tr><td>M3-008<br><span class="badge accepted">accepted sequence</span></td><td>Plain one-session HS through shared valuation/risk and sealed baseline outputs</td><td>M3-001–007; D118</td><td>Unchanged rows/equal weights/no RNG, tails/contributions, schema/seal/network isolation</td></tr>
           </tbody>
         </table>
       </div>
@@ -2662,7 +2720,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     <section id="decisions" data-search="decision log accepted d001 d075 d108 proposed d076 d086 evidence deferred d022 osfi">
       <div class="section-head">
         <div><div class="kicker">Decision governance</div><h2>Accepted DR-09 Release 1 design and narrowed post-R1 proposal</h2></div>
-        <p>D087–D107 were owner-approved on 2026-08-08 and now supersede or refine the identified conflicts in D001–D075 while preserving unaffected controls. D108 was separately owner-accepted on 2026-08-09 to make M1-001 calendar identity reproducible. D111 and D113–D116 govern exact resolution and the completed M2 controls. D117/ADR-0009 separately replaces Student-t MC with analytical delta-t under D112. D022 remains evidence-deferred. Accepted D106 withdraws D076/D080–D083 and leaves only D077–D079/D084–D086 proposed post-R1.</p>
+        <p>D087–D107 were owner-approved on 2026-08-08 and now supersede or refine the identified conflicts in D001–D075 while preserving unaffected controls. D108 was separately owner-accepted on 2026-08-09 to make M1-001 calendar identity reproducible. D111 and D113–D116 govern exact resolution and the completed M2 controls. D117/ADR-0009 separately replaces Student-t MC with analytical delta-t under D112. The owner accepted D118/ADR-0010 on 2026-08-10, freezing the M3 executable risk contract and making its foundation READY at the gate checkpoint. D022 remains evidence-deferred. Accepted D106 withdraws D076/D080–D083 and leaves only D077–D079/D084–D086 proposed post-R1.</p>
       </div>
       <h3>Historical baseline and retained controls</h3>
       <div class="table-wrap">
@@ -2696,6 +2754,10 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <tr><td>D116</td><td>Adopt <code>LOCAL_DASHBOARD_INPUT_FLOW_V1</code>: three-stage input workflow, exact string/<code>BigInt</code> percentage conversion with server-authoritative allocations, confirmed listing review/edit invalidation, always-cleared credential, escaped meta CSRF, no browser persistence/remote assets, bounded immutable Vite bundle, safe typed state, and accessible 320-pixel reflow.</td><td>Accepted 2026-08-09 under D110 · M2-008</td></tr>
         <tr><td>D117</td><td>Replace Release 1 <code>STUDENT_T_MONTE_CARLO</code> entirely with semantic-major-v2 <code>ANALYTICAL_DELTA_T</code>/<code>ANALYTICAL_RISK</code>; preserve the zero-location covariance-matched multivariate-t fit, one common fitted <code>nu</code>, no fallback, family/slug, and independent promotion status; require linear-loss closed-form VaR/ES and signed analytical Euler contributions; prohibit RNG/scenario/tail/precision contracts; keep v1 artifacts readable but non-poolable.</td><td>Owner accepted 2026-08-09 under D112 · ADR-0009</td></tr>
       </tbody></table></div>
+      <h3>Proposed owner disposition blocking Milestone 3</h3>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Decision</th><th>Status</th></tr></thead><tbody>
+        <tr><td>D118</td><td>Freeze exact M3 delta-normal/HS fit and evaluation identities, fitted-state preimage, stochastic-only requested scenario count, project-owned Ledoit–Wolf/matrix-health math, binary64 variance/tail/contribution reconciliation, canonical PCG64DXSM semantic streams/draw order, and fixed normal-MC materiality/moment/covariance/convergence thresholds.</td><td><strong>Owner accepted 2026-08-10 under D112; M3 foundation READY</strong> · ADR-0010</td></tr>
+      </tbody></table></div>
       <h3>Proposed post-Release-1 decisions</h3>
       <div class="table-wrap">
         <table>
@@ -2721,7 +2783,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
 
     <section id="adr" data-search="adr architecture decision common model contract alternatives verification reversal">
       <div class="section-head">
-        <div><div class="kicker">Architecture decisions</div><h2>Eight accepted records and one narrowed post-R1 proposal</h2></div>
+        <div><div class="kicker">Architecture decisions</div><h2>Accepted records, one active M3 proposal, and one narrowed post-R1 proposal</h2></div>
         <p>Public contracts, artifact identity, the numerical runtime, and any future regulatory/management profile separation are governed architecture choices rather than hidden implementation defaults.</p>
       </div>
       <div class="grid-2">
@@ -2754,11 +2816,16 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <p>Student-t semantic major 2 retains the covariance-matched multivariate-t fit and independent candidate identity but uses <code>ANALYTICAL_DELTA_T</code>, closed-form linear-loss VaR/ES, and signed Euler contributions. It has no RNG, scenarios, tails, or Monte Carlo precision; semantic-major-v1 MC artifacts remain readable and non-poolable.</p>
       </div>
       <div class="card">
+        <span class="badge accepted">Accepted 2026-08-10 under D112</span>
+        <h3>ADR-0010 · M3 executable risk contract</h3>
+        <p>D118 freezes the M3 identity registry, fitted-state boundary, project-owned Ledoit–Wolf/matrix-health formula, binary64 reconciliation, semantic PCG64DXSM mapping, scenario-major draw order, and exact professional normal-MC convergence gates. The owner accepted it on 2026-08-10 under D112.</p>
+      </div>
+      <div class="card">
         <span class="badge open">Proposed</span>
         <h3>ADR-0004 · regulatory and management profiles</h3>
         <p>For the still-proposed D077–D079/D084–D086 scope, share immutable data, valuation, lineage, and persistence foundations while keeping supervisor, entity, prudential perimeter, coverage, approval, and claim status explicit. D076/D080–D083 and their management-HS proposal are withdrawn/superseded.</p>
       </div>
-      <div class="source">Sources: <a href="adr/0001-common-model-contract.md">ADR-0001</a> · <a href="adr/0002-calculation-attempt-and-artifact-contract.md">ADR-0002</a> · <a href="adr/0003-numerical-runtime-and-dependencies.md">ADR-0003</a> · <a href="adr/0004-separate-regulatory-and-management-risk-profiles.md">proposed ADR-0004</a> · <a href="adr/0005-local-retail-dashboard-and-api-boundary.md">accepted ADR-0005</a> · <a href="adr/0006-governed-online-eod-market-data.md">accepted ADR-0006</a> · <a href="adr/0007-deterministic-fhs-and-ten-session-backtesting.md">accepted ADR-0007</a> · <a href="adr/0008-openfigi-common-stock-resolution.md">accepted ADR-0008</a> · <a href="adr/0009-analytical-delta-t.md">accepted ADR-0009</a></div>
+      <div class="source">Sources: <a href="adr/0001-common-model-contract.md">ADR-0001</a> · <a href="adr/0002-calculation-attempt-and-artifact-contract.md">ADR-0002</a> · <a href="adr/0003-numerical-runtime-and-dependencies.md">ADR-0003</a> · <a href="adr/0004-separate-regulatory-and-management-risk-profiles.md">proposed ADR-0004</a> · <a href="adr/0005-local-retail-dashboard-and-api-boundary.md">accepted ADR-0005</a> · <a href="adr/0006-governed-online-eod-market-data.md">accepted ADR-0006</a> · <a href="adr/0007-deterministic-fhs-and-ten-session-backtesting.md">accepted ADR-0007</a> · <a href="adr/0008-openfigi-common-stock-resolution.md">accepted ADR-0008</a> · <a href="adr/0009-analytical-delta-t.md">accepted ADR-0009</a> · <a href="adr/0010-milestone-3-executable-risk-contract.md">accepted ADR-0010</a></div>
     </section>
 
     <section id="synchronization" data-search="synchronization policy documents html change consistency accepted proposed anchors links">
@@ -2809,7 +2876,9 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     Synchronized to the owner-accepted DR-09/D087–D107 Release 1 replacement package and
     ADR-0005–0007, approved in full on 2026-08-08, plus owner-accepted D111/ADR-0008
     exact OpenFIGI/Tiingo common-stock resolution, D113–D116 active-M2 controls, and
-    D117/ADR-0009 analytical delta-t on 2026-08-09. D076/D080–D083 are withdrawn/superseded;
+    D117/ADR-0009 analytical delta-t on 2026-08-09 and D118/ADR-0010's M3 executable
+    risk contract on 2026-08-10. The M3 foundation is READY at its gate checkpoint.
+    D076/D080–D083 are withdrawn/superseded;
     only D077–D079/D084–D086 remain proposed post-R1.
     Derived from the repository definition, architecture, engineering, planning, and ADR documents;
     those Markdown records remain normative. The owner confirmed candidate baseline
@@ -2829,8 +2898,9 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     with or reinterpreted as v2.
     M1 is checkpointed; all eight M2 provider, credential, freshness, canonical-data,
     return, valuation, D115 strict loopback workflow/API, and D116 accessible bundled
-    browser-input boundaries, the one M2 full suite, independent audit, and this
-    checkpoint pass. No risk model, deterministic-FHS runtime, backtest,
+    browser-input boundaries, the one M2 full suite, independent audit, and checkpoint
+    <code>744a07da5a9cd517a829c8a125eaf734d70e842d</code> pass. The M3 D112 foundation
+    is READY under owner-accepted D118/ADR-0010. No risk model, deterministic-FHS runtime, backtest,
     advisory behavior, or regulatory behavior is claimed.
   </footer>
 

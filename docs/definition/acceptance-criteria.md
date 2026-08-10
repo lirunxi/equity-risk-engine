@@ -247,8 +247,10 @@ local gates pass, and focused re-audit returned PASS WITH LIMITATIONS with no fi
 Milestone 1 later completed at checkpoint
 `21af7d994e0389d474bd21df0adaeb8d6b586901`. All eight M2 items are complete,
 including D115's strict loopback workflow/API and D116's accessible bundled browser
-input flow. The M2 full suite and independent audit pass, and this checkpoint records
-the package; market-model, risk, and backtest criteria remain pending bounded work.
+input flow. The M2 full suite and independent audit pass, and checkpoint
+`744a07da5a9cd517a829c8a125eaf734d70e842d` records the package. The M3 D112
+foundation is READY under owner-accepted D118/ADR-0010; market-model, risk, and
+backtest criteria remain pending bounded work after the gate-closure checkpoint.
 
 ### Accepted retail portfolio and dashboard evidence
 

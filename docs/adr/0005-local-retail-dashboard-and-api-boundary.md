@@ -4,7 +4,10 @@
 - Date: 2026-08-03
 - Accepted: 2026-08-08
 - Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Activation: Dependency prerequisites qualified; D115/M2-007 loopback workflow/API, D116/M2-008 accessible browser input flow, M2 full suite, independent audit, and this checkpoint pass
+- Activation: Dependency prerequisites qualified; D115/M2-007 loopback workflow/API,
+  D116/M2-008 accessible browser input flow, M2 full suite, independent audit, and
+  checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` pass; M3 entry is READY under
+  owner-accepted D118/ADR-0010 after its gate-closure checkpoint
 - Deciders: Project owner, Codex
 - Related decisions: D087, D088, D089, D094, D102–D105, D113, D115–D116
 

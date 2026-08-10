@@ -92,8 +92,14 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   executable loopback API/application boundary and D116's accessible bundled browser
   input flow now exist. The one M2 full suite passes; the independent audit returned
   **PASS WITH LIMITATIONS** with no remaining findings after focused remedies and
-  re-audit; and this milestone checkpoint records the package. No market model, risk
-  result, or backtest exists yet.
+  re-audit; and checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` records the
+  package. No market model, risk result, or backtest exists yet.
+- The M3 D112 Foundation Entry Gate verified the predecessor evidence and created
+  `docs/planning/milestone-03-risk-primitives-and-baseline-models.md`. The owner accepted
+  D118/ADR-0010 on 2026-08-10, freezing the exact executable model/fitted identities,
+  covariance/RNG semantics, numerical reconciliations, and normal-MC release thresholds.
+  The synchronized foundation is **READY**; M3-001 may begin only after the dedicated
+  gate-closure checkpoint is created and verified.
 
 ## Permanent Milestone Foundation Entry Gate
 

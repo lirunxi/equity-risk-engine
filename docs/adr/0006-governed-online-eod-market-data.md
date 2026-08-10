@@ -5,8 +5,10 @@
 - Accepted: 2026-08-08
 - Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
 - Activation: Dependency prerequisites qualified; M2-001–M2-008, full suite,
-  independent audit, and this checkpoint pass; M2-003 implements D114 freshness/cache
-  qualification; amended by accepted D111/ADR-0008 before M2-001 implementation
+  independent audit, and checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d`
+  pass; M2-003 implements D114 freshness/cache qualification; amended by accepted
+  D111/ADR-0008 before M2-001 implementation; M3 entry is READY under owner-accepted
+  D118/ADR-0010 after its gate checkpoint
 - Deciders: Project owner, Codex
 - Related decisions: D089–D093, D104–D105, D111, D113–D114
 

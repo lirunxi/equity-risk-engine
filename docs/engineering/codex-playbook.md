@@ -33,8 +33,10 @@ focused re-audit returned PASS WITH LIMITATIONS with no findings. Milestone 1 la
 completed at checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901`. All eight M2
 items, D115's strict loopback workflow/API boundary, and D116's accessible bundled
 browser input flow are complete. The one M2 full suite and independent audit pass; the
-audit returned PASS WITH LIMITATIONS with no remaining findings, and this checkpoint
-records the package.
+audit returned PASS WITH LIMITATIONS with no remaining findings, and checkpoint
+`744a07da5a9cd517a829c8a125eaf734d70e842d` records the package. The M3 foundation
+is READY under owner-accepted D118/ADR-0010 and begins after its dedicated gate-closure
+checkpoint.
 
 D117/[ADR-0009](../adr/0009-analytical-delta-t.md) subsequently replaces the planned
 Student-t Monte Carlo evaluator with deterministic analytical delta-t and signed

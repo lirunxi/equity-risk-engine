@@ -9,7 +9,10 @@
 - Milestone 1: **COMPLETE — all ten items, full suite, independent milestone audit,
   and checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` pass**
 - Milestone 2: **COMPLETE — M2-001–M2-008, full suite, independent audit PASS WITH
-  LIMITATIONS with no remaining findings, and this checkpoint pass under D109/D110**
+  LIMITATIONS with no remaining findings, and checkpoint
+  `744a07da5a9cd517a829c8a125eaf734d70e842d` passes under D109/D110**
+- Milestone 3 entry: **READY under owner-accepted D118/ADR-0010; no market-model code
+  starts before the dedicated gate-closure checkpoint**
 
 The items below are the accepted replacement backlog. They preserve the unaffected
 DR-01–DR-07 controls and put the contract spine, acquisition, valuation, local API,
@@ -19,7 +22,11 @@ pass, and qualification commit `15c96cc4388564868fe15abee900616dc870b490` record
 the package. All ten M1 items, the full suite, independent milestone audit, and
 checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` are complete. M2 followed D109's
 focused-item cadence; all eight items, the single full suite, focused audit remedies,
-PASS WITH LIMITATIONS re-audit with no remaining findings, and this checkpoint pass.
+PASS WITH LIMITATIONS re-audit with no remaining findings, and checkpoint
+`744a07da5a9cd517a829c8a125eaf734d70e842d` pass. M3's D112 source synthesis is
+complete, and owner-accepted D118/ADR-0010 freezes the protected executable identity,
+covariance, RNG, reconciliation, and statistical-threshold decisions. The foundation
+is READY; implementation starts only after the dedicated gate-closure checkpoint.
 D117/[ADR-0009](../adr/0009-analytical-delta-t.md) is the accepted future-model
 amendment: Student-t semantic major 2 is deterministic analytical delta-t with signed
 Euler contributions and no Student-t Monte Carlo capability.
@@ -120,11 +127,29 @@ milestone checkpoint records the accepted package.**
 | M2-007 | Loopback application workflow/API vertical slice from provider connection/credential setup and intent resolution through stale consent/cancellation and exact sealed-attempt reads | Host/Origin/CSRF/CSP, typed state/error/cancel/retry, credential isolation, sealed-only read, network-disabled downstream tests |
 | M2-008 | Minimal accessible portfolio-builder flow with resolution, validation, progress, and sealed-input review | keyboard/screen-reader/contrast/reflow/focus/error-summary/responsive success/failure/stale/cancel flows |
 
-## Milestones 3–7
+## Milestone 3 — Risk primitives and baseline models
 
-- **M3 Risk primitives and baselines:** weighted VaR/ES, covariance health, common
-  model contract, delta-normal, normal-MC convergence, Historical Simulation, and
-  supported contributions.
+| Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |
+|---|---|---|---|
+| `M3` | [M3 foundation](milestone-03-risk-primitives-and-baseline-models.md) | **READY** — M2 suite/audit/checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` pass; D118/ADR-0010 owner-accepted 2026-08-10 under D112 | Pending; starts after the D118 gate-closure checkpoint |
+
+| Item | Outcome | Dependencies | Focused verification | Foundation |
+|---|---|---|---|---|
+| `M3-001` | Finite scenario/weight records, weighted inverse-CDF VaR, exact-tail-mass ES, and retained boundary evidence | accepted D045–D048; owner-accepted D118 | hand unequal/equal/tied/fractional/all-profitable tails; finite/weight/order/flooring failures | [M3](milestone-03-risk-primitives-and-baseline-models.md) |
+| `M3-002` | Project-owned Ledoit–Wolf scaled-identity covariance and ordered fail-closed matrix health | M3-001; D049; owner-accepted D118 | independent direct formula; every threshold both sides; no clip/jitter/substitution/reuse/drop | [M3](milestone-03-risk-primitives-and-baseline-models.md) |
+| `M3-003` | Closed typed model protocol, capabilities, findings/outcomes, and stable model/fitted identities | M3-002; D030/D039–D043/D074; owner-accepted D118 | golden preimages/IDs, mutation/collision, pair/applicability/lineage/layer failures | [M3](milestone-03-risk-primitives-and-baseline-models.md) |
+| `M3-004` | Valuation-owned analytical exposure and delta-normal VaR/ES/signed Euler contributions | M3-002–003; M2 valuation; owner-accepted D118 | one/two asset, hedge/cash/group/zero/negative variance, raw reconciliation, no scenarios | [M3](milestone-03-risk-primitives-and-baseline-models.md) |
+| `M3-005` | Canonical PCG64DXSM semantic streams, scenario IDs/order, and batch-invariant float64 normal draws | M3-003; D050; owner-accepted D118 | golden streams; seed bounds; purpose/date/replication separation; model/worker/batch invariance | [M3](milestone-03-risk-primitives-and-baseline-models.md) |
+| `M3-006` | Normal-MC scenario validation with twenty-replication precision/status evidence | M3-001–005; D075; owner-accepted D118 | allocation/order/weights/tails/status/SE/interval/tolerance/replay/applicability | [M3](milestone-03-risk-primitives-and-baseline-models.md) |
+| `M3-007` | Fixed synthetic analytical convergence ladder with moment/covariance and improvement evidence | M3-004/M3-006; owner-accepted D118 | 100k/250k/1m ladder, three-SE/two-percent/materiality, six-SE moments/covariance, half-width reduction | [M3](milestone-03-risk-primitives-and-baseline-models.md) |
+| `M3-008` | One-session plain HS through shared valuation/risk, scenario ES contributions, and compatible sealed baseline results | M3-001–007; M1 seal; M2 returns/valuation | unchanged date rows/equal weights/no RNG, no-lookahead, tails/contributions, schemas/keys/seal/network isolation | [M3](milestone-03-risk-primitives-and-baseline-models.md) |
+
+No M3 item starts before owner-accepted D118 is synchronized and recorded by the
+dedicated gate-closure checkpoint. At closure, M3 receives one full suite, one
+independent milestone audit, and one checkpoint under D109/D112.
+
+## Milestones 4–7
+
 - **M4 Advanced and multi-horizon models:** GJR/GARCH, deterministic 1D FHS, exact
   1,241-block 10D FHS and direct-HS control from the required latest 1,250 consecutive
   sessions, exact enumeration/tail-cluster evidence, covariance-matched analytical

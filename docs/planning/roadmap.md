@@ -1,7 +1,8 @@
 # Product Roadmap
 
 - Status: **Phase 0, Milestone 1, and Milestone 2 complete; pre-M1 qualification PASS;
-  M2-001–M2-008, full suite, independent audit, and this checkpoint PASS**
+  M2 checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` PASS; M3 Foundation
+  Entry Gate READY after owner acceptance of D118/ADR-0010 on 2026-08-10**
 - Controlling decisions: DR-09/D087–D107 and ADR-0005–ADR-0007, accepted 2026-08-08;
   D108 calendar support-domain refinement and D117 analytical-delta-t amendment
   accepted 2026-08-09
@@ -10,8 +11,8 @@
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Application implementation: **M1 CHECKPOINT
   `21af7d994e0389d474bd21df0adaeb8d6b586901`; M2-001–M2-008, FULL SUITE,
-  INDEPENDENT AUDIT PASS WITH LIMITATIONS / NO REMAINING FINDINGS, AND THIS M2
-  CHECKPOINT PASS**
+  INDEPENDENT AUDIT PASS WITH LIMITATIONS / NO REMAINING FINDINGS, AND M2 CHECKPOINT
+  `744a07da5a9cd517a829c8a125eaf734d70e842d` PASS; M3 NOT STARTED**
 
 This sequence is the accepted Release 1 roadmap. DR-01–DR-07 remain accepted historical
 records; their unaffected controls are carried forward. Every milestone begins only
@@ -26,8 +27,13 @@ audit, and checkpoint are complete. All eight M2 items are complete under D109/D
 D115 activates a strict loopback-only public HTTP workflow boundary and D116 its
 bounded accessible browser input flow. The one M2 suite and the independent audit pass;
 the audit's disclosed CI/live-provider/OS-store/portable-zoom limitations contain no
-remaining findings, and this checkpoint records M2. Risk models, risk measures, and
-backtests remain unimplemented.
+remaining findings, and checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d`
+records M2. Risk models, risk measures, and
+backtests remain unimplemented. The [M3 foundation](milestone-03-risk-primitives-and-baseline-models.md)
+completed its source synthesis and predecessor check, and the owner accepted
+[D118/ADR-0010](../adr/0010-milestone-3-executable-risk-contract.md) on 2026-08-10 to
+freeze the protected executable identity, covariance, RNG, reconciliation, and
+statistical-threshold decisions. M3 code begins after the gate-closure checkpoint.
 D117/[ADR-0009](../adr/0009-analytical-delta-t.md) replaces the planned Student-t Monte
 Carlo evaluator with deterministic analytical delta-t semantic major 2 while retaining
 Student-t as an independent fit, forecast, backtest, and promotion candidate.
@@ -147,6 +153,12 @@ No market model is implemented before this end-to-end input/identity/valuation b
 is accepted.
 
 ## Milestone 3 — Risk primitives and baseline models
+
+Entry status: **BLOCKED under D112.** M2 suite, independent audit, and checkpoint
+`744a07da5a9cd517a829c8a125eaf734d70e842d` pass. The decision-complete
+[M3 foundation](milestone-03-risk-primitives-and-baseline-models.md) and compact
+[backlog entry](backlog.md) are READY under owner-accepted D118/ADR-0010. M3-001 and
+all model/risk/simulation code start only after the dedicated gate-closure checkpoint.
 
 Deliver:
 
