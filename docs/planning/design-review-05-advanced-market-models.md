@@ -20,6 +20,19 @@
 > records it. M1-001 implements shared domain primitives and M1-002 adds only shared
 > internal vocabulary/status policy; advanced market-model work remains unstarted.
 
+> **Accepted D117/ADR-0009 post-gate amendment (2026-08-09):** The 2026-07-25 review
+> remains historical. D117 replaces semantic-major-v1 Student-t Monte Carlo in full
+> with semantic-major-v2 analytical delta-t for current Release 1 calculations. Family
+> `STUDENT_T`, slug `student-t`, the zero-location covariance-matched multivariate-t fit,
+> one common fitted `nu`, its bounds/health rules, no calibration fallback, and
+> independent promotion-candidate status remain. Evaluation is
+> `ANALYTICAL_DELTA_T`/`ANALYTICAL_RISK` using linear loss `L = -xᵀr`, closed-form
+> VaR/ES, and signed analytical Euler contributions. RNG, scenario count, replication,
+> Monte Carlo precision, scenario rows/weights/tails, and scenario contributions are
+> prohibited or `NOT_APPLICABLE`; normal-MC validation alone remains stochastic.
+> Historical v1 identities/artifacts remain readable and are never pooled with or
+> reinterpreted as v2. See [ADR-0009](../adr/0009-analytical-delta-t.md).
+
 ## Review outcome
 
 This package defines:
@@ -28,7 +41,8 @@ This package defines:
 2. the GJR-GARCH(1,1) primary specification;
 3. deterministic calibration, diagnostics, and GARCH(1,1) fallback;
 4. Filtered Historical Simulation residual construction and joint resampling;
-5. the parametric multivariate Student-t model, fitting, simulation, and failure policy.
+5. the parametric multivariate Student-t model, fitting, analytical delta-t evaluation,
+   and failure policy under the D117 amendment.
 
 Every model remains behind the common market-model capability contract. No model values
 the portfolio.
@@ -395,36 +409,51 @@ Flexible but materially increases estimation, parameter, and explainability risk
 
 Accept **Option B**.
 
-Accepted D057 accepts D018:
+Historical accepted D057 accepted D018:
 
 > Release 1 parametric Student-t is a zero-location multivariate t distribution with one
 > common fitted degrees-of-freedom parameter and the accepted Ledoit–Wolf covariance.
 > Simulation uses one common chi-square scale variable per joint scenario. No Gaussian
 > or fixed-degrees-of-freedom fallback is permitted.
 
-### Parameterization
+D117 preserves the distribution and calibration clauses but supersedes the simulation
+clause. Current Release 1 evaluates its linear portfolio projection analytically and
+does not draw joint scenarios. The first implementation is model semantic version
+`2.0.0`, evaluation algorithm `ANALYTICAL_DELTA_T_V1`, and output discriminant
+`ANALYTICAL_RISK`.
+
+### Current semantic-major-v2 parameterization
 
 Let:
 
 - `C` be the accepted Ledoit–Wolf covariance of centered aligned returns;
 - `nu > 2` be common degrees of freedom;
-- `L` be the Cholesky factor such that `L Lᵀ = C`;
-- `z ~ N(0, I)`;
-- `u ~ chi_square(nu)`, independent of `z`.
+- `x` be the valuation-owned ordered signed dollar-exposure vector;
+- `v = xᵀ C x` and `sigma = sqrt(v)`;
+- `s = sigma × sqrt((nu - 2) / nu)` be the portfolio Student-t scale.
 
-Generate:
+The covariance-matched distribution can be represented for proof purposes as
+`r = sqrt((nu - 2) / u) × Lz`, with `LLᵀ = C`, `z ~ N(0,I)`, and one common
+`u ~ chi_square(nu)`. The analytical evaluation does not generate `z` or `u`. Under
+linear portfolio loss:
 
 ```text
-return* = sqrt((nu - 2) / u) × L × z
+L_portfolio = -xᵀr
+q = inverse_standard_t_cdf(confidence, nu)
+raw_VaR = s × q
+raw_ES = s × ((nu + q²) / (nu - 1))
+             × standard_t_density(q, nu) / (1 - confidence)
+public_VaR = max(0, raw_VaR)
+public_ES = max(0, raw_ES)
 ```
 
-This scaling makes the theoretical covariance of simulated returns equal to `C` for
-`nu > 2`. One scalar `u` is shared across the full asset vector in each scenario. Using
-independent `u[i]` values is a different model and is prohibited.
+This scaling makes the theoretical covariance of returns equal to `C` for `nu > 2`.
+Confusing covariance `C` with the Student-t scale matrix, or omitting
+`sqrt((nu - 2) / nu)`, is an error.
 
 ### Fitting degrees of freedom
 
-Version 1 conditional likelihood:
+The covariance-matched conditional likelihood retained for semantic major 2:
 
 1. use the common 1,250-day eligible aligned window and zero location;
 2. estimate `C` through the accepted Ledoit–Wolf service;
@@ -447,37 +476,46 @@ Calibration health:
 - invalid covariance or Cholesky: model failure;
 - no substitution with normal Monte Carlo, a fixed `nu`, or a prior fit.
 
-Scenario construction:
+Analytical evaluation and contributions:
 
-- normal and chi-square draws come from named, stable purpose substreams within the
-  Student-t model stream;
-- the draw-consumption order is versioned and batch-invariance tested;
-- scenario returns have zero location;
-- shared valuation creates scenario P&L;
-- equal explicit weights are stored;
-- shared risk, contribution, and uncertainty services apply.
+- evaluation requires `AnalyticalExposureInput` from valuation and never derives
+  marks, quantities, cash, or current portfolio value;
+- RNG, seed, scenario count, batching, replication, and Monte Carlo-precision inputs
+  are rejected;
+- scenario rows, scenario P&L, weights, worst/tail scenarios, and empirical tail
+  contributions are `NOT_APPLICABLE` and are never represented as empty arrays;
+- for `v > 0`, position risk share is `a_i = x_i(Cx)_i / v`;
+- signed `VaR_contribution_i = a_i × raw_VaR` and
+  `ES_contribution_i = a_i × raw_ES` reconcile to raw portfolio risk;
+- cash contributes zero; a zero-variance portfolio returns zero raw/public risk and
+  zero contributions with a zero-risk diagnostic; and
+- public flooring never floors contributions individually or changes raw
+  reconciliation; and
+- contribution discriminator `ANALYTICAL_EULER` and algorithm
+  `ANALYTICAL_EULER_STUDENT_T_CONTRIBUTION_V1` identify the v2 rows.
 
 Required diagnostics:
 
 - fitted `nu`, bounds, objective, and uncertainty diagnostic;
 - covariance and scale matrix health;
-- theoretical and simulated marginal variance;
-- simulated covariance recovery;
-- marginal and portfolio tail quantiles;
-- sample skewness and kurtosis with finite-sample limitations;
-- common-scale draw diagnostics;
-- seed, stream, count, batching, and runtime;
+- portfolio variance, standard deviation, covariance-matched Student-t scale, quantile,
+  density, formula/library versions, and raw/public results;
+- analytical contribution shares and reconciliation residuals;
+- explicit `NOT_APPLICABLE` states for scenario, tail, and Monte Carlo precision
+  capabilities;
 - warnings and failure state.
 
-Synthetic recovery tests:
+Synthetic and analytical tests:
 
-- unit-variance univariate t draws for several `nu` values;
-- multivariate covariance recovery;
-- joint-extreme co-movement exceeding an independent-scale construction;
+- independently calculated univariate Student-t VaR/ES for several `nu` values;
+- covariance-versus-scale and linear-projection identities;
 - fitted-`nu` recovery with declared finite-sample tolerance;
 - behavior near `nu = 2`;
 - normal-limit comparison at high `nu`;
-- fixed-seed and batch invariance.
+- signed Euler contribution reconciliation, hedges, cash, and zero variance;
+- rejection of every RNG/scenario-count/replication/precision input and absence of
+  scenario/tail outputs; and
+- v1/v2 identity separation with no pooling or reinterpretation.
 
 Limitations disclosed:
 
@@ -485,7 +523,10 @@ Limitations disclosed:
 - elliptical symmetry does not model skew;
 - dependence does not vary through time;
 - `nu` can be weakly identified in finite samples;
-- covariance shrinkage and t-tail estimation interact.
+- covariance shrinkage and t-tail estimation interact;
+- linearized loss is unbounded and can exceed a long-only portfolio's notional in the
+  far tail; analytical delta-t does not silently cap it or perform exact `exp(r)-1`
+  revaluation.
 
 ## Common advanced-model failure policy
 
@@ -508,7 +549,8 @@ The accepted D053–D057 contract is synchronized through:
 - add a conditional-volatility protocol to architecture;
 - define GJR/GARCH fitted-state, recursion, diagnostic, and fallback schemas;
 - define FHS fitted-state, residual-table, sampled-row lineage, and output schemas;
-- define the Student-t covariance-versus-scale parameterization in model documentation;
+- define the Student-t covariance-versus-scale parameterization and analytical
+  delta-t formulas in model documentation;
 - update model failure, status, and promotion contracts;
 - update configuration with versioned calibration, optimizer, fallback, residual, and
   Student-t settings;
@@ -526,14 +568,15 @@ When implementation is later authorized:
 - GJR and GARCH recursions match hand-calculated fixtures;
 - every parameter and stationarity constraint receives boundary tests;
 - multi-start calibration is deterministic;
-- failed calibration never emits scenarios or stale state;
+- failed calibration never emits analytical risk or stale state;
 - fallback occurs only after complete primary failure and is fully disclosed;
 - FHS samples complete residual rows and preserves ordered dependence;
 - residual centering/scaling and one-step reconstruction match hand calculations;
-- Student-t covariance scaling recovers target variance;
-- one common scenario scale creates joint tail co-movement;
+- Student-t covariance scaling and every linear projection recover target variance;
 - Student-t calibration and bounds pass known-parameter synthetic evidence;
-- all fits and scenarios exclude future data and reproduce under fixed lineage.
+- analytical VaR/ES and signed Euler contributions match independent calculations;
+- Student-t v2 rejects stochastic inputs and emits no scenario/tail artifacts;
+- all fits and evaluations exclude future data and reproduce under fixed lineage.
 
 ## Research basis
 

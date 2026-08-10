@@ -1,0 +1,20 @@
+{
+  "schema_version": "m2-005-return-history.v1",
+  "synthetic_notice": "All values are deliberately shareable synthetic test data.",
+  "policies": {
+    "return": "ADJUSTED_LOG_RETURN_V1",
+    "alignment": "ALIGNED_INTERSECTION_NO_FILL_V1",
+    "quality": "EQUITY_RETURN_QUALITY_V1",
+    "window": "LATEST_1250_MINIMUM_750_V1"
+  },
+  "hand_return": {
+    "previous_adjusted_close": "100",
+    "current_adjusted_close": "105",
+    "expected_log_return": 0.04879016416943205,
+    "absolute_tolerance": 1e-15
+  },
+  "minimum_aligned_returns": 750,
+  "estimation_target_returns": 1250,
+  "extreme_absolute_log_return": 0.25,
+  "fixed_default_return_snapshot_id": "sha256-5e3a4b92bb517dabf6fd593b4b8be7b27e21f2f9bcde32b7b7a4920db66fe249"
+}

@@ -21,6 +21,19 @@
 > records it. M1-001 implements shared domain primitives and M1-002 adds only shared
 > internal vocabulary/status policy; risk/model behavior remains unstarted.
 
+> **Accepted D117/ADR-0009 post-gate amendment (2026-08-09):** The 2026-07-25 review
+> remains historical, but current Release 1 replaces semantic-major-v1
+> `STUDENT_T_MONTE_CARLO` entirely with semantic-major-v2
+> `ANALYTICAL_DELTA_T`/`ANALYTICAL_RISK`. Student-t keeps the covariance-matched
+> zero-location multivariate-t fit, one common fitted `nu`, no calibration fallback,
+> family `STUDENT_T`, slug `student-t`, and independent-promotion status. Its evaluation
+> accepts valuation-owned exposures, uses linear loss `L = -xᵀr`, calculates
+> closed-form VaR/ES and signed analytical Euler contributions, and prohibits RNG,
+> scenario count, replication, Monte Carlo precision, scenario/tail/weight artifacts,
+> and scenario contributions. Normal-MC validation alone remains stochastic. Historical
+> v1 identities/artifacts remain readable and are never pooled with or reinterpreted as
+> v2. See [ADR-0009](../adr/0009-analytical-delta-t.md).
+
 ## Review outcome
 
 This package defines the common mathematical primitives required before baseline models:
@@ -238,6 +251,30 @@ Edge cases:
 - percentage risk may be unavailable when the chosen denominator is zero or invalid;
 - analytical formula/library versions are retained in the model result.
 
+### D117 analytical delta-t extension
+
+For Student-t semantic major 2, let `C` be the accepted return covariance, `nu > 2`
+the common fitted degrees of freedom, `v = xᵀCx`, `sigma = sqrt(v)`, and
+`s = sigma × sqrt((nu - 2) / nu)`. For confidence `c`, let
+`q = t_nu_inverse_cdf(c)` and `f_nu(q)` be the standard univariate Student-t density.
+The covariance-matched multivariate-t closure under the linear loss `L = -xᵀr`
+gives:
+
+```text
+raw VaR(c) = s × q
+raw ES(c)  = s × ((nu + q²) / (nu - 1)) × f_nu(q) / (1 - c)
+public VaR(c) = max(0, raw VaR(c))
+public ES(c)  = max(0, raw ES(c))
+```
+
+`s` is the Student-t scale, not its standard deviation. The factor
+`sqrt((nu - 2) / nu)` is therefore mandatory when `C` is covariance. No draw, exact
+`exp(r)-1` revaluation, scenario tail, or long-only notional cap enters this analytical
+method; its unbounded linear-loss limitation is disclosed. Evaluation algorithm ID is
+`ANALYTICAL_DELTA_T_V1`; formula IDs are
+`COVARIANCE_MATCHED_STUDENT_T_VAR_V1` and
+`COVARIANCE_MATCHED_STUDENT_T_ES_V1`.
+
 ## Decision 5: Covariance estimation and matrix health
 
 ### Options
@@ -266,10 +303,10 @@ Accept **Option B** as the primary estimator and reject silent clipping.
 
 Accepted D049 accepts D015:
 
-> Delta-normal and normal Monte Carlo use the Ledoit–Wolf linear shrinkage covariance
-> estimator with a scaled-identity target, applied to centered aligned daily log
-> returns. The estimator name, mathematical version, implementation version, shrinkage
-> intensity, target scale, observations, and ordered assets are recorded.
+> Delta-normal, normal Monte Carlo, and Student-t use the Ledoit–Wolf linear shrinkage
+> covariance estimator with a scaled-identity target, applied to centered aligned daily
+> log returns. The estimator name, mathematical version, implementation version,
+> shrinkage intensity, target scale, observations, and ordered assets are recorded.
 
 Matrix-health policy:
 
@@ -325,6 +362,11 @@ Accepted D050:
 > `PCG64DXSM`. A user-supplied unsigned 128-bit root seed is mandatory. Independent
 > child streams are derived from stable semantic spawn keys, never from worker
 > scheduling or ambient global state.
+
+D117 narrows this current stochastic boundary to
+`DELTA_NORMAL/NORMAL_MONTE_CARLO_VALIDATION`. Analytical delta-normal, analytical
+delta-t, HS, and deterministic FHS prohibit random streams. The generic rules below
+remain controls wherever a stochastic capability is present.
 
 Stable stream dimensions:
 
@@ -417,6 +459,10 @@ Accepted D052:
 > contributions are not claimed in Release 1 unless a later approved method proves
 > meaningful and additive.
 
+D117 extends the analytical elliptical branch to Student-t: analytical delta-t requires
+signed Euler VaR and ES contributions using covariance marginal-risk shares, while
+Student-t scenario-tail contributions are superseded and unavailable in v2.
+
 Delta-normal contribution for position `i`:
 
 ```text
@@ -453,9 +499,19 @@ Public flooring:
 Availability:
 
 - delta-normal analytical VaR and ES contributions: required;
-- Historical Simulation, FHS, and Student-t scenario ES contributions: required;
+- analytical delta-t VaR and ES contributions: required;
+- Historical Simulation and FHS scenario ES contributions: required;
 - scenario VaR contributions: `NOT_APPLICABLE` in Release 1;
 - normal MC validation contributions: validation evidence, not a promoted output.
+
+For analytical delta-t, let `v = xᵀCx` and define
+`a_i = x_i(Cx)_i / v` when `v > 0`. Then
+`VaR_contribution_i = a_i × raw_VaR` and
+`ES_contribution_i = a_i × raw_ES`. These remain signed, sum to raw portfolio risk,
+and assign cash zero. The zero-variance portfolio returns zero risk and zero
+contributions under the accepted zero-risk diagnostic.
+The contribution discriminator is `ANALYTICAL_EULER` and its algorithm ID is
+`ANALYTICAL_EULER_STUDENT_T_CONTRIBUTION_V1`.
 
 ## Decision 9: Concrete market-model protocol and identifiers
 
@@ -470,6 +526,10 @@ Accepted D074:
 > method consumes a valuation-produced exposure input and emits reproducible analytical
 > risk. Expected data, validation, and calibration failures are typed outcomes, not
 > exceptions or silent empty results.
+
+D117 extends D074's analytical exposure/result clause to
+`STUDENT_T/ANALYTICAL_DELTA_T`; delta-normal and delta-t are the two current
+`ANALYTICAL_RISK` evaluations.
 
 This decision makes DF-106 concrete. It refines the conceptual interface without
 changing ADR-0001's module boundary.
@@ -491,7 +551,12 @@ Closed Release 1 `evaluation_method` values and capabilities:
 | `DELTA_NORMAL` | `NORMAL_MONTE_CARLO_VALIDATION` | `SCENARIO` | required | no |
 | `HISTORICAL_SIMULATION` | `EMPIRICAL_HISTORICAL` | `SCENARIO` | prohibited | yes |
 | `FILTERED_HISTORICAL_SIMULATION` | `FILTERED_HISTORICAL` | `SCENARIO` | required | yes |
-| `STUDENT_T` | `STUDENT_T_MONTE_CARLO` | `SCENARIO` | required | yes |
+| `STUDENT_T` | `ANALYTICAL_DELTA_T` | `ANALYTICAL_RISK` | prohibited | yes |
+
+The FHS row above records the 2026-07-25 semantic-major-v1 capability and is superseded
+for current Release 1 calculations by DR-09's deterministic semantic-major-v2 methods.
+The Student-t row is the current D117 semantic-major-v2 capability. Its v1
+`STUDENT_T_MONTE_CARLO`/`SCENARIO` identity remains readable historical data only.
 
 `ModelDescriptor` contains:
 
@@ -617,7 +682,8 @@ state.
 - scenario count/profile plus semantic stream identity only when the capability is
   stochastic;
 - requested output capabilities and storage profile;
-- `AnalyticalExposureInput` only for `DELTA_NORMAL/ANALYTICAL`.
+- `AnalyticalExposureInput` only for `DELTA_NORMAL/ANALYTICAL` and
+  `STUDENT_T/ANALYTICAL_DELTA_T`.
 
 `AnalyticalExposureInput` is produced by the valuation layer and contains its portfolio
 snapshot hash, valuation-policy ID, USD current value, ordered signed dollar-exposure
@@ -647,8 +713,10 @@ scenario rows or empirical tail scenarios.
   boundary, and request lineage must match exactly;
 - a random stream is required for a stochastic capability and rejected for a
   deterministic capability;
-- analytical exposure input is required only for `DELTA_NORMAL/ANALYTICAL` and rejected
-  elsewhere;
+- analytical exposure input is required for `DELTA_NORMAL/ANALYTICAL` and
+  `STUDENT_T/ANALYTICAL_DELTA_T` and rejected elsewhere;
+- `STUDENT_T/ANALYTICAL_DELTA_T` rejects random streams, scenario counts, replication
+  settings, and Monte Carlo precision settings;
 - scenario counts are required only for scenario capabilities;
 - every output value, parameter, weight, identifier, and ordering rule is validated
   before the outcome can be completed;
@@ -660,7 +728,8 @@ scenario rows or empirical tail scenarios.
 
 ## Monte Carlo uncertainty and convergence
 
-Accepted D075:
+Historical accepted D075, as narrowed first by DR-09 and then by D117, now applies only
+to normal-MC validation:
 
 > Every stochastic Release 1 scenario method reports a pooled-scenario point estimate
 > plus deterministic replicated-simulation precision evidence. Exactly 20 independent
@@ -685,9 +754,10 @@ n_r = base      otherwise
 Replication `r` owns semantic child-stream ID `rep-rrrr` and its zero-based
 within-replication scenarios have IDs
 `rep-rrrr/scenario-ssssssss`. The pooled scenario order is ascending
-`(replication_index, within_replication_index)`. Release 1 FHS, Student-t, and normal-MC
-validation scenarios each have weight `1 / N`; the root seed, stream-derivation
-algorithm, every child-stream ID, `n_r`, and scenario-ID range are retained.
+`(replication_index, within_replication_index)`. Release 1 normal-MC validation
+scenarios each have weight `1 / N`; the root seed, stream-derivation algorithm, every
+child-stream ID, `n_r`, and scenario-ID range are retained. FHS uses deterministic
+enumeration and analytical delta-t emits no scenarios.
 
 For a risk estimator `T`:
 
@@ -705,8 +775,8 @@ For a risk estimator `T`:
 The pooled estimate is the public point result. Replication estimates support precision
 diagnostics; they are not silently averaged in place of the declared estimator.
 
-The required stochastic-production statistics are VaR at `0.95`, `0.975`, and `0.99`
-and ES at `0.975` and `0.99`, for FHS and Student-t. Each replication must satisfy:
+The required normal-MC validation statistics are VaR at `0.95`, `0.975`, and `0.99`
+and ES at `0.975` and `0.99`. Each replication must satisfy:
 
 ```text
 n_r * (1 - maximum_requested_confidence_level) >= 20
@@ -738,9 +808,9 @@ Each statistic has exactly one `precision_status`, selected in this precedence o
 4. `POOLED_REPLICATION_MISMATCH`;
 5. `PRECISION_PASS`.
 
-Accepted release, promotion, benchmark, or regression evidence requires
-`PRECISION_PASS` for every required FHS and Student-t statistic. Research and
-development calculations may retain a non-passing diagnostic with
+Accepted release, benchmark, or regression evidence requires `PRECISION_PASS` for
+every required normal-MC validation statistic. Research and development calculations
+may retain a non-passing diagnostic with
 `COMPLETED_WITH_WARNINGS`, but it is never accepted evidence. A failure never silently
 increases `N`: a larger total is a new configuration and calculation ID. For holdout
 evidence, `N` is locked before the holdout is opened.
@@ -785,7 +855,7 @@ Accepted Release 1 profiles:
 | Profile | Total scenarios | Use |
 |---|---:|---|
 | `DEVELOPMENT` | 10,000 | local iteration; not release evidence |
-| `DAILY_FINAL` | 100,000 | ordinary stochastic Release 1 result |
+| `DAILY_FINAL` | 100,000 | ordinary normal-MC validation result |
 | `CONVERGENCE_SLOW` | at least 1,000,000 | synthetic slow-suite evidence |
 
 Scenario count is always a calculation input and means the pooled total under the

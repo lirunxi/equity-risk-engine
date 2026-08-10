@@ -5,6 +5,10 @@ accepted DR-01 through DR-07 packages and the synchronized normative contracts. 
 acceptance requires all applicable criteria below; an unavailable required criterion
 is not a pass.
 
+Owner-accepted D117/[ADR-0009](../adr/0009-analytical-delta-t.md) supersedes the
+Student-t Monte Carlo portions of those historical packages. New Student-t evaluation
+is analytical, semantic-major 2, and subject to the exact criteria below.
+
 ## Functional and interface
 
 - Delta-normal, Historical Simulation, FHS, and Student-t conform to the closed typed
@@ -70,8 +74,12 @@ is not a pass.
   fixtures pass.
 - Delta-normal analytical VaR/ES and Euler contributions match independent
   calculations; cash contribution is zero and all raw-risk contributions reconcile.
-- Scenario-tail ES contributions reconcile by position and approved groups.
-  Scenario-VaR contribution is `NOT_APPLICABLE` in Release 1.
+- Analytical delta-t VaR/ES use the covariance-matched Student-t scale and match
+  independent closed-form calculations; signed Euler VaR/ES contributions reconcile by
+  position and approved groups, with zero cash contribution.
+- Scenario-tail ES contributions for HS and FHS reconcile by position and approved
+  groups. Scenario-VaR contribution for scenario methods is `NOT_APPLICABLE` in
+  Release 1.
 
 ## Models, numerical methods, and simulation
 
@@ -96,12 +104,23 @@ is not a pass.
   unapproved fallback emits output.
 - FHS centering, unit sample variance, complete same-date row resampling, source-row
   lineage, dependence preservation, and one-step volatility reconstruction reconcile.
-- Student-t covariance/scale parameterization, common scenario scale, fitted
-  `2.05 <= nu <= 200` behavior, boundary failures/warnings, covariance recovery, joint
-  tail co-movement, and no-fallback rule pass known-parameter fixtures.
-- Each stochastic method partitions pooled `N` over exactly 20 stable replications,
-  satisfies the required expected tail count, reports Student-t precision intervals,
-  and passes all required `PRECISION_PASS` interval-width and pooled-consistency gates.
+- Student-t covariance/scale parameterization `S(nu) = ((nu - 2) / nu) C`, fitted
+  `2.05 <= nu <= 200` behavior, boundary failures/warnings, deterministic likelihood,
+  multivariate linear projection, required `sqrt((nu - 2) / nu)` portfolio scale,
+  closed-form VaR/ES, high-`nu` normal limit, analytical Euler reconciliation, and
+  no-fallback rule pass independent known-parameter fixtures.
+- `STUDENT_T/ANALYTICAL_DELTA_T` rejects RNG, seed, scenario count/profile, batch size,
+  replication, and stochastic-precision inputs. Its scenario, empirical-tail, and
+  Monte Carlo capabilities carry the exact accepted `NOT_APPLICABLE` reasons; a legacy
+  scenario-contribution field uses
+  `ANALYTICAL_METHOD_HAS_NO_SCENARIO_CONTRIBUTIONS`; and no Student-t
+  scenario/tail/precision row is persisted.
+- Historical semantic-major-v1 Student-t Monte Carlo artifacts remain readable only
+  under their original immutable identifiers and are never requested, relabeled,
+  migrated into manufactured analytical evidence, or pooled with v2 forecasts.
+- Normal MC partitions pooled `N` over exactly 20 stable replications, satisfies the
+  required expected tail count, reports replicated precision intervals, and passes all
+  required `PRECISION_PASS` interval-width and pooled-consistency gates.
 - Normal Monte Carlo additionally converges to analytical delta-normal VaR/ES within
   three estimated standard errors and 2% relative error when materially non-zero,
   with independently accepted moment/covariance tolerances.
@@ -146,10 +165,11 @@ is not a pass.
 - Accepted milestone, regression, benchmark, backtest, and release evidence comes from
   a clean commit. Explicit dirty development runs are content-hashed and labeled
   `NON_BASELINE_SOURCE`.
-- Same snapshots, code source, configuration, root seed, and
+- Same snapshots, code source, configuration, capability-applicable root seed, and
   `NUMERICAL_EXECUTION_PROFILE_V1` produce identical logical outputs; worker counts 1,
-  2, and 4 do not change them. Cross-profile comparisons meet declared semantic
-  tolerances rather than claiming byte identity.
+  2, and 4 do not change them. Analytical delta-t reproducibility requires no seed.
+  Cross-profile comparisons meet declared semantic tolerances rather than claiming byte
+  identity.
 - Attempts use create-new staging, schema/key/reconciliation validation, SHA-256
   checksums, sealing, and same-filesystem atomic rename. Readers reject unsealed,
   corrupted, unsafe-path, symlinked, wrong-ID, or sibling-manifest-mismatched artifacts.
@@ -176,9 +196,10 @@ is not a pass.
 
 ## Performance
 
-On the accepted Apple M2 8-core/8-GiB reference class, using the exact D069 synthetic
-100-position, 1,250-return, all-model workload with 100,000 scenarios per
-scenario-capable production method:
+On the accepted Apple M2 8-core/8-GiB reference class, using the amended synthetic
+100-position, 1,250-return, all-model workload with 100,000 normal-MC validation
+scenarios, exact observed/enumerated scenario counts for HS/FHS/direct-HS, and no
+Student-t scenario budget:
 
 - after one unmeasured warm-up, each of three cold-content-cache `DAILY_RISK`
   repetitions completes in at most 300 seconds;
@@ -223,8 +244,11 @@ the package. M1-001 implements and verifies the shared calendar, aware-instant,
 exact-decimal, identifier, canonicalization, hash, and order criteria. M1-002 implements
 the internal exact-token/code/transition/precedence subset; its first-audit fixes and
 local gates pass, and focused re-audit returned PASS WITH LIMITATIONS with no findings.
-M1-002 is complete. All retail portfolio/dashboard criteria below remain targets for
-later bounded work.
+Milestone 1 later completed at checkpoint
+`21af7d994e0389d474bd21df0adaeb8d6b586901`. All eight M2 items are complete,
+including D115's strict loopback workflow/API and D116's accessible bundled browser
+input flow. The M2 full suite and independent audit pass, and this checkpoint records
+the package; market-model, risk, and backtest criteria remain pending bounded work.
 
 ### Accepted retail portfolio and dashboard evidence
 
@@ -249,9 +273,11 @@ later bounded work.
   binary64 only for scores, and long-only scenario loss never exceeds input notional.
 - Retail input has no user price: the eligible sealed provider raw close is the sole
   `approved_current_mark`, while accepted D034 reconciliation remains unchanged for
-  quantity workflows. Duplicate stable resolutions fail after lookup. ADR/depositary
-  receipt, closed-end-fund, ETN, missing-taxonomy, and complex-ETF warning boundaries
-  are explicit.
+  quantity workflows. Duplicate stable resolutions fail after lookup. Exact common-
+  stock success requires OpenFIGI/Tiingo agreement and ordered dual-source lineage.
+  ADR/depositary receipt, preferred, closed-end-fund, mutual-fund, ETF/ETP, ETN,
+  derivative, missing-FIGI/taxonomy, cross-source mismatch, and user-SPY rejection
+  boundaries are explicit; pinned system SPY succeeds only with its exact identity.
 - The six required sections—portfolio builder, overview, comparison, drivers,
   backtesting, and data/methodology/lineage—show dollars and percentages, common as-of
   data, model/horizon/capability/evidence states, data vintage, warnings, and sealed
@@ -290,20 +316,25 @@ later bounded work.
   from downstream financial calculations. Fixtures distinguish canonical request,
   unique network attempt, workflow, content-addressed snapshots, downstream calculation,
   and sealed financial attempt; identical requests may produce corrected content.
-  The canonical provider-work payload contains symbols/date ranges, never amount,
-  weights, analytics, or results; in-memory transport authentication is excluded from
+  The canonical provider-work payload contains only bounded OpenFIGI mapping intent and
+  Tiingo symbols/date ranges, never amount, weights, analytics, or results; in-memory
+  Tiingo authentication is excluded from
   identity and retained safe metadata. Synthetic/shareable fixtures prove deterministic canonicalization and
   row-order-independent snapshot identity.
-- Symbol ambiguity/history, inactive/delisted listings, share class, currency/type,
-  split, dividend, correction, stale session, missing history, rate limit/retry-after,
-  timeout, malformed/oversized response, authentication, redirect, TLS, and cache
-  corruption fail or warn exactly under the versioned policy; no provider is silently
-  mixed or substituted.
+- OpenFIGI/Tiingo zero/multiple/missing/inconsistent mapping, symbol ambiguity/history,
+  inactive/delisted listings, share class, currency/type, split, dividend, correction,
+  stale session, missing history, quota preflight, rate limit/retry-after, timeout,
+  malformed/oversized response, authentication, redirect, TLS, and cache corruption
+  fail or warn exactly under the versioned policy. Neither required resolution source
+  substitutes for the other and no price/action provider is mixed.
 - `TIINGO_EOD_FINALIZED_SESSION_V1` selects the most recent session past 20:15
   America/New_York and otherwise the previous finalized session. A stale sealed cache
   is used only after fresh failure and explicit consent, with distinct identity, exact
   age, and `STALE_CACHED_DATA`; eligibility expires after the earlier of three
-  completed US-equity sessions or seven calendar days.
+  completed US-equity sessions or seven calendar days. D114 fixtures prove exact
+  Eastern age, exclusive fourth-session/eighth-day expiry, offer/consent recheck,
+  matching failed fresh attempt, payload-digest integrity, same security scope/policy,
+  and no price/action-provider mixing.
 - Tests prove `market_data_cutoff` is the selected official close,
   `forecast_issued_at` is the later forecast seal, a strict forward forecast seals
   before next-session open, and current retrieval never fabricates historical
@@ -315,6 +346,11 @@ later bounded work.
   manifests, artifacts, reports, fixtures, and commits. Raw licensed payloads are
   absent from browser persistence/service-worker caches and redistribution artifacts.
   Attribution/licensing review passes and raw provider data are not redistributed.
+- `TIINGO_CREDENTIAL_CUSTODY_V1` accepts only exact graphic-ASCII tokens, persists
+  only with consent through a qualified native OS secret-store backend, reports
+  unavailable/write failure as a visible session-only fallback, and reads
+  `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN` only when development access was explicitly
+  enabled. Its closed status is secret-free and cannot claim provider verification.
 - Downstream risk, backtesting, and report execution pass with network denied and use
   one coherent sealed provider/snapshot lineage. Reconstructed, archived, and strict
   point-in-time evidence cannot be relabeled or pooled; corrections create new IDs.
@@ -329,7 +365,9 @@ later bounded work.
   compounding/overflow behavior, terminal-return application, and frozen allocation.
 - FHS exposes no RNG, requested scenario-count, or replication input and produces the
   same logical and byte-stable artifacts across worker count, order, batching, retry,
-  and replay. Student-t and normal-MC RNG/precision behavior is unchanged.
+  and replay. Normal-MC RNG/precision behavior remains unchanged; analytical delta-t
+  instead proves deterministic formula, fitted-scale, contribution, and no-stochastic-
+  field behavior.
 - Tests explicitly prohibit FHS replacement/resampling, circular blocks, independent
   factor/day selection, drift, square-root-of-time scaling, and within-horizon
   rebalancing.
@@ -386,10 +424,17 @@ later bounded work.
   compatible sealed-only reads, CORS/Host/Origin/anti-CSRF/CSP controls, escaping,
   response/row/symbol/retry/time/bandwidth limits, and loopback-only binding pass
   adversarial and end-to-end tests.
+- `LOCAL_LOOPBACK_API_V1` rejects unknown/coerced JSON, duplicate Host/Origin/CSRF
+  headers, query strings, CORS preflight, non-loopback hosts, cross-origin requests,
+  missing/incorrect CSRF, non-JSON or unbounded/over-64-KiB bodies, and exposed API
+  documentation; secret inputs and unexpected exception context never appear in a
+  response or executable schema outside the one dedicated credential request.
 - Browser assets are bundled; there is no CDN, telemetry, remote persistence, hosted or
   LAN service, browser financial storage, or inline untrusted HTML. Exact dependency
-  versions and locks are formally qualified under ADR-0003. Only M1-001 internal
-  primitives/tests have started; browser and service application work has not.
+  versions and locks are formally qualified under ADR-0003. D115's loopback service
+  and D116's bounded browser assets, credential/storage isolation, input behavior, and
+  baseline accessibility evidence are locally implemented; sealed financial-result
+  presentation remains later dashboard work.
 - The 100-position benchmark measures acquisition separately from network-isolated risk
   calculation. Source, lock, candidate config, synthetic fixtures, artifacts, reports,
   licenses, security scans, accessibility evidence, Markdown/ADR/config/diagram/roadmap/

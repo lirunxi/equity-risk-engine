@@ -8,21 +8,27 @@ and Phase 0. The [pre-M1 dependency qualification](pre-m1-dependency-qualificati
 is **PASS** for the exact versions, licenses, wheels/builds, Node/browser stack, locks,
 tooling, supported environments, and baseline checks. Its mandatory independent
 read-only audit returned PASS with no findings; qualification commit
-`15c96cc4388564868fe15abee900616dc870b490` records the package. M1-001 internal
-domain code and deterministic tests now exist and pass local implementation gates. Its
-first mandatory audit found the provider's clock-relative default calendar range; the
-owner accepted D108, and its fixed-range correction and 39-test suite pass. The final
-documentation/offline-reference synchronization passes, and the focused independent
-re-audit returned PASS WITH LIMITATIONS with no findings. No executable public schema
-or later application item has started.
+`15c96cc4388564868fe15abee900616dc870b490` records the package. Milestone 1's ten
+contract-spine items, full suite, independent milestone audit, and checkpoint
+`21af7d994e0389d474bd21df0adaeb8d6b586901` pass. All eight M2 items are complete
+under D109/D110. D115's strict loopback schema/workflow boundary and D116's accessible
+bundled browser input flow are executable. The one M2 full suite and independent audit
+pass; focused re-audit returned PASS WITH LIMITATIONS with no remaining findings, and
+this checkpoint records the package. No market model, risk calculation, or backtest
+exists.
+
+D117/[ADR-0009](../adr/0009-analytical-delta-t.md) is the accepted Student-t gate
+amendment: semantic-major-v2 Student-t is deterministic analytical delta-t and must
+not expose scenario, RNG, replication, or Monte Carlo precision capability.
 
 ## Pre-M1 qualification gate
 
 - Technical checks: **PASS**.
 - Formal independent audit: **PASS — no findings**.
 - Dedicated qualification commit: **PASS — this qualification baseline**.
-- Milestone 1: **IN PROGRESS; M1-001 AND M1-002 COMPLETE, M1-003 NOT STARTED**.
-- Application implementation: **M1-001 AND M1-002 COMPLETE; M1-003+ NOT STARTED**.
+- Milestone 1: **COMPLETE; full suite, independent audit, and checkpoint pass**.
+- Application implementation: **M2 COMPLETE; M2-001–M2-008, FULL SUITE, INDEPENDENT
+  AUDIT PASS WITH LIMITATIONS / NO REMAINING FINDINGS, AND THIS CHECKPOINT PASS**.
 - Linux x86_64 native execution: enforced by pinned CI; it was not available in the
   local macOS qualification environment. Eight-cell wheel-only resolution/install
   satisfies this dependency-manifest gate; a successful native CI run is mandatory
@@ -35,10 +41,12 @@ or later application item has started.
 The pre-M1 qualification gate passes. M1-001 satisfied its decision-complete,
 test-first entry conditions, owner-approved D108 correction, synchronized-document
 gate, and mandatory focused re-audit. Its PASS WITH LIMITATIONS result has no findings;
-the stated runtime-matrix limitation remains assigned to pinned CI. Gate 0 continues
-to apply separately to every later bounded item. M1-002 passed exact-token/transition/
-precedence fixtures, the full deterministic Python gates, cross-document/offline-
-reference synchronization, and mandatory focused independent re-audit.
+the stated runtime-matrix limitation remains assigned to pinned CI. M1-002 passed
+exact-token/transition/precedence fixtures, deterministic Python gates,
+cross-document/offline-reference synchronization, and mandatory focused independent
+re-audit. M1-003 through M1-010 subsequently completed, and the single full M1 suite,
+independent milestone audit, and checkpoint pass. Gate 0 continues to apply separately
+to every later bounded item.
 
 ## Gate -1 — Milestone Foundation Entry
 
@@ -83,6 +91,7 @@ D112 uses its existing accepted plans and mapped sources in the same way.
 - proposed-versus-accepted state is explicit, DR-08 remains conflict-isolated, and the
   contract-spine/acquisition/local-workflow sequence precedes market-model work;
 - provider licensing, credential custody, freshness/correction/cache policy,
+  D111 OpenFIGI/Tiingo exact-common-stock resolution and dual-source lineage,
   acquisition-versus-financial identity, cutoff/issue/deadline timing, local API threat
   model, accessibility target, deterministic-FHS/direct-HS horizon contract, and
   overlap-aware evidence rules are decision-complete before implementation;
@@ -90,6 +99,15 @@ D112 uses its existing accepted plans and mapped sources in the same way.
   setup; stale-cache expiry, sector unavailability, exact 1,250-consecutive-session/
   1,241-block 10D behavior, complete API resources/states, and deterministic
   performance budgets are explicit.
+
+D114 cache readiness additionally requires the exact Eastern age/expiry definition,
+payload-digest and seal validation, same provider/policy/security scope, an exact failed
+fresh attempt for the current finalized session, and expiry recheck at consent.
+
+Credential-custody evidence must prove `TIINGO_CREDENTIAL_CUSTODY_V1` native-backend
+allowlisting, consented persistence, visible session-only fallback, opt-in exact
+development variable, redacted failures, secret-free unverified status, and zero real
+credential/environment/provider access in deterministic tests.
 
 ## Gate 1 — Design readiness
 
@@ -113,6 +131,8 @@ D112 uses its existing accepted plans and mapped sources in the same way.
 - no browser financial recalculation, secret persistence, provider mixing, unsealed
   result read, hidden fallback, silent weight normalization, or within-horizon
   rebalancing was introduced;
+- user ETFs/ETPs and user SPY fail closed, exact pinned system SPY is isolated, and
+  neither mandatory resolution source can substitute for the other;
 - keyboard, screen-reader, contrast, zoom/reflow, focus, reduced-motion, responsive,
   and chart-table-equivalent behavior is complete for affected dashboard work.
 
@@ -123,10 +143,13 @@ complete, not after each item.
 
 - smallest discriminating tests pass;
 - relevant suites pass;
+- `npm run check:web` passes strict TypeScript, ESLint, Vitest, the production Vite
+  build, and Playwright/axe in the exact qualified Chromium, Firefox, and WebKit
+  payloads; the built bundle passes the D116 immutable bootstrap contract;
 - artifacts reconcile;
 - numerical tolerance is justified;
-- random seed, semantic stream, numerical execution profile, and environment are
-  recorded;
+- random seed and semantic stream are recorded for stochastic methods; every method
+  records its numerical execution profile and environment;
 - every required stochastic statistic has `PRECISION_PASS`;
 - FHS v2 and the direct-HS ten-session control have exact count/order/weight/source-
   session-or-block/tail-mass evidence; FHS contains no RNG, replication, or requested-
@@ -134,8 +157,12 @@ complete, not after each item.
 - the 1,241-block boundary proves the 13th-worst 99% VaR and 31-full-plus-2.5%-of-the-
   32nd 97.5% ES tail arithmetic, and any gap in the required latest 1,250 consecutive
   sessions makes both ten-session methods unavailable rather than shrinking the set;
-- Student-t and normal-MC retain their distinct stochastic stream/replication/precision
-  evidence;
+- analytical delta-t matches independent covariance-scale, closed-form VaR/ES,
+  portfolio-projection, and signed Euler-contribution references; its scenario,
+  empirical-tail, RNG, replication, and precision fields are absent with the accepted
+  not-applicable reasons;
+- normal-MC alone retains market-model stochastic stream/replication/precision evidence
+  and converges to analytical delta-normal under the accepted tolerance;
 - ten-session evidence uses a separate overlapping-origin ledger, realization delay,
   `OVERLAP_AWARE_SEGMENTED_STATIONARY_BOOTSTRAP_10D_V1` without gap bridging, ten
   sensitivity-only staggered cohorts keyed to immutable schedule indices, separately
@@ -205,6 +232,8 @@ Material findings are fixed and affected verification rerun.
 - stale fitted-state or covariance reuse;
 - non-reproducible output;
 - failed required numerical precision or convergence gate;
+- analytical delta-t covariance/scale mismatch, formula mismatch, non-additive Euler
+  contributions, stochastic-field leakage, or mislabeled semantic-major-v1 output;
 - failed critical test;
 - unresolved high-severity audit finding;
 - missing data or model lineage;

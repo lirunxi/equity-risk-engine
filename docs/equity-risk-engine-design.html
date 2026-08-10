@@ -169,6 +169,7 @@
       padding: 80px clamp(32px, 6vw, 92px);
       border-bottom: 1px solid var(--line);
     }
+    .diagram[id] { scroll-margin-top: 52px; }
     .hero {
       display: grid;
       min-height: 92vh;
@@ -653,6 +654,14 @@
       .wireframe { grid-template-columns: 1fr; }
       .wireframe-nav { display: none; }
       .metric-strip, .wireframe-grid { grid-template-columns: 1fr; }
+      #credential-custody .flow { flex-direction: column; overflow-x: visible; }
+      #credential-custody .flow-node { min-width: 0; }
+      #credential-custody .arrow { font-size: 0; }
+      #credential-custody .arrow::after { content: "↓"; font-size: 20px; }
+      #stale-cache-policy .flow { flex-direction: column; overflow-x: visible; }
+      #stale-cache-policy .flow-node { min-width: 0; }
+      #stale-cache-policy .arrow { font-size: 0; }
+      #stale-cache-policy .arrow::after { content: "↓"; font-size: 20px; }
     }
     @media print {
       .sidebar, .mobile-menu { display: none !important; }
@@ -675,7 +684,7 @@
         <span>Design &amp; engineering reference</span>
       </div>
     </div>
-    <div class="sidebar-status"><span class="status-dot"></span> M1-001 + M1-002 complete · M1-003 next</div>
+    <div class="sidebar-status"><span class="status-dot"></span> Milestone 2 COMPLETE · suite + audit + checkpoint PASS</div>
     <input class="search" id="navSearch" type="search" placeholder="Filter sections…" aria-label="Filter navigation">
 
     <nav aria-label="Document sections">
@@ -685,6 +694,7 @@
         <a href="#scope">Release 1 scope transition</a>
         <a href="#status">Phase 0 completion &amp; status</a>
         <a href="#retail-flow">Retail portfolio flow</a>
+        <a href="#d111-resolution">OpenFIGI/Tiingo resolution</a>
         <a href="#dashboard-ia">Dashboard architecture</a>
         <a href="#canadian-proposal">Proposed Canadian alignment</a>
         <a href="#conventions">Financial conventions</a>
@@ -693,6 +703,8 @@
       <div class="nav-group">
         <h2>Architecture</h2>
         <a href="#online-boundary">Acquire → seal → calculate</a>
+        <a href="#credential-custody">Credential custody</a>
+        <a href="#stale-cache-policy">Freshness &amp; stale-cache consent</a>
         <a href="#local-api">Local API &amp; workflow</a>
         <a href="#system-architecture">System architecture</a>
         <a href="#logical-flow">Logical flow</a>
@@ -758,17 +770,18 @@
     </div>
   </aside>
 
-  <div class="proposal-banner">Design gate closed · M1-001 + M1-002 complete · focused audits PASS WITH LIMITATIONS, no findings · M1-003 not started</div>
+  <div class="proposal-banner">Design gate closed · D111/ADR-0008 + D113–D116 + D117/ADR-0009 accepted · Milestone 2 complete</div>
 
   <main>
     <section class="hero" id="overview" data-search="overview objective product release">
-      <div class="eyebrow">Accepted DR-09 / local retail dashboard / governed online data / deterministic FHS</div>
+      <div class="eyebrow">Accepted DR-09 + D117 / local retail dashboard / deterministic FHS / analytical delta-t</div>
       <h1>A clear retail risk journey, backed by sealed financial truth.</h1>
       <p class="lead">
         Owner-approved DR-09 replaces the CLI-first Release 1 design with a polished local browser
         dashboard for a self-directed investor. A user enters a USD amount, one to 100 supported
-        US-listed tickers, and positive weights totaling exactly 100%. The engine resolves and
-        acquires governed EOD data online, seals it, then calculates and reports offline. Shared
+        US-listed USD common-stock tickers, and positive weights totaling exactly 100%. Anonymous
+        OpenFIGI identity/taxonomy and Tiingo metadata must agree before Tiingo EOD prices/actions
+        are acquired online and sealed; calculations and reports then run offline. Shared
         valuation, signed P&amp;L, positive-loss VaR/ES, point-in-time controls, immutable attempts,
         and complete lineage remain the financial foundation.
       </p>
@@ -776,11 +789,13 @@
         <span class="badge accepted">DR-01–DR-07 controls retained/refined</span>
         <span class="badge accepted">DR-09 / D087–D107 accepted 2026-08-08</span>
         <span class="badge accepted">D108 calendar domain accepted 2026-08-09</span>
+        <span class="badge accepted">D111 / ADR-0008 accepted 2026-08-09</span>
+        <span class="badge accepted">D117 / ADR-0009 analytical delta-t accepted</span>
         <span class="badge open">D077–D079 / D084–D086 proposed post-R1</span>
         <span class="badge accepted">Accepted replacement for Release 1</span>
         <span class="badge accepted">Phase 0 complete · gate closed</span>
         <span class="badge accepted">Pre-M1 qualification PASS</span>
-        <span class="badge accepted">M1-001 + M1-002 complete · audits pass</span>
+        <span class="badge accepted">Milestone 1 complete · audit + checkpoint pass</span>
         <span class="badge warning">Educational · non-advisory · non-regulatory</span>
       </div>
       <div class="stat-grid">
@@ -792,11 +807,15 @@
       <div class="source">
         DR-09 was prepared 2026-08-03 and owner-approved in full on 2026-08-08 together with
         D087–D107 and ADR-0005, ADR-0006, and ADR-0007. The owner separately accepted
-        D108's deterministic calendar support domain on 2026-08-09. Markdown and ADR sources are normative;
+        D108's deterministic calendar support domain, D111/ADR-0008's OpenFIGI/Tiingo
+        common-stock resolution amendment, and D117/ADR-0009's analytical delta-t
+        amendment on 2026-08-09. Markdown and ADR sources are normative;
         this self-contained file is their synchronized teaching reference.<br>
         Sources:
         <a href="../README.md">README.md</a> ·
-        <a href="planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md">DR-09</a>
+        <a href="planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md">DR-09</a> ·
+        <a href="adr/0008-openfigi-common-stock-resolution.md">ADR-0008</a> ·
+        <a href="adr/0009-analytical-delta-t.md">ADR-0009</a>
       </div>
     </section>
 
@@ -814,16 +833,18 @@
           <thead><tr><th>Topic</th><th>Pre-DR-09 baseline</th><th>Accepted Release 1 design</th></tr></thead>
           <tbody>
             <tr><td>Primary user / surface</td><td>Owner or quantitative reviewer through CLI</td><td>Self-directed retail investor through a loopback browser dashboard; reviewer detail is progressively disclosed</td></tr>
-            <tr><td>Ordinary portfolio</td><td>Local immutable quantity snapshot; long/short and cash supported</td><td><code>RETAIL_WEIGHT_PORTFOLIO_V1</code>: positive USD amount, 1–100 distinct supported tickers, positive long-only weights summing exactly to 1</td></tr>
-            <tr><td>Ordinary market data</td><td>Validated local CSV/Parquet</td><td>Governed online EOD acquisition, provider resolution, validation, canonicalization, then a sealed local snapshot; no ordinary upload or manual price</td></tr>
+            <tr><td>Ordinary portfolio</td><td>Local immutable quantity snapshot; long/short and cash supported</td><td><code>RETAIL_WEIGHT_PORTFOLIO_V1</code>: positive USD amount, 1–100 distinct exact common-stock tickers, positive long-only weights summing exactly to 1; user ETFs/ETPs and user SPY fail</td></tr>
+            <tr><td>Ordinary market data</td><td>Validated local CSV/Parquet</td><td>Anonymous OpenFIGI identity/taxonomy plus Tiingo catalog/metadata resolution; Tiingo-only EOD prices/actions; validation, canonicalization, and a sealed local snapshot; no upload or manual price</td></tr>
             <tr><td>CLI</td><td>Primary orchestration</td><td>Secondary diagnostics, automation, research quantity-snapshot workflow, and release evidence</td></tr>
             <tr><td>FHS</td><td>Random complete-row resampling with seed, scenario count, and replications</td><td>Semantic-major v2 deterministic complete-row enumeration for 1D and recursive non-circular ten-row block enumeration for 10D; no RNG or scenario budget</td></tr>
+            <tr><td>Student-t</td><td>Semantic-major-v1 Monte Carlo with joint scenarios, replications, and precision evidence</td><td>Semantic-major-v2 <code>ANALYTICAL_DELTA_T</code>: preserve the covariance-matched multivariate-t fit, calculate closed-form linear-loss VaR/ES and signed Euler contributions, and prohibit RNG/scenario/tail/precision outputs; v1 artifacts remain readable history only</td></tr>
             <tr><td>Risk horizon</td><td>One US session</td><td>Existing one-session grid plus deterministic-FHS estimate and direct-HS control at ten-session 99% VaR and 97.5% ES; matching 97.5% VaR stored for joint scoring</td></tr>
             <tr><td>Network</td><td>Calculations and reports offline</td><td>Acquisition online; all downstream calculation and report work network-disabled over sealed inputs</td></tr>
             <tr><td>Dashboard</td><td>Explicitly deferred by the historical baseline</td><td>Required Release 1 surface</td></tr>
           </tbody>
         </table>
       </div>
+      <div class="callout warn"><strong>Accepted post-gate D117 / ADR-0009 amendment</strong><p>D117 replaces Student-t Monte Carlo for current Release 1 calculations without rewriting the closed-gate history. Family <code>STUDENT_T</code>, slug <code>student-t</code>, one common fitted <code>nu</code>, no fallback, and independent promotion-candidate status remain. Semantic-major-v1 artifacts retain their original immutable identities and are never pooled with or reinterpreted as semantic-major-v2 analytical delta-t.</p></div>
       <div class="callout warn">
         <strong>Accepted DR-09 disposition of the prior baseline</strong>
         <p>D087–D107 supersede or refine the conflicting portions of D001,
@@ -834,7 +855,7 @@
       </div>
       <div class="callout critical">
         <strong>Still outside accepted retail Release 1</strong>
-        <p>Derivatives, preferred shares, mutual funds, OTC and non-USD listings, multi-currency
+        <p>User ETFs/ETPs, ADRs, closed-end funds, derivatives, preferred shares, mutual funds, OTC and non-USD listings, multi-currency
         portfolios, international calendars, intraday observations, live execution, advice,
         automatic model promotion, regulatory capital, hosted/LAN/multi-user operation, and
         redistribution of licensed provider data. D076 and D080–D083 are withdrawn/superseded;
@@ -865,7 +886,7 @@
         <article class="card">
           <span class="badge accepted">Accepted</span>
           <h3>DR-09 Release 1 design</h3>
-          <p>D087–D107 and ADR-0005/6/7 were owner-approved on 2026-08-08; commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate. Pre-M1 dependency qualification passes and commit <code>15c96cc4388564868fe15abee900616dc870b490</code> records it. M1-001 is complete; owner-accepted D108 fixes its calendar domain at <code>1970-01-01</code> through <code>2100-12-31</code>. M1-002's first-audit findings are corrected; 25 focused/64 full tests, synchronization, and local gates pass. Focused re-audit returned PASS WITH LIMITATIONS with no findings. Checkpoint <code>49115104898abb2258b9badb02cda79b0528d42e</code> records completed M1-002; M1-003 is next and has not started.</p>
+          <p>D087–D107 and ADR-0005/6/7 were owner-approved on 2026-08-08; commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate. D111/ADR-0008 and D113–D116 govern exact OpenFIGI/Tiingo common-stock resolution and the completed M2 controls. D117/ADR-0009 is the separately accepted analytical delta-t amendment. Pre-M1 qualification passes; Milestone 1 is checkpointed at <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code>. All eight M2 items, the full suite, independent audit, and this checkpoint pass.</p>
         </article>
         <article class="card">
           <span class="badge open">Separate proposal</span>
@@ -875,7 +896,7 @@
         <article class="card">
           <span class="badge current">Current</span>
           <h3>Verified repository state</h3>
-          <p>Package version <code>0.0.0</code>, exact qualified Python/Node manifests and locks, four completed M1-001 modules plus two completed M1-002 modules, two shareable fixtures, and deterministic unit/integration tests. M1-002's 25 focused tests pass with 100% coverage of its two modules; all 64 tests pass with 99.47% package coverage. Focused re-audit passed with no findings.</p>
+          <p>Package version <code>0.0.0</code>, exact qualified Python/Node manifests and locks, a checkpointed M1 contract spine, all M2 provider/credential/freshness/data/return/valuation boundaries, D115's strict process-local loopback workflow/API, and D116's accessible bundled portfolio-input browser with deterministic tests. No market model, risk result, or backtest is claimed.</p>
         </article>
       </div>
       <div class="callout critical">
@@ -886,10 +907,12 @@
         manifests, universal/frozen locks, runtime selectors, browser payloads, and pinned CI now
         exist and are formally qualified. Technical checks and the mandatory independent audit
         pass, and commit <code>15c96cc4388564868fe15abee900616dc870b490</code> records the package.
-        M1-001 implements shared calendar/time, decimal, identifier, canonical JSON/hash,
-        and order primitives. M1-002 adds only internal exact tokens/code scalars and pure
-        status policy. No dashboard, API, provider adapter, executable public schema,
-        portfolio behavior, valuation, FHS/model runtime, or operating risk engine has started.</p>
+        Milestone 1 now provides the completed contract spine. M2-001 through M2-006 add
+        governed provider, credential, freshness, canonical-data, return, and valuation
+        boundaries; D115/M2-007 adds the strict loopback workflow/API and D116/M2-008
+        its bounded accessible browser input flow. The M2 full suite and independent
+        audit pass, and this checkpoint records the package.
+        No FHS/model runtime, risk engine, or backtest exists.</p>
       </div>
       <div class="diagram">
         <div class="diagram-title">Phase 0 completion record and next authorization boundary</div>
@@ -906,25 +929,33 @@
           <div class="arrow">→</div>
           <div class="flow-node cyan">Formal qualification PASS<small>audit PASS · dedicated commit</small></div>
           <div class="arrow">→</div>
-          <div class="flow-node lime">M1-001 complete<small>D108 · 39 tests · audit pass</small></div>
+          <div class="flow-node lime">M1 complete<small>10 items · suite · audit · checkpoint</small></div>
           <div class="arrow">→</div>
-          <div class="flow-node lime">M1-002 complete<small>25 focused · 64 full · audit pass</small></div>
+          <div class="flow-node lime">M2-001–006 local<small>acquire · seal · return · value</small></div>
+          <div class="arrow">→</div>
+          <div class="flow-node lime">M2-007 local<small>D115 workflow · strict API</small></div>
+          <div class="arrow">→</div>
+          <div class="flow-node lime">M2-008 local<small>D116 accessible portfolio workflow</small></div>
+          <div class="arrow">→</div>
+          <div class="flow-node lime">M2 suite PASS<small>253 Python · 27 final Vitest · 9 browser cells</small></div>
+          <div class="arrow">→</div>
+          <div class="flow-node lime">M2 complete<small>audit PASS WITH LIMITATIONS · checkpoint</small></div>
         </div>
       </div>
-      <div class="callout"><strong>Pre-M1 gate, M1-001, and M1-002 complete</strong><p>The exact qualification package passed technical checks and independent audit and is preserved by commit <code>15c96cc4388564868fe15abee900616dc870b490</code>. M1-001 and owner-accepted D108 passed 39 tests, final gates, documentation synchronization, and focused re-audit. M1-002 adds only internal vocabulary/status policy and deterministic tests. Its first audit's two Medium findings are corrected; 25 focused/64 full tests, synchronization, local gates, and focused re-audit pass. The audit has no findings, and checkpoint <code>49115104898abb2258b9badb02cda79b0528d42e</code> records the package. M1-003 is next and remains unstarted pending its decision-complete plan.</p></div>
+      <div class="callout"><strong>Pre-M1, Milestone 1, and Milestone 2 complete</strong><p>The qualification package is preserved by commit <code>15c96cc4388564868fe15abee900616dc870b490</code>; Milestone 1's completed contract spine is checkpointed at <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code>. M2-001 through M2-008, the one full suite, focused audit remedies, and independent re-audit pass under D109/D110. The audit returned PASS WITH LIMITATIONS with no remaining findings, and this checkpoint records the accepted M2 package.</p></div>
     </section>
 
     <section id="retail-flow" data-search="retail portfolio intent ticker weight amount resolution static weight research">
       <div class="section-head">
         <div><div class="kicker">Accepted D087–D089 · product contract</div><h2>Three business inputs, no hidden repairs</h2></div>
-        <p>The ordinary dashboard asks only for portfolio amount, tickers, and weights after one-time provider setup. Prices, history, actions, and SPY benchmark data come from the governed online source; there is no upload or manual-price field. The inputs are not tax lots, historical trades, share quantities, cost basis, cash, or realized investor performance.</p>
+        <p>The ordinary dashboard asks only for portfolio amount, common-stock tickers, and weights after one-time Tiingo setup. Anonymous OpenFIGI supplies identity/taxonomy evidence; Tiingo supplies prices, history, actions, and system-SPY benchmark data. There is no upload or manual-price field. The inputs are not tax lots, historical trades, share quantities, cost basis, cash, or realized investor performance.</p>
       </div>
       <div class="diagram">
         <div class="diagram-title">Retail portfolio journey</div>
         <div class="flow">
           <div class="flow-node lime">USD amount<small>positive decimal · ≤18 significant digits · ≤2 decimals</small></div>
           <div class="arrow">+</div>
-          <div class="flow-node cyan">1–100 tickers<small>supported US common equity / ETF</small></div>
+          <div class="flow-node cyan">1–100 tickers<small>exact US-listed USD common stocks</small></div>
           <div class="arrow">+</div>
           <div class="flow-node violet">Positive weights<small>exact decimal sum = 1</small></div>
           <div class="arrow">→</div>
@@ -941,22 +972,22 @@
         </article>
         <article class="card">
           <h3>Fail; never guess</h3>
-          <p>Duplicate input tickers or different aliases resolving to the same stable <code>security_id</code>, zero/negative weights, ambiguous or inactive symbols, ticker-history discontinuities, unsupported share classes, OTC, preferred shares, ADRs/depositary receipts, closed-end funds, ETNs, mutual funds, derivatives, non-USD listings, and missing taxonomy fail before acquisition.</p>
+          <p>Duplicate input tickers or aliases resolving to one <code>security_id</code>, zero/negative weights, ambiguous or inactive symbols, ticker-history discontinuities, missing FIGIs, cross-source disagreement, OTC, preferred shares, ADRs/depositary receipts, closed-end funds, ETFs/ETPs, ETNs, mutual funds, derivatives, non-USD listings, and missing taxonomy fail before price acquisition.</p>
         </article>
         <article class="card">
           <h3>No silent normalization</h3>
           <p>The interface may show a live total and allocation dollars. It may not normalize weights, create a cash residual, merge duplicates, repair a ticker, or substitute a listing. A correction creates a new intent.</p>
         </article>
       </div>
-      <div class="callout"><strong>Visible resolution before Analyze</strong><p>Every row shows resolved issuer/name, exchange, instrument type, currency, stable ID, eligible-history depth, and allocation dollars before the action is enabled. Clicking Analyze confirms those visible resolutions. A leveraged or inverse product proceeds only when unambiguously classified as an ETF and carries a persistent <code>COMPLEX_ETF_PATH_DEPENDENCE_WARNING</code>.</p></div>
+      <div class="callout"><strong>Visible resolution before Analyze</strong><p>Every row shows resolved issuer/name, exchange, common-stock type, currency, composite FIGI, eligible-history depth, and allocation dollars before the action is enabled. Clicking Analyze confirms those visible resolutions. User ETFs/ETPs—including leveraged/inverse products—and user SPY fail; SPY is available only through the separately pinned system-benchmark path.</p></div>
       <h3>Ticker resolution becomes immutable identity</h3>
       <div class="table-wrap">
         <table>
           <thead><tr><th>User intent</th><th>Sealed provider-resolution evidence</th><th>Decision</th></tr></thead>
           <tbody>
-            <tr><td>User-entered ticker</td><td>Provider and symbol, stable provider identifier when available, exchange, currency, instrument type, active state, name, effective interval, retrieval time, response digest</td><td>Derive canonical <code>security_id</code> only from approved stable resolution content</td></tr>
-            <tr><td>Exact supported active match</td><td>For Tiingo, retain <code>permaTicker</code> when returned without assuming optional/beta fields exist</td><td>Proceed to acquisition</td></tr>
-            <tr><td>Multiple plausible matches or inconsistent metadata</td><td>Typed finding and safe remediation, with no guessed candidate</td><td>Stop; user corrects and creates a new intent</td></tr>
+            <tr><td>User-entered ticker</td><td>OpenFIGI FIGI/composite/share-class identifiers plus Tiingo symbol, exchange, USD currency, active interval, name, and two ordered source-evidence digests</td><td>Derive <code>security_id</code> from the OpenFIGI composite FIGI</td></tr>
+            <tr><td>Exact supported active match</td><td>OpenFIGI <code>securityType</code> and <code>securityType2</code> both <code>Common Stock</code>; Tiingo stable catalog and EOD metadata agree</td><td>Proceed to Tiingo price/action acquisition</td></tr>
+            <tr><td>Multiple/missing mapping, unsupported type, or inconsistent metadata</td><td>Typed failure and safe remediation, with no guessed candidate, fallback, or partial portfolio</td><td>Stop; user corrects and creates a new intent</td></tr>
           </tbody>
         </table>
       </div>
@@ -976,7 +1007,7 @@
         actual historical holdings or performance. Promotion-grade historical-portfolio evidence
         still requires the accepted immutable quantity-snapshot schedule and raw-close/action HPL.</p>
       </div>
-      <div class="source">Source: <a href="planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md">DR-09 product and portfolio contract</a></div>
+      <div class="source">Sources: <a href="planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md">DR-09 product and portfolio contract</a> · <a href="adr/0008-openfigi-common-stock-resolution.md">D111 / ADR-0008</a></div>
     </section>
 
     <section id="dashboard-ia" data-search="dashboard information architecture wireframe overview risk drivers backtesting methodology lineage accessibility">
@@ -1027,7 +1058,7 @@
         <article class="card"><h3>1 · Portfolio builder</h3><p>USD amount, editable ticker/weight rows, persistent 100% total, keyboard add/remove, inline resolution, resolved name/type/exchange, one Analyze action, and provider status outside the form.</p></article>
         <article class="card"><h3>2 · Analysis overview</h3><p>Amount/as-of, one-session model range, 10D FHS headline metrics, annualized volatility, maximum drawdown, SPY beta/correlation under <code>BROAD_US_EQUITY_BENCHMARK_V1</code>, concentration, effective holdings, and diversification benefit.</p></article>
         <article class="card"><h3>3 · Risk &amp; models</h3><p>Common one-session grid; side-by-side deterministic-FHS and <code>DIRECT_HISTORICAL_10D_CONTROL</code> cells with no average; dollars and percent; distributions, tails, dispersion, scenario/effective-tail counts, and explicit capability/fallback states.</p></article>
-        <article class="card"><h3>4 · Risk drivers</h3><p>Weights/allocation; delta-normal Euler contributions; HS/FHS/Student-t scenario-tail ES contributions; correlation views; downside episodes; exact contribution reconciliation. Scenario VaR contribution remains unavailable. Sector concentration is explicitly unavailable under Tiingo EOD V1.</p></article>
+        <article class="card"><h3>4 · Risk drivers</h3><p>Weights/allocation; signed analytical Euler VaR/ES contributions for delta-normal and analytical delta-t; scenario-tail ES contributions for HS/FHS; correlation views; downside episodes; exact contribution reconciliation. Scenario VaR contribution remains unavailable for scenario methods. Sector concentration is explicitly unavailable under Tiingo EOD V1.</p></article>
         <article class="card"><h3>5 · Backtesting</h3><p>Forecast/realized-loss timeline, breaches and severity, proper scores, sample completeness, evidence class/tier, static-weight warning, overlap disclosure, and all ten staggered 10D cohorts.</p></article>
         <article class="card"><h3>6 · Data, method &amp; lineage</h3><p>Provider/terms, session/freshness/cache, quality/action lineage, formulas/fallbacks, FHS source rows/blocks/tail clusters, sealed identifiers, and local report export.</p></article>
       </div>
@@ -1051,11 +1082,22 @@
       <div class="callout warn"><strong>Permanent limitations</strong><p>Every result says it excludes liquidity, market impact, taxes, fees, financing, intraday moves, position changes, and investment advice. VaR is a loss threshold, not a maximum possible loss. A reconstructed backtest is not proof of future performance.</p></div>
     </section>
 
-    <section id="online-boundary" data-search="online acquisition provider Tiingo EOD seal calculate offline network credential freshness cache history">
+    <section id="online-boundary" data-search="online acquisition provider OpenFIGI Tiingo EOD common stock resolution seal calculate offline network credential freshness cache history">
       <div class="section-head">
-        <div><div class="kicker">Accepted ADR-0006 · D090–D093</div><h2>Acquire online. Seal once. Calculate offline.</h2></div>
-        <p>Provider responses are mutable, credentialed, licensed, rate-limited, and correction-prone. Acquisition is a nondeterministic request/attempt workflow, not a deterministic financial calculation; the risk engine never reaches through a snapshot to a live endpoint.</p>
+        <div><div class="kicker">Accepted ADR-0006 + ADR-0008 · D090–D093 + D111 + D113–D114</div><h2>Resolve exactly. Acquire online. Seal once. Calculate offline.</h2></div>
+        <p>Resolution and provider responses are mutable, externally governed, rate-limited, and correction-prone. Acquisition is a nondeterministic request/attempt workflow, not a deterministic financial calculation; the risk engine never reaches through a snapshot to a live endpoint.</p>
       </div>
+      <div class="diagram" id="d111-resolution">
+        <div class="diagram-title">D111 exact common-stock resolution — two mandatory evidence sources, one price/action provider</div>
+        <div class="flow">
+          <div class="flow-node">Ticker intent<small>amount and weights stay local</small></div><div class="arrow">→</div>
+          <div class="flow-node cyan">OpenFIGI v3<small>FIGIs · Common Stock taxonomy · anonymous</small></div><div class="arrow">+</div>
+          <div class="flow-node violet">Tiingo catalog + metadata<small>symbol · US exchange · USD · interval</small></div><div class="arrow">→</div>
+          <div class="flow-node amber">Exact agreement<small>dual digests · versions · retrieval times</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">Tiingo EOD only<small>raw/adjusted prices · dividends · splits</small></div>
+        </div>
+      </div>
+      <div class="callout critical"><strong>Common stocks only for ordinary holdings</strong><p>ADRs, preferreds, closed-end funds, mutual funds, ETFs/ETPs, ETNs, derivatives, OTC/non-US/non-USD listings, missing FIGIs, and inconsistent mappings fail before price acquisition. User SPY fails; pinned system SPY requires OpenFIGI composite FIGI <code>BBG000BDTBL9</code> and Tiingo symbol <code>SPY</code>.</p></div>
       <div class="diagram">
         <div class="diagram-title">Identity chain — acquisition operations stay distinct from financial truth</div>
         <div class="flow">
@@ -1071,11 +1113,11 @@
         <div class="flow">
           <div class="flow-node">Loopback browser<small>intent · dedicated ephemeral token setup only</small></div>
           <div class="arrow">→</div>
-          <div class="flow-node cyan">Acquisition module<small>allowlisted provider TLS</small></div>
+          <div class="flow-node cyan">Acquisition module<small>exact OpenFIGI + Tiingo TLS allowlists</small></div>
           <div class="arrow">→</div>
           <div class="flow-node violet">Raw response<small>digest + safe metadata</small></div>
           <div class="arrow">→</div>
-          <div class="flow-node amber">Validate + canonicalize<small>resolution · price · action · freshness</small></div>
+          <div class="flow-node amber">Validate + canonicalize<small>dual-source resolution · price · action · freshness</small></div>
           <div class="arrow">→</div>
           <div class="flow-node lime">Seal snapshots<small>MarketSnapshot + PortfolioSnapshot</small></div>
         </div>
@@ -1090,16 +1132,44 @@
         </div>
       </div>
       <div class="grid-3">
-        <article class="card"><h3><code>TIINGO_EOD_V1</code></h3><p>Accepted first adapter behind a provider-neutral boundary because official material covers raw/adjusted prices, dividends, splits, long history, correction timing, per-user developer tokens, and plan limits. This is a design choice, not an accuracy guarantee or endorsement.</p></article>
-        <article class="card"><h3>Finalized session policy</h3><p><code>TIINGO_EOD_FINALIZED_SESSION_V1</code> proposes the latest US session whose 20:15 America/New_York cutoff has passed. Before then, select the prior finalized session. Show selected session, retrieval instant, cutoff policy, and network/cache source.</p></article>
-        <article class="card"><h3>No provider mixing</h3><p>Auth, rate limit, timeout, TLS, redirect, malformed/oversized data, missing finalized session/history, ambiguity, unsupported instrument, or inconsistent adjustment returns typed remediation. Retry is bounded/versioned and every attempt persists.</p></article>
+        <article class="card"><h3><code>OPENFIGI_TIINGO_COMMON_STOCK_RESOLUTION_V1</code></h3><p>OpenFIGI supplies durable identity and exact common-stock taxonomy; Tiingo catalog/metadata must agree. Both source-evidence rows enter immutable lineage. OpenFIGI uses no user credential.</p></article>
+        <article class="card"><h3><code>TIINGO_EOD_V1</code></h3><p>Tiingo remains the sole price/action source for raw/adjusted prices, dividends, splits, history, and corrections. The user supplies one Tiingo token; raw licensed data are not redistributed.</p></article>
+        <article class="card"><h3>No fallback or partial portfolio</h3><p>Auth, quota, rate limit, timeout, TLS, redirect, malformed/oversized data, ambiguity, source mismatch, or unsupported type returns typed remediation. Retry is bounded/versioned, every call attempt persists, and neither resolution source substitutes for the other.</p></article>
       </div>
+      <div class="diagram" id="credential-custody">
+        <div class="diagram-title">D113 credential custody — the token has one narrow path and never becomes identity</div>
+        <div class="flow">
+          <div class="flow-node">Dedicated setup only<small>ephemeral · explicit persistence consent</small></div><div class="arrow">→</div>
+          <div class="flow-node cyan">Custody policy<small>validate · redact · fixed source precedence</small></div><div class="arrow">→</div>
+          <div class="flow-node violet">Approved custody<small>qualified OS store · session · opt-in dev environment</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">Tiingo auth header<small>in memory only · never URL/query</small></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <article class="card"><h3>Exact custody and development source</h3><p>The fixed keyring entry is service <code>equity-risk-engine.tiingo</code>, account <code>local-user</code>. The only environment source is <code>EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN</code>; it is disabled by default and lower precedence than session or OS custody. OpenFIGI has no credential.</p></article>
+        <article class="card"><h3>Secret-free, not “verified”</h3><p>Status is exactly <code>NOT_CONFIGURED</code>, <code>CONFIGURED_OS_STORE</code>, <code>CONFIGURED_SESSION_ONLY</code>, or <code>CONFIGURED_DEVELOPMENT_ENVIRONMENT</code>. It may show persistence/store availability and a session-fallback finding, but no token, token derivative, backend error text, or provider-verification claim.</p></article>
+      </div>
+      <div class="callout"><strong>Finalized-session policy</strong><p><code>TIINGO_EOD_FINALIZED_SESSION_V1</code> selects the latest US session whose 20:15 America/New_York cutoff has passed. Before then, it selects the prior finalized session. The selected session, retrieval instant, cutoff policy, and network/cache source remain visible.</p></div>
       <div class="callout critical"><strong>Market cutoff is not forecast issue time</strong><p><code>market_data_cutoff</code> is the official close of the selected session. <code>forecast_issued_at</code> is the later aware instant when acquisition and forecast are sealed. A forward 1D forecast is strict only when sealed after input availability and before the next target session opens; a 10D forecast uses the same origin and targets the tenth following eligible session. Late forecasts are research-only. Historical downloads never receive invented historical <code>available_at</code> instants.</p></div>
+      <div class="diagram" id="stale-cache-policy">
+        <div class="diagram-title">D114 stale-cache qualification — an outage never becomes silent fallback</div>
+        <div class="flow compact">
+          <div class="flow-node rose">Fresh attempt fails<small>exact current request · typed failure/remediation</small></div><div class="arrow">→</div>
+          <div class="flow-node cyan">Verify cache<small>payload digest · complete · valid · sealed</small></div><div class="arrow">→</div>
+          <div class="flow-node violet">Match lineage<small>calendar · policy · security scope · one price/action provider</small></div><div class="arrow">→</div>
+          <div class="flow-node amber">Offer exact candidate<small>snapshot + sessions + ages + failure evidence</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">Recheck at consent<small>exclusive expiry · then seal distinct identity</small></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <article class="card"><h3>Exact age</h3><p><code>completed_session_age</code> counts US-equity sessions strictly after the cached session through the latest provider-finalized session. <code>calendar_day_age</code> uses the evaluation instant's America/New_York date. The visible candidate binds both dates and both counts.</p></article>
+        <article class="card"><h3>Exclusive deadline</h3><p>Consent expires at the earlier of the 20:15 Eastern cutoff on the fourth subsequent session or midnight Eastern beginning the eighth calendar day. Equality is expired. The workflow checks at offer and again when the user acts.</p></article>
+      </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Acquisition identity retains</th><th>Never enters public identity/artifacts</th></tr></thead>
           <tbody>
-            <tr><td>Provider/policy/schema, canonical symbols, date range/calendar boundary, retrieval time, safe HTTP/request/rate metadata, retry schedule, raw-byte and canonical-table digests, resolution/price/action/correction/freshness findings, resulting snapshot IDs</td><td>Provider token, authorization headers, URL query secrets, environment values, absolute home paths, raw licensed payloads, portfolio amount/weights, analytics, or financial results</td></tr>
+            <tr><td>OpenFIGI/Tiingo source, policy and schema versions; FIGIs and provider symbols; dual retrieval times/digests; Tiingo date/calendar boundary; safe HTTP/request/rate metadata; retry schedule; raw-byte/canonical-table digests; resolution/price/action/correction/freshness findings; resulting snapshot IDs</td><td>Tiingo token, authorization headers, URL query secrets, environment values, absolute home paths, raw licensed payloads, portfolio amount/weights, analytics, or financial results</td></tr>
           </tbody>
         </table>
       </div>
@@ -1108,14 +1178,18 @@
         <article class="card"><h3><code>ENGINE_ARCHIVED_VINTAGE</code></h3><p>May use <code>STRICT_POINT_IN_TIME</code> only if the engine captured and sealed the exact data before the forecast boundary; display <code>ARCHIVED_POINT_IN_TIME</code>. Evidence accumulates prospectively.</p></article>
         <article class="card"><h3><code>EXTERNAL_ARCHIVED_VINTAGE</code></h3><p>Accepted <code>STRICT_POINT_IN_TIME</code> mode for externally preserved vintages in CLI/reviewer workflows. Origin and display labels never pool or silently relabel.</p></article>
       </div>
-      <div class="callout warn"><strong>Stale cache requires a decision</strong><p>Only a complete, valid, sealed cached snapshot may be offered after fresh acquisition fails. The user must explicitly consent to that exact snapshot. Eligibility expires at the earlier of three completed US-equity sessions or seven calendar days. The resulting calculation has a distinct identity and prominent <code>STALE_CACHED_DATA</code> warning with exact age. Older, invalid, partial, or unsealed cache data is never consumed.</p></div>
-      <div class="source">Sources: <a href="adr/0006-governed-online-eod-market-data.md">accepted ADR-0006</a> · <a href="planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md">accepted DR-09</a></div>
+      <div class="callout warn"><strong>Stale cache requires a decision</strong><p>Only a digest-verified, complete, valid, sealed, same-scope snapshot with one price/action provider may be offered after an exact fresh attempt fails. <code>SEALED_SNAPSHOT_CACHE_MANIFEST_V1</code> binds the snapshot ID to the complete session, provider, scope, policy, lineage, timing, and state manifest; both payload and manifest digests are rechecked before use. The user must explicitly consent to that exact pending candidate before D114's exclusive deadline. The resulting calculation has a distinct identity and prominent <code>STALE_CACHED_DATA</code> warning with exact age. Corrupt, relabeled, mixed, mismatched, future, older, invalid, partial, or unsealed cache data is never consumed.</p></div>
+      <div class="source">Sources: <a href="adr/0006-governed-online-eod-market-data.md">accepted ADR-0006</a> · <a href="adr/0008-openfigi-common-stock-resolution.md">accepted ADR-0008</a> · <a href="planning/m2-002-credential-custody.md">D113 / M2-002 credential custody</a> · <a href="planning/m2-003-freshness-and-stale-cache.md">D114 / M2-003 freshness and stale-cache plan</a> · <a href="planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md">accepted DR-09 as amended by D111/D113/D114</a></div>
     </section>
 
     <section id="local-api" data-search="local api workflow state attempt id sealed result SSE cancellation partial FastAPI React">
       <div class="section-head">
-        <div><div class="kicker">Accepted ADR-0005 · D094–D105</div><h2>Loopback orchestration; no financial math at the edge</h2></div>
-        <p>The accepted design uses a bundled React/TypeScript client over a FastAPI/Python service bound to <code>127.0.0.1</code>. Exact client/service dependencies and locks are formally qualified. No client or service exists; M1-001/M1-002 implement only shared internal domain foundations and do not activate this boundary.</p>
+        <div><div class="kicker">Accepted ADR-0005 · D115/D116 executable boundary</div><h2>Loopback orchestration; no financial math at the edge</h2></div>
+        <p>The implemented boundary uses a bundled React/TypeScript client over a FastAPI/Python service bound to <code>127.0.0.1</code>. D115/M2-007 supplies the strict process-local workflow and <code>LOCAL_LOOPBACK_API_V1</code> translation; D116/M2-008 supplies the immutable bootstrap and accessible three-stage browser input flow. The edge validates and orchestrates but never calculates a financial value.</p>
+      </div>
+      <div class="callout">
+        <strong>D115 fail-closed HTTP contract</strong>
+        <p>Top-level JSON bodies are strict, closed, versioned, bounded schemas; nested components are closed parts of and versioned by their parent body. Business decimals remain strings. Public collections are capped at 100 entries, identifiers at 200 characters, codes and safe error fields at 100, and SSE resume cursors at signed-64 maximum. Public errors contain only stable error/remediation codes, a safe field, and retryability. The dedicated masked credential request is the only schema with a secret field. The server accepts one loopback Host, requires same-host Origin plus a random per-launch CSRF header for unsafe requests, rejects CORS preflight and API query strings, caps JSON at 64 KiB, exposes no API docs/access logs/proxy trust, sends restrictive security headers and CSP, and emits bounded resumable SSE state snapshots. Exact attempt reads revalidate seal/checksum/schema/identity; dashboard and report routes return typed unavailable outcomes until compatible stored artifacts exist.</p>
       </div>
       <div class="diagram">
         <div class="diagram-title">Same-origin local API and module ownership</div>
@@ -1164,10 +1238,10 @@
       </div>
       <p>Terminal alternatives are <code>COMPLETED_WITH_WARNINGS</code>, <code>PARTIAL</code>, <code>FAILED</code>, or <code>CANCELLED</code>. Percent-complete values are optional operational estimates and never financial identity. Cancellation stops unstarted work but never deletes or mutates a sealed child calculation.</p>
       <div class="grid-2">
-        <article class="card"><h3>Credential isolation</h3><p>Only the dedicated same-origin setup request may carry a token from the browser, ephemerally and without echo or logging. Ordinary local validation, resolution, analysis, and result API payloads never contain it. The backend retrieves it in memory for outbound provider authentication, outside canonical identity and retained safe metadata. Persistence requires explicit OS credential-store consent; a session-only backend value is the fallback. The browser never persists it.</p></article>
-        <article class="card"><h3>Browser is ephemeral</h3><p>No portfolio, result, credential, or licensed data in <code>localStorage</code>, <code>sessionStorage</code>, IndexedDB, service-worker caches, analytics, telemetry, or remote services. Browser assets are bundled; there is no CDN.</p></article>
+        <article class="card"><h3>Credential isolation</h3><p>Only the dedicated same-origin setup request may carry a token from the browser, ephemerally and without echo or logging. Ordinary local validation, resolution, analysis, and result API payloads never contain it. D113 uses only a consented qualified native OS store, explicit/visible session memory, or disabled-by-default <code>EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN</code>. Status is secret-free and unverified; deletion reports <code>CREDENTIAL_STORE_UNAVAILABLE</code> rather than claiming unverifiable removal; the browser never persists the input.</p></article>
+        <article class="card"><span class="badge accepted">Complete · audit pass</span><h3>D116 browser/bootstrap boundary</h3><p><code>LOCAL_DASHBOARD_INPUT_FLOW_V1</code> uses provider, portfolio, and resolved-workflow stages. Exact percentage strings become API fraction strings through character/<code>BigInt</code> arithmetic only; canonical allocations come back from the server. Editing invalidates review, and analysis requires explicit listing confirmation. The credential is uncontrolled and always cleared. One escaped CSRF meta value bootstraps an immutable bounded same-origin Vite bundle with no inline runtime, source maps, remote assets, SPA catch-all, or browser persistence. Twenty-seven component/input cases, backend/bootstrap checks, and all nine Chromium/Firefox/WebKit flow cells pass with axe, reduced-motion, browser-storage, and 320-pixel reflow evidence.</p></article>
       </div>
-      <div class="source">Sources: <a href="adr/0005-local-retail-dashboard-and-api-boundary.md">accepted ADR-0005</a> · <a href="planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md">accepted DR-09</a></div>
+      <div class="source">Sources: <a href="adr/0005-local-retail-dashboard-and-api-boundary.md">accepted ADR-0005</a> · <a href="planning/m2-002-credential-custody.md">D113 / M2-002 credential custody</a> · <a href="planning/m2-007-loopback-workflow-api.md">D115 / M2-007 executable loopback API</a> · <a href="planning/m2-008-accessible-dashboard-input-flow.md">D116 / M2-008 browser flow</a> · <a href="planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md">accepted DR-09</a></div>
     </section>
 
     <section id="canadian-proposal" data-search="proposed canada canadian osfi car 2026 standardized approach ima expected shortfall ten day 99 var management fx cad">
@@ -1345,9 +1419,9 @@
         <p>Release acceptance is behavioral evidence, not merely code completion or statistical sophistication.</p>
       </div>
       <div class="grid-3">
-        <article class="card"><h3>Correctness</h3><p>No future information, exact cash-equity reconciliation, consistent public risk signs, and normal Monte Carlo convergence to analytical delta-normal risk.</p></article>
+        <article class="card"><h3>Correctness</h3><p>No future information, exact cash-equity reconciliation, consistent public risk signs, independently calculated analytical delta-t VaR/ES/Euler reconciliation, and normal Monte Carlo convergence to analytical delta-normal risk.</p></article>
         <article class="card"><h3>Data integrity</h3><p>Corporate actions, missing data, availability time, cash, unsupported instruments, and currencies are exercised by explicit tests.</p></article>
-        <article class="card"><h3>Statistical evidence</h3><p>Known distributions, covariance recovery, t standardization, joint FHS sampling, GARCH recursion, and backtesting fixtures pass declared tolerances.</p></article>
+        <article class="card"><h3>Statistical evidence</h3><p>Known distributions, covariance-versus-Student-t-scale and linear-projection identities, fitted-<code>nu</code> recovery, deterministic FHS enumeration, GARCH recursion, and backtesting fixtures pass declared tolerances.</p></article>
         <article class="card"><h3>Reproducibility</h3><p>Identical deterministic inputs reproduce results and calculation IDs; attempts remain separately identifiable; reports reconcile to result tables.</p></article>
         <article class="card"><h3>Reliability</h3><p>Calibration, matrix, and missing-data failures follow explicit policies. Approved fallback use remains prominent.</p></article>
         <article class="card"><h3>Performance &amp; quality</h3><p>On the accepted Apple M2 reference class, each of three cold all-model <code>DAILY_RISK</code> calculations must finish within 300 seconds and 4 GiB RSS; each separate <code>REPORT_RENDER</code> must finish within 60 seconds and 1 GiB. The paired workflow limit is 360 seconds, with deterministic and precision gates passing.</p></article>
@@ -1422,7 +1496,7 @@
         <article class="module"><span class="module-index">04</span><strong>acquisition</strong><p>Online providers, resolution, throttling/retries, raw-response sealing, freshness/corrections, attribution, and typed failures.</p><div class="function-block">accepted target · fetch() · canonicalize() · seal_snapshot()</div></article>
         <article class="module"><span class="module-index">05</span><strong>domain / data</strong><p>Immutable intents, portfolios, positions, market/calculation/attempt objects, schemas, point-in-time selection, controls, returns, and hashes.</p><div class="function-block">validate() · select_as_of() · identify() · log_returns()</div></article>
         <article class="module"><span class="module-index">06</span><strong>valuation</strong><p>Current/scenario valuation, allocation semantics, reconciliation, and frozen-position hypothetical P&amp;L.</p><div class="function-block">current_value() · revalue() · hypothetical_pnl()</div></article>
-        <article class="module"><span class="module-index">07</span><strong>models / simulation</strong><p>Model fitting/evaluation and diagnostics; RNG/batching/precision for Student-t and normal-MC only; deterministic enumeration for FHS v2.</p><div class="function-block">descriptor() · fit() · evaluate() · diagnostics()</div></article>
+        <article class="module"><span class="module-index">07</span><strong>models / simulation</strong><p>Model fitting/evaluation and diagnostics; RNG/batching/precision only for normal-MC validation; analytical delta-normal/delta-t evaluation; deterministic enumeration for FHS v2.</p><div class="function-block">descriptor() · fit() · evaluate() · diagnostics()</div></article>
         <article class="module"><span class="module-index">08</span><strong>risk / backtesting</strong><p>VaR, ES, contributions, tails, dispersion, immutable walk-forward ledgers, proper scores, overlap-aware inference, and evidence tiers.</p><div class="function-block">var() · expected_shortfall() · score() · eligibility()</div></article>
         <article class="module"><span class="module-index">09</span><strong>persistence / reporting</strong><p>Versioned schemas, staging, validation, checksums, atomic sealed publication, sealed reads, and reconciled local reports.</p><div class="function-block">stage() · seal() · publish() · render_html()</div></article>
         <article class="module"><span class="module-index">10</span><strong>cli</strong><p>Secondary application adapter for diagnostics, automation, legacy quantity research, and release evidence.</p><div class="function-block">no statistics · no direct provider/model coupling</div></article>
@@ -1481,29 +1555,34 @@
 │   ├── engineering/        build, test, review, release rules
 │   ├── planning/           roadmap, backlog, milestones
 │   └── adr/                material architecture decisions
-├── web/                    planned bundled React/TypeScript client; no chart runtime
+├── web/                    next: bundled React/TypeScript client; no chart runtime
 ├── src/equity_risk_engine/ bounded application package
-│   ├── acquisition/  application/  api/  presentation/  planned
-│   ├── domain/              M1-001 + M1-002 complete
+│   ├── acquisition/        M2 provider/credential/freshness/canonical-data boundaries
+│   ├── application/        M1 workflow contract + M2 process-local orchestration
+│   ├── api/                M1 inventory + D115 strict loopback schemas/runtime
+│   ├── presentation/       M1 read-model contract; projection runtime later
+│   ├── domain/              Milestone 1 contract spine complete
 │   │   ├── market_time.py   versioned session + aware instant
 │   │   ├── decimal_values.py exact source-decimal boundary
 │   │   ├── identifiers.py  NFC ID + descriptive ticker
 │   │   ├── canonical.py    canonical JSON + SHA-256 + order
 │   │   ├── vocabulary.py   exact tokens + typed stable codes
 │   │   └── status_policy.py transition + precedence policy
-│   ├── data/  valuation/  models/  simulation/  planned
+│   ├── data/               M2 adjusted-return/no-fill alignment
+│   ├── valuation/          M2 retail scenario/HPL/10D realization boundaries
+│   ├── models/  simulation/  planned
 │   └── risk/  backtesting/  persistence/  reporting/  cli/
 └── tests/
-    ├── unit/               M1-001/M1-002 focused tests implemented
+    ├── unit/               M1 contract + M2-001–007 focused tests implemented
     ├── integration/        M1-001 calendar integration implemented
     ├── statistical/        seeded property recovery
     ├── regression/         approved reference outputs
     ├── fixtures/           synthetic/shareable inputs
-    ├── contract/           planned API/provider/schema compatibility
+    ├── contract/           later release-level API/provider/schema compatibility
     ├── browser/            planned local-dashboard flows
-    ├── security/           planned loopback/network isolation evidence
+    ├── security/           later release-level evidence; M2 API adversarial unit coverage
     └── accessibility/      planned keyboard/screen-reader evidence</div></div>
-      <div class="callout warn"><strong>Implemented scope is intentionally narrow</strong><p>The manifests, locks, selectors, and CI definition form the qualified baseline. M1-001 contributes four completed internal <code>domain</code> modules; M1-002 contributes two completed internal vocabulary/policy modules and tests. Executable public schemas, providers, application/API/presentation services, valuation, models, risk, backtesting, reporting, and browser assets remain planned and uncreated.</p></div>
+      <div class="callout warn"><strong>Implemented scope is intentionally bounded</strong><p>The qualified manifests, locks, selectors, and CI support the checkpointed M1 contract spine. M2-001–M2-006 implement the accepted provider, credential, freshness, canonical-data, return, and retail-valuation boundaries. D115/M2-007 implements strict process-local application orchestration and loopback HTTP translation. Browser assets, presentation projections, market models, risk measures, backtesting, and reporting runtime remain planned and uncreated.</p></div>
       <div class="source">Source: <a href="architecture/repository-map.md">architecture/repository-map.md</a></div>
     </section>
 
@@ -1518,7 +1597,7 @@ fit(ModelFitRequest) -&gt; ModelFitOutcome
 evaluate(FittedModel, ModelEvaluationRequest, RandomStream?)
     -&gt; ModelEvaluationOutcome
 diagnostics(FittedModel) -&gt; ModelDiagnostics</pre>
-      <div class="callout warn"><strong>Accepted FHS v2 narrows the optional RNG boundary</strong><p>The common protocol may still carry random streams for Student-t and normal-MC validation. <code>DETERMINISTIC_FILTERED_HISTORICAL_1D</code> and <code>DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D</code> accept no random stream, requested scenario count, or replication contract.</p></div>
+      <div class="callout warn"><strong>D117 narrows the optional RNG boundary to normal-MC alone</strong><p>The common protocol carries a random stream only for <code>NORMAL_MONTE_CARLO_VALIDATION</code>. Analytical delta-normal, semantic-major-v2 <code>ANALYTICAL_DELTA_T</code>, Historical Simulation, <code>DETERMINISTIC_FILTERED_HISTORICAL_1D</code>, and <code>DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D</code> reject random streams. Analytical delta-t also rejects scenario-count, replication, and Monte Carlo-precision inputs.</p></div>
       <div class="grid-2">
         <article class="card">
           <h3>Fit contract</h3>
@@ -1555,7 +1634,7 @@ diagnostics(FittedModel) -&gt; ModelDiagnostics</pre>
             <tr><td>Historical Simulation</td><td>Empirical benchmark</td><td>Preserve aligned same-date return vectors</td><td>Slow response to current volatility</td></tr>
             <tr><td>FHS v2 (accepted DR-09)</td><td>Deterministic conditional empirical estimate and Release 1 10D method</td><td>Enumerate complete 1D rows or valid chronological non-circular 10D blocks once; exact weight/order/source/tail-cluster evidence; no RNG</td><td>Calibration, finite-history, sparse-tail, and cluster-dependence risk</td></tr>
             <tr><td>Direct HS 10D control (accepted)</td><td>Mandatory simple ten-session challenger beside FHS</td><td>Enumerate eligible observed ten-session return blocks once; no filter, recursion, RNG, scaling, wrap, or rebalancing</td><td>Slow volatility response and overlapping episode dependence</td></tr>
-            <tr><td>Student-t MC</td><td>Parametric tail challenger</td><td>Variance-standardized innovations and validated dependence</td><td>Parameter and model risk</td></tr>
+            <tr><td>Analytical delta-t · semantic major 2</td><td>Independent parametric tail challenger</td><td>Zero-location covariance-matched multivariate-t fit, one common fitted <code>nu</code>, linear analytical loss, no fallback/RNG/scenarios</td><td>Parameter/model risk, elliptical symmetry, and unbounded linearized loss</td></tr>
           </tbody>
         </table>
       </div>
@@ -1592,7 +1671,7 @@ diagnostics(FittedModel) -&gt; ModelDiagnostics</pre>
         </div>
       </div>
       <div class="grid-3">
-        <article class="card"><h3>Scenario result</h3><p>Attempt ID, calculation ID, model/method, scenario, explicit weight, portfolio value, signed P&amp;L, loss, USD currency, and absolute amount unit.</p></article>
+        <article class="card"><h3>Scenario result</h3><p>For scenario-capable methods only: attempt ID, calculation ID, model/method, scenario, explicit weight, portfolio value, signed P&amp;L, loss, USD currency, and absolute amount unit. Analytical delta-normal and delta-t mark this capability <code>NOT_APPLICABLE</code>.</p></article>
         <article class="card"><h3>Risk summary</h3><p>Every evaluation provides common risk fields. Capability-dependent uncertainty, contributions, and worst scenarios use the four-state availability envelope.</p></article>
         <article class="card"><h3>Backtest records</h3><p>Forecast/target dates, model/version, risk forecasts, frozen snapshot, realized HPL, exceptions, health, hashes, scores, sample size, and limitations.</p></article>
       </div>
@@ -1793,8 +1872,8 @@ diagnostics(FittedModel) -&gt; ModelDiagnostics</pre>
 
     <section id="risk-primitives" data-search="risk algorithms covariance ledoit wolf rng pcg64dxsm replications precision contributions">
       <div class="section-head">
-        <div><div class="kicker">Accepted DR-04 primitives</div><h2>Exact tails, governed covariance, deterministic streams</h2></div>
-        <p>D045–D052 and D074–D075 close the numerical choices needed for comparable baseline models. Runtime evidence remains future work.</p>
+        <div><div class="kicker">Accepted DR-04 primitives · D117 analytical delta-t amendment</div><h2>Exact tails, governed covariance, capability-appropriate evidence</h2></div>
+        <p>D045–D052 and D074–D075 close the common numerical choices; D117 makes Student-t analytical and leaves normal-MC validation as the only stochastic Release 1 method. Runtime evidence remains future work.</p>
       </div>
       <div class="grid-3">
         <article class="card">
@@ -1807,11 +1886,11 @@ diagnostics(FittedModel) -&gt; ModelDiagnostics</pre>
         </article>
         <article class="card">
           <h3>RNG and weights</h3>
-          <p>A supplied unsigned 128-bit root seed feeds NumPy <code>Generator</code>/<code>PCG64DXSM</code> semantic child streams. No global/time/OS seed or worker-dependent stream is allowed. Explicit finite scenario weights normalize only within <code>1e-12</code>.</p>
+          <p>Only normal-MC validation accepts a supplied unsigned 128-bit root seed feeding NumPy <code>Generator</code>/<code>PCG64DXSM</code> semantic child streams. Analytical delta-t rejects RNG, scenario counts, replications, and Monte Carlo precision. Explicit weights apply only to finite scenario methods and normalize only within <code>1e-12</code>.</p>
         </article>
       </div>
       <div class="diagram">
-        <div class="diagram-title">Twenty-replication Monte Carlo evidence</div>
+        <div class="diagram-title">Normal-MC-only twenty-replication convergence evidence</div>
         <div class="flow">
           <div class="flow-node">Root seed<small>persisted unsigned 128-bit</small></div>
           <div class="arrow">→</div>
@@ -1826,23 +1905,23 @@ diagnostics(FittedModel) -&gt; ModelDiagnostics</pre>
       </div>
       <div class="callout">
         <strong>Required evidence</strong>
-        <p>Under accepted DR-09, twenty-replication Monte Carlo precision remains for Student-t and normal-MC validation only. FHS v2 and the direct-HS 10D control instead prove exact count, order, equal weight, source lineage, tail mass/clusters, and worker/order/retry reproducibility. Normal MC must additionally recover analytical delta-normal moments, VaR, and ES within accepted tolerances and converge on a scenario-count ladder.</p>
+        <p>Under D117, twenty-replication Monte Carlo precision applies only to normal-MC validation. FHS v2 and the direct-HS 10D control instead prove exact count, order, equal weight, source lineage, tail mass/clusters, and worker/order/retry reproducibility. Analytical delta-normal and delta-t prove closed-form values and contribution reconciliation. Normal MC must additionally recover analytical delta-normal moments, VaR, and ES within accepted tolerances and converge on a scenario-count ladder.</p>
       </div>
-      <div class="callout"><strong>Contribution capability</strong><p>Analytical delta-normal provides signed Euler VaR and ES contributions. HS, FHS, and Student-t provide exact-tail scenario ES contributions. Position and approved group sums reconcile to raw portfolio risk; cash contributes zero. Scenario VaR contribution is <code>NOT_APPLICABLE</code> in Release 1.</p></div>
+      <div class="callout"><strong>Contribution capability</strong><p>Analytical delta-normal and analytical delta-t provide signed Euler VaR and ES contributions. HS and FHS provide exact-tail scenario ES contributions. Position and approved group sums reconcile to raw portfolio risk; cash contributes zero. Scenario VaR contribution is <code>NOT_APPLICABLE</code> in Release 1.</p></div>
       <div class="source">Source: <a href="architecture/model-contract.md">architecture/model-contract.md</a></div>
     </section>
 
     <section id="advanced-models" data-search="gjr garch volatility fhs residual student t nu calibration fallback">
       <div class="section-head">
-        <div><div class="kicker">Historical DR-05 baseline · FHS sampling superseded</div><h2>Conditional volatility and Student-t controls remain useful</h2></div>
-        <p>DR-09 preserves the deterministic GJR-GARCH fit/fallback boundary and Student-t model, while replacing only the FHS random evaluation contract with semantic-major-v2 deterministic methods.</p>
+        <div><div class="kicker">Historical DR-05 baseline · D117 / ADR-0009 current amendment</div><h2>Conditional volatility plus analytical delta-t</h2></div>
+        <p>DR-09 replaced FHS random evaluation with deterministic semantic-major-v2 methods. D117 separately replaces Student-t Monte Carlo in full with semantic-major-v2 analytical delta-t while preserving the fitted zero-location covariance-matched multivariate-t family.</p>
       </div>
       <div class="diagram">
         <div class="diagram-title">Advanced model boundaries</div>
         <div class="branch">
           <div class="branch-path"><strong>PRE-DR-09 FHS · SUPERSEDED BASELINE</strong><p>The former random complete-row resampling stage is retained here only as historical context. Accepted DR-09 supersedes it, and it must not be combined with deterministic v2 outputs.</p></div>
           <div class="arrow">↔</div>
-          <div class="branch-path"><strong>STUDENT_T</strong><p>Fit one common <code>2.05 ≤ nu ≤ 200</code> with accepted covariance → draw separate normal and chi-square streams → use one common scale per joint scenario → revalue downstream.</p></div>
+          <div class="branch-path"><strong>STUDENT_T / ANALYTICAL_DELTA_T</strong><p>Fit one common <code>2.05 ≤ nu ≤ 200</code> with accepted covariance → project the multivariate t through valuation-owned signed dollar exposures → calculate closed-form VaR/ES and signed Euler contributions. No draws or scenarios.</p></div>
         </div>
       </div>
       <div class="grid-3">
@@ -1850,7 +1929,12 @@ diagnostics(FittedModel) -&gt; ModelDiagnostics</pre>
         <article class="card"><h3>Only accepted fallback</h3><p>An explicitly enabled symmetric GARCH(1,1) is the sole GJR fallback. It produces <code>COMPLETED_WITH_WARNINGS</code> and is promotion-ineligible. No stale, EWMA, constant, prior, or cross-security substitute is allowed.</p></article>
         <article class="card"><h3>Student-t fails closed</h3><p>No Gaussian, fixed-<code>nu</code>, or stale fallback exists. Invalid likelihood, optimizer, covariance, Cholesky, or lower-bound behavior fails the model without output substitution.</p></article>
       </div>
-      <div class="source">Sources: <a href="planning/design-review-05-advanced-market-models.md">accepted DR-05</a> · <a href="architecture/model-contract.md">model-contract.md</a></div>
+      <div class="grid-2">
+        <article class="card dark"><h3>Closed-form analytical delta-t</h3><div class="formula">L = −xᵀr<br>v = xᵀCx · sigma = sqrt(v)<br>s = sigma × sqrt((nu − 2) / nu)<br>q = tₙᵤ⁻¹(c)<br>raw VaR = s × q<br>raw ES = s × ((nu + q²) / (nu − 1)) × fₙᵤ(q) / (1 − c)<br>public risk = max(0, raw)</div><p><code>C</code> is covariance, so the covariance-to-scale factor is mandatory. The method linearizes log-return P&amp;L and never calls exact <code>exp(r)-1</code> scenario revaluation. IDs: <code>ANALYTICAL_DELTA_T_V1</code>, <code>COVARIANCE_MATCHED_STUDENT_T_VAR_V1</code>, and <code>COVARIANCE_MATCHED_STUDENT_T_ES_V1</code>.</p></article>
+        <article class="card dark"><h3>Signed analytical Euler attribution</h3><div class="formula">a[i] = x[i] × (Cx)[i] / v<br>VaR contribution[i] = a[i] × raw VaR<br>ES contribution[i] = a[i] × raw ES<br>sum(contributions) = raw portfolio risk<br>cash contribution = 0</div><p>Negative contributions identify hedges. Contributions are not individually floored; a zero-variance portfolio has zero risk and zero contributions. Discriminator/ID: <code>ANALYTICAL_EULER</code> / <code>ANALYTICAL_EULER_STUDENT_T_CONTRIBUTION_V1</code>.</p></article>
+      </div>
+      <div class="callout warn"><strong>Capability and limitation</strong><p>Student-t v2 emits <code>ANALYTICAL_RISK</code>. RNG, seeds, scenario count, batching, replications, Monte Carlo precision, scenario rows/P&amp;L/weights, worst/tail scenarios, and empirical scenario contributions are prohibited or <code>NOT_APPLICABLE</code>. Stable reasons distinguish <code>ANALYTICAL_METHOD_HAS_NO_SCENARIOS</code>, <code>ANALYTICAL_METHOD_HAS_NO_EMPIRICAL_TAIL</code>, <code>ANALYTICAL_METHOD_HAS_NO_RANDOM_STREAM</code>, <code>ANALYTICAL_METHOD_HAS_NO_MONTE_CARLO_PRECISION</code>, and migration-only <code>ANALYTICAL_METHOD_HAS_NO_SCENARIO_CONTRIBUTIONS</code>. Linearized loss is unbounded and may exceed long-only notional in an extreme modeled tail; no silent cap is applied. Semantic-major-v1 Student-t MC artifacts remain readable historical values and are never pooled with or reinterpreted as v2.</p></div>
+      <div class="source">Sources: <a href="planning/design-review-05-advanced-market-models.md">accepted DR-05 as amended</a> · <a href="adr/0009-analytical-delta-t.md">D117 / ADR-0009</a> · <a href="architecture/model-contract.md">model-contract.md</a></div>
     </section>
 
     <section id="deterministic-fhs" data-search="deterministic FHS one day ten day recursion GJR GARCH enumeration block no RNG direct historical control tail">
@@ -1918,7 +2002,7 @@ diagnostics(FittedModel) -&gt; ModelDiagnostics</pre>
             <tr><td>Historical Simulation</td><td>95%, 97.5%, 99%</td><td>97.5%, 99%</td><td><code>NOT_APPLICABLE</code> for ordinary 1D method</td><td>Separate <code>DIRECT_HISTORICAL_10D_CONTROL</code> below</td></tr>
             <tr><td>Deterministic FHS v2</td><td>95%, 97.5%, 99%</td><td>97.5%, 99%</td><td>99% VaR; 97.5% ES</td><td>Store matching 97.5% VaR for joint VaR/ES score</td></tr>
             <tr><td><code>DIRECT_HISTORICAL_10D_CONTROL</code></td><td>Separate method identity</td><td>Separate method identity</td><td>99% VaR; 97.5% ES</td><td>Store matching 97.5% VaR; same schedule as FHS</td></tr>
-            <tr><td>Student-t MC</td><td>95%, 97.5%, 99%</td><td>97.5%, 99%</td><td><code>NOT_APPLICABLE</code></td><td>20-replication MC precision remains 1D</td></tr>
+            <tr><td>Analytical delta-t · semantic major 2</td><td>95%, 97.5%, 99%</td><td>97.5%, 99%</td><td><code>NOT_APPLICABLE</code></td><td>Closed-form analytical risk + signed Euler VaR/ES contributions; scenarios/tails/MC precision <code>NOT_APPLICABLE</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -2059,7 +2143,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
             <tr><td>project</td><td>USD base currency and America/New_York timezone</td><td>Project-wide valuation/time identity</td></tr>
             <tr><td>data / portfolio</td><td>US_EQUITIES calendar, historical mode, roots, vintages, mark/action policies</td><td>Point-in-time selection and safe local inputs</td></tr>
             <tr><td>risk</td><td>retained 1D grid; required FHS/direct-HS 10D 99% VaR and 97.5% ES/matching VaR</td><td>Explicit horizon/method capability and public risk conventions</td></tr>
-            <tr><td>simulation</td><td>stochastic budgets/seeds/replications only for Student-t and normal-MC; deterministic FHS/direct HS enumerate exact rows/blocks</td><td>Keep stochastic precision distinct from exact enumeration evidence</td></tr>
+            <tr><td>simulation</td><td>stochastic budgets/seeds/replications only for normal-MC validation; deterministic FHS/direct HS enumerate exact rows/blocks; analytical delta-t prohibits stochastic/scenario inputs</td><td>Keep normal-MC precision, exact enumeration, and analytical evidence distinct</td></tr>
             <tr><td>backtest</td><td>primary 1D D025 HPL; separate 10D provider-reinvested realization; overlap-aware ledger and evidence controls</td><td>Horizon-specific targets and professional governance</td></tr>
             <tr><td>models</td><td>closed families, methods, algorithms and parameters</td><td>Configured candidates, not promotion decisions</td></tr>
             <tr><td>failure_policy</td><td>REQUIRE_ALL_MODELS or research-only ALLOW_PARTIAL_MODELS</td><td>Explicit whole-attempt behavior</td></tr>
@@ -2176,7 +2260,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
           <tbody>
             <tr><td>Unit</td><td>Does one behavior follow its contract?</td><td>Schemas, returns, valuation, signs, VaR/ES, recursion</td><td>Small deterministic fixtures</td></tr>
             <tr><td>Integration</td><td>Do module boundaries compose?</td><td>Files → snapshots; model → P&amp;L; calculation → attempt → seal</td><td>Artifact reconciliation</td></tr>
-            <tr><td>Statistical</td><td>Does an estimator recover known properties?</td><td>Moments, covariance, t tails, GARCH, FHS, convergence</td><td>Fixed seed + justified tolerance</td></tr>
+            <tr><td>Statistical</td><td>Does an estimator recover known properties?</td><td>Moments, covariance/scale, analytical t tails/Euler sums, fitted <code>nu</code>, GARCH, FHS, normal-MC convergence</td><td>Deterministic identities; fixed seed only for normal-MC; justified tolerances</td></tr>
             <tr><td>Regression</td><td>Did an approved result change?</td><td>Diversified, concentrated, long/short, crisis fixtures</td><td>Small inspectable goldens</td></tr>
           </tbody>
         </table>
@@ -2188,6 +2272,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <ul class="checklist"><li>Rank-deficient covariance</li><li>GARCH non-convergence</li><li>t degrees of freedom near boundary</li><li>Incompatible report schema</li></ul>
       </div>
       <div class="callout warn"><strong>DR-09 adds four mandatory evidence families</strong><p><b>Portfolio/UI:</b> decimal and exact-weight properties, resolution, accessibility, sealed-cell reconciliation, and success/failure/stale/partial/cancel/retry/report/reload flows. <b>Online data:</b> shareable synthetic provider fixtures, symbol/action/correction/freshness/rate/TLS/redirect/size/cache/secret tests, deterministic canonicalization, cutoff-versus-issued-at/origin proofs, and network denial after sealing. <b>FHS/10D:</b> hand recursion, exact row/block order, gaps, no-RNG, direct-HS control, 1,241-tail arithmetic, positive-price notional-loss bounds, and prohibited scaling/resampling/rebalancing. <b>Backtesting/API/security:</b> future-vintage exclusion, overlapping delay, segmented bootstrap, cohorts, evidence tiers, schema/state/CORS/CSRF/Host/CSP, DNS rebinding, XSS, SSRF, browser storage, licensing, and exact-attempt reads.</p></div>
+      <div class="callout"><strong>D117 analytical delta-t evidence</strong><p>Independently verify univariate Student-t VaR/ES across several <code>nu</code> values, covariance-to-scale conversion, multivariate linear projection, normal-limit behavior, fitted-<code>nu</code> bounds/failure, signed Euler reconciliation including hedges/cash/zero variance, public flooring, rejection of every RNG/scenario-count/replication/precision input, absence of scenario/tail outputs, and semantic-major-v1/v2 non-pooling.</p></div>
       <div class="source">Source: <a href="engineering/testing-strategy.md">engineering/testing-strategy.md</a></div>
     </section>
 
@@ -2310,7 +2395,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
           <tbody>
             <tr><td><code>ACQUISITION_REPLAY</code></td><td>Replay, canonicalize, validate, and seal a synthetic 100-position provider response</td><td>≤ 30 s and ≤ 2 GiB; live-network timing cannot satisfy this gate</td></tr>
             <tr><td>Quota preflight</td><td>Estimate provider request count/current allowance before network work</td><td>Fail <code>PROVIDER_QUOTA_INSUFFICIENT</code> before partial acquisition if completion inside 15 minutes is impossible</td></tr>
-            <tr><td><code>DAILY_RISK</code></td><td>100 synthetic positions, 1,250 aligned returns, all Release 1 models; 100,000 scenarios only for each stochastic production method, while FHS enumerates exact 1D rows/1,241 10D blocks and direct HS enumerates its exact 1,241 blocks; three cold-content-cache repetitions after warm-up</td><td>Each ≤ 300 s and ≤ 4 GiB aggregate process-tree RSS</td></tr>
+            <tr><td><code>DAILY_RISK</code></td><td>100 synthetic positions, 1,250 aligned returns, all Release 1 models; 100,000 scenarios only for normal-MC validation, analytical delta-normal/delta-t run closed-form, FHS enumerates exact 1D rows/1,241 10D blocks, and direct HS enumerates its exact 1,241 blocks; three cold-content-cache repetitions after warm-up</td><td>Each ≤ 300 s and ≤ 4 GiB aggregate process-tree RSS</td></tr>
             <tr><td>Dashboard projection/read</td><td>Build and read one compatible sealed-attempt projection</td><td>≤ 2 s and ≤ 512 MiB</td></tr>
             <tr><td>Browser presentation</td><td>Initial overview after projection receipt; ordinary local interactions</td><td>Initial render ≤ 2 s; interactions ≤ 100 ms</td></tr>
             <tr><td><code>REPORT_RENDER</code></td><td>Three separate report calculations from one validated sealed source</td><td>Each ≤ 60 s and ≤ 1 GiB RSS</td></tr>
@@ -2347,8 +2432,8 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
             <tr><td>R04</td><td>FHS destroys dependence or mis-scales innovations</td><td>High</td><td>Residual reconciliation, dependence, and reconstruction</td></tr>
             <tr><td>R05</td><td>Covariance is unstable or silently repaired</td><td>High</td><td>Independent estimator and matrix-boundary fixtures</td></tr>
             <tr><td>R06</td><td>GJR/GARCH fails, overfits, or substitutes state</td><td>High</td><td>Recursion, calibration, cache, and fallback suites</td></tr>
-            <tr><td>R07</td><td>Student-t variance/dependence is wrong</td><td>High</td><td>Covariance, tail, joint-extreme, and batch tests</td></tr>
-            <tr><td>R08</td><td>Monte Carlo noise masks differences</td><td>High</td><td>Fixed-seed convergence and precision report</td></tr>
+            <tr><td>R07</td><td>Student-t covariance/scale, fitted <code>nu</code>, formula, or Euler attribution is wrong</td><td>High</td><td>Independent covariance-scale/projection/VaR/ES/contribution fixtures, normal-limit checks, and v1/v2 identity separation</td></tr>
+            <tr><td>R08</td><td>Normal-MC validation noise masks convergence differences</td><td>High</td><td>Fixed-seed twenty-replication convergence and precision report; no Student-t RNG path</td></tr>
             <tr><td>R09</td><td>Backtest evidence has weak power or incomplete common data</td><td>High</td><td>Sample-boundary, gap, and power-limitation fixtures</td></tr>
             <tr><td>R10</td><td>Model selection overfits or reuses the holdout</td><td>Critical</td><td>Holdout transition suite and promotion record</td></tr>
             <tr><td>R11</td><td>Scope expands before the foundation is stable</td><td>High</td><td>Milestone acceptance and scope-diff review</td></tr>
@@ -2403,10 +2488,10 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
       <div class="roadmap">
         <article class="roadmap-item"><span>PHASE 0 · COMPLETE</span><h3>Design gate closed</h3><p>DR-09 accepted, DR-08 narrowed, baseline <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code> confirmed, and commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate on 2026-08-08.</p></article>
         <article class="roadmap-item"><span>PRE-M1 · COMPLETE</span><h3>Formal qualification PASS</h3><p>The exact Python/Node/browser package, universal/frozen locks, security/license evidence, and platform record pass technical checks and independent audit; the dedicated qualification commit records the package.</p></article>
-        <article class="roadmap-item"><span>MILESTONE 1 · IN PROGRESS</span><h3>Contract spine</h3><p>M1-001 and M1-002 are complete. M1-002's first-audit findings are corrected; 25 focused/64 full tests, synchronization, local gates, and focused re-audit pass with no findings. Retail intent, provider-neutral acquisition, sealed envelopes, and synthetic fakes remain.</p></article>
-        <article class="roadmap-item"><span>MILESTONE 2</span><h3>Acquisition + valuation slice</h3><p>Tiingo EOD, credential/freshness/cache boundaries, canonical data, notional valuation, separate one-session D025 HPL and ten-session provider-reinvested realization, complete local API workflow, minimal accessible dashboard.</p></article>
+        <article class="roadmap-item"><span>MILESTONE 1 · COMPLETE</span><h3>Contract spine</h3><p>All ten bounded contract items, full-suite evidence, independent audit, and checkpoint <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code> are complete.</p></article>
+        <article class="roadmap-item"><span>MILESTONE 2 · COMPLETE</span><h3>Acquisition + valuation slice</h3><p>All eight items, the one full suite, focused audit remedies, PASS WITH LIMITATIONS independent re-audit with no remaining findings, and this checkpoint pass: provider wire, credentials, freshness/cache, canonical market data, adjusted returns, retail valuation/realizations, D115's strict loopback workflow/API, and D116's minimal accessible dashboard.</p></article>
         <article class="roadmap-item"><span>MILESTONE 3</span><h3>Risk primitives + baselines</h3><p>Weighted VaR/ES, contributions, delta-normal, normal-MC convergence, Historical Simulation.</p></article>
-        <article class="roadmap-item"><span>MILESTONE 4</span><h3>Advanced + 10D</h3><p>GJR/GARCH, deterministic 1D FHS, exact 1,241-block FHS/direct-HS 10D from 1,250 consecutive sessions, Student-t, tails, precision.</p></article>
+        <article class="roadmap-item"><span>MILESTONE 4</span><h3>Advanced + 10D</h3><p>GJR/GARCH, deterministic 1D FHS, exact 1,241-block FHS/direct-HS 10D from 1,250 consecutive sessions, analytical delta-t, capability-appropriate tails/Euler attribution, exact-enumeration evidence, and normal-MC-only precision.</p></article>
         <article class="roadmap-item"><span>MILESTONE 5</span><h3>Complete retail dashboard</h3><p>Overview, comparisons, drivers, episodes, methodology/lineage, sector-unavailable state, accessibility, local export.</p></article>
         <article class="roadmap-item"><span>MILESTONE 6</span><h3>Professional backtesting</h3><p>Separated 1D/10D realization ledgers, proper scores, gap-safe segmented bootstrap, immutable schedule-index cohorts, complete/inferential counts, diagnostic tiers, holdout.</p></article>
         <article class="roadmap-item"><span>MILESTONE 7</span><h3>Harden + release</h3><p>Security, privacy, license, accessibility, exact retail performance budgets, compatibility, clean evidence, audit, owner acceptance.</p></article>
@@ -2430,16 +2515,16 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
           <p>Production Tiingo calls, market models, VaR/ES, Monte Carlo, HS, GARCH/FHS/Student-t, full dashboard/report, and dependency changes outside ADR-0003's qualified update procedure.</p>
         </article>
       </div>
-      <div class="callout"><strong>Milestone 1 in progress · M1-001 and M1-002 complete</strong><p>Commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design gate and qualification commit <code>15c96cc4388564868fe15abee900616dc870b490</code> records the prerequisite package. M1-001 passes its final gates and focused audit. M1-002's two first-audit findings are corrected, and its 25 focused/64 full tests, synchronization, local gates, and focused re-audit pass with no findings. No executable public schema or M1-003+ behavior is claimed.</p></div>
+      <div class="callout"><strong>Milestone 1 complete</strong><p>Commit <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design gate; qualification commit <code>15c96cc4388564868fe15abee900616dc870b490</code> records the prerequisite package; and checkpoint <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code> records the completed, audited ten-item contract spine. This section is retained to explain why those contracts precede market models.</p></div>
       <div class="diagram">
         <div class="diagram-title">Accepted contract-spine execution sequence · pre-M1 qualification complete</div>
         <div class="flow">
           <div class="flow-node lime">M1-001<small>complete · audit pass</small></div><div class="arrow">→</div>
           <div class="flow-node lime">M1-002<small>complete · audit pass</small></div><div class="arrow">→</div>
-          <div class="flow-node lime">M1-003/004<small>retail + retained portfolio modes</small></div><div class="arrow">→</div>
-          <div class="flow-node cyan">M1-005/006<small>acquisition + sealed snapshots</small></div><div class="arrow">→</div>
-          <div class="flow-node violet">M1-007/008<small>results + workflow/API contract</small></div><div class="arrow">→</div>
-          <div class="flow-node amber">M1-009/010<small>presentation + synthetic fakes</small></div>
+          <div class="flow-node lime">M1-003/004<small>complete · portfolio modes</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">M1-005/006<small>complete · acquisition + snapshots</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">M1-007/008<small>complete · results + workflow/API</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">M1-009/010<small>complete · presentation + fakes</small></div>
         </div>
       </div>
       <h3>Acceptance evidence</h3>
@@ -2533,10 +2618,10 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
 
       <div class="grid-2">
         <article class="card"><h3>What deterministic evidence proves</h3><p>A versioned shareable fixture enumerates every token, every allowed edge, availability mappings, precedence examples, valid codes, and adversarial invalid values. Twenty-five focused tests exhaust all 49 attempt-state pairs, permutation/order independence, core-error precedence, require-all versus partial behavior, all-failed behavior, cross-enum confusion, and plain-string enforcement. Both M1-002 modules have 100% focused coverage; all 64 tests pass with 99.47% package coverage, and lint, format, strict typing, lock, and dependency checks pass.</p></article>
-        <article class="card"><h3>What M1-002 deliberately does not create</h3><p>No complete finding/failure/result record, public JSON or HTTP schema, portfolio object, provider or snapshot contract, workflow/cancellation/retry state machine, API error body, model, financial calculation, package-root export, dependency, or browser asset. Those remain owned by M1-003–M1-010 and later model milestones.</p></article>
+        <article class="card"><h3>What M1-002 deliberately did not create</h3><p>At that bounded checkpoint it created no complete finding/failure/result record, public JSON or HTTP schema, portfolio object, provider or snapshot contract, workflow state machine, model, financial calculation, dependency, or browser asset. Later M1 items supplied the remaining internal contract spine; models still remain later work.</p></article>
       </div>
       <div class="callout warn"><strong>Why this gate comes before market models</strong><p>If each model or adapter invents its own “warning,” “partial,” “not requested,” or “failed” interpretation, the dashboard can misstate missing risk as successful analysis and backtests can pool incomparable evidence. A single fail-closed policy makes later contracts compose without hiding errors.</p></div>
-      <div class="callout"><strong>Implementation, audit, and checkpoint complete</strong><p>The first mandatory audit returned FAIL with two Medium findings: code wrappers admitted string subclasses, and status summaries contradicted completed evidence. Both are corrected. Twenty-five focused/64 full tests, engineering gates, source synchronization, static link/anchor checks, and browser checks pass. Focused re-audit independently matched the candidate and returned PASS WITH LIMITATIONS with no findings. The sole limitation is the wider pinned runtime matrix assigned to CI. Commit <code>49115104898abb2258b9badb02cda79b0528d42e</code> records the audited package. M1-003 is next and remains unstarted pending its decision-complete plan.</p></div>
+      <div class="callout"><strong>Historical item checkpoint complete</strong><p>The first mandatory audit returned FAIL with two Medium findings: code wrappers admitted string subclasses, and status summaries contradicted completed evidence. Both were corrected. Twenty-five focused/64 full tests, engineering gates, source synchronization, static link/anchor checks, and browser checks passed. Focused re-audit returned PASS WITH LIMITATIONS with no findings, and commit <code>49115104898abb2258b9badb02cda79b0528d42e</code> recorded that item. Milestone 1 later completed at checkpoint <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code>.</p></div>
       <div class="source">Sources: <a href="planning/m1-002-typed-vocabulary.md">M1-002 plan</a> · <a href="architecture/result-contract.md">result contract</a> · <a href="engineering/testing-strategy.md">testing strategy</a> · <a href="planning/backlog.md">backlog</a></div>
     </section>
 
@@ -2545,7 +2630,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <div><div class="kicker">Work decomposition</div><h2>Backlog dependencies</h2></div>
         <p>Milestones 3–7 are elaborated through the D112 Foundation Entry Gate only after predecessor suite, audit, and checkpoint evidence is complete, avoiding false precision before interfaces stabilize.</p>
       </div>
-      <div class="callout warn"><strong>M1-001 and M1-002 complete; M1-003+ unstarted</strong><p>Exact baseline confirmation, design-gate closure, and pre-M1 qualification are complete. M1-001 and owner-accepted D108 pass final gates and focused audit. M1-002's two first-audit findings are corrected; 25 focused/64 full tests, synchronization, local gates, and focused re-audit pass with no findings. Commit <code>49115104898abb2258b9badb02cda79b0528d42e</code> records M1-002. M1-003 is next and remains unstarted pending its decision-complete plan.</p></div>
+      <div class="callout"><strong>M1 and M2 complete</strong><p>The audited M1 contract spine is checkpointed at <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code>. Under D109/D110, M2-001 through M2-008, the single full suite, focused audit remedies, independent re-audit, and this checkpoint pass without item commits. The M2 audit returned PASS WITH LIMITATIONS with no remaining findings.</p></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>ID</th><th>Work item</th><th>Depends on</th><th>Discriminating evidence</th></tr></thead>
@@ -2560,6 +2645,14 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
             <tr><td>M1-008</td><td>Application workflow and versioned local API resource/state/error contract</td><td>M1-002–007</td><td>State/error/cancel/retry/sealed-read contract fixtures</td></tr>
             <tr><td>M1-009</td><td>Presentation/read-model, progressive disclosure, reconciliation, claims, accessibility states</td><td>M1-002, M1-007/008</td><td>Source-cell, warning, keyboard, chart-alternative fixtures</td></tr>
             <tr><td>M1-010</td><td>Shareable synthetic fixture catalog and deterministic in-memory provider/application adapters</td><td>All prior</td><td>No-network/no-secret/no-licensed-data reproducibility review</td></tr>
+            <tr><td>M2-001<br><span class="badge accepted">complete · audit pass</span></td><td>D111 OpenFIGI/Tiingo exact common-stock resolution and bounded EOD wire adapter</td><td>M1 checkpoint</td><td>Synthetic dual-source, taxonomy, transport, quota, retry, and failure evidence</td></tr>
+            <tr><td>M2-002<br><span class="badge accepted">complete · audit pass</span></td><td>D113 Tiingo credential custody with qualified native-store/session/development paths</td><td>M2-001</td><td>Synthetic backend/failure/precedence and secret-absence evidence</td></tr>
+            <tr><td>M2-003<br><span class="badge accepted">complete · audit pass</span></td><td>D114 freshness, correction/replay, cache qualification, and exact expiring consent</td><td>M2-001/002</td><td>Cutoff/deadline, correction, outage, corruption, scope/provider, age, and delayed-consent evidence</td></tr>
+            <tr><td>M2-004<br><span class="badge accepted">complete · audit pass</span></td><td>Raw-response sealing and deterministic canonical raw/adjusted prices, actions, resolution, and snapshot identity</td><td>M2-001–003</td><td>Response-order invariance, split/dividend/correction/missing-history, and digest evidence</td></tr>
+            <tr><td>M2-005<br><span class="badge accepted">complete · audit pass</span></td><td>Adjusted-return construction, intersection/no-fill alignment, history-window qualification, and review disposition</td><td>M2-004</td><td>Hand returns, 750/1,250 boundaries, gaps, no-fill, availability, revision, staleness, and identity evidence</td></tr>
+            <tr><td>M2-006<br><span class="badge accepted">complete · audit pass</span></td><td>Exact retail allocation/current-mark valuation plus separate one-session HPL and ten-session total-return realizations</td><td>M2-004/005</td><td>Exact allocation, hand scenarios, loss bound, actions, horizon separation, divergence, and identity evidence</td></tr>
+            <tr><td>M2-007<br><span class="badge accepted">complete · audit pass</span></td><td>D115 process-local workflow and strict <code>LOCAL_LOOPBACK_API_V1</code> vertical slice</td><td>M2-001–006</td><td>Strict schemas/errors, secret isolation, stale/cancel/retry, exact seals, Host/Origin/CSRF/CSP/body/SSE, no-network evidence</td></tr>
+            <tr><td>M2-008<br><span class="badge accepted">complete · audit pass</span></td><td>Minimal accessible portfolio builder, resolution review, progress, failure/stale/cancel/retry, and sealed-input review</td><td>M2-007</td><td>27 exact-input/component cases, backend bootstrap checks, and nine Chromium/Firefox/WebKit keyboard, axe, reduced-motion, storage, same-origin, and 320-pixel flow cells pass</td></tr>
           </tbody>
         </table>
       </div>
@@ -2569,7 +2662,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     <section id="decisions" data-search="decision log accepted d001 d075 d108 proposed d076 d086 evidence deferred d022 osfi">
       <div class="section-head">
         <div><div class="kicker">Decision governance</div><h2>Accepted DR-09 Release 1 design and narrowed post-R1 proposal</h2></div>
-        <p>D087–D107 were owner-approved on 2026-08-08 and now supersede or refine the identified conflicts in D001–D075 while preserving unaffected controls. D108 was separately owner-accepted on 2026-08-09 to make M1-001 calendar identity reproducible. D022 remains evidence-deferred. Accepted D106 withdraws D076/D080–D083 and leaves only D077–D079/D084–D086 proposed post-R1.</p>
+        <p>D087–D107 were owner-approved on 2026-08-08 and now supersede or refine the identified conflicts in D001–D075 while preserving unaffected controls. D108 was separately owner-accepted on 2026-08-09 to make M1-001 calendar identity reproducible. D111 and D113–D116 govern exact resolution and the completed M2 controls. D117/ADR-0009 separately replaces Student-t MC with analytical delta-t under D112. D022 remains evidence-deferred. Accepted D106 withdraws D076/D080–D083 and leaves only D077–D079/D084–D086 proposed post-R1.</p>
       </div>
       <h3>Historical baseline and retained controls</h3>
       <div class="table-wrap">
@@ -2596,6 +2689,12 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <tr><td>D095–D101</td><td>Deterministic 1D/recursive 10D FHS v2, mandatory direct-HS 10D control, exact capability grid, static-target-weight research with separate one-session D025 HPL and provider-reinvested ten-session realization, preserved 1D governance, and segmented overlap-aware 10D evidence keyed to immutable schedule indices and inferential counts.</td><td>Accepted 2026-08-08</td></tr>
         <tr><td>D102–D107</td><td>Six-section accessible dashboard and fixed analytics; new module/API/workflow boundaries; exact sealed-attempt reads; narrowed DR-08 disposition; Phase-0 and roadmap reset.</td><td>Accepted 2026-08-08</td></tr>
         <tr><td>D108</td><td>Fix project-owned XNYS construction at 1970-01-01..2100-12-31; include bounds and exact provider in calendar identity; own stable outside-range/terminal-navigation failures; do not imply price-history availability.</td><td>Accepted 2026-08-09</td></tr>
+        <tr><td>D111</td><td>Use OpenFIGI v3 for exact identity/taxonomy and Tiingo as sole price/action provider; accept ordinary user common stocks only; reject user ETFs/ETPs and user SPY; retain exact pinned system SPY; seal dual-source lineage with no OpenFIGI credential.</td><td>Accepted 2026-08-09 · ADR-0008</td></tr>
+        <tr><td>D113</td><td>Use <code>TIINGO_CREDENTIAL_CUSTODY_V1</code>: consented qualified native OS storage, visible session-only fallback, opt-in named development source, secret-free custody states, and no provider-verification claim from token presence.</td><td>Accepted 2026-08-09 under D110 · M2-002</td></tr>
+        <tr><td>D114</td><td>Use exact Eastern <code>STALE_CACHE_MAX_AGE_V1</code> session/day ages and exclusive fourth-session/eighth-day expiry; require failed-current-fresh-attempt, digest/seal/scope/policy/single-provider qualification; recheck expiry at consent.</td><td>Accepted 2026-08-09 under D110 · M2-003</td></tr>
+        <tr><td>D115</td><td>Activate strict <code>LOCAL_LOOPBACK_API_V1</code>: top-level closed versioned schemas with closed parent-versioned components and safe errors, decimal strings, isolated masked credential input, process-local exact intent/workflow records, stale/cancel/retry, exact sealed-attempt reads, explicit unavailable dashboard/report, loopback Host/Origin/CSRF, no CORS/query/docs/log/proxy trust, 64-KiB JSON, CSP/security headers, 100-entry public collections, and bounded signed-64 SSE resume cursors.</td><td>Accepted 2026-08-09 under D110 · exact fail-closed bounds recorded by authorized audit remedy · M2-007</td></tr>
+        <tr><td>D116</td><td>Adopt <code>LOCAL_DASHBOARD_INPUT_FLOW_V1</code>: three-stage input workflow, exact string/<code>BigInt</code> percentage conversion with server-authoritative allocations, confirmed listing review/edit invalidation, always-cleared credential, escaped meta CSRF, no browser persistence/remote assets, bounded immutable Vite bundle, safe typed state, and accessible 320-pixel reflow.</td><td>Accepted 2026-08-09 under D110 · M2-008</td></tr>
+        <tr><td>D117</td><td>Replace Release 1 <code>STUDENT_T_MONTE_CARLO</code> entirely with semantic-major-v2 <code>ANALYTICAL_DELTA_T</code>/<code>ANALYTICAL_RISK</code>; preserve the zero-location covariance-matched multivariate-t fit, one common fitted <code>nu</code>, no fallback, family/slug, and independent promotion status; require linear-loss closed-form VaR/ES and signed analytical Euler contributions; prohibit RNG/scenario/tail/precision contracts; keep v1 artifacts readable but non-poolable.</td><td>Owner accepted 2026-08-09 under D112 · ADR-0009</td></tr>
       </tbody></table></div>
       <h3>Proposed post-Release-1 decisions</h3>
       <div class="table-wrap">
@@ -2622,7 +2721,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
 
     <section id="adr" data-search="adr architecture decision common model contract alternatives verification reversal">
       <div class="section-head">
-        <div><div class="kicker">Architecture decisions</div><h2>Six accepted records and one narrowed post-R1 proposal</h2></div>
+        <div><div class="kicker">Architecture decisions</div><h2>Eight accepted records and one narrowed post-R1 proposal</h2></div>
         <p>Public contracts, artifact identity, the numerical runtime, and any future regulatory/management profile separation are governed architecture choices rather than hidden implementation defaults.</p>
       </div>
       <div class="grid-2">
@@ -2640,16 +2739,26 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <p>Exact <code>uv 0.12.1</code>, CPython 3.11–3.14, one universal <code>uv.lock</code>, Node <code>24.18.1</code>, npm <code>11.16.0</code>, one frozen <code>package-lock.json</code>, the direct responsibility stacks, and three Playwright browser payloads are formally qualified. Technical checks and the mandatory independent audit pass, and the dedicated qualification commit records the package; native Linux CI separately gates later Linux behavior and release claims.</p>
       </div>
       <div class="grid-3">
-        <article class="card"><span class="badge accepted">Accepted 2026-08-08</span><h3>ADR-0005 · local retail dashboard/API</h3><p>Loopback React/FastAPI surface, exact retail intent, sealed-cell reads by <code>attempt_id</code>, strict browser security, and no edge-layer financial math.</p></article>
-        <article class="card"><span class="badge accepted">Accepted 2026-08-08</span><h3>ADR-0006 · governed online EOD</h3><p>Acquisition request/attempt identity, Tiingo-first provider policy, finalized-session/freshness/origin rules, credentials/licensing, sealed snapshots, and downstream network denial.</p></article>
+        <article class="card"><span class="badge accepted">Accepted 2026-08-08 · D113/D115/D116 refined</span><h3>ADR-0005 · local retail dashboard/API</h3><p>Loopback React/FastAPI surface, exact retail intent, sealed-cell reads by <code>attempt_id</code>, D113 secret-free credential custody, D115 strict API security, D116 exact accessible ephemeral input/bootstrap flow, and no edge-layer financial math.</p></article>
+        <article class="card"><span class="badge accepted">Accepted 2026-08-08 · D111/D113/D114 refined</span><h3>ADR-0006 · governed online EOD</h3><p>Acquisition request/attempt identity, Tiingo-first provider policy, finalized-session/freshness/origin rules, D113 qualified credential custody, D114 exact correction/cache/expiry qualification, licensing, sealed snapshots, and downstream network denial.</p></article>
         <article class="card"><span class="badge accepted">Accepted 2026-08-08</span><h3>ADR-0007 · deterministic FHS/10D</h3><p>FHS semantic-major v2 enumeration, recursive blocks, direct-HS control, exact tails/capabilities, and segmented overlap-aware backtesting.</p></article>
+      </div>
+      <div class="card">
+        <span class="badge accepted">Accepted 2026-08-09</span>
+        <h3>ADR-0008 · OpenFIGI common-stock resolution</h3>
+        <p>Mandatory OpenFIGI identity/taxonomy plus Tiingo catalog/metadata agreement, exact common-stock-only ordinary holdings, user ETF/ETP and user-SPY rejection, pinned system SPY, dual-source lineage, and Tiingo-only prices/actions.</p>
+      </div>
+      <div class="card">
+        <span class="badge accepted">Accepted 2026-08-09 under D112</span>
+        <h3>ADR-0009 · analytical delta-t</h3>
+        <p>Student-t semantic major 2 retains the covariance-matched multivariate-t fit and independent candidate identity but uses <code>ANALYTICAL_DELTA_T</code>, closed-form linear-loss VaR/ES, and signed Euler contributions. It has no RNG, scenarios, tails, or Monte Carlo precision; semantic-major-v1 MC artifacts remain readable and non-poolable.</p>
       </div>
       <div class="card">
         <span class="badge open">Proposed</span>
         <h3>ADR-0004 · regulatory and management profiles</h3>
         <p>For the still-proposed D077–D079/D084–D086 scope, share immutable data, valuation, lineage, and persistence foundations while keeping supervisor, entity, prudential perimeter, coverage, approval, and claim status explicit. D076/D080–D083 and their management-HS proposal are withdrawn/superseded.</p>
       </div>
-      <div class="source">Sources: <a href="adr/0001-common-model-contract.md">ADR-0001</a> · <a href="adr/0002-calculation-attempt-and-artifact-contract.md">ADR-0002</a> · <a href="adr/0003-numerical-runtime-and-dependencies.md">ADR-0003</a> · <a href="adr/0004-separate-regulatory-and-management-risk-profiles.md">proposed ADR-0004</a> · <a href="adr/0005-local-retail-dashboard-and-api-boundary.md">accepted ADR-0005</a> · <a href="adr/0006-governed-online-eod-market-data.md">accepted ADR-0006</a> · <a href="adr/0007-deterministic-fhs-and-ten-session-backtesting.md">accepted ADR-0007</a></div>
+      <div class="source">Sources: <a href="adr/0001-common-model-contract.md">ADR-0001</a> · <a href="adr/0002-calculation-attempt-and-artifact-contract.md">ADR-0002</a> · <a href="adr/0003-numerical-runtime-and-dependencies.md">ADR-0003</a> · <a href="adr/0004-separate-regulatory-and-management-risk-profiles.md">proposed ADR-0004</a> · <a href="adr/0005-local-retail-dashboard-and-api-boundary.md">accepted ADR-0005</a> · <a href="adr/0006-governed-online-eod-market-data.md">accepted ADR-0006</a> · <a href="adr/0007-deterministic-fhs-and-ten-session-backtesting.md">accepted ADR-0007</a> · <a href="adr/0008-openfigi-common-stock-resolution.md">accepted ADR-0008</a> · <a href="adr/0009-analytical-delta-t.md">accepted ADR-0009</a></div>
     </section>
 
     <section id="synchronization" data-search="synchronization policy documents html change consistency accepted proposed anchors links">
@@ -2698,7 +2807,9 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
   <footer class="footer">
     <strong>Equity Risk Engine · Offline Design &amp; Engineering Reference</strong><br>
     Synchronized to the owner-accepted DR-09/D087–D107 Release 1 replacement package and
-    ADR-0005–0007, approved in full on 2026-08-08. D076/D080–D083 are withdrawn/superseded;
+    ADR-0005–0007, approved in full on 2026-08-08, plus owner-accepted D111/ADR-0008
+    exact OpenFIGI/Tiingo common-stock resolution, D113–D116 active-M2 controls, and
+    D117/ADR-0009 analytical delta-t on 2026-08-09. D076/D080–D083 are withdrawn/superseded;
     only D077–D079/D084–D086 remain proposed post-R1.
     Derived from the repository definition, architecture, engineering, planning, and ADR documents;
     those Markdown records remain normative. The owner confirmed candidate baseline
@@ -2711,9 +2822,16 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     WITH LIMITATIONS with no findings, and M1-002 is complete.
     Owner-accepted D108 fixes the qualified calendar support domain and identity; its
     correction passed focused re-audit with no findings; pinned CI owns the wider runtime matrix.
-    No executable public schema, M1-003+ behavior, dashboard/API/provider, valuation, model,
-    deterministic-FHS runtime, backtest, forward-evidence, advisory behavior, or regulatory
-    behavior has started or is claimed.
+    D111 keeps Tiingo as the sole price/action provider, rejects user ETFs/ETPs and user
+    SPY, and retains SPY only as the separately pinned system benchmark.
+    D117 replaces Student-t Monte Carlo with semantic-major-v2 analytical delta-t;
+    v1 artifacts remain readable under their original identities and are never pooled
+    with or reinterpreted as v2.
+    M1 is checkpointed; all eight M2 provider, credential, freshness, canonical-data,
+    return, valuation, D115 strict loopback workflow/API, and D116 accessible bundled
+    browser-input boundaries, the one M2 full suite, independent audit, and this
+    checkpoint pass. No risk model, deterministic-FHS runtime, backtest,
+    advisory behavior, or regulatory behavior is claimed.
   </footer>
 
   <script>

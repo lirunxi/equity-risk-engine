@@ -22,6 +22,16 @@
 > adds only shared internal vocabulary/status policy; persistence, reporting,
 > performance, and release behavior remains unstarted.
 
+> **Accepted D117/ADR-0009 post-gate amendment (2026-08-09):** This historical review's
+> Student-t scenario and benchmark assumptions are superseded for current Release 1.
+> Semantic-major-v2 `STUDENT_T/ANALYTICAL_DELTA_T` produces `ANALYTICAL_RISK`, closed-
+> form VaR/ES, and signed analytical Euler contributions; it prohibits RNG, scenario
+> count, replication, Monte Carlo precision, scenario rows/weights/tails, and scenario
+> contributions. Normal-MC validation alone retains the stochastic 100,000-scenario,
+> twenty-replication path. Historical semantic-major-v1 Student-t MC artifacts remain
+> readable under their original identities and are never pooled with or reinterpreted
+> as v2. See [ADR-0009](../adr/0009-analytical-delta-t.md).
+
 ## Review outcome
 
 This package defines:
@@ -534,7 +544,7 @@ build, and available-memory metadata are captured at benchmark time.
 
 ### Benchmark workload
 
-Accepted D069:
+Historical accepted D069 benchmark baseline:
 
 > The five-minute Release 1 performance criterion applies to an end-to-end, cold
 > content-cache `DAILY_RISK` calculation through independent validation of its sealed
@@ -542,6 +552,15 @@ Accepted D069:
 > portfolio, 1,250 aligned returns, every enabled Release 1 model, and 100,000 scenarios
 > for each scenario-capable production method. `REPORT_RENDER` is a separate derived
 > calculation with a separate 60-second threshold.
+
+D117 amends the current benchmark workload without rewriting that historical record:
+
+> The fixed `DAILY_RISK` benchmark still fits and evaluates every enabled Release 1
+> family. Student-t now uses semantic-major-v2 analytical delta-t with no stochastic
+> budget or scenario artifacts. Normal-MC validation alone uses 100,000 scenarios and
+> twenty replications. Deterministic FHS enumerates its exact one-session rows and 1,241
+> ten-session blocks, direct HS enumerates its exact 1,241 blocks, Historical Simulation
+> enumerates its eligible observed rows, and both analytical families run closed-form.
 
 The benchmark includes:
 
@@ -571,8 +590,11 @@ Reference configuration:
 - 100 positions including long, short, diversified, concentrated, and near-offsetting
   exposures;
 - 1,250 complete aligned return observations;
-- 100,000 scenarios per FHS and Student-t method;
-- analytical delta-normal plus HS under their accepted capability modes;
+- 100,000 scenarios for normal-MC validation only;
+- analytical delta-normal and analytical delta-t plus HS under their accepted
+  capability modes;
+- exact deterministic FHS one-session rows and 1,241 ten-session blocks plus exact
+  1,241 direct-HS ten-session blocks;
 - scenario batch size 10,000 unless numerical evidence changes it;
 - four deterministic worker processes;
 - one numerical-library thread per worker;
@@ -624,7 +646,8 @@ Acceptance:
   is at most 1 GiB;
 - no swap increase, critical memory pressure, untracked worker, or out-of-memory event
   is observed;
-- results are deterministic and all numerical precision gates pass;
+- results are deterministic and every applicable analytical, exact-enumeration, and
+  normal-MC precision/convergence gate passes;
 - scenario batching never materializes a full scenario-price cube;
 - calculation plus its corresponding report complete in at most 360 seconds.
 

@@ -197,7 +197,10 @@ The untruncated quantile is retained internally so unusual portfolios are not si
 
 ## Expected Shortfall
 
-Expected Shortfall is calculated from the worst `1-c` probability mass of the raw loss distribution, using scenario weights and a fractional boundary observation when required. It is not conditioned on publicly truncated VaR.
+Expected Shortfall is the raw mean loss in the worst `1-c` probability mass. Analytical
+delta-normal and analytical delta-t use their accepted closed-form distributional
+formulas. Scenario-capable methods use explicit scenario weights and a fractional
+boundary observation when required. ES is not conditioned on publicly truncated VaR.
 
 The engine retains:
 
@@ -222,9 +225,16 @@ Uses aligned historical return vectors as scenarios without volatility filtering
 
 Removes estimated conditional volatility from historical returns, resamples standardized same-date residual vectors, and rescales them using current conditional volatility.
 
-## Parametric Student-t Monte Carlo
+## Analytical delta-t
 
-Draws new joint shocks from a fitted Student-t model, applies dependence and volatility, reconstructs returns, and revalues the portfolio.
+Fits a zero-location covariance-matched multivariate Student-t distribution with one
+common degrees-of-freedom parameter, then projects it through valuation-produced signed
+dollar exposure. With `v = x' C x`, `sigma_p = sqrt(v)`, and
+`s_p = sigma_p * sqrt((nu - 2) / nu)`, the delta loss `L = -x' r` is a univariate
+Student-t variable with degrees of freedom `nu` and scale `s_p`. Closed-form Student-t
+quantile/density formulas produce VaR and ES; homogeneous analytical Euler formulas
+produce signed position and group contributions. It generates no scenario, random
+draw, empirical tail, or Monte Carlo precision result.
 
 ## Hypothetical P&L
 
@@ -280,9 +290,12 @@ has no market-data upload or manual-price field.
 - duplicate resolved securities, zero/negative weights, ambiguity, unsupported
   instruments, non-USD listings, or invalid symbols fail before acquisition.
 
-Retail common equity excludes ADRs/depositary receipts, closed-end funds, ETNs, and
-ambiguous/missing provider taxonomies. Leveraged/inverse products require unambiguous
-ETF classification and retain `COMPLEX_ETF_PATH_DEPENDENCE_WARNING`.
+Under D111/ADR-0008, every ordinary holding must resolve through mandatory OpenFIGI v3
+and Tiingo catalog/metadata agreement as an exact US-listed USD `Common Stock`.
+ADRs/depositary receipts, preferreds, closed-end funds, mutual funds, ETFs/ETPs, ETNs,
+derivatives, OTC listings, and ambiguous/missing/inconsistent taxonomy fail closed.
+SPY remains available only through the separately pinned system-benchmark path; the
+generic internal ETF vocabulary does not authorize a user ETF holding.
 
 `allocation_amount[i] = portfolio_amount * weight[i]` is exact decimal business data.
 The intent never implies actual shares, lots, cash, cost basis, trades, or historical
@@ -299,6 +312,12 @@ V0 = portfolio_amount = sum(x[i])
 V_scenario = sum(x[i] * exp(R_scenario[i]))
 PnL_scenario = V_scenario - V0
 ```
+
+These equations apply only to scenario-capable evaluations. Analytical delta-normal
+and analytical delta-t receive `x` from valuation and use first-order
+`PnL_delta = x' r`; they do not create `V_scenario` or scenario P&L. The analytical
+delta-t proxy is unbounded and may exceed entered notional in a sufficiently extreme
+tail; it is never silently capped.
 
 `STATIC_TARGET_WEIGHT_RESEARCH_HPL_1D` is the retail form of the accepted primary
 one-session D025 target. It represents `x[i] / raw_close[t,i]` as an exact rational
@@ -367,6 +386,10 @@ seals before the next target session opens. Historical downloads never invent pa
 consented sealed-cache use produce distinct downstream calculation identities; stale
 cache use carries exact age and `STALE_CACHED_DATA`. `STALE_CACHE_MAX_AGE_V1` permits
 consent only until the earlier of three completed sessions or seven calendar days.
+D114 counts completed sessions strictly after the cached session through the latest
+provider-finalized session and calendar days from the Eastern evaluation date. Its
+exclusive deadline is the earlier fourth-subsequent-session 20:15 Eastern cutoff or
+eighth-day Eastern midnight; offer and consent both enforce it.
 
 ### Static-weight research
 

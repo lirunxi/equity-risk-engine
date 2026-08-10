@@ -4,9 +4,9 @@
 - Date: 2026-08-03
 - Accepted: 2026-08-08
 - Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Activation: Dependency prerequisites qualified; dashboard/API behavior awaits its bounded items; M1-001 does not activate this ADR
+- Activation: Dependency prerequisites qualified; D115/M2-007 loopback workflow/API, D116/M2-008 accessible browser input flow, M2 full suite, independent audit, and this checkpoint pass
 - Deciders: Project owner, Codex
-- Related decisions: D087, D088, D089, D094, D102–D105
+- Related decisions: D087, D088, D089, D094, D102–D105, D113, D115–D116
 
 ## Context
 
@@ -60,6 +60,58 @@ browser, and persists only with explicit OS-credential-store consent.
 A session-only backend credential is the fallback when secure persistence is
 unavailable; outbound provider authentication uses it only in memory.
 
+The backend service used by these later routes is fixed by M2-002 as
+`TIINGO_CREDENTIAL_CUSTODY_V1`: consented persistence only through an allowlisted OS
+credential backend, explicit session-only fallback, and the disabled-by-default
+development source `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN`. Its status can report
+configured custody and persistence but never the token or a token derivative and never
+claims provider verification. This does not weaken the route-level Host, Origin,
+anti-CSRF and no-echo route controls implemented by D115/M2-007; browser clearing and
+storage evidence remain owned by M2-008.
+Deletion scrubs session custody first and reports `CREDENTIAL_STORE_UNAVAILABLE`
+instead of claiming persistent removal when no qualified store can be inspected.
+
+The stale-consent route later receives only the exact pending D114 candidate. The
+application workflow rejects replacement evidence and rechecks the candidate's
+exclusive fourth-session/eighth-day deadline at the action instant; an offer cannot be
+replayed after expiry. Cache qualification and financial identity remain outside the
+HTTP layer.
+
+D115 activates the bounded M2-007 HTTP contract as `LOCAL_LOOPBACK_API_V1`. Strict
+top-level versioned Pydantic bodies reject unknown fields and carry exact decimals as
+strings; closed nested components are never independent bodies and inherit the exact
+version of their parent contract;
+safe errors contain codes, a safe field, and retryability only. Public collections are
+uniformly capped at 100 entries, identifiers at 200 characters, codes/safe fields at
+100, and resumable event cursors at signed-64 maximum. The dedicated
+credential request alone contains a masked `SecretStr`, which is never echoed. Exact
+resolved-intent/workflow records remain process-local, retries create new workflow
+identities, stale consent reuses and rechecks the already-bound D114 candidate, and
+every attempt-facing route revalidates one exact seal. Dashboard/report routes fail
+explicitly as unavailable until later milestones create their compatible stored
+artifacts; the API never fills that gap with financial computation.
+
+The corresponding server configuration is fixed to `127.0.0.1` with no proxy-header
+trust, access log, server banner, exposed API documentation, CORS middleware, query
+parameters, or host override. The API enforces exact Host, same-host Origin on unsafe
+methods, a random per-launch CSRF header, 64-KiB JSON bodies, restrictive CSP/security
+headers, and bounded same-origin SSE state snapshots. M2-008 receives the masked launch
+token only through its trusted local bootstrap renderer and must not persist it.
+
+D116 fixes that renderer and the bounded first browser flow as
+`LOCAL_DASHBOARD_INPUT_FLOW_V1`. The bundled index contains one escaped CSRF meta
+placeholder and external same-origin Vite assets only; the backend accepts an immutable
+allowlisted/size-bounded bundle with no source maps, traversal, symlinks, remote
+runtime, inline executable content, or SPA catch-all. Root/assets remain outside the
+OpenAPI inventory. The client never uses browser persistence or binary floating point
+for business input: visible percentage strings convert to fraction strings by exact
+character/`BigInt` arithmetic, while the server remains authoritative for canonical
+weights and allocations. Editing invalidates resolved review; the investor confirms
+exact listing identity before analysis. The credential is uncontrolled and cleared
+after every setup attempt. Typed errors, exact stale/cancel/retry identity, accessible
+focus/status semantics, reduced motion, contrast, and 320-pixel reflow are mandatory.
+No financial projection or risk value is created in this M2 surface.
+
 `RETAIL_PERFORMANCE_BUDGET_V1` separately gates deterministic acquisition replay,
 network-isolated calculation, dashboard projection/read, initial render and ordinary
 interaction responsiveness, and report rendering. Live-provider timing is
@@ -72,9 +124,10 @@ and their frozen Python/Node graphs. It selects no chart dependency; later bound
 implementation owns an accessible project SVG with table/text equivalents. The
 dependency prerequisites are formally qualified: technical checks and the mandatory
 independent read-only audit pass, and the dedicated qualification commit records the
-package. M1-001 implements shared internal domain primitives/tests; M1-002 adds only
-internal vocabulary/status policy/tests. No dashboard, API, executable schema, or
-runtime asset governed by this ADR has been implemented.
+package. M1 implements the shared contract spine. D115/M2-007 now implements the
+strict loopback API/application boundary and D116/M2-008 implements the bounded
+dashboard bootstrap and portfolio-input workflow. Compatible financial result cells,
+complete retail analytics, charts, and report rendering remain later work.
 
 ## Alternatives considered
 

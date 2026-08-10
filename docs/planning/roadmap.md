@@ -1,14 +1,17 @@
 # Product Roadmap
 
-- Status: **Phase 0 complete; pre-M1 dependency qualification PASS; Milestone 1 in
-  progress with M1-001 and M1-002 complete, M1-003 not started**
+- Status: **Phase 0, Milestone 1, and Milestone 2 complete; pre-M1 qualification PASS;
+  M2-001–M2-008, full suite, independent audit, and this checkpoint PASS**
 - Controlling decisions: DR-09/D087–D107 and ADR-0005–ADR-0007, accepted 2026-08-08;
-  D108 calendar support-domain refinement accepted 2026-08-09
+  D108 calendar support-domain refinement and D117 analytical-delta-t amendment
+  accepted 2026-08-09
 - Confirmed candidate baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 - Design-finalization gate: **CLOSED 2026-08-08** by commit
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
-- Application implementation: **M1-001 AND M1-002 COMPLETE; M1-002 FOCUSED RE-AUDIT
-  PASS WITH LIMITATIONS, NO FINDINGS; M1-003+ NOT STARTED**
+- Application implementation: **M1 CHECKPOINT
+  `21af7d994e0389d474bd21df0adaeb8d6b586901`; M2-001–M2-008, FULL SUITE,
+  INDEPENDENT AUDIT PASS WITH LIMITATIONS / NO REMAINING FINDINGS, AND THIS M2
+  CHECKPOINT PASS**
 
 This sequence is the accepted Release 1 roadmap. DR-01–DR-07 remain accepted historical
 records; their unaffected controls are carried forward. Every milestone begins only
@@ -18,10 +21,16 @@ conflict-free `docs/planning/milestone-NN-<descriptive-slug>.md` foundation and 
 backlog index entry before its first item. The design gate is closed. Exact
 dependency versions and deterministic locks are formally qualified: technical checks
 and the mandatory independent audit pass, and the dedicated qualification commit
-records the package. M1-001 is complete. D108 removes the clock-relative calendar
-range and version-identifies fixed bounds. M1-002 is complete after correcting its
-first-audit findings and passing focused re-audit. No executable public schema or
-M1-003+ item has started.
+records the package. Milestone 1's ten-item contract spine, full suite, independent
+audit, and checkpoint are complete. All eight M2 items are complete under D109/D110.
+D115 activates a strict loopback-only public HTTP workflow boundary and D116 its
+bounded accessible browser input flow. The one M2 suite and the independent audit pass;
+the audit's disclosed CI/live-provider/OS-store/portable-zoom limitations contain no
+remaining findings, and this checkpoint records M2. Risk models, risk measures, and
+backtests remain unimplemented.
+D117/[ADR-0009](../adr/0009-analytical-delta-t.md) replaces the planned Student-t Monte
+Carlo evaluator with deterministic analytical delta-t semantic major 2 while retaining
+Student-t as an independent fit, forecast, backtest, and promotion candidate.
 
 Under D110 standing authorization, a faithful milestone foundation, non-material
 implementation choices, compliant audit remedies, and milestone acceptance need no
@@ -87,12 +96,9 @@ baseline and its recorded checkpoint permits bounded M1-002.
 
 ## Milestone 1 — Contract spine
 
-Status: **IN PROGRESS. M1-001 implementation, D108 correction, final verification,
-documentation/offline-reference synchronization, and focused independent re-audit are
-complete. Its audit returned PASS WITH LIMITATIONS with no findings; pinned CI owns the
-wider runtime matrix. M1-002's first-audit findings are corrected; 25 focused/64 full
-tests, synchronization, and local gates pass. Focused re-audit returned PASS WITH
-LIMITATIONS with no findings. M1-002 is complete and M1-003 has not started.**
+Status: **COMPLETE. All ten bounded items, the full project suite, independent
+milestone audit, and checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` are
+complete.**
 
 Deliver:
 
@@ -115,13 +121,18 @@ simulation, backtest, or full report is implemented in this milestone.
 
 Deliver:
 
-- `TIINGO_EOD_V1` resolution and EOD acquisition behind the provider-neutral boundary;
-- OS-credential-store integration, safe development-only environment configuration,
-  bounded retry/rate-limit/TLS/redirect/response controls, attribution, and licensing
-  evidence;
+- D111 `OPENFIGI_TIINGO_COMMON_STOCK_RESOLUTION_V1`, requiring anonymous OpenFIGI v3
+  identity/taxonomy plus Tiingo catalog/metadata agreement for ordinary common stocks,
+  rejecting user ETFs/ETPs and user SPY, and retaining exact pinned system SPY;
+- `TIINGO_EOD_V1` as the sole price/action adapter behind the provider-neutral boundary;
+- `TIINGO_CREDENTIAL_CUSTODY_V1` with explicit OS-backend qualification, consented
+  persistence, session-only fallback, secret-free unverified status, and opt-in
+  `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN`; bounded retry/rate-limit/TLS/redirect/response
+  controls, attribution, and licensing evidence;
 - finalized-session selection, correction/freshness lineage, cache validation, and
   explicit stale-cache consent only until the earlier of three completed sessions or
-  seven calendar days;
+  seven calendar days, with D114 exact Eastern age/expiry, failed-fresh-attempt,
+  digest/scope/provider validation, and consent-time recheck;
 - canonical raw/adjusted price and corporate-action data, sealed snapshots, explicit
   `market_data_cutoff`/`forecast_issued_at`/next-open rules, and network-disabled
   downstream consumption;
@@ -144,7 +155,7 @@ Deliver:
 - closed `MarketModel` protocol and stable model/fitted identities;
 - analytical delta-normal VaR/ES/contributions;
 - explicit PCG64DXSM semantic streams and Monte Carlo replication/precision for
-  stochastic capabilities only;
+  normal-MC validation;
 - normal-MC convergence against analytical delta-normal; and
 - Historical Simulation, scenario weights, tail extraction, and scenario ES
   contributions through shared valuation and sealed outputs.
@@ -165,8 +176,9 @@ Deliver:
   cluster evidence, and explicit no-RNG/no-replication behavior;
 - FHS one-session grid plus deterministic-FHS and direct-HS-control ten-session 99%
   VaR, 97.5% ES, and stored matching 97.5% VaR, with exact 1,241-block tail arithmetic;
-- covariance-matched multivariate Student-t simulation with retained stochastic
-  precision evidence.
+- covariance-matched analytical delta-t VaR/ES with signed analytical Euler position
+  and group contributions, explicit analytical not-applicable capabilities, and no
+  Student-t scenario/RNG/replication/precision path.
 
 ## Milestone 5 — Complete retail dashboard
 
@@ -215,8 +227,8 @@ Deliver:
 - qualified Python, browser, and build dependencies under ADR-0003 with exact locks;
 - provider contract, credential-secrecy, licensing, local API, loopback threat-model,
   accessibility, privacy, and network-isolation evidence;
-- deterministic FHS/direct-HS exact enumeration and stochastic-model numerical
-  evidence across supported environments;
+- deterministic FHS/direct-HS exact enumeration, analytical delta-t formula/Euler
+  evidence, and normal-MC stochastic evidence across supported environments;
 - `RETAIL_PERFORMANCE_BUDGET_V1`: bounded synthetic 100-position acquisition replay,
   quota/15-minute preflight, network-isolated calculation, dashboard projection/render/
   interaction, and report evidence, with live-provider timing observational only;

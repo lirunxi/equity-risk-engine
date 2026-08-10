@@ -7,10 +7,18 @@
 > package contains exact Python/Node manifests, locks, runtime selectors, and CI.
 > Formal state is **PASS**: technical checks and the mandatory independent read-only
 > audit pass, and qualification commit
-> `15c96cc4388564868fe15abee900616dc870b490` records the package. M1-001 implements
-> the foundational `domain` primitives. M1-002 adds only internal typed vocabulary,
-> pure status policy, and focused synthetic tests. Other application modules,
-> executable schemas, and runtime assets remain planned and uncreated.
+> `15c96cc4388564868fe15abee900616dc870b490` records the package. Milestone 1 is
+> checkpointed. All eight M2 items implement the provider, credential,
+> freshness, canonical-data, adjusted-return, retail-valuation, D115 strict loopback
+> workflow/API, and D116 accessible bundled-browser boundaries. Models, risk results,
+> and backtesting remain uncreated; the one M2 suite and independent audit pass, and
+> this checkpoint records the package.
+> Owner-accepted D111/ADR-0008 subsequently governs M2 resolution: OpenFIGI v3 is
+> mandatory identity/taxonomy evidence, Tiingo remains the sole price/action provider,
+> ordinary holdings are common stocks only, and SPY is a system-only pinned benchmark.
+> Owner-accepted D117/ADR-0009 subsequently replaces the planned Student-t Monte Carlo
+> capability with semantic-major-2 analytical delta-t; model implementation remains
+> deferred.
 
 The tree below combines the accepted Release 1 target with the formally qualified
 dependency/toolchain infrastructure. Entries marked
@@ -28,6 +36,18 @@ equity-risk-engine/
 ├── .python-version                 qualified local CPython 3.13 selector
 ├── .python-versions                qualified 3.11-3.14 compatibility list
 ├── .github/workflows/quality.yml   qualified pinned matrix enforcement
+├── package.json                    qualified graph plus executable web gates
+├── package-lock.json               qualified frozen npm resolution
+├── playwright.config.ts            three-engine browser evidence configuration
+├── vite.config.ts                  bounded production dashboard build
+├── vitest.config.ts                component/unit browser-state tests
+├── tsconfig.json                   strict browser type boundary
+├── eslint.config.js                browser/source static-analysis policy
+├── web/                            M2-008 bundled accessible input workflow
+│   ├── index.html                  single trusted CSRF bootstrap placeholder
+│   ├── src/                        React flow, exact input conversion, safe API client
+│   ├── e2e/                        Playwright/axe cross-browser flow evidence
+│   └── test-server.mjs             synthetic local-only built-bundle test host
 ├── config/
 │   └── development.example.yaml
 ├── schemas/                        planned versioned JSON/Parquet contracts
@@ -51,8 +71,25 @@ equity-risk-engine/
 │   │   ├── canonical.py            JSON/hash/order primitives
 │   │   ├── vocabulary.py           exact tokens and stable typed codes
 │   │   └── status_policy.py        transition/precedence derivation
+│   ├── acquisition/
+│   │   ├── contracts.py            provider-neutral resolution/acquisition contracts
+│   │   ├── credentials.py          M2-002 Tiingo secret custody and safe status
+│   │   ├── freshness.py            M2-003 correction/cache/expiry qualification
+│   │   ├── market_data.py           M2-004 canonical EOD and raw-response seal
+│   │   └── providers/              M2-001 OpenFIGI/Tiingo wire adapter
+│   ├── application/
+│   │   ├── workflow.py              exact state, cancellation, expiring stale consent
+│   │   └── vertical_slice.py         M2-007 process-local orchestration records
+│   ├── api/
+│   │   ├── contracts.py             M1 static resource/state inventory
+│   │   ├── schemas.py               D115 strict executable JSON models
+│   │   ├── runtime.py               loopback HTTP/security/workflow translation
+│   │   └── dashboard.py             D116 immutable bounded asset bootstrap
 │   ├── data/
+│   │   ├── snapshots.py            immutable portfolio/market snapshot contracts
+│   │   └── returns.py              M2-005 adjusted returns and no-fill alignment
 │   ├── valuation/
+│   │   └── retail.py                M2-006 exact allocation/scenario/realization rules
 │   ├── models/
 │   ├── simulation/
 │   ├── risk/
@@ -61,8 +98,8 @@ equity-risk-engine/
 │   ├── reporting/
 │   └── cli/
 └── tests/
-    ├── unit/                       M1-001/M1-002 focused tests implemented
-    ├── integration/                M1-001 calendar test implemented
+    ├── unit/                       domain, contracts, M2 provider/credential/cache tests
+    ├── integration/                contract-spine adapter tests
     ├── statistical/
     ├── regression/
     └── fixtures/
@@ -71,9 +108,10 @@ equity-risk-engine/
 ### Accepted DR-09 target-tree delta
 
 DR-09 / D087–D107 extends the accepted tree above as follows. The package metadata,
-lock, runtime selector, npm policy, and pinned CI now exist only as dependency-
-qualification artifacts. The marked directories, schemas, application tests, and
-runtime assets remain target ownership boundaries rather than implemented behavior.
+lock, runtime selector, npm policy, and pinned CI began as dependency-qualification
+artifacts; M2-008 now activates their already-qualified build/test scripts without a
+dependency or lock change. Entries still marked planned remain target ownership
+boundaries rather than implemented behavior.
 
 ```text
 equity-risk-engine/
@@ -85,10 +123,10 @@ equity-risk-engine/
 │   ├── api/                        planned versioned loopback API/workflow contracts
 │   ├── acquisition/                planned provider-neutral acquisition contracts
 │   └── presentation/               planned sealed-result view contracts
-├── web/                            planned bundled React/TypeScript browser client
-│   ├── src/                        forms, navigation, accessibility, charts/tables
-│   ├── tests/                      browser/component/accessibility checks
-│   └── public/                     local bundled assets only; no CDN resources
+├── web/                            implemented M2-008 React/TypeScript input client
+│   ├── src/                        forms, safe API state, exact percentages, accessibility
+│   ├── e2e/                        browser/accessibility/security flow checks
+│   └── index.html                  local bundled bootstrap only; no CDN resources
 ├── src/equity_risk_engine/
 │   ├── acquisition/                online adapters, resolution, freshness, lineage
 │   ├── application/                workflows, child orchestration, cancellation
@@ -117,11 +155,13 @@ policy denies unreviewed lifecycle scripts and non-registry dependency sources. 
 is no chart dependency; the later dashboard implementation owns an accessible project
 SVG with table/text equivalents.
 
-These formally qualified files are not evidence that any target `web/`, provider,
-application-service, API, presentation, valuation, model, risk, or backtest entry has
-been instantiated. M1-001 instantiates the scalar/time/identity primitives listed
-above; M1-002 instantiates only internal vocabulary/status policy. M1-003 and later
-work have not started.
+Formal dependency qualification is not runtime evidence. M1 instantiated the accepted
+contract spine. M2-001 through M2-006 instantiate provider-wire, credential-custody,
+freshness/cache, canonical market-data, adjusted-return/no-fill alignment, and exact
+retail valuation/realization code. D115/M2-007 adds the strict process-local
+application and loopback HTTP boundary; D116/M2-008 adds its immutable bundled,
+accessible portfolio-input client. Models, financial results, and backtests remain
+later bounded work.
 
 Under accepted DR-09, provider-acquired raw response bytes are local, licensed, private
 acquisition inputs rather than repository fixtures. They may exist only in the
@@ -204,6 +244,24 @@ Contains the human-readable project system of record:
   milestone foundations, and design-review record;
 - `adr/` records material choices, consequences, and reversals.
 
+The accepted ADR set includes post-gate
+[ADR-0008](../adr/0008-openfigi-common-stock-resolution.md) and
+[ADR-0009](../adr/0009-analytical-delta-t.md), and the bounded M2-001
+implementation plan is [m2-001-openfigi-tiingo-adapter.md](../planning/m2-001-openfigi-tiingo-adapter.md).
+D113 credential custody and D114 freshness/cache qualification are recorded in the
+[M2-002](../planning/m2-002-credential-custody.md) and
+[M2-003](../planning/m2-003-freshness-and-stale-cache.md) bounded plans.
+M2-004's canonical-data boundary is recorded in the
+[canonical market-data seal plan](../planning/m2-004-canonical-market-data-seal.md).
+M2-005's return/alignment boundary is recorded in the
+[adjusted return-history plan](../planning/m2-005-adjusted-return-history.md).
+M2-006's retail valuation boundary is recorded in the
+[retail valuation and realization plan](../planning/m2-006-retail-valuation-and-realizations.md).
+M2-007's complete executable loopback boundary is recorded in the
+[workflow and API plan](../planning/m2-007-loopback-workflow-api.md).
+M2-008's complete browser/bootstrap boundary is recorded in the
+[accessible dashboard input-flow plan](../planning/m2-008-accessible-dashboard-input-flow.md).
+
 `docs/equity-risk-engine-design.html` is an intentional, self-contained, derived Design
 & Engineering Reference. Markdown and ADR sources remain normative. The HTML must be
 synchronized when an accepted design or governance change directly affects it, show
@@ -217,22 +275,25 @@ Contains immutable, synthetic/shareable evidence bundles for accepted release
 candidates and releases. It is not an ordinary runtime output directory and contains no
 licensed or private source data.
 
-### `src/equity_risk_engine` — partially instantiated by M1-001/M1-002
+### `src/equity_risk_engine` — contract spine plus bounded M2 acquisition work
 
 Follows the module boundaries in `system-architecture.md`. In particular,
 model-specific code remains behind `models/`, valuation remains independent of models,
 and `persistence/` owns physical publication rather than `reporting/`.
 
-Current implementation is limited to `domain/market_time.py`,
-`domain/decimal_values.py`, `domain/identifiers.py`, `domain/canonical.py`,
-`domain/vocabulary.py`, and `domain/status_policy.py`. The first four implement
-D031/D032/D067/D108 primitives; the last two implement accepted internal closed tokens,
-stable typed codes, transitions, availability, and warning/failure/partial precedence.
-There is no root-package re-export or executable public schema. `market_time.py`
+The implemented domain/contract spine includes calendar, decimal, identifier,
+canonicalization, vocabulary/status, intent, quantity, acquisition, snapshot, seal,
+workflow/API-manifest, presentation, and synthetic adapter contracts. M2 additionally
+contains the OpenFIGI/Tiingo wire boundary, Tiingo credential custody, D114
+freshness/correction/cache qualification, canonical market data, adjusted returns,
+retail valuation/realizations, D115's executable strict loopback schema/application
+service/HTTP handler, and D116's bounded dashboard asset bootstrap. `market_time.py`
 explicitly constructs XNYS for
 `1970-01-01` through `2100-12-31`, includes the bounds in calendar identity, and owns
-stable outside-range and end-navigation failures. Every other package directory
-remains an ownership placeholder.
+stable outside-range and end-navigation failures. Models, risk, backtesting, and
+reporting runtime remain later bounded work. The browser application is implemented
+only through input, resolution review, workflow state, and explicit unavailable-result
+presentation; it contains no financial calculation.
 
 Under the accepted DR-09 delta, this package also contains `acquisition/`,
 `application/`, `api/`, and `presentation/` with the ownership restrictions stated
@@ -244,7 +305,9 @@ domain, valuation, model, risk, backtest, persistence, or reporting behavior.
 Small deterministic contract and failure-path tests. M1-001 implements the calendar,
 aware-instant, decimal, identifier, canonical JSON/hash, and order cases. M1-002 adds
 exhaustive exact-token, typed-code, all-state-pair transition, availability, and
-terminal-status precedence cases.
+terminal-status precedence cases. Later M1 tests cover the contract spine; M2 adds
+synthetic provider, credential-backend, correction, cache corruption/scope/provider,
+age, outage, and delayed-consent cases without live credentials or licensed data.
 
 ### `tests/integration`
 

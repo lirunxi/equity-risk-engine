@@ -9,18 +9,20 @@ commit `4c5e47693f6482d781bb1bbb23886044d5606b65` closed the design-finalization
 and Phase 0. The [pre-M1 dependency qualification](pre-m1-dependency-qualification.md)
 is **PASS**: technical checks passed and the mandatory independent read-only audit
 returned PASS with no findings. Qualification commit
-`15c96cc4388564868fe15abee900616dc870b490` is the development baseline. M1-001 is
-the completed first bounded item; implementation and local tests pass. Owner-accepted D108
-fixes its calendar construction domain and identity after the first audit exposed
-clock-relative provider defaults. Documentation synchronization is complete, and the
-focused independent re-audit returned PASS WITH LIMITATIONS with no findings; pinned
-CI owns the disclosed wider runtime matrix. M1-001 is complete. M1-002's first-audit
-findings are corrected; its 25 focused/64 full tests, synchronized documents, local
-gates, and focused re-audit pass with no findings. M1-002 implementation and audit are
-complete; checkpoint commit `49115104898abb2258b9badb02cda79b0528d42e` records the
-package, and M1-003 has not started. DR-01–DR-07 remain
+`15c96cc4388564868fe15abee900616dc870b490` is the development baseline. Milestone 1's
+ten contract-spine items, full suite, independent milestone audit, and checkpoint
+`21af7d994e0389d474bd21df0adaeb8d6b586901` pass. All eight M2 items are locally
+complete under D109/D110: D115's strict loopback HTTP boundary and D116's accessible
+browser input workflow are executable locally. The M2 full suite, independent audit,
+and checkpoint remain pending after the single M2 full suite passed; no market model,
+risk calculation, or backtest exists.
+DR-01–DR-07 remain
 historical accepted records; D076/D080–D083
 are withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
+
+D117/[ADR-0009](../adr/0009-analytical-delta-t.md) is the accepted model amendment for
+future implementation: Student-t semantic major 2 uses deterministic analytical
+delta-t with analytical Euler contributions, not Student-t Monte Carlo.
 
 ## Branch and change model
 
@@ -214,13 +216,13 @@ release evidence, but is not a blocker to dependency-manifest qualification.
 
 The design gate is closed and formal pre-M1 dependency qualification is **PASS**.
 The qualification package itself contains no application code, executable public
-schema, or application test. M1-001 began only from that dedicated qualification
-commit and adds no executable public schema or later runtime behavior. M1-002 follows
-its recorded checkpoint and adds only internal vocabulary/status policy and tests; its
-boundary likewise creates no executable public schema. The M1-002 audit passes, and
-checkpoint commit `49115104898abb2258b9badb02cda79b0528d42e` records the package.
-M1-003 is next and may begin only from its decision-complete plan and smallest
-discriminating tests. The D108 calendar correction remains inside M1-001.
+schema, or application test. M1 began only from that dedicated qualification commit
+and is now complete at checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901`.
+All eight M2 items are complete without item commits under D109; D115 activates the
+strict loopback workflow/API boundary and D116 activates its accessible bundled browser
+input flow. The one milestone-close suite and independent audit pass; this checkpoint
+records the package.
+The D108 calendar correction remains inside M1-001.
 
 Under accepted DR-09, ADR-0003 qualification must also cover the Python loopback/API
 stack, browser build/runtime stack, accessibility/browser-test tooling, licenses,
@@ -250,17 +252,22 @@ or execution-profile update before implementation.
 
 Accepted DR-09 refines the network rule as follows:
 
-- only `acquisition` may reach the allowlisted provider TLS endpoint;
+- only `acquisition` may reach the exact allowlisted OpenFIGI/Tiingo TLS endpoints;
+- D111 resolution requires both OpenFIGI identity/taxonomy and Tiingo
+  catalog/metadata agreement for ordinary common stocks; Tiingo alone supplies
+  price/action data, user ETFs/ETPs fail, and SPY is system-only;
 - a fresh acquisition is separately identified and sealed before calculation;
 - calculation, backtesting, dashboard-result reads, and report rendering consume
   compatible sealed artifacts with network access disabled;
-- tokens remain in the OS credential store or narrowly named development environment
-  path and never enter requests from the browser, URLs, logs, hashes, artifacts, or
+- `TIINGO_CREDENTIAL_CUSTODY_V1` keeps tokens in a consented qualified OS credential
+  store, explicit session memory, or the disabled-by-default development source
+  `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN`; status is secret-free and unverified, and
+  tokens never enter ordinary browser requests, URLs, logs, hashes, artifacts, or
   reports;
 - the service binds only to loopback and enforces Host/Origin, anti-CSRF, CSP,
   response/input bounds, redirect-host rejection, and no telemetry/CDN/browser
   persistence;
-- provider fixtures are synthetic or deliberately redistributable and licensing/
+- provider fixtures are synthetic or deliberately redistributable and source-specific licensing/
   attribution evidence accompanies release work.
 
 ## Accepted Release 1 implementation order
@@ -274,7 +281,7 @@ bounded accepted item at a time:
 2. governed acquisition, sealed snapshots, valuation, local API, and minimal
    accessible portfolio workflow;
 3. risk primitives and baseline models;
-4. deterministic 1D/10D FHS and Student-t;
+4. deterministic 1D/10D FHS and analytical delta-t;
 5. complete sealed-result retail dashboard;
 6. one-session and separate overlap-aware ten-session backtesting;
 7. compatibility, accessibility, security/privacy/licensing, performance, audit, and

@@ -1,0 +1,41 @@
+{
+  "schema_version": "m2-004-canonical-market-data.v1",
+  "start_date": "2026-07-06",
+  "end_date": "2026-07-10",
+  "finalized_session_date": "2026-07-10",
+  "provider_finalization": "2026-07-11T00:15:00.000000Z",
+  "first_retrieval": "2026-07-11T00:16:00.000000Z",
+  "first_forecast_issue": "2026-07-11T00:20:00.000000Z",
+  "replay_retrieval": "2026-07-11T00:17:00.000000Z",
+  "replay_forecast_issue": "2026-07-11T00:21:00.000000Z",
+  "correction_retrieval": "2026-07-11T00:18:00.000000Z",
+  "correction_forecast_issue": "2026-07-11T00:22:00.000000Z",
+  "resolution": {
+    "user_ticker": "syn",
+    "lookup_ticker": "SYN",
+    "provider_symbol": "SYN",
+    "stable_provider_identifier": "BBG000SYN002",
+    "exchange": "NASDAQ",
+    "security_name": "Synthetic Common Stock",
+    "effective_from": "2020-01-02",
+    "effective_to": "2026-12-31",
+    "security_id": "OPENFIGI:BBG000SYN002",
+    "openfigi_response_digest": "sha256-1111111111111111111111111111111111111111111111111111111111111111",
+    "tiingo_resolution_response_digest": "sha256-2222222222222222222222222222222222222222222222222222222222222222",
+    "resolution_retrieval": "2026-07-10T16:00:00.000000Z"
+  },
+  "wire_rows": [
+    "{\"date\":\"2026-07-06T00:00:00.000Z\",\"close\":100.00,\"high\":101.00,\"low\":99.00,\"open\":99.50,\"volume\":1000000,\"adjClose\":49.00,\"adjHigh\":49.49,\"adjLow\":48.51,\"adjOpen\":48.755,\"adjVolume\":2000000,\"divCash\":0.00,\"splitFactor\":1.0}",
+    "{\"date\":\"2026-07-07T00:00:00.000Z\",\"close\":51.00,\"high\":51.50,\"low\":50.25,\"open\":50.50,\"volume\":2100000,\"adjClose\":49.98,\"adjHigh\":50.47,\"adjLow\":49.245,\"adjOpen\":49.49,\"adjVolume\":2100000,\"divCash\":0.00,\"splitFactor\":2.0}",
+    "{\"date\":\"2026-07-08T00:00:00.000Z\",\"close\":50.80,\"high\":51.10,\"low\":50.10,\"open\":50.90,\"volume\":1800000,\"adjClose\":50.04,\"adjHigh\":50.3355,\"adjLow\":49.3505,\"adjOpen\":50.1385,\"adjVolume\":1800000,\"divCash\":0.25,\"splitFactor\":1.0}",
+    "{\"date\":\"2026-07-09T00:00:00.000Z\",\"close\":51.20,\"high\":51.75,\"low\":50.70,\"open\":50.85,\"volume\":1750000,\"adjClose\":50.43,\"adjHigh\":50.97171875,\"adjLow\":49.93740234375,\"adjOpen\":50.08564453125,\"adjVolume\":1750000,\"divCash\":0.00,\"splitFactor\":1.0}",
+    "{\"date\":\"2026-07-10T00:00:00.000Z\",\"close\":52.00,\"high\":52.40,\"low\":51.10,\"open\":51.25,\"volume\":1900000,\"adjClose\":51.22,\"adjHigh\":51.614,\"adjLow\":50.3335,\"adjOpen\":50.48125,\"adjVolume\":1900000,\"divCash\":0.00,\"splitFactor\":1.0}"
+  ],
+  "corrected_final_row": "{\"date\":\"2026-07-10T00:00:00.000Z\",\"close\":52.25,\"high\":52.50,\"low\":51.10,\"open\":51.25,\"volume\":1900000,\"adjClose\":51.50,\"adjHigh\":51.74641148325358851674641148,\"adjLow\":50.36698564593301435406698565,\"adjOpen\":50.51435406698564593301435407,\"adjVolume\":1900000,\"divCash\":0.00,\"splitFactor\":1.0}",
+  "expected": {
+    "canonical_table_digest": "sha256-e780d0bf758c30b44a42a3f31f50e04f64770dfea8b7af734154b0d80d83becf",
+    "data_vintage_id": "sha256-98bdc13ba38d2a1726be0b6c1f657b43532fc43be77266816d622db3d000f245",
+    "market_snapshot_id": "sha256-80728d10c0a9a620759dce5091d72509b4c988742a4125dd843ee86e7fd5bb20",
+    "canonical_content_digest": "sha256-ee6de909386da0a27c61cef7738ff3a98a9321a890abb71ff9d6821d692d8369"
+  }
+}

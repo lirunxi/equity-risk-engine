@@ -1,0 +1,41 @@
+{
+  "schema_version": "m2-006-retail-valuation.v1",
+  "synthetic_notice": "All prices, actions, identities, and results are deliberately shareable synthetic data.",
+  "portfolio_amount": "1000",
+  "holdings": [
+    {"ticker": "aaa", "weight": "0.6", "security_id": "SECURITY-AAA", "raw_origin": "100", "adjusted_origin": "98"},
+    {"ticker": "bbb", "weight": "0.4", "security_id": "SECURITY-BBB", "raw_origin": "50", "adjusted_origin": "49"}
+  ],
+  "origin_date": "2026-06-26",
+  "one_session_terminal_date": "2026-06-29",
+  "ten_session_terminal_date": "2026-07-13",
+  "scenario": {
+    "scenario_id": "SCENARIO-HAND-001",
+    "horizon_sessions": 1,
+    "log_returns": [0.09531017980432493, -0.2231435513142097],
+    "expected_value": 980.0,
+    "expected_pnl": -20.0,
+    "expected_loss": 20.0,
+    "absolute_tolerance": 1e-12
+  },
+  "one_session": {
+    "terminal_raw": {"SECURITY-AAA": "51", "SECURITY-BBB": "49"},
+    "split_ratio": "2",
+    "cash_dividend_per_post_action_share": "0.5",
+    "expected_holding_pnl": {"SECURITY-AAA": "18", "SECURITY-BBB": "-8"},
+    "expected_total_pnl": "10"
+  },
+  "ten_session": {
+    "terminal_adjusted": {"SECURITY-AAA": "107.8", "SECURITY-BBB": "44.1"},
+    "expected_gross_relative": {"SECURITY-AAA": "1.1", "SECURITY-BBB": "0.9"},
+    "expected_holding_pnl": {"SECURITY-AAA": "60", "SECURITY-BBB": "-40"},
+    "expected_total_pnl": "20",
+    "hand_cash_accumulation_control_pnl": "26"
+  },
+  "expected_ids": {
+    "valuation_origin_id": "sha256-3690d9f1683f7a3becd82fffacd1fa1c4438eecac68593cdcb2794f73856b0ce",
+    "scenario_valuation_id": "sha256-9eb050d4f2c2468c6a6352929b8029f0b58f47d90e184a8e77a856efabf38db0",
+    "one_session_realization_id": "sha256-6ed726f4b323c112abd1af4f1f9efdb10ff656ca82159204ac8578aac867861f",
+    "ten_session_realization_id": "sha256-72c523cf2c9fa3416227b5d6bca7a8991c97427e1587526b2936fe2780a1459f"
+  }
+}

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 import pytest
@@ -30,6 +30,30 @@ def _attempt(calculation_id: str, attempt_id: str, status: AttemptStatus) -> Att
     record = AttemptRecord.create(calculation_id, attempt_id, _time(1))
     record = record.transition(AttemptStatus.RUNNING, _time(2))
     return record.transition(status, _time(3))
+
+
+def _stale_candidate(
+    snapshot_id: str,
+    *,
+    completed_session_age: int,
+    calendar_day_age: int,
+) -> StaleCacheCandidate:
+    return StaleCacheCandidate(
+        snapshot_id=snapshot_id,
+        snapshot_session_date=date(2026, 11, 20),
+        latest_finalized_session_date=date(2026, 11, 27),
+        evaluated_at=_time(2),
+        completed_session_age=completed_session_age,
+        calendar_day_age=calendar_day_age,
+        consent_expires_at=parse_aware_instant("2026-12-04T01:15:00Z"),
+        provider_policy_id="SYNTHETIC_PROVIDER_POLICY_V1",
+        fresh_failure_attempt_id="ACQUISITION-FAILED-001",
+        fresh_failure_code=FailureCode("PROVIDER_CONNECTION_FAILED"),
+        fresh_failure_remediation_code=FailureCode("RETRY_UNDER_POLICY"),
+        complete=True,
+        valid=True,
+        sealed=True,
+    )
 
 
 def test_workflow_tokens_and_transition_matrix_are_closed(m1_008_fixture: dict[str, Any]) -> None:
@@ -112,51 +136,39 @@ def test_stale_consent_is_exact_state_bounded_and_fail_closed(
 ) -> None:
     snapshot_id = "sha256-" + "b" * 64
     for session_age, day_age, expected in m1_008_fixture["stale_candidates"]:
-        candidate = StaleCacheCandidate(
-            snapshot_id=snapshot_id,
+        candidate = _stale_candidate(
+            snapshot_id,
             completed_session_age=session_age,
             calendar_day_age=day_age,
-            complete=True,
-            valid=True,
-            sealed=True,
         )
         assert candidate.is_eligible is expected
 
     workflow = AnalysisWorkflow.create("WORKFLOW-STALE", _time(0))
     workflow = workflow.advance(WorkflowState.RESOLVING, _time(1))
     workflow = workflow.advance(WorkflowState.ACQUIRING, _time(2))
-    eligible = StaleCacheCandidate(
-        snapshot_id=snapshot_id,
+    eligible = _stale_candidate(
+        snapshot_id,
         completed_session_age=3,
         calendar_day_age=7,
-        complete=True,
-        valid=True,
-        sealed=True,
     )
     awaiting = workflow.await_stale_cache(eligible, _time(3))
     resumed = awaiting.use_stale_cache(eligible, _time(4))
     assert resumed.state is WorkflowState.SEALING_INPUTS
     assert resumed.stale_cache_consent_snapshot_id == snapshot_id
 
-    wrong = StaleCacheCandidate(
-        snapshot_id="sha256-" + "c" * 64,
+    wrong = _stale_candidate(
+        "sha256-" + "c" * 64,
         completed_session_age=1,
         calendar_day_age=1,
-        complete=True,
-        valid=True,
-        sealed=True,
     )
     _assert_code(
         "STALE_CACHE_CONSENT_INVALID",
         lambda: awaiting.use_stale_cache(wrong, _time(4)),
     )
-    replacement_with_same_id = StaleCacheCandidate(
-        snapshot_id=snapshot_id,
+    replacement_with_same_id = _stale_candidate(
+        snapshot_id,
         completed_session_age=2,
         calendar_day_age=7,
-        complete=True,
-        valid=True,
-        sealed=True,
     )
     _assert_code(
         "STALE_CACHE_CONSENT_INVALID",

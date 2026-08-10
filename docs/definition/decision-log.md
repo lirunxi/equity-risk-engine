@@ -27,22 +27,39 @@
 - Pre-M1 dependency qualification **PASS**: technical checks passed and the mandatory
   independent read-only audit returned PASS with no findings. Qualification commit
   `15c96cc4388564868fe15abee900616dc870b490` records the audited package as the
-  development baseline. M1-001 subsequently implemented the accepted internal domain
-  primitives and is complete. M1-002 internal closed tokens, typed stable codes, pure
-  status policy, shareable fixture, and deterministic tests now exist. Its first audit's
-  two Medium findings are corrected; 25 focused/64 full tests, synchronization, and
-  local gates pass. Focused re-audit returned PASS WITH LIMITATIONS with no findings.
-  M1-002 is complete; no executable public schema or M1-003+ behavior has started.
+  development baseline. Milestone 1's ten contract-spine items, full suite, independent
+  audit, and checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` are complete.
+  All eight M2 items and the one M2 full suite pass; the independent audit returned
+  PASS WITH LIMITATIONS with no remaining findings and this checkpoint records M2.
 - Accepted D106 withdraws D076 and D080–D083 as superseded. D077–D079 and D084–D086
   remain proposed, narrowed post-Release-1 Canadian regulatory research.
+- On 2026-08-09 the owner accepted the M2-001 resolution recommendation. Because a
+  separate existing workspace change had already allocated D110, the provider decision
+  is recorded without collision as D111. ADR-0008 now governs exact common-stock
+  resolution and narrows ordinary Release 1 user instruments accordingly.
 - On 2026-08-09 the owner accepted D112's permanent Milestone Foundation Entry Gate.
-  D111 is already allocated to separate active M2 work and remains outside this
+  D111 was already allocated to separate then-active M2 work and remains outside this
   governance change. D112 applies after the milestone already in progress closes and
   therefore does not interrupt or retroactively re-plan that milestone.
 - D112 also fixes the open-milestone working set: do not repeat repository-wide source
   discovery; use the foundation and its mapped sources unless code, tests, or audit
   evidence reveals a genuine inconsistency. The prospectively exempted milestone uses
   its existing accepted plans and mapped sources equivalently.
+- Under D110's standing authorization, D113 fixes the exact M2-002 credential-custody
+  controls. This is within the already-started M2 boundary and therefore precedes
+  D112's prospective application; it does not authorize Codex to access or supply a
+  real credential.
+- Under D110's standing authorization for the already-active M2 boundary, D114 resolves
+  the exact M2-003 age/expiry and cache-qualification semantics without changing D091's
+  accepted three-session/seven-day maxima. It is enforced at candidate offer and again
+  at consent; no live provider, real credential, or licensed fixture is used.
+- On 2026-08-09 the owner explicitly accepted D117 under D112, replacing the Release 1
+  Student-t Monte Carlo evaluation with semantic-major-2 analytical delta-t. The
+  multivariate covariance-matched fit, common fitted degrees of freedom, and no-fallback
+  policy remain; Student-t scenario, RNG, replication, empirical-tail, and Monte Carlo
+  precision capabilities are removed from new Release 1 calculations. ADR-0009 records
+  the exact formulas, Euler contributions, identity migration, availability, evidence,
+  limitations, and historical-artifact treatment.
 
 ## Accepted decisions
 
@@ -98,12 +115,12 @@
 | D049 | Use versioned Ledoit–Wolf scaled-identity covariance with explicit matrix-health gates and no silent repair | [Accepted DR-04](../planning/design-review-04-risk-primitives-and-baselines.md) |
 | D050 | Use NumPy `Generator`/`PCG64DXSM`, a mandatory unsigned 128-bit root seed, and stable semantic child streams | [Accepted DR-04](../planning/design-review-04-risk-primitives-and-baselines.md) |
 | D051 | Store explicit finite non-negative scenario weights and normalize only totals within `1e-12` under a versioned policy | [Accepted DR-04](../planning/design-review-04-risk-primitives-and-baselines.md) |
-| D052 | Require delta-normal VaR/ES contributions and scenario-tail ES contributions; do not claim Release 1 scenario VaR contributions | [Accepted DR-04](../planning/design-review-04-risk-primitives-and-baselines.md) |
+| D052 | Require delta-normal VaR/ES contributions and scenario-tail ES contributions; do not claim Release 1 scenario VaR contributions | [Accepted DR-04](../planning/design-review-04-risk-primitives-and-baselines.md); D117 separately adds analytical-delta-t Euler VaR/ES contributions |
 | D053 | Use a zero-mean univariate conditional-volatility protocol per ordered risk factor | [Accepted DR-05](../planning/design-review-05-advanced-market-models.md) |
 | D054 | Use constrained Gaussian-QMLE GJR-GARCH(1,1) with symmetric GARCH(1,1) as the only fallback | [Accepted DR-05](../planning/design-review-05-advanced-market-models.md) |
 | D055 | Require deterministic versioned multi-start calibration and all convergence/constraint/recursion/diagnostic gates | [Accepted DR-05](../planning/design-review-05-advanced-market-models.md) |
 | D056 | Build FHS from centered unit-sample-variance complete residual rows and current one-step volatility forecasts | [Accepted DR-05](../planning/design-review-05-advanced-market-models.md) |
-| D057 | Use a zero-location covariance-matched multivariate Student-t with common fitted degrees of freedom and scenario scale; no fallback | [Accepted DR-05](../planning/design-review-05-advanced-market-models.md) |
+| D057 | Use a zero-location covariance-matched multivariate Student-t with common fitted degrees of freedom and covariance-matched scale; no fallback | [Accepted DR-05](../planning/design-review-05-advanced-market-models.md); its semantic-major-v1 scenario evaluator is superseded by D117 while the fit remains accepted |
 | D058 | Distinguish evidence-eligible historical snapshot schedules from always-labeled static-quantity research replays | [Accepted DR-06](../planning/design-review-06-backtesting-and-promotion.md) |
 | D059 | Recalibrate every forecast session and reuse cache only for exact content-addressed fit identity | [Accepted DR-06](../planning/design-review-06-backtesting-and-promotion.md) |
 | D060 | Preserve an immutable complete-schedule observation ledger with typed dispositions and no silent deletion/bridging | [Accepted DR-06](../planning/design-review-06-backtesting-and-promotion.md) |
@@ -159,15 +176,12 @@ closed the design-finalization gate on 2026-08-08 through
 `4c5e47693f6482d781bb1bbb23886044d5606b65`. Dependency manifests and locks are
 formally qualified: technical checks and the mandatory independent audit pass, and the
 qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
-package. M1-001 subsequently implemented the accepted shared domain primitives and
-tests only. During its mandatory audit, the owner accepted D108 on 2026-08-09 to make
-the calendar support domain reproducible; the bounded correction and regression tests
-are implemented. Final gates and synchronized documentation/offline reference pass,
-and the focused independent re-audit returned PASS WITH LIMITATIONS with no findings;
-pinned CI owns the disclosed wider runtime matrix. M1-001 is complete. M1-002 internal
-vocabulary/status policy/tests pass local gates after the first-audit fixes; focused
-re-audit returned PASS WITH LIMITATIONS with no findings. M1-002 is complete; no
-executable public schema or M1-003+ bounded item has started.
+package. D108 made the calendar support domain reproducible during M1. Milestone 1's
+ten bounded contract items, full suite, independent audit, and checkpoint
+`21af7d994e0389d474bd21df0adaeb8d6b586901` are complete. All eight M2 items are
+complete. D115's strict loopback HTTP workflow boundary and D116's bundled accessible
+browser input flow are executable. The M2 full suite and independent audit pass; this
+checkpoint records the package and no risk model or backtest is claimed.
 
 | ID | Accepted decision | Status or detailed source |
 |---|---|---|
@@ -182,7 +196,7 @@ executable public schema or M1-003+ bounded item has started.
 | D095 | Replace random FHS row resampling with `DETERMINISTIC_FILTERED_HISTORICAL_1D`, enumerating every complete normalized residual row once with equal weight and no RNG/replication/scenario-count input | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) and [accepted ADR-0007](../adr/0007-deterministic-fhs-and-ten-session-backtesting.md) |
 | D096 | Add `DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D`: require the latest 1,250 aligned rows to be consecutive eligible US-equity sessions, enumerate the resulting exact 1,241 overlapping non-circular ten-row residual blocks, recursively update GJR/GARCH variance, and prohibit square-root-of-time scaling | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) and [accepted ADR-0007](../adr/0007-deterministic-fhs-and-ten-session-backtesting.md) |
 | D097 | Preserve the one-session risk grid and add ten-session 99% VaR plus matching 97.5% VaR/ES for deterministic FHS and a direct-HS control; make all other unsupported horizon/model pairs explicit `NOT_APPLICABLE` | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) and [accepted ADR-0007](../adr/0007-deterministic-fhs-and-ten-session-backtesting.md) |
-| D098 | Version FHS as semantic major 2, make its scenario precision exact-enumeration evidence, and reserve Monte Carlo replication/precision for Student-t and normal-MC | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) and [accepted ADR-0007](../adr/0007-deterministic-fhs-and-ten-session-backtesting.md) |
+| D098 | Version FHS as semantic major 2, make its scenario precision exact-enumeration evidence, and reserve Monte Carlo replication/precision for Student-t and normal-MC | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) and [accepted ADR-0007](../adr/0007-deterministic-fhs-and-ten-session-backtesting.md); the Student-t clause is superseded by D117, leaving normal-MC only |
 | D099 | Label dashboard history `STATIC_TARGET_WEIGHT_RESEARCH`: reset current amount/weights at each origin; use exact-rational raw-close/action `STATIC_TARGET_WEIGHT_RESEARCH_HPL_1D` for the accepted primary one-session D025 target; use separate provider-reinvested `STATIC_TARGET_WEIGHT_TOTAL_RETURN_RESEARCH_10D_REALIZATION` for ten-session diagnostics; never reconcile, pool, or relabel the two wealth processes or claim actual holdings/performance or promotion evidence | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) and [accepted ADR-0007](../adr/0007-deterministic-fhs-and-ten-session-backtesting.md) |
 | D100 | Preserve the accepted immutable one-session walk-forward tests, proper scores, regimes, holdout, and owner-only promotion framework | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) and [accepted ADR-0007](../adr/0007-deterministic-fhs-and-ten-session-backtesting.md) |
 | D101 | Evaluate deterministic-FHS and direct-HS ten-session outcomes in a separate overlap-aware ledger with segmented dependence-aware bootstrap, ten staggered cohorts keyed by immutable uncompressed `expected_schedule_index`, separately reported complete/inferential origin counts, predeclared evidence tiers keyed only to `inferential_origin_count` after short-segment exclusion, no pooled iid tests, no ES pass/fail, and no automated promotion | [Accepted DR-09](../planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) and [accepted ADR-0007](../adr/0007-deterministic-fhs-and-ten-session-backtesting.md) |
@@ -195,7 +209,13 @@ executable public schema or M1-003+ bounded item has started.
 | D108 | Fix the project-owned `US_EQUITIES`/`XNYS` calendar construction domain at `1970-01-01` through `2100-12-31`, include both bounds and exact provider version in `calendar_version`, return stable project `ValueError` failures outside that domain or beyond first/last-session navigation, and never imply that calendar support proves price-history availability | Owner accepted 2026-08-09; [M1-001 plan and evidence](../planning/m1-001-domain-primitives.md) |
 | D109 | Prospectively close each remaining milestone as one delivery unit: implement its accepted items one at a time with focused tests per item; after all items are complete, run one full project suite, obtain one independent audit of the entire milestone, address ordinary findings with affected focused tests and no routine re-audit/full-suite loop, then create one milestone checkpoint. Routine progress does not synchronize documentation. If final code intentionally differs from accepted design, update only the directly affected authoritative source to match the code; change-controlled differences require owner disposition first. This supersedes D073's broad synchronization requirement for implementation progress. | Owner accepted 2026-08-09; [development workflow](../engineering/development-workflow.md) |
 | D110 | Grant the Main Agent standing owner authorization to choose and accept implementation plans, architecture/design-conflict resolutions, ADRs and decision entries, audit-finding remedies, permitted limitations, and milestone outcomes needed to complete the accepted roadmap without conversational approval. Every audit problem receives the smallest compliant proposed solution, which is deemed accepted, recorded when change-controlled, implemented, and verified; any higher-level required focused re-audit runs automatically. After each milestone checkpoint, begin the next accepted milestone immediately. This supersedes D109 and other guidance only where they require owner interaction. It does not waive evidence/release blockers or scope limits, automate product-runtime model promotion, authorize credentials/destructive actions/external publication, or override system-level approvals. D112 later narrows this authority: genuine conflicts or missing decisions in its change-controlled areas require owner disposition. | Owner accepted 2026-08-09; [development workflow](../engineering/development-workflow.md) |
+| D111 | Use OpenFIGI v3 as the explicit identity/taxonomy source while retaining Tiingo as the sole Release 1 price/action provider; accept only exact US-listed USD common stocks in ordinary user portfolios; fail user ETFs/ETPs and all unsupported classes closed until exact ETF/ETN/leveraged/inverse taxonomy is qualified; retain SPY only as the pinned system benchmark; record both sources in resolution lineage without requiring an OpenFIGI user credential | Owner accepted 2026-08-09; [ADR-0008](../adr/0008-openfigi-common-stock-resolution.md) amends [ADR-0006](../adr/0006-governed-online-eod-market-data.md) |
 | D112 | Establish a permanent Milestone Foundation Entry Gate, applied prospectively after the milestone already in progress: before the first item of every later milestone, verify the predecessor full suite, independent audit, and checkpoint; synthesize all relevant accepted governance, roadmap, backlog, definition, architecture, ADR/decision, workflow, testing, quality, predecessor-interface, code, and test sources; create `docs/planning/milestone-NN-<descriptive-slug>.md` with the required objective, mapping, scope, entry evidence, ordered items, ownership/interfaces, conventions, verification, close criteria, and classified risks/assumptions/uncertainties/limitations; and update the backlog as the compact authoritative milestone index. A faithful conflict-free foundation is the active execution baseline and needs no separate approval. Non-material details use the safest established industry practice with recorded rationale. A genuine conflict or missing decision affecting a financial convention, public interface/schema, architecture boundary, security/privacy control, supported instrument/currency, provider policy, backtesting target, model promotion or fallback policy, material dependencies, data source or corporate-action treatment, storage contract, or release threshold requires owner disposition and may not be auto-accepted under D110. Continue D109's focused-tests-per-item, one-full-suite, one-audit, one-checkpoint cadence. | Owner accepted 2026-08-09; [development workflow](../engineering/development-workflow.md) and [backlog](../planning/backlog.md) |
+| D113 | Adopt `TIINGO_CREDENTIAL_CUSTODY_V1`: fixed keyring service `equity-risk-engine.tiingo` and account `local-user`; persistence only with consent through explicitly qualified native macOS, Windows, or Linux OS secret-store backends; visible session-only fallback; disabled-by-default development source `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN`; exact secret-free custody states that never claim provider verification; and no token echo, derivative, identity, log, browser persistence, config value, fixture, or real-credential test | Main Agent accepted 2026-08-09 under D110 for the already-active M2 boundary; [M2-002 plan](../planning/m2-002-credential-custody.md), [ADR-0005](../adr/0005-local-retail-dashboard-and-api-boundary.md), and [ADR-0006](../adr/0006-governed-online-eod-market-data.md) |
+| D114 | Refine `STALE_CACHE_MAX_AGE_V1`: count completed-session age strictly after the cached session through the latest provider-finalized session; count calendar age from the Eastern evaluation date; make expiry exclusive at the earlier fourth-subsequent-session 20:15 Eastern cutoff or eighth-day Eastern midnight; require digest-verified complete/valid/sealed same-policy/same-scope single-provider cache after an exact failed fresh attempt; and recheck the bound when consent is recorded | Main Agent accepted 2026-08-09 under D110 for the already-active M2 boundary; [M2-003 plan](../planning/m2-003-freshness-and-stale-cache.md) and [ADR-0006](../adr/0006-governed-online-eod-market-data.md) |
+| D115 | Activate `LOCAL_LOOPBACK_API_V1` with strict top-level versioned Pydantic JSON schemas, closed parent-versioned nested components, and safe typed errors; decimal strings; a dedicated no-echo `SecretStr` credential request; process-local resolved-intent/workflow records; exact stale/cancel/retry semantics; exact sealed-attempt revalidation; explicit unavailable dashboard/report behavior until later artifacts exist; `127.0.0.1`-only server configuration; strict Host/Origin/per-launch-CSRF enforcement; no CORS/query/docs/access logs/proxy trust; 64-KiB JSON bodies; restrictive CSP/security headers; 100-entry public collection bounds; and resumable SSE state events capped at signed-64 maximum | Main Agent accepted 2026-08-09 under owner-approved D110 for the already-active M2 boundary; exact fail-closed resource bounds recorded during its authorized audit remedy; [M2-007 plan](../planning/m2-007-loopback-workflow-api.md) and [ADR-0005](../adr/0005-local-retail-dashboard-and-api-boundary.md) |
+| D116 | Adopt `LOCAL_DASHBOARD_INPUT_FLOW_V1`: three-stage provider/portfolio/resolution-workflow UI; exact string/`BigInt` percent-to-fraction conversion with server-authoritative canonical allocations; explicit resolved-listing confirmation and edit invalidation; uncontrolled always-cleared credential input; CSRF only through one escaped bootstrap meta value; no browser persistence/telemetry/remote assets; immutable bounded Vite bundle with no inline runtime or SPA catch-all; safe typed errors/stale/cancel/retry state; and keyboard/screen-reader/contrast/reduced-motion/320-pixel reflow controls | Main Agent accepted 2026-08-09 under owner-approved D110 for the already-active M2 boundary; [M2-008 plan](../planning/m2-008-accessible-dashboard-input-flow.md) and [ADR-0005](../adr/0005-local-retail-dashboard-and-api-boundary.md) |
+| D117 | Replace `STUDENT_T_MONTE_CARLO` with semantic-major-2 `ANALYTICAL_DELTA_T`: retain the zero-location covariance-matched multivariate Student-t fit, common fitted `nu`, Ledoit-Wolf covariance, and no fallback; calculate delta-linear one-session VaR/ES in closed form from `x' C x` and `sqrt((nu-2)/nu)`; require signed analytical Euler VaR/ES contributions; prohibit Student-t scenarios, RNG, scenario counts, replications, empirical-tail outputs, and Monte Carlo precision; retain Student-t as an independent owner-promotable family; and preserve old semantic-major-v1 artifacts only under their original immutable identities | Owner accepted 2026-08-09 under D112; [ADR-0009](../adr/0009-analytical-delta-t.md) |
 
 ## Evidence-deferred outcome
 

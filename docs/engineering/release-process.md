@@ -18,8 +18,16 @@ focused independent re-audit pass; the audit returned PASS WITH LIMITATIONS with
 findings and leaves the wider runtime matrix to pinned CI. M1-001 is complete. M1-002
 internal vocabulary/status-policy code, deterministic tests, synchronization, and local
 gates pass after its first-audit fixes; focused re-audit returned PASS WITH LIMITATIONS
-with no findings. M1-002 is complete. No executable public schema or M1-003+ behavior
-has started.
+with no findings. Milestone 1 later completed at checkpoint
+`21af7d994e0389d474bd21df0adaeb8d6b586901`. All eight M2 items, D115's strict
+loopback workflow/API boundary, and D116's accessible bundled browser input flow are
+complete. The one M2 full suite and independent audit pass; focused re-audit returned
+PASS WITH LIMITATIONS with no remaining findings, and this checkpoint records the
+package.
+
+D117/[ADR-0009](../adr/0009-analytical-delta-t.md) amends the Release 1 model package:
+Student-t semantic major 2 is analytical delta-t, with deterministic formula/Euler
+evidence and no scenario, RNG, replication, or Monte Carlo precision artifact.
 
 ## Versioning
 
@@ -101,11 +109,15 @@ A Release 1 package is accepted only from:
 - one exact dependency lock;
 - one frozen configuration and synthetic/shareable fixture set;
 - complete quality, functional, statistical, compatibility, and security checks;
-- provider contract/licensing/credential-secrecy and acquisition-attempt evidence;
+- D111 OpenFIGI/Tiingo resolution, exact common-stock/user-SPY rejection, pinned-system-
+  SPY isolation, dual-source lineage, provider contract/licensing/credential-secrecy,
+  and acquisition-attempt evidence;
+- D113 exact credential-backend qualification, consent/session fallback, development-
+  source opt-in, safe unverified status, and synthetic-only custody evidence;
 - local API, loopback security, browser, sealed-cell reconciliation, and accessibility
   evidence;
-- exact deterministic FHS/direct-HS enumeration and separate stochastic-model
-  precision evidence;
+- exact deterministic FHS/direct-HS enumeration, analytical delta-t formula/scale/Euler
+  evidence, and separate normal-MC stochastic precision evidence;
 - one complete walk-forward backtest with terminal dispositions;
 - separate complete ten-session overlap-aware evidence with segmented bootstrap,
   immutable-schedule-index sensitivity cohorts, complete/inferential denominators,
@@ -160,16 +172,18 @@ cores, 8 GB memory, arm64 macOS, and standard GIL-enabled CPython 3.13. Evidence
 only non-sensitive OS/Python/dependency/numerical-build and available-memory metadata,
 never a serial number, device UUID, user name, or home path.
 
-The accepted pre-DR-09 `REFERENCE_BENCHMARK_HARNESS_V1` uses a fixed synthetic
+The accepted pre-DR-09 `REFERENCE_BENCHMARK_HARNESS_V1` used a fixed synthetic
 100-position portfolio, 1,250 aligned returns, every enabled Release 1 model, 100,000
 scenarios for each stochastic scenario-capable production method, four deterministic
 workers, one numerical-library thread per worker, no fit cache, and a local SSD
 artifact root. Under accepted DR-09, FHS is removed from the scenario-budget concept:
 the replacement workload enumerates every eligible 1D residual row and the exact 1,241
 10D blocks from the required latest 1,250 consecutive-session window, includes the
-mandatory direct-HS 10D control, and retains scenario budgets
-only for Student-t/normal-MC where applicable. Exact benchmark profile amendments must
-be accepted before release evidence is collected.
+mandatory direct-HS 10D control, and retains a scenario budget only for normal-MC
+validation. D117 evaluates Student-t analytically from fitted `C`, `nu`, and frozen
+exposures; its workload records formula and Euler-contribution diagnostics rather than
+a scenario count or precision interval. These accepted amendments define the Release 1
+benchmark profile.
 
 Provider acquisition is timed/reported separately from the network-disabled risk
 calculation. Local API/dashboard sealed-result reads and report rendering have separate
@@ -214,9 +228,10 @@ or a failed precision gate invalidates the repetition.
    environments without rewriting the lock.
 3. Run formatting, linting, typing, unit, integration, regression, security, and full
    statistical suites across the supported Python/platform matrix.
-4. Run provider contract, token-leak, freshness/cache/correction, acquisition identity,
-   local API/Host/Origin/CSRF/CSP, browser workflow, and accessibility suites across
-   their qualified matrix.
+4. Run provider contract, token-leak, D114 exact Eastern cutoff/age/expiry,
+   correction/replay, failed-fresh-attempt, cache digest/seal/scope/single-provider and
+   delayed-consent, acquisition identity, local API/Host/Origin/CSRF/CSP, browser
+   workflow, and accessibility suites across their qualified matrix.
 5. Recreate hand/reference calculations, normal-Monte-Carlo convergence, exact FHS
    1D/10D enumeration, 1,241-block tail arithmetic, and direct-HS control evidence.
 6. Validate immutable artifact publication, checksum mutation detection, schema

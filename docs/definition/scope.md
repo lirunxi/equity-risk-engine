@@ -2,20 +2,26 @@
 
 ## Supported positions
 
-- long and short US-listed common equities;
-- long and short US-listed ETFs;
-- portfolio-level settled USD cash.
+- ordinary retail input: long-only US-listed USD common stocks resolved under D111;
+- internal quantity/research semantics: long and short common equities, ETFs, and
+  portfolio-level settled USD cash; and
+- system-only benchmark input: pinned SPY, which is not a user-entered holding.
 
-Index exposure must be represented by a supported ETF. A direct index level may be
-used as a benchmark or future model factor, but it is not a Release 1 portfolio
-position.
+No user ETF/ETP is accepted in Release 1. The earlier ETF position scope remains only
+an internal valuation/research contract and the pinned-SPY benchmark exception until a
+governed source can distinguish ETF, ETN, and leveraged/inverse structure exactly. A
+direct index level may be used as a future benchmark or model factor, but it is not a
+Release 1 portfolio position.
 
 ## Supported portfolio behavior
 
 - finite non-zero signed quantities, with at most one position per `security_id`;
 - daily immutable position snapshots;
 - frozen positions over the one-day risk horizon;
-- exact cash-equity revaluation from simulated prices.
+- exact cash-equity revaluation from simulated prices for scenario-capable methods;
+  and
+- valuation-produced signed dollar exposures plus first-order log-return P&L for
+  analytical delta-normal and analytical delta-t.
 
 ## Supported risk models
 
@@ -24,8 +30,9 @@ position.
 2. Plain historical simulation using aligned return vectors.
 3. FHS using zero-mean GJR-GARCH(1,1), a symmetric GARCH(1,1) fallback only when
    explicitly enabled, and complete centered/unit-variance residual-row resampling.
-4. Zero-location covariance-matched multivariate Student-t Monte Carlo with one fitted
-   common degrees-of-freedom parameter and one common scale shock per scenario.
+4. Analytical delta-t using a zero-location covariance-matched multivariate Student-t
+   fit, one common fitted degrees-of-freedom parameter, signed dollar exposure, and
+   closed-form VaR, ES, and Euler contributions.
 
 Normal Monte Carlo is a scenario-capable validation method within the delta-normal
 family. It uses production simulation, valuation, risk, and lineage contracts to prove
@@ -48,6 +55,13 @@ An advanced factor challenger is planned after Release 1 foundations are accepte
 Every enabled model family produces a common typed risk summary. Capability-dependent
 outputs use explicit availability states so that an output that is not applicable or
 not requested cannot be mistaken for a failed or silently omitted result.
+
+Under owner-accepted D117/[ADR-0009](../adr/0009-analytical-delta-t.md), Student-t is
+an analytical semantic-major-2 capability. It emits no scenarios, scenario P&L,
+scenario weights, worst/tail rows, empirical-tail contribution, random-stream lineage,
+replication, or Monte Carlo precision result. Its first-order loss is unbounded and is
+not silently capped at portfolio value; exact positive-price loss bounds remain only
+for scenario-valued long-only results.
 
 ## Supported evidence and artifact behavior
 
@@ -102,24 +116,24 @@ proposed for the repository itself.
 
 **Status: OWNER-ACCEPTED; exact baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and design-finalization
-gate CLOSED on 2026-08-08; still non-executable.** D087–D107 supersede or refine the
+gate CLOSED on 2026-08-08.** D087–D107 supersede or refine the
 conflicting portions of D001, D004, D008, D010, D011, D030–D031, D035, D039–D040,
 D044, D050, D056, D058, D061–D064, D066–D071, D074, and D075 while preserving
 unaffected accepted controls. Gate closure is recorded by
 `4c5e47693f6482d781bb1bbb23886044d5606b65`. Exact dependency manifests and locks are
 formally qualified: technical checks and the mandatory independent audit pass, and the
 qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
-package. M1-001 subsequently implemented the accepted internal domain primitives and
-is complete. M1-002 internal typed vocabulary/status policy and deterministic tests
-pass local gates after the first-audit fixes; focused re-audit returned PASS WITH
-LIMITATIONS with no findings. M1-002 is complete. No executable public schema or
-M1-003+ runtime/application work has started.
+package. Milestone 1 is complete at checkpoint
+`21af7d994e0389d474bd21df0adaeb8d6b586901`. All eight M2 items, D115's strict
+loopback workflow/API boundary, and D116's bundled browser input flow are complete.
+The M2 full suite and independent audit pass; this checkpoint records the package, and
+market models, risk calculations, and backtests have not started.
 
 The accepted ordinary retail workflow design adds:
 
 - a local browser dashboard as the primary surface and the CLI as a secondary adapter;
 - `RETAIL_WEIGHT_PORTFOLIO_V1`: a positive USD amount plus 1–100 distinct supported
-  US-listed common-equity or ETF tickers and positive long-only decimal weights
+  US-listed USD common-stock tickers and positive long-only decimal weights
   summing exactly to 100%, without silent normalization, cash residual, aggregation,
   or ticker substitution; these are the only ordinary analysis inputs, with no
   price/history upload or manual-price field;
@@ -130,9 +144,15 @@ The accepted ordinary retail workflow design adds:
   for diagnostic ten-session scoring; the two wealth processes cannot be reconciled,
   pooled, or relabeled, and neither creates tradable-share/fill/residual-cash fiction;
 - provider-neutral ticker resolution and `TIINGO_EOD_V1` acquisition into one sealed,
-  coherent market/portfolio snapshot, with explicit freshness, correction, cache,
-  credential, attribution, and licensing controls, including stale consent only until
-  the earlier of three completed sessions or seven calendar days;
+  coherent market/portfolio snapshot, with mandatory anonymous OpenFIGI v3
+  identity/taxonomy agreement under `OPENFIGI_TIINGO_COMMON_STOCK_RESOLUTION_V1`,
+  explicit freshness, correction, cache, credential, attribution, and licensing
+  controls, including stale consent only until the earlier of three completed sessions
+  or seven calendar days;
+- D113 `TIINGO_CREDENTIAL_CUSTODY_V1`: consented qualified native OS secret-store
+  persistence, visible session-only fallback, opt-in
+  `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN`, and secret-free status that does not claim
+  provider verification;
 - retained closed `RECONSTRUCTED_RESEARCH`/`STRICT_POINT_IN_TIME` modes plus required
   provider/archive `history_origin` and `RECONSTRUCTED_PROVIDER_HISTORY`/
   `ARCHIVED_POINT_IN_TIME` display labels;
@@ -183,6 +203,11 @@ regulatory capital. Accepted D106 withdraws D076/D080–D083 as superseded; only
 D077–D079/D084–D086 remain a narrowed **Proposed post-Release-1** Canadian
 regulatory-research package. None has retail implementation effect or may collide with
 the retail methods.
+
+Owner-accepted D111/[ADR-0008](../adr/0008-openfigi-common-stock-resolution.md)
+subsequently supersedes the ordinary user-entered ETF portion of D028/DR-09. Tiingo
+remains the sole price/action provider; OpenFIGI is required resolution evidence, user
+ETFs/ETPs fail closed, and SPY remains a system-only benchmark.
 
 ## Scope-change rule
 

@@ -93,3 +93,48 @@ def m1_010_fixture() -> dict[str, Any]:
     if not isinstance(loaded, dict):
         raise ValueError("M1-010 fixture root must be an object")
     return cast(dict[str, Any], loaded)
+
+
+@pytest.fixture(scope="session")
+def m2_001_fixture() -> dict[str, Any]:
+    fixture_path = Path(__file__).parent / "fixtures" / "m2_001_provider_contract.v1.json"
+    loaded = json.loads(fixture_path.read_text(encoding="utf-8"))
+    if not isinstance(loaded, dict):
+        raise ValueError("M2-001 fixture root must be an object")
+    return cast(dict[str, Any], loaded)
+
+
+@pytest.fixture(scope="session")
+def m2_003_fixture() -> dict[str, Any]:
+    fixture_path = Path(__file__).parent / "fixtures" / "m2_003_freshness_cache.v1.json"
+    loaded = json.loads(fixture_path.read_text(encoding="utf-8"))
+    if not isinstance(loaded, dict):
+        raise ValueError("M2-003 fixture root must be an object")
+    return cast(dict[str, Any], loaded)
+
+
+@pytest.fixture(scope="session")
+def m2_004_fixture() -> dict[str, Any]:
+    fixture_path = Path(__file__).parent / "fixtures" / "m2_004_canonical_market_data.v1.json"
+    loaded = json.loads(fixture_path.read_text(encoding="utf-8"))
+    if not isinstance(loaded, dict):
+        raise ValueError("M2-004 fixture root must be an object")
+    return cast(dict[str, Any], loaded)
+
+
+@pytest.fixture(scope="session")
+def m2_005_fixture() -> dict[str, Any]:
+    fixture_path = Path(__file__).parent / "fixtures" / "m2_005_return_history.v1.json"
+    loaded = json.loads(fixture_path.read_text(encoding="utf-8"))
+    if not isinstance(loaded, dict):
+        raise ValueError("M2-005 fixture root must be an object")
+    return cast(dict[str, Any], loaded)
+
+
+@pytest.fixture(scope="session")
+def m2_006_fixture() -> dict[str, Any]:
+    fixture_path = Path(__file__).parent / "fixtures" / "m2_006_retail_valuation.v1.json"
+    loaded = json.loads(fixture_path.read_text(encoding="utf-8"))
+    if not isinstance(loaded, dict):
+        raise ValueError("M2-006 fixture root must be an object")
+    return cast(dict[str, Any], loaded)

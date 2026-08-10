@@ -24,6 +24,12 @@ full tests pass with 100% M1-002-module and 99.47% package coverage. Local gates
 documentation synchronization pass; focused re-audit returned PASS WITH LIMITATIONS
 with no findings. M1-002 is complete. M1-003 and later behavior/tests have not started.
 
+D117/[ADR-0009](../adr/0009-analytical-delta-t.md) amends the accepted future evidence
+catalog: Student-t is tested as deterministic analytical delta-t semantic major 2,
+not as a Monte Carlo scenario method. Historical semantic-major-v1 Student-t Monte
+Carlo fixtures may be retained only as migration/readability evidence under their old
+identifiers.
+
 The pre-M1 checks prove locked wheel availability, installation, dependency-graph and
 import health, the existing package smoke baseline, supply-chain state, and browser-
 engine launch/render capability. They do not prove accepted application semantics.
@@ -83,8 +89,9 @@ declared sample sizes, and justified tolerances. Verify:
 - GJR/GARCH calibration and conditional variance;
 - FHS residual normalization, exact 1D row enumeration, exact recursive 10D block
   enumeration, and direct-HS ten-session control;
-- Student-t variance, dependence, tails, and fitted degrees of freedom;
-- Monte Carlo precision and replication allocation;
+- analytical delta-t covariance matching, closed-form tails, Euler contributions, and
+  fitted degrees of freedom;
+- normal-Monte-Carlo precision and replication allocation;
 - backtest finite-sample reference methods and stationary-bootstrap behavior;
 - overlapping ten-session realization delay, dependence-aware bootstrap, staggered
   cohorts, paired scores, and evidence tiers.
@@ -147,8 +154,10 @@ Tests must prove:
   decimal normalization;
 - the engine never normalizes weights, infers cash, aggregates duplicates, substitutes
   listings, or sends amount/weights/analytics/results to the provider;
-- ticker intent resolves to immutable provider/security identity, while ambiguous,
-  inactive, history-discontinuous, unsupported, or inconsistent matches fail;
+- ticker intent resolves to immutable OpenFIGI composite identity only after exact
+  OpenFIGI/Tiingo common-stock agreement. Ambiguous, inactive,
+  history-discontinuous, unsupported, missing-FIGI, or cross-source-inconsistent
+  matches fail; user ETFs/ETPs and SPY fail while exact pinned system SPY succeeds;
 - canonical snapshot identity is independent of provider response-row order while raw
   response digests and acquisition attempts preserve actual bytes/operations;
 - `market_data_cutoff` is the selected official session close,
@@ -166,7 +175,11 @@ Tests must prove:
   upgrading earlier reconstructed evidence;
 - fresh-acquisition failure can expose only one named valid sealed cache candidate;
   consent is rejected after the earlier of three completed US-equity sessions or seven
-  calendar days, and consent creates distinct identity plus `STALE_CACHED_DATA`; and
+  calendar days, and consent creates distinct identity plus `STALE_CACHED_DATA`;
+- D114 cache fixtures independently prove exact Eastern session/day ages, cutoff and
+  deadline equality, delayed-consent expiry recheck, failed-current-request binding,
+  payload corruption rejection, complete/valid/sealed state, exact provider-policy/
+  security-scope match, and no price/action-provider mixing; and
 - sector concentration remains `NOT_AVAILABLE` under `TIINGO_EOD_V1`, with no ticker-
   derived or silently sourced taxonomy.
 
@@ -261,17 +274,17 @@ Maintain independent fixtures proving:
 - every registered family/method/capability pair returns the correct discriminated
   output and rejects invalid stream or exposure inputs with stable codes;
 - model code never values a portfolio or derives a current mark;
-- analytical, historical, FHS, and Student-t contribution sums reconcile to raw
-  portfolio risk under their accepted methods.
+- analytical-normal, analytical-delta-t, historical, and FHS contribution sums
+  reconcile to raw portfolio risk under their accepted methods.
 
 FHS v2 and `DIRECT_HISTORICAL_10D_CONTROL` are deterministic enumerations, not
 stochastic production profiles. They must not carry random-stream, replication,
-requested-scenario-count, or `PRECISION_PASS` fields. The replication gates below
-continue only for Student-t and normal-MC capabilities covered by the accepted
-stochastic contract.
+requested-scenario-count, or `PRECISION_PASS` fields. Analytical delta-t has the same
+prohibitions and also has no scenario or empirical-tail output. The replication gates
+below continue only for normal-MC validation under the accepted stochastic contract.
 
-For every stochastic production profile, verify exact allocation of total scenarios
-over 20 deterministic replications:
+For the normal-MC stochastic profile, verify exact allocation of total scenarios over
+20 deterministic replications:
 
 ```text
 base = N // 20
@@ -390,10 +403,14 @@ tolerances.
 
 ### Parametric multivariate Student-t
 
-- Unit-variance univariate draws recover moments and tails for several `nu`.
-- With `S(nu) = ((nu - 2) / nu) * C`, multivariate draws recover target covariance `C`.
-- One chi-square scale shared by the full vector creates greater joint-extreme
-  co-movement than an independently scaled construction.
+- The registered `STUDENT_T/ANALYTICAL_DELTA_T` capability emits `ANALYTICAL_RISK`
+  under semantic version `2.0.0` and rejects the legacy method for new requests.
+- One-asset and two-asset fixtures independently reproduce analytical VaR and ES from
+  `s = sqrt(x' C x) * sqrt((nu - 2) / nu)`, the Student-t quantile, and density.
+- The fitted multivariate scale is exactly `S(nu) = ((nu - 2) / nu) * C`; tests reject
+  treating covariance `C` itself as the Student-t scale or applying the factor twice.
+- Portfolio projection is tested directly: `x'R` has univariate Student-t scale
+  `sqrt(x' S(nu) x)` for nonzero frozen exposure `x`.
 - Conditional likelihood recovers known `nu` within a declared finite-sample tolerance.
 - Optimization is deterministic on `2.05 <= nu <= 200`.
 - An optimum at or within `0.01` of the lower bound fails; `2.05 < nu <= 2.5` produces
@@ -401,11 +418,24 @@ tolerances.
   `1` of the upper bound and a flat profile produce their accepted warnings.
 - Invalid covariance/Cholesky, unsuccessful/non-finite optimization, and prohibited
   Gaussian, fixed-`nu`, or prior-fit substitution fail.
-- Normal and chi-square purpose substreams, draw order, fixed-seed reproduction, and
-  batch invariance are directly tested.
+- Raw analytical VaR and ES match independent reference calculations across accepted
+  confidence levels, and the high-`nu` result approaches analytical delta-normal.
+- Euler factors `a_i = x_i (Cx)_i / (x'Cx)` sum to one; signed position and group VaR/ES
+  contributions sum to their raw portfolio measures, hedges may contribute negatively,
+  settled cash contributes zero, and zero-variance portfolios return all zeros.
+- Public flooring affects only public portfolio VaR/ES; it never alters raw analytical
+  measures or signed additive contributions.
+- The evaluator rejects scenario count/profile, batch size, random stream, seed,
+  replication, and precision-policy inputs and emits the exact analytical
+  not-applicable reason codes for scenarios, empirical tails, RNG, Monte Carlo
+  precision, and any retained legacy scenario-contribution field, including
+  `ANALYTICAL_METHOD_HAS_NO_SCENARIO_CONTRIBUTIONS` for the latter.
+- Repeated evaluation is exact under one numerical execution profile and does not
+  consume or persist any random-stream or scenario artifact.
 
-Every fit, residual table, scenario, and diagnostic must exclude future data and carry
-complete return-snapshot, configuration, code, dependency, and random-stream lineage.
+Every fit, residual table, applicable scenario, and diagnostic must exclude future data
+and carry complete return-snapshot, configuration, code, and dependency lineage.
+Random-stream lineage is mandatory only for methods that declare stochastic capability.
 
 ## Walk-forward lifecycle and ledger evidence
 
@@ -577,14 +607,20 @@ Tests must prove:
 - the service binds only to `127.0.0.1`; LAN/hosted access, telemetry, CDN, remote error
   collection, and browser persistence in local/session storage, IndexedDB, service
   workers, or analytics fail security checks;
-- provider acquisition alone reaches allowlisted TLS endpoints; redirects to a new
-  host, invalid certificates, unbounded responses, and provider mixing fail; risk,
+- provider acquisition alone reaches the exact allowlisted OpenFIGI/Tiingo TLS
+  endpoints; redirects, invalid certificates, unbounded responses, missing mandatory
+  resolution-source agreement, and price/action-provider mixing fail; risk,
   backtest, dashboard-result, and report paths run with network denied after sealing;
 - only the dedicated ephemeral same-origin credential-setup request can carry a token;
   credentials are absent from every other browser/API request, browser persistence,
   echoes, URLs, authorization-derived errors, logs, exceptions, hashes, snapshots,
   manifests, reports, fixtures, and committed files; provider tests use only
   synthetic/deliberately redistributable data;
+- credential-custody tests use synthetic keyring backends only and cover exact native-
+  backend allowlisting, consented persistence, session-only setup/fallback, read/write/
+  delete failure redaction, source precedence, disabled-by-default
+  `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN`, closed secret-free status, and absence of any
+  provider-verification claim before a separate provider interaction;
 - identical report calculations produce identical bytes across attempts without
   embedding attempt identity;
 - local path allowlists, permissions, secret redaction, size/row limits, malicious
@@ -619,9 +655,11 @@ At minimum retain fixtures for:
 - missing, duplicate, stale, non-positive, extreme, late, or future price data;
 - malformed identifiers, decimals, timestamps, calendars, portfolios, and
   configurations;
-- invalid retail amount/weight totals, duplicate/ambiguous/inactive/unsupported
-  tickers, provider corrections, stale sessions, rate limits, retry-after, timeouts,
-  TLS/redirect/auth failures, malformed/oversized responses, and corrupt/expired cache;
+- invalid retail amount/weight totals; duplicate, ambiguous, inactive, unsupported,
+  missing-FIGI, ETF/ETP, user-SPY, and cross-source-inconsistent tickers; exact pinned
+  system SPY; provider corrections, quota preflight, rate limits, retry-after,
+  timeouts, TLS/redirect/auth failures, malformed/oversized responses, and
+  corrupt/expired cache;
 - unsupported instrument/currency, short positions, zero or negative net portfolio
   value, and all-profitable P&L;
 - missing/ambiguous splits and dividends;
@@ -631,7 +669,8 @@ At minimum retain fixtures for:
 - FHS random-row/resampling fields, circular/gap-crossing ten-row blocks, incorrect
   leverage recursion, square-root scaling, within-horizon rebalancing, and absent/
   mismatched direct-HS control;
-- Student-t degrees of freedom near both bounds;
+- Student-t degrees of freedom near both bounds, covariance/scale-factor confusion,
+  zero portfolio variance, prohibited stochastic inputs, and non-additive Euler output;
 - scenario factor-order and weight failures;
 - missing/failed forecasts, realizations, and corporate-action reconciliation;
 - quantile boundary ties, gaps, sparse transitions, and small samples;
@@ -652,7 +691,7 @@ Maintain hand-calculated or independently generated fixtures for:
 - GJR/GARCH recursion, complete deterministic FHS 1D row enumeration, recursive 10D
   block, and direct-HS ten-session block;
 - 1,241-block 13th-worst 99% VaR and 31-plus-2.5%-boundary 97.5% ES;
-- covariance-matched multivariate Student-t simulation;
+- covariance-matched analytical delta-t VaR/ES and signed Euler contributions;
 - Clopper-Pearson, Kupiec, Christoffersen, quantile score, FZ0, Z1, and Z2;
 - stationary-bootstrap indices and deterministic extension decisions;
 - complete artifact checksums and displayed-value report reconciliation.
@@ -678,6 +717,15 @@ then the relevant unit/integration/statistical suites. Pull-request checks run a
 non-slow required tests. Release checks run the complete platform, lock, statistical,
 security, benchmark, artifact, report, and reproduction suites.
 
+The implemented D116 browser gate runs strict TypeScript, ESLint, deterministic Vitest
+component/input tests, the source-map-free Vite production build, and Playwright/axe
+flows in the exact qualified Chromium, Firefox, and WebKit builds. Those flows serve
+the built bundle only from loopback, block service workers, intercept only synthetic
+API fixtures, prove no remote request or browser storage, exercise exact credential/
+resolution/stale/cancel/retry identities, and check keyboard focus, reduced motion,
+WCAG AA contrast, and 320-CSS-pixel no-overflow behavior. `npm run check:web` is the
+pinned aggregate CI command and must not rewrite `package-lock.json`.
+
 ## Coverage and evidence reporting
 
 Coverage percentage is supporting evidence, not the goal. Critical conventions,
@@ -689,7 +737,8 @@ Every statistical or release evidence record states:
 - accepted requirement and algorithm/schema version;
 - fixture/input identities;
 - code source and dependency lock;
-- generator, seed, semantic streams, and replication counts;
+- generator, seed, semantic streams, and replication counts, or the exact analytical
+  not-applicable reason when the method has no stochastic capability;
 - acquisition request/attempt and provider-policy identity, or explicit
   `NOT_APPLICABLE` for deterministic/non-provider evidence;
 - portfolio mode, historical mode, history origin, market-data cutoff, forecast issue

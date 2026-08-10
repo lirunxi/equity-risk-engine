@@ -1,13 +1,16 @@
 # Design Review Decision Sheet
 
 - Status: **Release 1 design finalized; Phase 0 complete 2026-08-08**
-- Updated: 2026-08-08
+- Updated: 2026-08-09
 - Confirmed candidate baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 - Design-finalization gate: **CLOSED 2026-08-08** by commit
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Dependency qualification: **PASS — technical checks and mandatory independent audit
   pass; dedicated qualification commit records the package**
-- Milestone 1: **IN PROGRESS; M1-001 AND M1-002 COMPLETE, M1-003 not started**
+- Milestone 1: **COMPLETE; checkpoint
+  `21af7d994e0389d474bd21df0adaeb8d6b586901`**
+- Milestone 2: **COMPLETE; M2-001–M2-008/full suite pass; independent audit PASS WITH
+  LIMITATIONS with no remaining findings; this checkpoint records the package**
 
 ## Purpose
 
@@ -21,17 +24,26 @@ closure. The gate is closed by commit
 `4c5e47693f6482d781bb1bbb23886044d5606b65`. Pre-M1 dependency qualification passes:
 technical checks and the mandatory independent audit pass, and the dedicated
 qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
-package. M1-001 internal domain primitives and tests are implemented and pass local
-gates. The first M1-001 audit identified clock-relative provider calendar defaults;
-the owner accepted D108 on 2026-08-09, fixing the project calendar domain at
-`1970-01-01` through `2100-12-31`. Documentation/offline-reference synchronization
-passes, and the focused independent re-audit returned PASS WITH LIMITATIONS with no
-findings; pinned CI owns the disclosed wider runtime matrix. M1-001 is complete.
-M1-002 internal closed vocabulary, typed stable codes, pure status policy, fixture,
-and deterministic tests now exist. The first audit's two Medium findings are corrected;
-25 focused/64 full tests, synchronization, and local gates pass. Focused re-audit
-returned PASS WITH LIMITATIONS with no findings. M1-002 is complete; no executable
-public schema or M1-003+ behavior has started.
+package. Milestone 1's ten bounded contract-spine items, full suite, independent audit,
+and checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` are complete. M2-001
+OpenFIGI/Tiingo wire qualification, M2-002 D113 credential custody, D114/M2-003 exact
+freshness/correction/cache consent, M2-004–M2-006 market-data/return/valuation
+boundaries, D115's M2-007 strict loopback workflow/API boundary, and D116's M2-008
+browser input flow are complete. The M2 full suite, independent audit, and this
+checkpoint pass; no risk model or backtest is claimed.
+
+The owner separately accepted D117/ADR-0009 on 2026-08-09 under D112 change control.
+It replaces current Release 1 Student-t Monte Carlo in full with semantic-major-v2
+`STUDENT_T/ANALYTICAL_DELTA_T` producing `ANALYTICAL_RISK`, while preserving the
+zero-location covariance-matched multivariate-t fit, one common fitted `nu`, no
+calibration fallback, family/slug, and independent promotion-candidate status. The
+method uses linear loss `L = -xᵀr`, closed-form VaR/ES, and signed analytical Euler
+VaR/ES contributions. RNG, scenario count, replication, Monte Carlo precision,
+scenario rows/weights/tails, and scenario contributions are prohibited or
+`NOT_APPLICABLE`; normal-MC validation alone remains stochastic. Historical
+semantic-major-v1 Student-t MC identities/artifacts remain readable and are never
+pooled with or reinterpreted as v2. The closed-gate hashes remain historical evidence;
+this amendment does not rewrite them.
 
 ## Historical accepted packages
 
@@ -56,6 +68,7 @@ the design-finalization gate.
 |---|---|---|---|
 | [DR-09](design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) | local retail dashboard; USD amount plus 1–100 ticker/weight rows; governed online Tiingo EOD acquisition; deterministic 1D/10D FHS plus mandatory direct-HS ten-session control; ten-session 99% VaR and matching 97.5% VaR/ES; professional one-/ten-session evidence; contract-spine-first sequence | D087–D107; ADR-0005–ADR-0007 | **Accepted 2026-08-08** |
 | [M1-001 D108](m1-001-domain-primitives.md) | deterministic project calendar construction domain, identity, and stable boundary/navigation failure policy | D108 | **Accepted 2026-08-09** |
+| [D117 / ADR-0009](../adr/0009-analytical-delta-t.md) | replace Student-t MC entirely with semantic-major-v2 analytical delta-t, closed-form VaR/ES, and signed Euler contributions; retain fit/family/promotion identity but prohibit stochastic/scenario capability and keep v1 history non-poolable | D117; ADR-0009 | **Accepted 2026-08-09 under D112** |
 
 Owner acceptance supersedes or refines the conflicting portions of D001, D004, D008,
 D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058, D061–D064,
@@ -91,6 +104,10 @@ activate dependencies, create executable schemas, or authorize code.
   ten-session blocks, with no RNG, replication, or scenario-count request; 10D requires
   the latest 1,250 aligned rows to be consecutive and otherwise is unavailable, so the
   successful point-estimate set is always exactly 1,241 blocks;
+- Student-t semantic major 2 uses `ANALYTICAL_DELTA_T`/`ANALYTICAL_RISK`, the accepted
+  covariance-matched zero-location fit and common fitted `nu`, linear closed-form
+  VaR/ES, and signed Euler contributions; it has no RNG/scenario/tail/Monte Carlo
+  precision capability, and its v1 MC artifacts are readable history only;
 - `DIRECT_HISTORICAL_10D_CONTROL` is a mandatory separately identified simple
   challenger with the same ten-session grid; neither method is substituted or averaged;
 - ten-session outputs for both methods are 99% VaR, 97.5% ES, and stored matching
@@ -107,6 +124,12 @@ activate dependencies, create executable schemas, or authorize code.
   validation/resolution, workflow status/events/stale-consent/cancellation, exact
   sealed-attempt dashboard reads, and report rendering; calculations never accept the
   provider token and result reads are never keyed only by `calculation_id`;
+- D113 fixes token custody as consented qualified native OS storage or visible session
+  fallback, with opt-in `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN` and secret-free status
+  that never equates token presence with provider verification;
+- D114 fixes exact Eastern stale-cache age and exclusive fourth-session/eighth-day
+  expiry, requires failed-fresh-attempt/digest/seal/scope/policy/single-provider
+  qualification, and rechecks the deadline when consent is recorded;
 - `RETAIL_PERFORMANCE_BUDGET_V1` separates live-provider observations from deterministic
   acquisition replay, financial calculation, dashboard projection/render/interaction,
   and report gates;
@@ -167,12 +190,11 @@ that exact hash on 2026-08-08.
   immutable qualification commit records the package. The first native Linux hosted-CI
   run separately gates later Linux behavioral, statistical, performance, and release
   claims.
-- M1 state: **IN PROGRESS**; M1-001 is complete. Internal domain primitives, D108
-  correction, 39 application tests, synchronized docs/offline reference, final gates,
-  and focused re-audit pass. The audit has no findings and discloses only the pinned-CI
-  runtime-matrix limitation. M1-002's first-audit fixes/local gates pass, and focused
-  re-audit returned PASS WITH LIMITATIONS with no findings. M1-002 is complete; no
-  executable public schema or M1-003+ behavior has started.
+- M1 state: **COMPLETE**; all ten items, full suite, independent milestone audit, and
+  checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` pass.
+- M2 state: **COMPLETE**; all eight items and the one full suite pass; independent audit
+  returned PASS WITH LIMITATIONS with no remaining findings; this checkpoint records
+  the package under the focused-item cadence.
 
 ## Worktree-artifact disposition
 
@@ -188,7 +210,7 @@ requirements in candidate baseline commit
 `b4aed678ebe3ca518fb6676eb991702894fe9047` are finalized and directed this separate
 gate closure. Do not begin application implementation until the gate-closure commit is
 verified, the dependency independent audit passes, and the qualification commit is
-created and verified. After formal qualification, work on only one bounded accepted M1
-item at a time. M1-001 and M1-002 are complete; checkpoint commit
-`49115104898abb2258b9badb02cda79b0528d42e` records M1-002. M1-003 is the next
-bounded item and remains unstarted pending its decision-complete plan.
+created and verified. That condition was satisfied. Milestone 1 is complete at
+checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901`; Milestone 2 is complete under
+D109/D110, with all eight items, the full suite, focused audit remedies, independent
+PASS WITH LIMITATIONS re-audit, and this checkpoint passing.

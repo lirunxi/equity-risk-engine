@@ -2,11 +2,15 @@
 
 ## Product statement
 
-The Equity Risk Engine is a research-grade internal platform that measures and compares
-one-US-trading-session market risk for long and short US-listed common-equity and ETF
-portfolios with settled USD cash.
+The Equity Risk Engine is a research-grade local platform that measures and compares
+market risk. Its ordinary Release 1 retail workflow accepts long-only US-listed USD
+common stocks. Internal quantity/research contracts retain long/short equity, ETF, and
+settled-cash semantics, while SPY is a separately pinned system benchmark.
 
-It runs multiple market models against the same immutable inputs, translates joint market scenarios into portfolio P&L, calculates VaR and Expected Shortfall, and judges model quality through leakage-free walk-forward backtesting.
+It runs multiple market models against the same immutable inputs, evaluates analytical
+exposure models or translates joint market scenarios into portfolio P&L, calculates
+VaR and Expected Shortfall, and judges model quality through leakage-free walk-forward
+backtesting.
 
 ## Problem
 
@@ -36,7 +40,7 @@ session. The application produces:
 - a walk-forward backtesting scorecard;
 - immutable sealed JSON/Parquet artifacts and a separately derived, self-contained HTML
   report reconciled to source cells;
-- complete data, model, configuration, seed, and code lineage.
+- complete data, model, configuration, code, and capability-applicable seed lineage.
 
 ## Success measures
 
@@ -46,6 +50,8 @@ session. The application produces:
 - public VaR and ES conventions are consistent;
 - cash-equity revaluation reconciles exactly;
 - normal Monte Carlo converges to analytical delta-normal risk;
+- analytical delta-t VaR/ES and signed Euler contributions match independent
+  covariance-matched Student-t reference calculations;
 - synthetic distributions recover expected properties within declared tolerances.
 
 ### Usefulness
@@ -57,8 +63,9 @@ session. The application produces:
 
 ### Reproducibility
 
-- identical snapshots, code source, configuration, seed, and numerical execution
-  profile reproduce identical logical results independently of worker count;
+- identical snapshots, code source, configuration, capability-applicable seed, and
+  numerical execution profile reproduce identical logical results independently of
+  worker count;
 - every calculation has deterministic identity and every execution has a distinct
   immutable attempt manifest;
 - every model decision and material change is recorded.
@@ -142,11 +149,11 @@ are the current Release 1 design. The charter above remains historical authority
 where DR-09 did not supersede or refine it. Exact dependency manifests and locks are
 formally qualified: technical checks and the mandatory independent audit pass, and the
 qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the
-package. M1-001 subsequently implemented the accepted internal domain primitives and
-is complete. M1-002 internal typed vocabulary/status policy and deterministic tests
-pass local gates after the first-audit fixes; focused re-audit returned PASS WITH
-LIMITATIONS with no findings. M1-002 is complete. No executable public schema or
-M1-003+ runtime/application work has started.
+package. Milestone 1 is complete at checkpoint
+`21af7d994e0389d474bd21df0adaeb8d6b586901`. All eight M2 items, D115's strict
+loopback workflow/API boundary, and D116's accessible bundled browser input flow are
+complete. The M2 full suite and independent audit pass; this checkpoint records the
+package, and market models, risk calculations, and backtests have not started.
 
 Accepted DR-09 changes the primary user from an owner/quantitative reviewer to
 a self-directed retail investor while retaining progressively disclosed reviewer
@@ -170,8 +177,11 @@ tradable shares, user trades, fills, or residual cash. Positive-price long-only 
 exceed entered notional, subject to the explicit exclusions for liquidity, fees, taxes,
 and financing.
 
-A separate nondeterministic `MARKET_DATA_ACQUISITION` request/attempt workflow
-resolves tickers and acquires governed Tiingo EOD data after one-time local token setup.
+A separate nondeterministic `MARKET_DATA_ACQUISITION` request/attempt workflow uses
+anonymous OpenFIGI v3 plus Tiingo catalog/metadata agreement to resolve exact common
+stocks and acquires governed Tiingo EOD prices/actions after one-time local token
+setup. D111/[ADR-0008](../adr/0008-openfigi-common-stock-resolution.md) rejects user
+ETFs/ETPs and retains SPY only through a separately pinned system-benchmark path.
 A canonical request ID and unique network-attempt IDs remain distinct from
 content-addressed snapshots, browser workflow, downstream `calculation_id`, and sealed
 financial `attempt_id`. It validates and seals provider resolution, raw-response
@@ -187,6 +197,11 @@ consent after fresh failure expires at the earlier of three completed sessions o
 seven calendar days. The dashboard API exposes separate connection/credential,
 intent validation/resolution, workflow event/stale-consent/cancel, exact sealed-attempt
 read, and report-render resources.
+
+The accepted token custody is `TIINGO_CREDENTIAL_CUSTODY_V1`: consented storage only
+in a qualified native OS secret store, explicit session-memory fallback, and opt-in
+development-only `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN`. Connection status is
+secret-free and distinguishes configured custody from actual provider verification.
 
 `market_data_cutoff` remains the selected official session close and
 `forecast_issued_at` the later aware seal instant; strict forward evidence also
@@ -235,3 +250,7 @@ D066–D071, D074, and D075. It preserves unaffected D001–D075 controls. Accep
 withdraws D076 and D080–D083 as superseded; only D077–D079 and D084–D086 remain a
 narrowed **Proposed post-Release-1** Canadian regulatory-research package with no retail
 implementation effect.
+
+Owner-accepted D111 subsequently amends D028/D090 only for the ordinary Release 1
+resolution path: OpenFIGI is the required identity/taxonomy source, Tiingo remains the
+sole price/action provider, and user-entered holdings are exact common stocks only.

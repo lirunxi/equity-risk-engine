@@ -143,5 +143,8 @@ jobs:
           await page.locator('main').textContent()!=='pass') throw new Error(name);
           console.log(name+': launch/render pass'); await browser.close(); }"
 
+      - name: Verify the dashboard build and behavior
+        run: npm run check:web
+
       - name: Prove the frozen install did not rewrite the lock
         run: git diff --exit-code -- package-lock.json

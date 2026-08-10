@@ -4,20 +4,19 @@
 - Prepared: 2026-08-03
 - Owner approval: Accepted 2026-08-08
 - Decisions: D087–D107
-- Architecture records: accepted ADR-0005, ADR-0006, and ADR-0007
+- Architecture records: accepted ADR-0005, ADR-0006, ADR-0007, and post-gate
+  amendments ADR-0008 and ADR-0009
 - Confirmed design baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 - Design-finalization gate: Closed by
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Dependency qualification: **PASS** — technical checks and mandatory independent
   audit pass; qualification commit `15c96cc4388564868fe15abee900616dc870b490`
   records the package
-- Application implementation: **M1-001 and M1-002 complete; M1-003 not started** — M1-001's
-  internal primitives/D108 correction passed 39 tests and focused re-audit. M1-002's
-  internal closed vocabulary, stable typed codes, pure status policy, fixture, and
-  tests exist. Its first audit's two Medium findings are corrected; 25 focused/64 full
-  tests, synchronization, and local gates pass. Focused re-audit returned PASS WITH
-  LIMITATIONS with no findings. No executable public schema or M1-003+ behavior has
-  started.
+- Application implementation: **M1 complete; M2-001–M2-008/full suite pass; M2 audit
+  and checkpoint pending** — M1's ten items, full suite, independent audit, and checkpoint
+  `21af7d994e0389d474bd21df0adaeb8d6b586901` pass. D115's executable strict loopback
+  HTTP boundary and D116's accessible bundled browser input flow exist locally; no
+  market model, risk calculation, or backtest exists yet.
 
 ## Owner acceptance
 
@@ -38,7 +37,11 @@ correction are implemented and pass local gates; focused independent re-audit is
 complete with a PASS WITH LIMITATIONS recommendation and no findings. Its disclosed
 wider runtime-matrix limitation remains assigned to pinned CI. M1-002 implements only
 internal vocabulary/status policy and tests; its first-audit fixes and focused re-audit
-pass, so it is complete. No executable public schema or M1-003+ behavior has started.
+pass. M1-003 through M1-010 then completed, and the full M1 suite, independent audit,
+and checkpoint pass. All eight M2 items are complete under D109/D110. D115's executable
+strict loopback HTTP schema/workflow boundary and D116's accessible bundled browser
+input flow exist. The one M2 suite and independent audit pass; this checkpoint records
+the package. No market model, risk calculation, or backtest exists yet.
 
 The first mandatory M1-001 audit found that the underlying calendar provider's
 default construction range moved with wall-clock time. The owner accepted D108 on
@@ -51,6 +54,27 @@ available for the same dates. This post-baseline implementation refinement close
 M1-001 determinism defect; it does not reopen the design gate or change DR-09 product
 scope.
 
+On 2026-08-09 the owner accepted D111/[ADR-0008](../adr/0008-openfigi-common-stock-resolution.md)
+after M2-001 qualification proved that Tiingo's stable taxonomy could not enforce the
+accepted subtype boundary. D111 uses anonymous OpenFIGI v3 as mandatory
+identity/taxonomy evidence, retains Tiingo as the sole price/action provider, narrows
+ordinary user holdings to exact US-listed USD common stocks, rejects user ETFs/ETPs,
+and retains SPY only as the separately pinned system benchmark. This is an accepted
+post-gate amendment, not a reopening of DR-09's financial-model design.
+
+On 2026-08-09 the owner also accepted D117/[ADR-0009](../adr/0009-analytical-delta-t.md)
+under D112 change control. D117 replaces Release 1 semantic-major-v1 Student-t Monte
+Carlo in full with semantic-major-v2 `STUDENT_T/ANALYTICAL_DELTA_T` producing
+`ANALYTICAL_RISK`. The zero-location covariance-matched multivariate-t fit, one common
+fitted `nu`, no calibration fallback, `student-t` slug, and independent promotion
+candidate remain. Evaluation uses linear loss `L = -xᵀr`, closed-form VaR/ES, and
+signed analytical Euler VaR/ES contributions; RNG, scenario count, replication,
+Monte Carlo precision, scenarios, weights, tails, and scenario contributions are
+prohibited or `NOT_APPLICABLE`. Normal-MC validation alone remains stochastic.
+Historical v1 Student-t identities/artifacts remain readable and are never pooled with
+or reinterpreted as v2. This accepted amendment does not rewrite the DR-09 acceptance
+history or reopen the closed gate.
+
 Owner acceptance supersedes or refines the conflicting portions of D001, D004, D008,
 D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058, D061–D064,
 D066–D071, D074, and D075. It preserves the unaffected financial, identity, artifact,
@@ -62,7 +86,7 @@ superseded, while D077–D079 and D084–D086 remain proposed and unimplemented.
 
 | Existing decision boundary | Accepted disposition under DR-09 |
 |---|---|
-| D002/D028 supported position universe | Retain core/secondary-CLI long and short equity/ETF plus settled-cash support; constrain only `RETAIL_WEIGHT_PORTFOLIO_V1` to long-only equity/ETF allocations with no implicit cash |
+| D002/D028 supported position universe | Retain generic internal/secondary-research long/short equity/ETF plus settled-cash semantics. D111 subsequently constrains `RETAIL_WEIGHT_PORTFOLIO_V1` to long-only exact common stocks, rejects user ETFs/ETPs, and retains only pinned system SPY outside that user universe |
 | D003, D005–D007, D009, D012–D020, D023–D027, D029, D032, D036–D038, D041–D043, D045–D049, D051–D055, D057, D059–D060, D065, D072–D073 | Retain; apply the same conventions and controls to the new surfaces and horizon where applicable |
 | D033/D034 | Retain exact quantity-snapshot uniqueness/mark reconciliation for secondary workflows; in retail mode reject duplicates after stable resolution and use the one sealed provider raw close as the mark rather than inventing a second user price |
 | D001 | Supersede “internal platform” as the primary product with local retail educational decision support; retain research-grade and non-regulatory limits |
@@ -73,8 +97,8 @@ superseded, while D077–D079 and D084–D086 remain proposed and unimplemented.
 | D031/D035 | Separate market-data cutoff from forecast issue time and refine reconstructed/strict provenance without weakening future-data exclusion |
 | D039/D040/D066/D067 | Add portfolio intent, acquisition request/attempt, provider-resolution, snapshot, workflow, API, and horizon discriminators while preserving content-addressed snapshots and immutable sealed financial attempts |
 | D044 | Extend the strict CLI/config principle to versioned local HTTP requests, responses, states, and typed errors |
-| D050/D075 | Remove FHS from stochastic streams/replications; retain the accepted RNG and 20-replication evidence for Student-t and normal-MC |
-| D056/D074 | Replace only FHS sampling/evaluation with semantic-major-v2 deterministic methods and extend, rather than weaken, the closed typed model contract |
+| D050/D075 | Remove FHS from stochastic streams/replications; D117 further removes Student-t, leaving the accepted RNG and 20-replication precision/convergence evidence only for normal-MC validation |
+| D056/D074 | Replace FHS sampling/evaluation with semantic-major-v2 deterministic methods; D117 separately replaces Student-t MC with semantic-major-v2 analytical delta-t while preserving the closed typed model contract |
 | D058/D061–D064 | Add static-target-weight research and horizon-dependent overlap-aware inference/evidence tiers; retain immutable ledgers, proper scores, holdout, and owner-only promotion |
 | D069–D071 | Add separate online-acquisition and browser/API budgets/threat controls; retain local privacy and network-disabled calculations/reports |
 
@@ -83,11 +107,12 @@ superseded, while D077–D079 and D084–D086 remain proposed and unimplemented.
 A retail investor opens a local browser dashboard and enters only:
 
 1. total portfolio amount in USD;
-2. one to 100 US-listed common-equity or ETF tickers; and
+2. one to 100 US-listed USD common-stock tickers; and
 3. a positive long-only weight for each ticker.
 
-After a one-time local market-data-token setup, the application resolves the holdings,
-downloads governed end-of-day market data, validates and seals the inputs, runs every
+After a one-time local Tiingo-token setup, the application resolves the holdings by
+mandatory OpenFIGI/Tiingo agreement, downloads governed Tiingo end-of-day market data,
+validates and seals the inputs, runs every
 eligible Release 1 model, and displays understandable portfolio risk, model comparison,
 data quality, and backtesting evidence. It never asks the investor to upload price or
 corporate-action files for the ordinary dashboard workflow.
@@ -132,11 +157,12 @@ The browser submits a `RETAIL_WEIGHT_PORTFOLIO_V1` intent. Its business content 
   OTC instruments, preferred shares, mutual funds, derivatives, non-USD listings, and
   ambiguous resolutions fail before acquisition.
 
-Supported common equity excludes ADRs/depositary receipts, closed-end funds, ETNs, and
-other provider taxonomies that are not unambiguously common stock or ETF. A leveraged
-or inverse product may proceed only when the provider unambiguously classifies it as an
-ETF; it carries a persistent `COMPLEX_ETF_PATH_DEPENDENCE_WARNING`. Missing taxonomy is
-an error, not `UNKNOWN` acceptance, at the retail boundary.
+Under D111, supported retail common stock requires exactly one compatible OpenFIGI v3
+mapping with `securityType` and `securityType2` both `Common Stock`, non-null FIGI/
+composite/share-class identifiers, and matching Tiingo stable catalog/metadata
+evidence. ADRs/depositary receipts, preferreds, closed-end funds, mutual funds,
+ETFs/ETPs, ETNs, derivatives, OTC/non-US/non-USD listings, and missing, ambiguous, or
+inconsistent taxonomy fail. SPY is system-only.
 
 The interface may show a live total and allocation dollars, but it may not silently
 normalize weights, infer a cash residual, aggregate duplicates, trim an unsupported
@@ -262,8 +288,9 @@ forecast issue time, target horizon/session, method/model version, provider vint
 scenario/block count, portfolio/history mode, and sealed attempt ID. It remains visible
 while the investor changes tabs.
 
-The fixed Release 1 benchmark is the provider-resolved SPY listing under
-`BROAD_US_EQUITY_BENCHMARK_V1`. It is a hidden system input only in the sense that the
+The fixed Release 1 benchmark is the system-resolved SPY listing under
+`BROAD_US_EQUITY_BENCHMARK_V1`, pinned to OpenFIGI composite FIGI `BBG000BDTBL9` and
+Tiingo symbol `SPY`. It is a hidden system input only in the sense that the
 user does not type it: the benchmark policy and resolved security are visible, versioned,
 and included in deterministic identity.
 
@@ -310,7 +337,8 @@ square-root-scale VaR or ES across horizons.
 
 - portfolio weights and dollar allocation;
 - analytical delta-normal VaR contributions where mathematically supported;
-- scenario-tail ES contributions for HS, deterministic FHS, and Student-t;
+- scenario-tail ES contributions for HS and deterministic FHS, plus signed analytical
+  Euler VaR/ES contributions for delta-normal and analytical delta-t;
 - top downside drivers, holding concentration, correlation heat map, and most
   consequential historical/FHS episodes; and
 - exact reconciliation of contribution totals to their source metric.
@@ -412,7 +440,7 @@ result.
 
 ### Provider choice
 
-`TIINGO_EOD_V1` is the recommended initial adapter because its official EOD product
+`TIINGO_EOD_V1` is the accepted sole price/action adapter because its official EOD product
 provides raw and adjusted prices plus dividend and split fields, publishes an explicit
 equity update/correction window, offers long history, and explicitly documents a
 developer mode in which every application user supplies their own API token. The
@@ -421,11 +449,14 @@ requires a decision update, contract tests, licensing review, and a new provider
 version.
 
 The adapter may not make Tiingo's currently beta search endpoint a production
-dependency. Resolution must use a qualified stable metadata/supported-ticker endpoint
-or a sealed daily symbol master; `permaTicker`/OpenFIGI may be retained when actually
-returned, but no planned or beta field is assumed. If provider qualification cannot
-unambiguously enforce the Release 1 instrument taxonomy and ticker-history rules,
-`TIINGO_EOD_V1` fails qualification and D090 must be amended before implementation.
+dependency. M2-001 qualification reached the D090 amendment condition because the
+stable catalog exposes only broad `Stock`, `ETF`, and `Mutual Fund` classes. Under
+D111/ADR-0008, `OPENFIGI_TIINGO_COMMON_STOCK_RESOLUTION_V1` therefore requires exact
+anonymous OpenFIGI v3 common-stock mapping plus Tiingo stable catalog/EOD metadata
+agreement. Both source versions, retrieval instants, exact response digests, symbols,
+identifiers, and effective interval enter immutable resolution lineage. Neither source
+receives amount, weights, analytics, or results. Failure or disagreement in either
+required source blocks resolution; this is not price-provider mixing or fallback.
 
 Tiingo's internal-use terms mean Release 1 is a local personal-use product. Each user
 must configure their own token once, Tiingo must be attributed, and raw provider data
@@ -448,6 +479,8 @@ Official design evidence, last checked 2026-08-03:
 - [Tiingo pricing and internal-use notice](https://www.tiingo.com/about/pricing)
 - [Tiingo search/symbology fields](https://www.tiingo.com/documentation/utilities/search)
 - [Tiingo terms of use](https://api.tiingo.com/tos/)
+- [OpenFIGI v3 API documentation](https://www.openfigi.com/api/documentation)
+- [OpenFIGI terms of service](https://www.openfigi.com/docs/terms-of-service)
 
 ### Acquisition identity and sealing
 
@@ -507,6 +540,12 @@ only when the snapshot is no more than three completed `US_EQUITIES` sessions be
 the latest provider-finalized session and no more than seven calendar days old. Older,
 invalid, partial, or unsealed cache entries are not consumable. The pending workflow
 names the exact snapshot, session, age, and missing freshness before consent.
+D114 defines those bounds at exact Eastern instants: completed-session age counts
+sessions strictly after the cached session through the latest provider-finalized
+session; calendar age uses the Eastern evaluation date; and exclusive expiry is the
+earlier fourth-subsequent-session 20:15 cutoff or eighth-day midnight. The offer binds
+an exact failed fresh attempt and digest-verified complete/valid/sealed same-policy,
+same-scope, single-price/action-provider cache; the deadline is rechecked at consent.
 
 ### Historical evidence classes
 
@@ -634,8 +673,9 @@ measure.
 
 FHS moves to model semantic major version 2. Its identities include horizon,
 enumeration/block policy, conditional-variance recursion, residual order, and tail
-policy. Monte Carlo precision and replication evidence continue to apply only to
-Student-t and normal-MC validation.
+policy. Under D117, Monte Carlo precision and replication evidence apply only to
+normal-MC validation; analytical delta-t accepts none of those inputs and emits no
+scenario/tail outputs.
 
 ## Professional backtesting framework
 
@@ -780,6 +820,16 @@ persisted by the browser. No
 portfolio or result is stored in `localStorage`, `sessionStorage`, IndexedDB, a service
 worker cache, analytics, telemetry, or a remote service.
 
+D113 fixes the M2-002 backend policy as `TIINGO_CREDENTIAL_CUSTODY_V1`: keyring service
+`equity-risk-engine.tiingo`, account `local-user`, consented persistence only through
+explicitly qualified native macOS/Windows/Linux secret-store backends, visible
+session-only fallback, and development source
+`EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN` disabled unless enabled at process construction.
+The closed secret-free status distinguishes not configured, OS-store, session-only,
+and development-environment custody; token presence never claims provider verification.
+M2-007/M2-008 still own same-origin request enforcement and browser clearing/storage
+evidence.
+
 ## Failure and partial-result behavior
 
 Core resolution, acquisition, data, domain, valuation, identity, lineage, and sealing
@@ -879,8 +929,9 @@ No implementation is acceptable without all of the following:
   intermediate-state/source lineage, compounding, overflow, and terminal return tests;
 - direct ten-session HS block/count/weight/gap/terminal-value controls against the FHS
   result, including cross-asset complete-row integrity;
-- no-RNG/no-replication contract test for FHS and unchanged RNG evidence for Student-t
-  and normal-MC;
+- no-RNG/no-replication contract tests for FHS and analytical delta-t, including
+  Student-t rejection of scenario-count/precision inputs, plus unchanged RNG evidence
+  for normal-MC;
 - worker-count/order/retry determinism and byte/logical artifact reproducibility;
 - exact weighted finite VaR/ES boundary tests, including the 1,241-block 13th-worst
   99% VaR and 31-full-plus-2.5%-of-the-32nd 97.5% ES tail arithmetic;
@@ -933,7 +984,7 @@ No implementation is acceptable without all of the following:
 | D095 | Replace random FHS row resampling with `DETERMINISTIC_FILTERED_HISTORICAL_1D`, enumerating every complete normalized residual row once with equal weight and no RNG/replication/scenario-count input | Accepted |
 | D096 | Add `DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D`: require the latest 1,250 aligned rows to be consecutive eligible US-equity sessions, enumerate the resulting exact 1,241 overlapping non-circular ten-row residual blocks, recursively update GJR/GARCH variance, and prohibit square-root-of-time scaling | Accepted |
 | D097 | Preserve the one-session risk grid and add ten-session 99% VaR plus matching 97.5% VaR/ES for deterministic FHS and a direct-HS control; make all other unsupported horizon/model pairs explicit `NOT_APPLICABLE` | Accepted |
-| D098 | Version FHS as semantic major 2, make its scenario precision exact-enumeration evidence, and reserve Monte Carlo replication/precision for Student-t and normal-MC | Accepted |
+| D098 | Version FHS as semantic major 2, make its scenario precision exact-enumeration evidence, and reserve Monte Carlo replication/precision for Student-t and normal-MC | Accepted historical wording; Student-t clause superseded by D117 |
 | D099 | Label dashboard history `STATIC_TARGET_WEIGHT_RESEARCH`: reset current amount/weights at each origin; use exact-rational raw-close/action `STATIC_TARGET_WEIGHT_RESEARCH_HPL_1D` for the accepted primary one-session D025 target; use separate provider-reinvested `STATIC_TARGET_WEIGHT_TOTAL_RETURN_RESEARCH_10D_REALIZATION` for ten-session diagnostics; never reconcile, pool, or relabel the two wealth processes or claim actual holdings/performance or promotion evidence | Accepted |
 | D100 | Preserve the accepted immutable one-session walk-forward tests, proper scores, regimes, holdout, and owner-only promotion framework | Accepted |
 | D101 | Evaluate deterministic-FHS and direct-HS ten-session outcomes in a separate overlap-aware ledger with segmented dependence-aware bootstrap, ten staggered cohorts keyed by immutable uncompressed `expected_schedule_index`, separately reported complete/inferential origin counts, predeclared evidence tiers keyed only to `inferential_origin_count` after short-segment exclusion, no pooled iid tests, no ES pass/fail, and no automated promotion | Accepted |
@@ -943,6 +994,9 @@ No implementation is acceptable without all of the following:
 | D105 | Adopt the versioned connection/credential, intent validation/resolution, workflow event/stale-consent/cancel, exact-attempt dashboard, report-render, state, and typed-error API contract in this review; serve financial results only from compatible sealed artifacts and never mutate sealed children on cancellation/retry | Accepted |
 | D106 | If DR-09 is accepted, withdraw proposed D076 and D080–D083 as superseded, and retain only D077–D079/D084–D086 as a narrowed, separate post-Release-1 Canadian regulatory research proposal with no retail implementation effect | Accepted |
 | D107 | Reopen Phase 0, replace the prior candidate-baseline sequence with DR-09 synchronization/audit/approval, and resequence the roadmap and Milestone 1 around the new contract spine before market-model implementation | Accepted |
+| D113 | Fix `TIINGO_CREDENTIAL_CUSTODY_V1` native OS-store allowlisting, session-only fallback, opt-in named development source, secret-free custody states, and no provider-verification claim from token presence | Accepted under D110 for active M2 implementation |
+| D114 | Fix exact Eastern `STALE_CACHE_MAX_AGE_V1` session/day age and exclusive expiry semantics; require failed-current-fresh-attempt plus digest/seal/scope/policy/single-provider validation; recheck expiry at consent | Accepted under D110 for active M2 implementation |
+| D117 | Replace Release 1 Student-t Monte Carlo entirely with semantic-major-v2 `ANALYTICAL_DELTA_T`/`ANALYTICAL_RISK`; preserve the covariance-matched zero-location multivariate-t fit, common fitted `nu`, no fallback, family/slug, and independent promotion status; require closed-form VaR/ES and signed analytical Euler contributions; prohibit stochastic/scenario/tail/precision contracts; preserve v1 artifacts as non-poolable historical values | Accepted under D112; ADR-0009 |
 
 ## Consequences and trade-offs
 
@@ -986,26 +1040,20 @@ No implementation is acceptable without all of the following:
    local three-browser checks pass. The mandatory independent audit returned PASS with
    no findings, and the dedicated qualification commit records the package. Native
    Linux hosted CI awaits its first run for later Linux evidence claims only.
-3. **In progress with M1-001 and M1-002 complete — Milestone 1 contract spine:**
-   M1-001 calendar, aware-instant, decimal, identifier, canonicalization, and order
-   primitives plus the D108 correction are implemented, locally verified, synchronized,
-   and independently re-audited with no findings. M1-002's typed status/error
-   vocabulary and pure policy are implemented, synchronized, fully tested, and focused-
-   re-audited with no findings. Checkpoint commit
-   `49115104898abb2258b9badb02cda79b0528d42e` records the package. No executable
-   public schema or M1-003+ behavior has started. Continue one bounded
-   accepted item at a time through portfolio intent, provider-neutral acquisition
-   interfaces, sealed snapshot/result envelopes, synthetic fixtures, and in-memory
-   fake adapters. No production provider or market model yet.
-4. **Milestone 2 — acquisition and valuation vertical slice:** implement Tiingo EOD,
-   credential/freshness/cache controls, canonical data, static-weight valuation, local
-   API workflow, and a minimal accessible portfolio-to-sealed-input dashboard flow.
+3. **Complete — Milestone 1 contract spine:** all ten bounded items, full suite,
+   independent milestone audit, and checkpoint
+   `21af7d994e0389d474bd21df0adaeb8d6b586901` pass.
+4. **Active — Milestone 2 acquisition and valuation vertical slice:** all eight
+   provider, credential, freshness/cache, canonical-data, adjusted-return,
+   retail-valuation, D115 strict loopback workflow/API, and D116 accessible bundled
+   browser-input boundaries and the one full suite pass. The independent audit and
+   checkpoint remain pending. No market model yet.
 5. **Milestone 3 — risk primitives and baseline models:** weighted VaR/ES, contributions,
    delta-normal, normal-MC convergence, and Historical Simulation through shared
    valuation and sealed outputs.
 6. **Milestone 4 — advanced models and multi-horizon risk:** deterministic GJR/GARCH,
-   1D/10D FHS, Student-t, exact-enumeration/Monte Carlo precision, tail/contribution
-   outputs, and performance evidence.
+   1D/10D FHS, analytical delta-t, exact-enumeration evidence, normal-MC-only precision,
+   capability-appropriate tail/Euler contribution outputs, and performance evidence.
 7. **Milestone 5 — complete retail dashboard:** overview, risk comparison, drivers,
    tail episodes, data/methodology/lineage, responsive accessibility, and local report
    export, all reading sealed results.

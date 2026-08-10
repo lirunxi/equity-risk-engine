@@ -376,9 +376,10 @@ items.
 
 The browser submits immutable `RETAIL_WEIGHT_PORTFOLIO_V1` business content:
 
-This amount/ticker/weight intent is the only ordinary analysis input. Prices, history,
-corporate actions, and SPY benchmark rows come from the governed online provider; the
-ordinary dashboard has no market-data upload or manual-price field.
+This amount/ticker/weight intent is the only ordinary analysis input. OpenFIGI v3
+supplies required identity/taxonomy evidence; Tiingo supplies prices, history,
+corporate actions, and the separately pinned SPY benchmark rows. The ordinary
+dashboard has no market-data upload or manual-price field.
 
 | Field | Type | Accepted rule |
 |---|---|---|
@@ -401,22 +402,21 @@ duplicate, infer cash, trim an invalid ticker, or substitute another listing.
 Every ticker is resolved before price acquisition. The immutable resolution record
 contains:
 
-- provider and provider symbol;
-- stable provider identifier when available, including Tiingo `permaTicker` when
-  returned;
-- exchange, USD currency, supported `EQUITY`/`ETF` instrument type, active state, and
-  security name;
-- effective interval, retrieval instant, response digest, and resolution-policy
-  version; and
+- Tiingo provider symbol and OpenFIGI `figi`, `compositeFIGI`, and `shareClassFIGI`;
+- OpenFIGI- and Tiingo-specific source/schema versions, retrieval instants, and exact
+  response digests plus their canonical aggregate digest;
+- exchange, USD currency, exact `EQUITY` instrument type, active state, and security
+  name;
+- effective interval and `OPENFIGI_TIINGO_COMMON_STOCK_RESOLUTION_V1`; and
 - the derived canonical `security_id` and exact source intent reference.
 
-Only one exact supported active match proceeds. Multiple plausible matches, ticker
-history discontinuity, inactive/unsupported listings, OTC securities, preferred
-shares, ADRs/depositary receipts, mutual or closed-end funds, ETNs, derivatives,
-non-USD listings, missing taxonomy, and inconsistent metadata fail
-before acquisition. Duplicate canonical `security_id` values fail; they are not
-aggregated. A leveraged/inverse product proceeds only with unambiguous ETF taxonomy and
-retains `COMPLEX_ETF_PATH_DEPENDENCE_WARNING`. User correction creates a new intent.
+Only one exact active US-listed USD common-stock mapping with mandatory OpenFIGI/Tiingo
+agreement proceeds. Multiple mappings, missing FIGIs, ticker-history discontinuity,
+inactive/unsupported listings, OTC securities, preferred shares, ADRs/depositary
+receipts, mutual or closed-end funds, ETFs/ETPs, ETNs, derivatives, non-USD listings,
+missing taxonomy, and cross-source inconsistency fail before price acquisition.
+Duplicate canonical `security_id` values fail; they are not aggregated. SPY is accepted
+only through the pinned system-benchmark path. User correction creates a new intent.
 
 The derived `PortfolioSnapshot` retains the intent identity, exact input amount,
 weights, allocation dollars, ordered resolved securities, applicable approved marks,
@@ -444,7 +444,8 @@ reinvestment convention and is never reconciled to, pooled with, or relabeled as
 cash HPL. No share rounding, user trade, fill, residual cash, or cross-holding
 rebalancing enters the snapshot. Under positive-price long-only semantics, scenario
 loss is bounded by input notional. The provider-resolved SPY
-listing under `BROAD_US_EQUITY_BENCHMARK_V1` is a visible, versioned system input for
+listing under `BROAD_US_EQUITY_BENCHMARK_V1`, pinned to OpenFIGI composite FIGI
+`BBG000BDTBL9` and Tiingo symbol `SPY`, is a visible, versioned system input for
 benchmark statistics and calculation identity, not an implicit user holding.
 Unlike accepted quantity ingestion, the retail user supplies no price: the eligible
 sealed provider raw close is the sole `approved_current_mark`. Accepted D034 exact
@@ -457,13 +458,15 @@ and not part of `DAILY_RISK` or a backtest calculation. A canonical request has
 `acquisition_request_id`; every network effort has unique `acquisition_attempt_id`;
 validated canonical content determines snapshot hashes; and downstream financial work
 alone has `calculation_id` and financial `attempt_id`. Browser `workflow_id` is distinct
-from all of them. Under accepted `TIINGO_EOD_V1`, every acquisition records:
+from all of them. Under accepted D111, resolution calls use anonymous OpenFIGI v3 plus
+Tiingo catalog/metadata; `TIINGO_EOD_V1` alone supplies prices/actions. Every
+acquisition records:
 
 - provider, policy, endpoint-schema, attribution, and licensing-policy versions;
-- requested canonical symbols, date range, calendar, and finalized-session boundary in
-  the canonical provider-work payload, but never portfolio amount, weights, analytics,
-  or results; in-memory transport authentication remains outside identity and retained
-  safe metadata;
+- bounded OpenFIGI mapping intent and requested Tiingo canonical symbols, date range,
+  calendar, and finalized-session boundary in provider-work identity, but never
+  portfolio amount, weights, analytics, or results; in-memory Tiingo authentication
+  remains outside identity and retained safe metadata;
 - retrieval instant, safe HTTP status family, safe provider request identifier when
   available, response byte count, rate-limit metadata, and bounded retry schedule;
 - SHA-256 or accepted cryptographic digests of exact raw response bytes and canonical
@@ -480,6 +483,14 @@ storage, ordinary resolve/analysis requests, configuration examples, or error me
 Only the dedicated same-origin credential-setup request may carry a token ephemerally;
 it is never echoed/logged and persists only with explicit OS-store consent.
 
+The M2-002 custody implementation is `TIINGO_CREDENTIAL_CUSTODY_V1`: keyring service
+`equity-risk-engine.tiingo`, account `local-user`, allowlisted native OS secret-store
+backends, explicit session-only fallback, and a disabled-by-default development source
+named `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN`. The secret-free status records only its
+closed configured-source state, persistence/store availability, unverified-provider
+flag, and optional session-fallback finding. Token content, length, hash, digest,
+derived identifier, backend exception text, and environment value remain excluded.
+
 ### Finalized session, failure, and cache behavior
 
 `TIINGO_EOD_FINALIZED_SESSION_V1` selects the latest `US_EQUITIES` session whose 20:15
@@ -493,7 +504,8 @@ must seal after actual input availability and before the next target-session ope
 late forecast is research-only. Current provider retrieval never fabricates historical
 `available_at` values from trading dates or today's retrieval time.
 
-There is no provider mixing or silent fallback. Authentication, rate-limit, timeout,
+There is no price/action-provider mixing or silent fallback, and neither required
+resolution source substitutes for the other. Authentication, rate-limit, timeout,
 TLS, redirect, malformed/oversized response, missing finalized session/history,
 ambiguous symbol, unsupported instrument, inconsistent adjustment, or missing action
 produces a typed failure/remediation finding and preserves every attempt. Bounded retry
@@ -503,7 +515,14 @@ After fresh acquisition fails, an already complete, valid, sealed snapshot may b
 only with explicit user consent. This produces a distinct calculation identity and
 prominent `STALE_CACHED_DATA` warning with exact age. `STALE_CACHE_MAX_AGE_V1` limits
 consent until the earlier of three completed sessions or seven calendar days; older,
-partial, invalid, corrupted, or unsealed cache content is never consumable.
+partial, invalid, corrupted, or unsealed cache content is never consumable. D114
+defines completed-session age as sessions strictly after the cached session through
+the latest provider-finalized session, and calendar age from the Eastern evaluation
+date. Consent expires exclusively at the earlier fourth-subsequent-session 20:15
+Eastern cutoff or eighth-day Eastern midnight and is rechecked when recorded. The
+candidate requires an exact failed current fresh attempt plus digest, calendar,
+provider/freshness policy, security-scope, completeness, validity, seal, and same
+price/action-provider checks.
 
 ### Accepted historical origin qualification
 

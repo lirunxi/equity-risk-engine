@@ -7,11 +7,18 @@
 > baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`. Exact dependency manifests,
 > locks, runtime selectors, browsers, and CI are formally qualified: technical checks
 > and the mandatory independent read-only audit pass, and qualification commit
-> `15c96cc4388564868fe15abee900616dc870b490` records the package. Bounded M1-001
-> domain primitives are complete. M1-002 internal typed vocabulary/status policy and
-> deterministic tests are complete; focused re-audit passed with no findings. Executable public
-> schemas, M1-003+, dashboard/API/provider runtime, valuation, and models remain
-> deferred to their accepted bounded work.
+> `15c96cc4388564868fe15abee900616dc870b490` records the package. Milestone 1's
+> complete contract spine is checkpointed at
+> `21af7d994e0389d474bd21df0adaeb8d6b586901`. All eight M2 items are locally
+> complete: provider, credential, freshness, canonical-data, return, retail-valuation,
+> D115 strict loopback workflow/API, and D116 bundled accessible-browser boundaries
+> now exist. The milestone-wide suite passes; audit/checkpoint and later market models
+> remain pending.
+>
+> **D117 analytical-delta-t overlay:** The owner-approved D117 / ADR-0009 amendment
+> replaces the planned Student-t Monte Carlo evaluator with deterministic analytical
+> delta-t. Student-t remains an independently fitted and promoted market-model family,
+> but it has no scenario, RNG, replication, or Monte Carlo precision capability.
 
 ## Architectural objective
 
@@ -38,13 +45,14 @@ Explicit local portfolio and market files
       |             |             |             |
  delta-normal       HS           FHS        Student-t
       |             |             |             |
-      +---- discriminated analytical/scenario contract ----+
-                              |
-                 deterministic shared valuation
-                              |
-                 signed scenario portfolio P&L
-                              |
-              VaR, ES, contributions, and tails
+ analytical         +----- scenario results    analytical
+ risk result                       |            delta-t result
+      |                 deterministic shared       |
+      |                       valuation             |
+      |                           |                 |
+      |                signed scenario P&L          |
+      |                           |                 |
+      +---------- VaR, ES, contributions, tails/N-A+
                               |
        stage -> validate -> checksum -> seal -> publish
                               |
@@ -57,7 +65,9 @@ Explicit local portfolio and market files
 
 Normal Monte Carlo is a scenario-capable validation method within the delta-normal
 family, not a fifth model family. Valuation is shared by every scenario-capable method
-and remains independent of scenario generation.
+and remains independent of scenario generation. Analytical delta-normal and analytical
+delta-t instead consume the same frozen portfolio exposure vector and never manufacture
+scenarios merely to re-evaluate linear cash-equity P&L.
 
 ## Identity and lineage boundaries
 
@@ -112,9 +122,9 @@ corporate actions, or admits future-available data.
 
 ### `valuation`
 
-Owns current cash-equity valuation, simulated-price valuation, frozen-position
-hypothetical P&L, and reconciliation. It receives market states and never generates
-them.
+Owns current cash-equity valuation, the frozen cash-equity exposure vector used by
+analytical delta methods, simulated-price valuation, frozen-position hypothetical P&L,
+and reconciliation. It receives market states and never generates them.
 
 ### `models`
 
@@ -125,12 +135,17 @@ conforms to the common typed contract and cannot own portfolio valuation.
 ### `simulation`
 
 Owns the deterministic seed hierarchy, semantic random streams, scenario identifiers,
-batching, common-random-number coordination, and Monte Carlo precision evidence.
+batching, common-random-number coordination, and Monte Carlo precision evidence for
+methods that declare stochastic capability. In Release 1 market-model validation that
+is normal Monte Carlo only; analytical delta-t cannot call this module.
 
 ### `risk`
 
-Owns finite-sample VaR and ES, analytical delta-normal risk, contributions, tail
-selection, model dispersion, and public/raw sign conventions.
+Owns finite-sample VaR and ES, analytical delta-normal and analytical delta-t risk,
+analytical Euler and scenario-tail contributions, tail selection, model dispersion,
+and public/raw sign conventions. It emits explicit not-applicable availability for
+scenario, empirical-tail, RNG, and Monte Carlo-precision outputs when evaluating
+analytical delta-t.
 
 ### `backtesting`
 
@@ -311,8 +326,10 @@ use requires a new scope, threat model, and independent audit.
 ## Performance boundary
 
 The Release 1 reference calculation is an end-to-end cold-content-cache `DAILY_RISK`
-calculation for 100 positions, 1,250 aligned returns, all enabled Release 1 models, and
-100,000 scenarios per scenario-capable production method. Each of three measured
+calculation for 100 positions, 1,250 aligned returns, and all enabled Release 1 models.
+Normal-MC validation uses its accepted 100,000-scenario profile; deterministic HS/FHS
+use their exact eligible observations or blocks; analytical delta-normal and delta-t
+have no scenario budget. Each of three measured
 calculation repetitions must complete within 300 seconds and 4 GiB sampled aggregate
 RSS. Each of three separate report repetitions must complete within 60 seconds and
 1 GiB. Swap growth, critical memory pressure, untracked workers, out-of-memory
@@ -346,10 +363,15 @@ ten-session method is a regulatory-capital measure.
 | D031/D035 | Separate market-data cutoff from forecast issue time and refine provenance without weakening future-data exclusion |
 | D039/D040/D066/D067 | Add portfolio intent, acquisition request/attempt, provider resolution, snapshot, workflow, API, and horizon discriminators; retain content-addressed snapshots and immutable financial attempts |
 | D044 | Extend strict CLI/configuration principles to versioned local HTTP requests/responses, workflow states, and typed errors |
-| D050/D075 | Remove FHS from stochastic streams/replications; retain accepted RNG and 20-replication evidence for Student-t and normal-MC |
-| D056/D074 | Replace only FHS sampling/evaluation with semantic-major-v2 deterministic methods and extend the closed typed model contract |
+| D050/D075 | Remove FHS from stochastic streams/replications; retain accepted RNG and 20-replication evidence for normal-MC validation only under D117 |
+| D056/D074 | Replace FHS sampling/evaluation with semantic-major-v2 deterministic methods and extend the closed typed model contract; D117 separately replaces Student-t Monte Carlo with analytical delta-t semantic major 2 |
 | D058/D061–D064 | Add static-target-weight research and overlap-aware horizon evidence; retain immutable ledgers, proper scores, holdout, and owner-only promotion |
 | D069–D071 | Add online-acquisition and browser/API budgets/threat controls; retain local privacy and network-disabled calculations/reports |
+
+D111/[ADR-0008](../adr/0008-openfigi-common-stock-resolution.md) subsequently amends
+the D002/D028/D090 retail portion: ordinary user holdings are exact common stocks only,
+anonymous OpenFIGI v3 is mandatory identity/taxonomy evidence, Tiingo remains the sole
+price/action provider, and SPY is a system-only pinned exception.
 
 ### Acquisition, sealing, and calculation boundary
 
@@ -362,9 +384,10 @@ Browser on 127.0.0.1
           application workflow orchestrator -------- progress events
              /                         \
   online acquisition             sealed-result readers
-             |                         |
-  provider adapter              presentation view models
-             |
+       /             \                  |
+OpenFIGI identity   Tiingo prices   presentation view models
+   + taxonomy       + actions
+       \             /
  raw response -> validate -> canonicalize -> seal MarketSnapshot
                                              |
                            network-disabled calculation boundary
@@ -376,17 +399,31 @@ Browser on 127.0.0.1
                          dashboard/report sealed reads only
 ```
 
-Only `acquisition` may make an outbound provider request. A
+Only `acquisition` may make an outbound provider request. D111 declares anonymous
+OpenFIGI v3 plus Tiingo catalog/metadata as mandatory resolution evidence while Tiingo
+alone supplies price/action data; this is not price-provider mixing or fallback. A
 `MARKET_DATA_ACQUISITION` is a nondeterministic workflow boundary, not a financial
 calculation: its canonical request has an `acquisition_request_id`, and each network
-effort has a unique `acquisition_attempt_id`. It records provider/policy/schema
-versions, requested symbols/date range, safe retrieval metadata, resolution records,
+effort has a unique `acquisition_attempt_id`. It records source/provider/policy/schema
+versions, bounded OpenFIGI mapping intent and requested Tiingo symbols/date range,
+safe retrieval metadata, dual-source resolution records,
 raw-response and canonical-table digests, freshness/correction lineage, findings, and
 resulting content-addressed snapshot IDs. The canonical provider-work payload never
 contains portfolio amount, weights, analytics, or results. Provider tokens are used
 only as in-memory outbound transport authentication; they and other authorization material,
 secret-bearing URLs, environment values, absolute home paths, and raw licensed
 payloads are excluded from public artifacts, hashes, logs, errors, and browser storage.
+
+`TIINGO_CREDENTIAL_CUSTODY_V1` is the only Tiingo token supplier. It uses keyring
+service `equity-risk-engine.tiingo` and account `local-user`, accepts only the qualified
+native macOS/Windows/Linux secret-store backends, and falls back visibly to process
+memory when consent is absent or secure persistence is unavailable. The only
+environment source is `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN`, and the constructor must
+explicitly enable it; it is lower precedence than session or OS custody. Its immutable
+status contains only source/persistence/store-availability flags, always starts
+`provider_verified = false`, and contains no token or derivative. D115/M2-007 provides
+the strict same-origin HTTP translation; D116/M2-008 implements immediate
+browser-input clearing and proves browser-storage isolation.
 
 The acquisition must completely validate and seal content-addressed
 `MarketSnapshot`/`PortfolioSnapshot` inputs before a `DAILY_RISK`, backtest, or
@@ -400,7 +437,13 @@ changes a sealed result. Explicit use of a complete sealed stale cache after fre
 acquisition fails gives the downstream calculation a distinct identity and a
 `STALE_CACHED_DATA` warning. Consent is permitted only under
 `STALE_CACHE_MAX_AGE_V1`: until the earlier of three completed sessions or seven
-calendar days; older cache entries fail.
+calendar days; older cache entries fail. D114 measures those bounds at exact Eastern
+instants: session age counts sessions after the cached session through the latest
+provider-finalized session, day age uses the Eastern evaluation date, and exclusive
+expiry is the earlier fourth-session 20:15 cutoff or eighth-day midnight. The
+acquisition layer validates digest, seal, completeness, provider/policy/security scope,
+and the exact failed fresh attempt; the application layer preserves that exact pending
+candidate and rechecks expiry at consent.
 
 ### Accepted ownership and dependency direction
 
@@ -427,13 +470,16 @@ validated sealed inputs, and presentation reads only compatible sealed results.
 Neither the provider nor any outward-facing layer is reachable from calculation math.
 
 The accepted primary surface is a bundled React/TypeScript client and a FastAPI/Python
-service bound only to `127.0.0.1`, behind strict Host/Origin checks and a random
-per-launch anti-CSRF/session token, with cross-origin resource sharing disabled. Assets
-are bundled without a CDN, telemetry, remote error collection, LAN exposure, accounts,
-or hosted service. ADR-0003 records the exact formally qualified Python, Node, and
-browser baseline: technical checks and the mandatory independent audit pass, and the
-dedicated qualification commit records the package. No service, client, executable
-schema, application test, or runtime asset has been implemented by qualification.
+service bound only to `127.0.0.1`. D115 implements `LOCAL_LOOPBACK_API_V1` with one
+exact Host, same-host Origin on unsafe requests, a random per-launch anti-CSRF token,
+no CORS/query/API-doc/access-log/proxy-trust surface, a 64-KiB JSON limit, restrictive
+security headers/CSP, bounded resumable SSE state snapshots, strict top-level versioned
+schemas with closed parent-versioned components, 100-entry public collection bounds,
+and a signed-64 resume-cursor cap. It contains no financial calculation. D116/M2-008 now supplies
+the bounded immutable Vite bundle and accessible three-stage input workflow, without a
+CDN, telemetry, remote error collection, browser persistence, LAN exposure, accounts,
+or hosted service. ADR-0003 records the exact qualified Python, Node, and browser
+baseline.
 
 ### Accepted portfolio and workflow boundary
 
@@ -506,14 +552,16 @@ choose among attempts that
 share a `calculation_id`. Cancellation stops unstarted work and never deletes or
 mutates a sealed child.
 
-Under DR-09, the pre-DR-09 100,000-scenario reference assumption no longer
-applies to FHS or the direct-HS ten-session control. FHS v2 evaluates every eligible
-one-session row and ten-session residual block exactly once; the direct-HS control
+Under DR-09 and D117, the pre-DR-09 100,000-scenario reference assumption no longer
+applies to FHS, the direct-HS ten-session control, or Student-t. FHS v2 evaluates every
+eligible one-session row and ten-session residual block exactly once; the direct-HS control
 evaluates the exact 1,241 observed-return blocks from the required latest 1,250
-consecutive sessions exactly once. Their workloads record
-actual deterministic counts and have no scenario-budget input. Stochastic Student-t
-and normal-MC validation retain accepted scenario/precision profiles. The 100-position
-benchmark measures acquisition separately from the network-disabled calculation.
+consecutive sessions exactly once. Their workloads record actual deterministic counts
+and have no scenario-budget input. The Student-t stochastic evaluator is removed:
+analytical delta-t records no scenario count, random stream, replication,
+or Monte Carlo precision artifact. Normal-MC validation alone retains its accepted
+scenario/precision profile. The 100-position benchmark measures acquisition separately
+from the network-disabled calculation.
 
 The accepted deterministic FHS horizon/capability contract and result,
 lineage, status, and overlap-aware backtest records are defined in

@@ -24,6 +24,7 @@ from equity_risk_engine.domain.vocabulary import FailureCode, FindingCode
 
 ACQUISITION_REQUEST_SCHEMA_VERSION: Final = "MARKET_DATA_ACQUISITION_REQUEST_V1"
 TIINGO_EOD_FINALIZED_SESSION_POLICY_ID: Final = "TIINGO_EOD_FINALIZED_SESSION_V1"
+_OPENFIGI_TIINGO_RESOLUTION_POLICY_ID: Final = "OPENFIGI_TIINGO_COMMON_STOCK_RESOLUTION_V1"
 
 _DIGEST_PATTERN: Final[re.Pattern[str]] = re.compile(r"^sha256-[0-9a-f]{64}$", re.ASCII)
 _TICKER_PATTERN: Final[re.Pattern[str]] = re.compile(r"^[A-Z0-9.-]{1,20}$", re.ASCII)
@@ -85,6 +86,34 @@ def sha256_bytes_id(value: bytes) -> str:
     return f"sha256-{sha256(value).hexdigest()}"
 
 
+def provider_finalization_instant(
+    session_date: object,
+    cutoff_policy_id: object,
+) -> datetime:
+    """Return the exclusive freshness boundary for one accepted provider session."""
+
+    if (
+        type(cutoff_policy_id) is not str
+        or cutoff_policy_id != TIINGO_EOD_FINALIZED_SESSION_POLICY_ID
+    ):
+        raise _error("ACQUISITION_CUTOFF_POLICY_INVALID", "cutoff_policy_id")
+    checked_session = _date(
+        session_date,
+        code="ACQUISITION_FINALIZED_SESSION_INVALID",
+        field="session_date",
+    )
+    try:
+        USEquitiesCalendar().session(checked_session)
+        local_cutoff = datetime.combine(
+            checked_session,
+            _TIINGO_FINALIZATION_TIME,
+            tzinfo=_TIINGO_TIME_ZONE,
+        )
+        return to_utc_instant(local_cutoff)
+    except ValueError:
+        raise _error("ACQUISITION_FINALIZED_SESSION_INVALID", "session_date") from None
+
+
 def select_provider_finalized_session(
     observed_at: object,
     cutoff_policy_id: object,
@@ -101,10 +130,9 @@ def select_provider_finalized_session(
         calendar = USEquitiesCalendar()
         local_date = local_observed.date()
         latest = calendar.latest_session_on_or_before(local_date)
-        if (
-            latest.session_date == local_date
-            and local_observed.time().replace(tzinfo=None) < _TIINGO_FINALIZATION_TIME
-        ):
+        if latest.session_date == local_date and to_utc_instant(
+            local_observed
+        ) < provider_finalization_instant(latest.session_date, cutoff_policy_id):
             latest = calendar.previous_session(local_date)
     except ValueError:
         raise _error("ACQUISITION_FINALIZED_SESSION_INVALID", "observed_at") from None
@@ -170,6 +198,309 @@ class ProviderPolicyRef:
             "resolution_policy_version": self.resolution_policy_version,
             "retry_policy_version": self.retry_policy_version,
         }
+
+
+def _accepted_endpoint_values(value: object) -> tuple[tuple[str, str], ...]:
+    if isinstance(value, (str, bytes, bytearray)) or not isinstance(value, Iterable):
+        raise _error("RESOLUTION_ENDPOINT_EVIDENCE_INVALID", "accepted_values")
+    rows = tuple(value)
+    if not rows or any(type(row) is not tuple or len(row) != 2 for row in rows):
+        raise _error("RESOLUTION_ENDPOINT_EVIDENCE_INVALID", "accepted_values")
+    checked = tuple(
+        (
+            _identifier(
+                row[0],
+                code="RESOLUTION_ENDPOINT_EVIDENCE_INVALID",
+                field="accepted_value_name",
+            ),
+            _identifier(
+                row[1],
+                code="RESOLUTION_ENDPOINT_EVIDENCE_INVALID",
+                field="accepted_value",
+            ),
+        )
+        for row in rows
+    )
+    try:
+        return canonical_order(checked, key=lambda row: row[0])
+    except ValueError:
+        raise _error(
+            "RESOLUTION_ENDPOINT_EVIDENCE_INVALID",
+            "accepted_values",
+        ) from None
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class ResolutionEndpointEvidence:
+    """One immutable endpoint response and its accepted normalized resolution values."""
+
+    endpoint_id: str
+    endpoint_schema_version: str
+    retrieval_instant: datetime
+    response_digest: str
+    accepted_values: tuple[tuple[str, str], ...]
+
+    def __init__(
+        self,
+        *,
+        endpoint_id: object,
+        endpoint_schema_version: object,
+        retrieval_instant: object,
+        response_digest: object,
+        accepted_values: object,
+    ) -> None:
+        try:
+            checked_retrieval = to_utc_instant(retrieval_instant)
+        except ValueError:
+            raise _error(
+                "RESOLUTION_ENDPOINT_EVIDENCE_INVALID",
+                "retrieval_instant",
+            ) from None
+        object.__setattr__(
+            self,
+            "endpoint_id",
+            _identifier(
+                endpoint_id,
+                code="RESOLUTION_ENDPOINT_EVIDENCE_INVALID",
+                field="endpoint_id",
+            ),
+        )
+        object.__setattr__(
+            self,
+            "endpoint_schema_version",
+            _identifier(
+                endpoint_schema_version,
+                code="RESOLUTION_ENDPOINT_EVIDENCE_INVALID",
+                field="endpoint_schema_version",
+            ),
+        )
+        object.__setattr__(self, "retrieval_instant", checked_retrieval)
+        object.__setattr__(
+            self,
+            "response_digest",
+            _digest(
+                response_digest,
+                code="RESOLUTION_ENDPOINT_EVIDENCE_INVALID",
+                field="response_digest",
+            ),
+        )
+        object.__setattr__(self, "accepted_values", _accepted_endpoint_values(accepted_values))
+
+    def canonical_payload(self) -> dict[str, object]:
+        """Return the exact safe endpoint evidence committed by resolution identity."""
+
+        return {
+            "accepted_values": dict(self.accepted_values),
+            "endpoint_id": self.endpoint_id,
+            "endpoint_schema_version": self.endpoint_schema_version,
+            "response_digest": self.response_digest,
+            "retrieval_instant": self.retrieval_instant,
+        }
+
+
+def _resolution_endpoint_evidence(value: object) -> tuple[ResolutionEndpointEvidence, ...]:
+    if isinstance(value, (str, bytes, bytearray)) or not isinstance(value, Iterable):
+        raise _error("RESOLUTION_ENDPOINT_EVIDENCE_INVALID", "endpoint_evidence")
+    rows = tuple(value)
+    if any(type(row) is not ResolutionEndpointEvidence for row in rows):
+        raise _error("RESOLUTION_ENDPOINT_EVIDENCE_INVALID", "endpoint_evidence")
+    try:
+        return canonical_order(rows, key=lambda row: row.endpoint_id)
+    except ValueError:
+        raise _error(
+            "RESOLUTION_ENDPOINT_EVIDENCE_INVALID",
+            "endpoint_evidence",
+        ) from None
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class ResolutionSourceEvidence:
+    """One immutable source row retaining its distinct endpoint evidence."""
+
+    source_id: str
+    source_version: str
+    endpoint_schema_version: str
+    retrieval_instant: datetime
+    response_digest: str
+    endpoint_evidence: tuple[ResolutionEndpointEvidence, ...]
+
+    def __init__(
+        self,
+        *,
+        source_id: object,
+        source_version: object,
+        endpoint_schema_version: object,
+        retrieval_instant: object,
+        response_digest: object,
+        endpoint_evidence: object = (),
+    ) -> None:
+        try:
+            checked_retrieval = to_utc_instant(retrieval_instant)
+        except ValueError:
+            raise _error("RESOLUTION_SOURCE_EVIDENCE_INVALID", "retrieval_instant") from None
+        object.__setattr__(
+            self,
+            "source_id",
+            _identifier(
+                source_id,
+                code="RESOLUTION_SOURCE_EVIDENCE_INVALID",
+                field="source_id",
+            ),
+        )
+        object.__setattr__(
+            self,
+            "source_version",
+            _identifier(
+                source_version,
+                code="RESOLUTION_SOURCE_EVIDENCE_INVALID",
+                field="source_version",
+            ),
+        )
+        object.__setattr__(
+            self,
+            "endpoint_schema_version",
+            _identifier(
+                endpoint_schema_version,
+                code="RESOLUTION_SOURCE_EVIDENCE_INVALID",
+                field="endpoint_schema_version",
+            ),
+        )
+        checked_response_digest = _digest(
+            response_digest,
+            code="RESOLUTION_SOURCE_EVIDENCE_INVALID",
+            field="response_digest",
+        )
+        try:
+            checked_endpoint_evidence = _resolution_endpoint_evidence(endpoint_evidence)
+        except AcquisitionContractError:
+            raise _error(
+                "RESOLUTION_SOURCE_EVIDENCE_INVALID",
+                "endpoint_evidence",
+            ) from None
+        if checked_endpoint_evidence:
+            expected_digest = (
+                checked_endpoint_evidence[0].response_digest
+                if len(checked_endpoint_evidence) == 1
+                else canonical_sha256_id(
+                    [row.canonical_payload() for row in checked_endpoint_evidence]
+                )
+            )
+            if (
+                checked_retrieval != max(row.retrieval_instant for row in checked_endpoint_evidence)
+                or checked_response_digest != expected_digest
+            ):
+                raise _error(
+                    "RESOLUTION_SOURCE_EVIDENCE_INVALID",
+                    "endpoint_evidence",
+                )
+        object.__setattr__(self, "retrieval_instant", checked_retrieval)
+        object.__setattr__(
+            self,
+            "response_digest",
+            checked_response_digest,
+        )
+        object.__setattr__(self, "endpoint_evidence", checked_endpoint_evidence)
+
+    def canonical_payload(self) -> dict[str, object]:
+        """Return the safe identity payload; raw responses are never retained here."""
+
+        payload: dict[str, object] = {
+            "endpoint_schema_version": self.endpoint_schema_version,
+            "response_digest": self.response_digest,
+            "retrieval_instant": self.retrieval_instant,
+            "source_id": self.source_id,
+            "source_version": self.source_version,
+        }
+        if self.endpoint_evidence:
+            payload["endpoint_evidence"] = [
+                row.canonical_payload() for row in self.endpoint_evidence
+            ]
+        return payload
+
+
+def _resolution_source_evidence(value: object) -> tuple[ResolutionSourceEvidence, ...]:
+    if isinstance(value, (str, bytes, bytearray)) or not isinstance(value, Iterable):
+        raise _error("RESOLUTION_SOURCE_EVIDENCE_INVALID", "source_evidence")
+    rows = tuple(value)
+    if any(type(row) is not ResolutionSourceEvidence for row in rows):
+        raise _error("RESOLUTION_SOURCE_EVIDENCE_INVALID", "source_evidence")
+    endpoint_ids = [endpoint.endpoint_id for row in rows for endpoint in row.endpoint_evidence]
+    if len(endpoint_ids) != len(set(endpoint_ids)):
+        raise _error("RESOLUTION_SOURCE_EVIDENCE_DUPLICATE", "endpoint_evidence")
+    try:
+        return canonical_order(rows, key=lambda row: row.source_id)
+    except ValueError:
+        raise _error("RESOLUTION_SOURCE_EVIDENCE_DUPLICATE", "source_evidence") from None
+
+
+def _resolution_endpoint_values(
+    source_evidence: tuple[ResolutionSourceEvidence, ...],
+) -> dict[str, dict[str, str]]:
+    return {
+        endpoint.endpoint_id: dict(endpoint.accepted_values)
+        for source in source_evidence
+        for endpoint in source.endpoint_evidence
+    }
+
+
+def _accepted_resolution_evidence_matches(
+    source_evidence: tuple[ResolutionSourceEvidence, ...],
+    *,
+    require_exact_evidence: bool,
+    provider_symbol: str,
+    exchange: str,
+    currency: str,
+    security_name: str,
+    effective_from: date,
+    effective_to: date,
+    figi: str | None,
+    composite_figi: str | None,
+    share_class_figi: str | None,
+) -> bool:
+    endpoint_values = _resolution_endpoint_values(source_evidence)
+    required_ids = {
+        "OPENFIGI_V3_MAPPING",
+        "TIINGO_EOD_V1_CATALOG",
+        "TIINGO_EOD_V1_METADATA",
+    }
+    present_required_ids = required_ids.intersection(endpoint_values)
+    if not present_required_ids:
+        return not require_exact_evidence
+    if present_required_ids != required_ids:
+        return False
+    if require_exact_evidence:
+        source_endpoints = {
+            source.source_id: {endpoint.endpoint_id for endpoint in source.endpoint_evidence}
+            for source in source_evidence
+        }
+        if source_endpoints != {
+            "OPENFIGI_V3_MAPPING": {"OPENFIGI_V3_MAPPING"},
+            "TIINGO_EOD_V1_METADATA_CATALOG": {
+                "TIINGO_EOD_V1_CATALOG",
+                "TIINGO_EOD_V1_METADATA",
+            },
+        }:
+            return False
+    openfigi = endpoint_values["OPENFIGI_V3_MAPPING"]
+    catalog = endpoint_values["TIINGO_EOD_V1_CATALOG"]
+    metadata = endpoint_values["TIINGO_EOD_V1_METADATA"]
+    expected_from = effective_from.isoformat()
+    expected_to = effective_to.isoformat()
+    return (
+        openfigi.get("figi") == figi
+        and openfigi.get("composite_figi") == composite_figi
+        and openfigi.get("share_class_figi") == share_class_figi
+        and catalog.get("ticker") == provider_symbol
+        and metadata.get("ticker") == provider_symbol
+        and catalog.get("exchange") == exchange
+        and metadata.get("exchange") == exchange
+        and catalog.get("currency") == currency
+        and catalog.get("effective_from") == expected_from
+        and metadata.get("effective_from") == expected_from
+        and catalog.get("effective_to") == expected_to
+        and metadata.get("effective_to") == expected_to
+        and metadata.get("name") == security_name
+    )
 
 
 class ProviderInstrumentClass(StrEnum):
@@ -243,6 +574,10 @@ class ProviderResolutionCandidate:
     metadata_consistent: bool
     security_id: str
     provider_resolution_id: str
+    source_evidence: tuple[ResolutionSourceEvidence, ...]
+    figi: str | None
+    composite_figi: str | None
+    share_class_figi: str | None
 
     def __init__(
         self,
@@ -264,6 +599,10 @@ class ProviderResolutionCandidate:
         metadata_consistent: object,
         security_id: object,
         provider_resolution_id: object,
+        source_evidence: object = (),
+        figi: object = None,
+        composite_figi: object = None,
+        share_class_figi: object = None,
     ) -> None:
         checked_from = _date(
             effective_from,
@@ -283,6 +622,26 @@ class ProviderResolutionCandidate:
             checked_retrieval = to_utc_instant(retrieval_instant)
         except ValueError:
             raise _error("RESOLUTION_RETRIEVAL_INSTANT_INVALID", "retrieval_instant") from None
+        checked_response_digest = _digest(
+            response_digest,
+            code="RESOLUTION_RESPONSE_DIGEST_INVALID",
+            field="response_digest",
+        )
+        checked_source_evidence = _resolution_source_evidence(source_evidence)
+        if checked_source_evidence:
+            if checked_retrieval != max(row.retrieval_instant for row in checked_source_evidence):
+                raise _error(
+                    "RESOLUTION_SOURCE_EVIDENCE_INVALID",
+                    "retrieval_instant",
+                )
+            expected_digest = canonical_sha256_id(
+                [row.canonical_payload() for row in checked_source_evidence]
+            )
+            if checked_response_digest != expected_digest:
+                raise _error(
+                    "RESOLUTION_SOURCE_EVIDENCE_INVALID",
+                    "response_digest",
+                )
 
         object.__setattr__(
             self,
@@ -335,15 +694,7 @@ class ProviderResolutionCandidate:
         object.__setattr__(self, "effective_from", checked_from)
         object.__setattr__(self, "effective_to", checked_to)
         object.__setattr__(self, "retrieval_instant", checked_retrieval)
-        object.__setattr__(
-            self,
-            "response_digest",
-            _digest(
-                response_digest,
-                code="RESOLUTION_RESPONSE_DIGEST_INVALID",
-                field="response_digest",
-            ),
-        )
+        object.__setattr__(self, "response_digest", checked_response_digest)
         object.__setattr__(
             self,
             "history_continuous",
@@ -385,6 +736,45 @@ class ProviderResolutionCandidate:
                 field="provider_resolution_id",
             ),
         )
+        for field, value in {
+            "figi": figi,
+            "composite_figi": composite_figi,
+            "share_class_figi": share_class_figi,
+        }.items():
+            object.__setattr__(
+                self,
+                field,
+                _optional_identifier(
+                    value,
+                    code="RESOLUTION_IDENTITY_INVALID",
+                    field=field,
+                ),
+            )
+        if any(
+            value is not None for value in (self.figi, self.composite_figi, self.share_class_figi)
+        ) and (
+            self.figi is None
+            or self.composite_figi is None
+            or self.share_class_figi is None
+            or self.stable_provider_identifier != self.composite_figi
+            or self.security_id != f"OPENFIGI:{self.composite_figi}"
+        ):
+            raise _error("RESOLUTION_IDENTITY_INVALID", "openfigi_identity")
+        if not _accepted_resolution_evidence_matches(
+            checked_source_evidence,
+            require_exact_evidence=False,
+            provider_symbol=self.provider_symbol,
+            exchange=self.exchange,
+            currency=self.currency,
+            security_name=self.security_name,
+            effective_from=self.effective_from,
+            effective_to=self.effective_to,
+            figi=self.figi,
+            composite_figi=self.composite_figi,
+            share_class_figi=self.share_class_figi,
+        ):
+            raise _error("RESOLUTION_SOURCE_EVIDENCE_INVALID", "endpoint_evidence")
+        object.__setattr__(self, "source_evidence", checked_source_evidence)
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -411,6 +801,10 @@ class ProviderResolutionRecord:
     provider_resolution_id: str
     source_intent_id: str
     finding_codes: tuple[FindingCode, ...]
+    source_evidence: tuple[ResolutionSourceEvidence, ...]
+    figi: str | None
+    composite_figi: str | None
+    share_class_figi: str | None
 
     def __init__(
         self,
@@ -435,6 +829,10 @@ class ProviderResolutionRecord:
         provider_resolution_id: object,
         source_intent_id: object,
         finding_codes: object,
+        source_evidence: object = (),
+        figi: object = None,
+        composite_figi: object = None,
+        share_class_figi: object = None,
     ) -> None:
         checked_from = _date(
             effective_from,
@@ -467,6 +865,23 @@ class ProviderResolutionRecord:
             checked_retrieval = to_utc_instant(retrieval_instant)
         except ValueError:
             raise _error("RESOLUTION_RECORD_INVALID", "retrieval_instant") from None
+        checked_response_digest = _digest(
+            response_digest,
+            code="RESOLUTION_RECORD_INVALID",
+            field="response_digest",
+        )
+        try:
+            checked_source_evidence = _resolution_source_evidence(source_evidence)
+        except AcquisitionContractError:
+            raise _error("RESOLUTION_RECORD_INVALID", "source_evidence") from None
+        if checked_source_evidence:
+            if checked_retrieval != max(row.retrieval_instant for row in checked_source_evidence):
+                raise _error("RESOLUTION_RECORD_INVALID", "retrieval_instant")
+            expected_digest = canonical_sha256_id(
+                [row.canonical_payload() for row in checked_source_evidence]
+            )
+            if checked_response_digest != expected_digest:
+                raise _error("RESOLUTION_RECORD_INVALID", "response_digest")
         if isinstance(finding_codes, (str, bytes, bytearray)) or not isinstance(
             finding_codes, Iterable
         ):
@@ -510,15 +925,7 @@ class ProviderResolutionRecord:
         object.__setattr__(self, "effective_from", checked_from)
         object.__setattr__(self, "effective_to", checked_to)
         object.__setattr__(self, "retrieval_instant", checked_retrieval)
-        object.__setattr__(
-            self,
-            "response_digest",
-            _digest(
-                response_digest,
-                code="RESOLUTION_RECORD_INVALID",
-                field="response_digest",
-            ),
-        )
+        object.__setattr__(self, "response_digest", checked_response_digest)
         object.__setattr__(
             self,
             "source_intent_id",
@@ -529,6 +936,52 @@ class ProviderResolutionRecord:
             ),
         )
         object.__setattr__(self, "finding_codes", checked_findings)
+        for field, value in {
+            "figi": figi,
+            "composite_figi": composite_figi,
+            "share_class_figi": share_class_figi,
+        }.items():
+            object.__setattr__(
+                self,
+                field,
+                _optional_identifier(
+                    value,
+                    code="RESOLUTION_RECORD_INVALID",
+                    field=field,
+                ),
+            )
+        if any(
+            value is not None for value in (self.figi, self.composite_figi, self.share_class_figi)
+        ) and (
+            self.figi is None
+            or self.composite_figi is None
+            or self.share_class_figi is None
+            or self.stable_provider_identifier != self.composite_figi
+            or self.security_id != f"OPENFIGI:{self.composite_figi}"
+        ):
+            raise _error("RESOLUTION_RECORD_INVALID", "openfigi_identity")
+        exact_openfigi_tiingo_policy = (
+            self.resolution_policy_version == _OPENFIGI_TIINGO_RESOLUTION_POLICY_ID
+        )
+        if exact_openfigi_tiingo_policy and (
+            self.figi is None or self.composite_figi is None or self.share_class_figi is None
+        ):
+            raise _error("RESOLUTION_RECORD_INVALID", "openfigi_identity")
+        if not _accepted_resolution_evidence_matches(
+            checked_source_evidence,
+            require_exact_evidence=exact_openfigi_tiingo_policy,
+            provider_symbol=self.provider_symbol,
+            exchange=self.exchange,
+            currency=self.currency,
+            security_name=self.security_name,
+            effective_from=self.effective_from,
+            effective_to=self.effective_to,
+            figi=self.figi,
+            composite_figi=self.composite_figi,
+            share_class_figi=self.share_class_figi,
+        ):
+            raise _error("RESOLUTION_RECORD_INVALID", "endpoint_evidence")
+        object.__setattr__(self, "source_evidence", checked_source_evidence)
 
 
 def require_supported_resolution_record(value: object) -> ProviderResolutionRecord:
@@ -558,6 +1011,10 @@ def require_supported_resolution_record(value: object) -> ProviderResolutionReco
             provider_resolution_id=value.provider_resolution_id,
             source_intent_id=value.source_intent_id,
             finding_codes=value.finding_codes,
+            source_evidence=value.source_evidence,
+            figi=value.figi,
+            composite_figi=value.composite_figi,
+            share_class_figi=value.share_class_figi,
         )
     except (AcquisitionContractError, AttributeError):
         raise _error("RESOLUTION_RECORD_INVALID", "resolution_record") from None
@@ -647,6 +1104,10 @@ def resolve_candidate(
         provider_resolution_id=candidate.provider_resolution_id,
         source_intent_id=request.source_intent_id,
         finding_codes=findings,
+        source_evidence=candidate.source_evidence,
+        figi=candidate.figi,
+        composite_figi=candidate.composite_figi,
+        share_class_figi=candidate.share_class_figi,
     )
 
 
@@ -890,6 +1351,14 @@ def _canonical_records(value: object) -> tuple[CanonicalAcquisitionRecord, ...]:
         raise _error("ACQUISITION_RECORD_DUPLICATE", "canonical_records") from None
 
 
+def _optional_nonnegative_int(value: object, *, field: str) -> int | None:
+    if value is None:
+        return None
+    if type(value) is not int or not 0 <= value <= (2**63 - 1):
+        raise _error("ACQUISITION_RESPONSE_METADATA_INVALID", field)
+    return value
+
+
 @dataclass(frozen=True, slots=True, init=False)
 class SafeResponseMetadata:
     """Bounded retained response metadata with no URL, header, body, or secret."""
@@ -898,6 +1367,10 @@ class SafeResponseMetadata:
     byte_count: int
     provider_request_id: str | None
     rate_limit_remaining: int | None
+    endpoint_id: str | None
+    retry_after_seconds: int | None
+    rate_limit_reset_seconds: int | None
+    elapsed_milliseconds: int | None
 
     def __init__(
         self,
@@ -906,18 +1379,34 @@ class SafeResponseMetadata:
         byte_count: object,
         provider_request_id: object = None,
         rate_limit_remaining: object = None,
+        endpoint_id: object = None,
+        retry_after_seconds: object = None,
+        rate_limit_reset_seconds: object = None,
+        elapsed_milliseconds: object = None,
     ) -> None:
         if (
             type(status_family) is not int
             or not 1 <= status_family <= 5
             or type(byte_count) is not int
             or byte_count < 0
-            or (
-                rate_limit_remaining is not None
-                and (type(rate_limit_remaining) is not int or rate_limit_remaining < 0)
-            )
         ):
             raise _error("ACQUISITION_RESPONSE_METADATA_INVALID", "safe_response_metadata")
+        checked_rate_limit = _optional_nonnegative_int(
+            rate_limit_remaining,
+            field="rate_limit_remaining",
+        )
+        checked_retry_after = _optional_nonnegative_int(
+            retry_after_seconds,
+            field="retry_after_seconds",
+        )
+        checked_rate_limit_reset = _optional_nonnegative_int(
+            rate_limit_reset_seconds,
+            field="rate_limit_reset_seconds",
+        )
+        checked_elapsed = _optional_nonnegative_int(
+            elapsed_milliseconds,
+            field="elapsed_milliseconds",
+        )
         object.__setattr__(self, "status_family", status_family)
         object.__setattr__(self, "byte_count", byte_count)
         object.__setattr__(
@@ -929,7 +1418,237 @@ class SafeResponseMetadata:
                 field="provider_request_id",
             ),
         )
-        object.__setattr__(self, "rate_limit_remaining", rate_limit_remaining)
+        object.__setattr__(self, "rate_limit_remaining", checked_rate_limit)
+        object.__setattr__(
+            self,
+            "endpoint_id",
+            _optional_identifier(
+                endpoint_id,
+                code="ACQUISITION_RESPONSE_METADATA_INVALID",
+                field="endpoint_id",
+            ),
+        )
+        object.__setattr__(self, "retry_after_seconds", checked_retry_after)
+        object.__setattr__(self, "rate_limit_reset_seconds", checked_rate_limit_reset)
+        object.__setattr__(self, "elapsed_milliseconds", checked_elapsed)
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class ProviderCallAttempt:
+    """Safe immutable lineage for one physical provider HTTP call."""
+
+    provider_call_id: str
+    endpoint_id: str
+    retry_ordinal: int
+    retrieval_instant: datetime
+    success: bool
+    safe_response_metadata: SafeResponseMetadata | None
+    raw_response_digest: str | None
+    failure_code: FailureCode | None
+    remediation_code: FailureCode | None
+
+    def __init__(
+        self,
+        *,
+        provider_call_id: object,
+        endpoint_id: object,
+        retry_ordinal: object,
+        retrieval_instant: object,
+        success: object,
+        safe_response_metadata: object = None,
+        raw_response_digest: object = None,
+        failure_code: object = None,
+        remediation_code: object = None,
+    ) -> None:
+        checked_call_id = _identifier(
+            provider_call_id,
+            code="PROVIDER_CALL_ATTEMPT_INVALID",
+            field="provider_call_id",
+        )
+        checked_endpoint = _identifier(
+            endpoint_id,
+            code="PROVIDER_CALL_ATTEMPT_INVALID",
+            field="endpoint_id",
+        )
+        if type(retry_ordinal) is not int or retry_ordinal < 0:
+            raise _error("PROVIDER_CALL_ATTEMPT_INVALID", "retry_ordinal")
+        try:
+            checked_retrieval = to_utc_instant(retrieval_instant)
+        except ValueError:
+            raise _error("PROVIDER_CALL_ATTEMPT_INVALID", "retrieval_instant") from None
+        if type(success) is not bool:
+            raise _error("PROVIDER_CALL_ATTEMPT_INVALID", "success")
+        if (
+            safe_response_metadata is not None
+            and type(safe_response_metadata) is not SafeResponseMetadata
+        ):
+            raise _error("PROVIDER_CALL_ATTEMPT_INVALID", "safe_response_metadata")
+        if (
+            safe_response_metadata is not None
+            and safe_response_metadata.endpoint_id is not None
+            and safe_response_metadata.endpoint_id != checked_endpoint
+        ):
+            raise _error("PROVIDER_CALL_ATTEMPT_INVALID", "endpoint_id")
+        checked_raw_digest = (
+            None
+            if raw_response_digest is None
+            else _digest(
+                raw_response_digest,
+                code="PROVIDER_CALL_ATTEMPT_INVALID",
+                field="raw_response_digest",
+            )
+        )
+
+        if success:
+            if (
+                type(safe_response_metadata) is not SafeResponseMetadata
+                or safe_response_metadata.status_family != 2
+                or checked_raw_digest is None
+                or failure_code is not None
+                or remediation_code is not None
+            ):
+                raise _error("PROVIDER_CALL_ATTEMPT_INVALID", "outcome")
+            checked_failure = None
+            checked_remediation = None
+        else:
+            if type(failure_code) is not FailureCode or type(remediation_code) is not FailureCode:
+                raise _error("PROVIDER_CALL_ATTEMPT_INVALID", "outcome")
+            checked_failure = failure_code
+            checked_remediation = remediation_code
+
+        object.__setattr__(self, "provider_call_id", checked_call_id)
+        object.__setattr__(self, "endpoint_id", checked_endpoint)
+        object.__setattr__(self, "retry_ordinal", retry_ordinal)
+        object.__setattr__(self, "retrieval_instant", checked_retrieval)
+        object.__setattr__(self, "success", success)
+        object.__setattr__(self, "safe_response_metadata", safe_response_metadata)
+        object.__setattr__(self, "raw_response_digest", checked_raw_digest)
+        object.__setattr__(self, "failure_code", checked_failure)
+        object.__setattr__(self, "remediation_code", checked_remediation)
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class RawResponseEvidence:
+    """One exact successful response digest with safe physical-call lineage."""
+
+    response_scope_id: str
+    endpoint_id: str
+    attempts: tuple[ProviderCallAttempt, ...]
+    retrieval_instant: datetime
+    safe_response_metadata: SafeResponseMetadata
+    raw_response_digest: str
+
+    def __init__(
+        self,
+        *,
+        response_scope_id: object,
+        attempts: object,
+    ) -> None:
+        scope = _identifier(
+            response_scope_id,
+            code="ACQUISITION_RAW_RESPONSE_EVIDENCE_INVALID",
+            field="response_scope_id",
+        )
+        if isinstance(attempts, (str, bytes, bytearray)) or not isinstance(attempts, Iterable):
+            raise _error("ACQUISITION_RAW_RESPONSE_EVIDENCE_INVALID", "attempts")
+        rows = tuple(attempts)
+        if (
+            not rows
+            or any(type(row) is not ProviderCallAttempt for row in rows)
+            or tuple(row.retry_ordinal for row in rows) != tuple(range(len(rows)))
+            or len({row.provider_call_id for row in rows}) != len(rows)
+            or len({row.endpoint_id for row in rows}) != 1
+            or any(row.success for row in rows[:-1])
+            or not rows[-1].success
+            or rows[-1].safe_response_metadata is None
+            or rows[-1].raw_response_digest is None
+        ):
+            raise _error("ACQUISITION_RAW_RESPONSE_EVIDENCE_INVALID", "attempts")
+        terminal = rows[-1]
+        object.__setattr__(self, "response_scope_id", scope)
+        object.__setattr__(self, "endpoint_id", terminal.endpoint_id)
+        object.__setattr__(self, "attempts", rows)
+        object.__setattr__(self, "retrieval_instant", terminal.retrieval_instant)
+        object.__setattr__(self, "safe_response_metadata", terminal.safe_response_metadata)
+        object.__setattr__(self, "raw_response_digest", terminal.raw_response_digest)
+
+    def canonical_content_payload(self) -> dict[str, object]:
+        """Return the exact-byte set identity without operational call metadata."""
+
+        return {
+            "byte_count": self.safe_response_metadata.byte_count,
+            "endpoint_id": self.endpoint_id,
+            "raw_response_digest": self.raw_response_digest,
+            "response_scope_id": self.response_scope_id,
+        }
+
+
+def _raw_response_evidence(value: object) -> tuple[RawResponseEvidence, ...]:
+    if isinstance(value, (str, bytes, bytearray)) or not isinstance(value, Iterable):
+        raise _error("ACQUISITION_RAW_RESPONSE_EVIDENCE_INVALID", "raw_response_evidence")
+    rows = tuple(value)
+    if not rows or any(type(row) is not RawResponseEvidence for row in rows):
+        raise _error("ACQUISITION_RAW_RESPONSE_EVIDENCE_INVALID", "raw_response_evidence")
+    try:
+        return canonical_order(
+            rows,
+            key=lambda row: (row.endpoint_id, row.response_scope_id),
+        )
+    except ValueError:
+        raise _error(
+            "ACQUISITION_RAW_RESPONSE_EVIDENCE_DUPLICATE",
+            "raw_response_evidence",
+        ) from None
+
+
+class ProviderRequestFailure(Exception):
+    """Terminal safe provider-call failure retaining only typed attempt evidence."""
+
+    __slots__ = ("attempts", "code", "remediation_code")
+
+    def __init__(
+        self,
+        *,
+        code: object,
+        remediation_code: object,
+        attempts: object,
+    ) -> None:
+        if type(code) is not FailureCode or type(remediation_code) is not FailureCode:
+            raise _error("PROVIDER_REQUEST_FAILURE_INVALID", "failure")
+        if isinstance(attempts, (str, bytes, bytearray)) or not isinstance(attempts, Iterable):
+            raise _error("PROVIDER_REQUEST_FAILURE_INVALID", "attempts")
+        checked_attempts = tuple(attempts)
+        if any(type(attempt) is not ProviderCallAttempt for attempt in checked_attempts):
+            raise _error("PROVIDER_REQUEST_FAILURE_INVALID", "attempts")
+        if checked_attempts:
+            last = checked_attempts[-1]
+            if (
+                last.success
+                or last.failure_code != code
+                or last.remediation_code != remediation_code
+                or tuple(attempt.retry_ordinal for attempt in checked_attempts)
+                != tuple(range(len(checked_attempts)))
+                or len({attempt.provider_call_id for attempt in checked_attempts})
+                != len(checked_attempts)
+                or len({attempt.endpoint_id for attempt in checked_attempts}) != 1
+            ):
+                raise _error("PROVIDER_REQUEST_FAILURE_INVALID", "attempts")
+        else:
+            allowed_preflight_failures = {
+                FailureCode("PROVIDER_ENDPOINT_NOT_ALLOWED"): FailureCode(
+                    "CONTACT_APPLICATION_SUPPORT"
+                ),
+                FailureCode("PROVIDER_QUOTA_INSUFFICIENT"): FailureCode(
+                    "WAIT_OR_UPGRADE_PROVIDER_PLAN"
+                ),
+                FailureCode("PROVIDER_REQUEST_INVALID"): FailureCode("CONTACT_APPLICATION_SUPPORT"),
+            }
+            if allowed_preflight_failures.get(code) != remediation_code:
+                raise _error("PROVIDER_REQUEST_FAILURE_INVALID", "attempts")
+        self.code = code
+        self.remediation_code = remediation_code
+        self.attempts = checked_attempts
+        super().__init__(f"{code}: provider request failed")
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -993,6 +1712,70 @@ class CompletedAcquisitionAttempt:
         object.__setattr__(self, "raw_response_digest", sha256_bytes_id(raw_response))
         object.__setattr__(self, "canonical_records", checked_records)
         object.__setattr__(self, "canonical_content_digest", content_digest)
+        object.__setattr__(self, "retry_ordinal", retry_ordinal)
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class CompletedAcquisitionBatchAttempt:
+    """One successful multi-response effort without copying licensed response bodies."""
+
+    acquisition_attempt_id: str
+    acquisition_request_id: str
+    provider_policy_id: str
+    retrieval_instant: datetime
+    raw_response_evidence: tuple[RawResponseEvidence, ...]
+    raw_response_digest: str
+    canonical_records: tuple[CanonicalAcquisitionRecord, ...]
+    canonical_content_digest: str
+    retry_ordinal: int
+
+    def __init__(
+        self,
+        *,
+        acquisition_attempt_id: object,
+        request: object,
+        raw_response_evidence: object,
+        canonical_records: object,
+        retry_ordinal: object,
+    ) -> None:
+        checked_attempt_id = _identifier(
+            acquisition_attempt_id,
+            code="ACQUISITION_ATTEMPT_ID_INVALID",
+            field="acquisition_attempt_id",
+        )
+        if type(request) is not AcquisitionRequest:
+            raise _error("ACQUISITION_REQUEST_INVALID", "request")
+        if checked_attempt_id == request.acquisition_request_id:
+            raise _error("ACQUISITION_ATTEMPT_ID_INVALID", "acquisition_attempt_id")
+        evidence = _raw_response_evidence(raw_response_evidence)
+        if type(retry_ordinal) is not int or retry_ordinal < 0:
+            raise _error("ACQUISITION_RETRY_ORDINAL_INVALID", "retry_ordinal")
+        checked_records = _canonical_records(canonical_records)
+
+        object.__setattr__(self, "acquisition_attempt_id", checked_attempt_id)
+        object.__setattr__(self, "acquisition_request_id", request.acquisition_request_id)
+        object.__setattr__(
+            self,
+            "provider_policy_id",
+            request.provider_policy.provider_policy_id,
+        )
+        object.__setattr__(
+            self,
+            "retrieval_instant",
+            max(row.retrieval_instant for row in evidence),
+        )
+        object.__setattr__(self, "raw_response_evidence", evidence)
+        object.__setattr__(
+            self,
+            "raw_response_digest",
+            canonical_sha256_id([row.canonical_content_payload() for row in evidence]),
+        )
+        object.__setattr__(self, "canonical_records", checked_records)
+        object.__setattr__(
+            self,
+            "canonical_content_digest",
+            canonical_sha256_id([record.canonical_payload() for record in checked_records]),
+        )
         object.__setattr__(self, "retry_ordinal", retry_ordinal)
 
 
@@ -1068,7 +1851,9 @@ class FailedAcquisitionAttempt:
         object.__setattr__(self, "retry_ordinal", retry_ordinal)
 
 
-AcquisitionAttempt = CompletedAcquisitionAttempt | FailedAcquisitionAttempt
+AcquisitionAttempt = (
+    CompletedAcquisitionAttempt | CompletedAcquisitionBatchAttempt | FailedAcquisitionAttempt
+)
 
 
 class AcquisitionPort(Protocol):

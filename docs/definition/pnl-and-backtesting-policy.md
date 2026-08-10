@@ -386,8 +386,10 @@ Rolling windows use the expected target-session index:
 - rolling p-values are descriptive multiple looks, not independent promotion tests.
 
 Ex-ante regimes are `LOW_VOLATILITY`, `NORMAL_VOLATILITY`, and `HIGH_VOLATILITY`.
-Configuration names an owner-approved broad US-market ETF by stable security ID. Its
-forecast-time volatility is the sample standard deviation of the latest 60 eligible log
+For Release 1, D111 fixes this system reference to pinned SPY under
+`BROAD_US_EQUITY_BENCHMARK_V1`, OpenFIGI composite FIGI `BBG000BDTBL9`, and Tiingo
+symbol `SPY`; it is never a user holding. Its forecast-time volatility is the sample
+standard deviation of the latest 60 eligible log
 returns, annualized by `sqrt(252)`. One-third and two-thirds empirical inverse-CDF
 thresholds are estimated without interpolation from at least 750 valid pre-evaluation
 trailing-volatility observations, then frozen and hashed before the holdout is opened.
@@ -626,8 +628,10 @@ Every unsupported model/horizon pair is `NOT_APPLICABLE`; no value is manufactur
 scaling. FHS moves to semantic major version 2, whose identity includes horizon,
 row/block enumeration, residual order, conditional-variance recursion, and tail
 policy. Exact enumeration/count/order/weight/tail-cluster evidence replaces FHS Monte
-Carlo precision and replications. Student-t and normal-MC retain their accepted RNG and
-precision contracts.
+Carlo precision and replications. Under D117/ADR-0009, Student-t is semantic-major-2
+analytical delta-t with deterministic formula/Euler evidence and no RNG, scenario, or
+precision contract. Normal-MC alone retains the market-model RNG/replicated-precision
+contract.
 
 These ten-session outputs are retail internal-management measures, not the withdrawn
 DR-08 `MANAGEMENT_HS_10D_99` proposal, OSFI metrics, or regulatory capital. If

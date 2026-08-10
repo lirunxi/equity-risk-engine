@@ -21,6 +21,19 @@
 > internal vocabulary/status policy; capability/model work in this review remains
 > unstarted.
 
+> **Accepted D117/ADR-0009 post-gate amendment (2026-08-09):** This historical review
+> originally accepted Student-t Monte Carlo. D117 replaces that evaluation in full for
+> current Release 1 calculations with semantic-major-v2 analytical delta-t while
+> preserving family `STUDENT_T`, slug `student-t`, its covariance-matched multivariate-t
+> fit, one common fitted `nu`, no calibration fallback, and independent-promotion status.
+> The current capability is `ANALYTICAL_DELTA_T`/`ANALYTICAL_RISK`: RNG, scenario count,
+> replication, Monte Carlo precision, scenarios, weights, and scenario-tail outputs are
+> prohibited or `NOT_APPLICABLE`; signed analytical Euler VaR/ES contributions are
+> required and cash contributes zero. Normal-MC validation alone remains stochastic.
+> Historical semantic-major-v1 Student-t MC artifacts remain readable under their
+> original identities and are never pooled with or reinterpreted as v2. See
+> [ADR-0009](../adr/0009-analytical-delta-t.md).
+
 ## Review outcome
 
 This accepted package resolves:
@@ -276,26 +289,27 @@ Every optional or capability-dependent result uses one of these states:
 An absent field remains a schema-evolution concept and must not be used to encode one of
 these business states.
 
-### Accepted Release 1 capability matrix
+### Current Release 1 capability matrix (D117 amended)
 
-| Output | Delta-normal analytical | Normal MC validation | Historical Simulation | FHS | Student-t MC |
+| Output | Delta-normal analytical | Normal MC validation | Historical Simulation | FHS | Analytical delta-t |
 |---|---|---|---|---|---|
 | Current portfolio value | Required, shared | Required, shared | Required, shared | Required, shared | Required, shared |
 | VaR at 95%, 97.5%, 99% | Required | Required for convergence | Required | Required | Required |
 | ES at 97.5%, 99% | Required analytical formula | Required for convergence | Required | Required | Required |
 | Raw quantile and tail statistic | Required | Required | Required | Required | Required |
-| Scenario P&L | `NOT_APPLICABLE` | Required | Required | Required | Required |
-| Explicit scenario weights | `NOT_APPLICABLE` | Required equal weights | Required equal weights | Required | Required equal weights |
-| Worst/tail scenarios | `NOT_APPLICABLE` | Validation evidence | Required | Required | Required |
-| Position/group contributions | Required where the approved method applies | Validation evidence | Required where the approved method applies | Required where the approved method applies | Required where the approved method applies |
-| Monte Carlo uncertainty | `NOT_APPLICABLE` | Required | `NOT_APPLICABLE` | Required when randomly resampled | Required |
-| Sample/tail-count diagnostics | Analytical diagnostics | Required | Required | Required | Required |
+| Scenario P&L | `NOT_APPLICABLE` | Required | Required | Required | `NOT_APPLICABLE` |
+| Explicit scenario weights | `NOT_APPLICABLE` | Required equal weights | Required equal weights | Required | `NOT_APPLICABLE` |
+| Worst/tail scenarios | `NOT_APPLICABLE` | Validation evidence | Required | Required | `NOT_APPLICABLE` |
+| Position/group contributions | Signed analytical Euler VaR/ES | Validation evidence | Scenario-tail ES | Scenario-tail ES | Signed analytical Euler VaR/ES |
+| Monte Carlo uncertainty | `NOT_APPLICABLE` | Required | `NOT_APPLICABLE` | `NOT_APPLICABLE` | `NOT_APPLICABLE` |
+| Sample/tail-count diagnostics | Analytical diagnostics | Required | Required | Required | Analytical fit/formula diagnostics; tail count `NOT_APPLICABLE` |
 | Backtesting forecast | Required | Not an independent forecast family | Required | Required | Required |
 | Model-promotion eligibility | Challenger/control family | Not eligible separately | Challenger/control family | Challenger/control family | Challenger/control family |
 
-The exact contribution algorithms and Monte Carlo interval estimators remain separate
-decisions DF-108 and DF-109. Their latest decision point is before Milestone 2 output
-implementation.
+For analytical delta-t, scenario rows, weights, empirical tails, scenario contributions,
+and Monte Carlo precision are unavailable by capability, not failed or empty. Its
+closed-form formulas and Euler algorithm are fixed by D117/ADR-0009. Normal-MC is the
+only current consumer of the Monte Carlo interval estimator.
 
 ### Contract synchronization and future evidence
 
@@ -320,6 +334,12 @@ After implementation is later authorized:
   approved statistical tolerances;
 - the same seed and inputs must reproduce validation scenarios and results;
 - analytical delta-normal must produce no fabricated scenario records;
+- analytical delta-t must produce no scenario, tail, weight, RNG, replication, or
+  Monte Carlo-precision records and must reconcile its signed Euler VaR/ES
+  contributions to raw portfolio risk with zero cash contribution;
+- semantic-major-v1 Student-t MC results must remain readable only under their original
+  identities and must never pool with or be reinterpreted as semantic-major-v2
+  analytical delta-t;
 - report and result fixtures must distinguish `NOT_APPLICABLE`, `NOT_REQUESTED`, and
   `FAILED`;
 - the four-family comparison must not count normal MC validation as a fifth model.

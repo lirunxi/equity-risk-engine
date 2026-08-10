@@ -29,8 +29,17 @@ documentation synchronization, and focused independent re-audit pass. The re-aud
 returned PASS WITH LIMITATIONS with no findings; pinned CI owns the wider runtime
 matrix. M1-001 is complete. M1-002 internal vocabulary/status policy, synchronized
 documents, and local gates pass after correcting the first audit's two findings;
-focused re-audit returned PASS WITH LIMITATIONS with no findings. M1-002 is complete.
-No executable public schema or M1-003+ implementation has started.
+focused re-audit returned PASS WITH LIMITATIONS with no findings. Milestone 1 later
+completed at checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901`. All eight M2
+items, D115's strict loopback workflow/API boundary, and D116's accessible bundled
+browser input flow are complete. The one M2 full suite and independent audit pass; the
+audit returned PASS WITH LIMITATIONS with no remaining findings, and this checkpoint
+records the package.
+
+D117/[ADR-0009](../adr/0009-analytical-delta-t.md) subsequently replaces the planned
+Student-t Monte Carlo evaluator with deterministic analytical delta-t and signed
+analytical Euler contributions. Future Student-t work and evidence must follow that
+semantic-major-v2 contract.
 
 DR-01–DR-07 remain historical accepted records; D076/D080–D083 are
 withdrawn/superseded, and only D077–D079/D084–D086 remain proposed post-Release-1.
@@ -141,9 +150,9 @@ and testing gaps. Rank findings by severity and cite exact files and lines.
 ## Debugging request pattern
 
 ```text
-Diagnose why the Student-t covariance recovery test fails. Establish the
-observed behavior, isolate whether the issue is parameterization, variance
-standardization, random sampling, or test tolerance, and explain the evidence.
+Diagnose why the analytical delta-t reference test fails. Establish the observed
+behavior, isolate whether the issue is covariance-versus-scale parameterization,
+portfolio projection, the VaR/ES formula, or Euler allocation, and explain the evidence.
 Do not fix it until the cause is established.
 ```
 
@@ -198,8 +207,8 @@ For accepted DR-09 work, the evidence report must distinguish:
   historical modes and quantity-snapshot evidence, including separate one-session D025
   HPL and ten-session provider-reinvested realization identities;
 - browser/API/presentation orchestration from financial computation;
-- exact deterministic FHS and direct-HS count/order/tail evidence from Student-t/
-  normal-MC stochastic precision;
+- exact deterministic FHS and direct-HS count/order/tail evidence, analytical delta-t
+  scale/formula/Euler evidence, and separate normal-MC stochastic precision;
 - one-session tests from the separate overlap-aware ten-session ledger, bootstrap,
   immutable schedule-index cohorts, complete/inferential denominators, evidence tier,
   and required-method `PARTIAL` behavior;

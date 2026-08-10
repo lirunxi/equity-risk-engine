@@ -8,10 +8,21 @@
 - Confirmed candidate baseline: `b4aed678ebe3ca518fb6676eb991702894fe9047`
 - Dependency qualification: **PASS — technical checks and mandatory independent audit
   pass; dedicated qualification commit records the package**
-- Milestone 1: **IN PROGRESS; M1-001 AND M1-002 COMPLETE, M1-003 not started**
+- Milestone 1: **COMPLETE; checkpoint
+  `21af7d994e0389d474bd21df0adaeb8d6b586901`**
 - Historical owner acceptance: DR-01 through DR-07 accepted 2026-07-25
 - Release 1 replacement acceptance: DR-09/D087–D107 and ADR-0005–ADR-0007 accepted 2026-08-08
 - Post-baseline implementation decision: D108 deterministic calendar support domain accepted 2026-08-09
+- Post-gate scope/architecture amendment: D111/ADR-0008 OpenFIGI/Tiingo exact
+  common-stock resolution accepted 2026-08-09
+- Post-gate financial/model amendment: D117/ADR-0009 replaces Release 1 Student-t
+  Monte Carlo with semantic-major-v2 analytical delta-t, accepted 2026-08-09 under D112
+- Active-M2 security refinement: D113 `TIINGO_CREDENTIAL_CUSTODY_V1` qualified native
+  OS-store/session/development-source and secret-free status policy
+- Active-M2 refinements: D114 exact finalized-session age/cache qualification, D115
+  strict loopback workflow/API, and D116 accessible bundled browser input contract;
+  all eight M2 items/full suite, independent audit PASS WITH LIMITATIONS with no
+  remaining findings, and this checkpoint pass
 - Separate post-Release-1 proposal: D077–D079/D084–D086 and ADR-0004; D076/D080–D083 withdrawn/superseded
 
 ## Purpose
@@ -37,9 +48,32 @@ findings; pinned CI owns the disclosed wider runtime matrix. M1-001 is complete.
 now implements only the accepted internal typed vocabulary/status policy and tests.
 Its first audit's two Medium findings are corrected; 25 focused/64 full tests,
 synchronization, and local gates pass. Focused re-audit returned PASS WITH LIMITATIONS
-with no findings, and M1-002 is complete. This did not
-reopen the closed design gate or activate an executable public schema or M1-003+
-behavior.
+with no findings, and M1-002 is complete. M1-003 through M1-010 subsequently completed;
+the full M1 suite, independent milestone audit, and checkpoint pass. All eight M2 items
+are complete under D109/D110. D115 activates the strict loopback public
+schema/workflow boundary and D116 its bounded accessible browser input flow without
+reopening the closed design gate. The M2 full suite and independent audit pass, this
+checkpoint records the package, and market models, risk calculations, and backtests
+remain absent.
+
+The closed gate remains historically valid. Owner-accepted D111/ADR-0008 is a
+separately traceable post-gate amendment: M2-001 qualification activated ADR-0006's
+D090 amendment condition, so ordinary user portfolios now accept exact common stocks
+only through mandatory anonymous OpenFIGI v3 plus Tiingo catalog/metadata agreement.
+Tiingo remains the sole price/action provider, user ETFs/ETPs fail closed, and SPY is a
+system-only pinned benchmark.
+
+The closed gate hashes also remain historical evidence after owner-accepted
+D117/ADR-0009. That separately traceable D112 amendment replaces current Release 1
+semantic-major-v1 Student-t Monte Carlo in full with semantic-major-v2
+`STUDENT_T/ANALYTICAL_DELTA_T` producing `ANALYTICAL_RISK`. It preserves family
+`STUDENT_T`, slug `student-t`, the zero-location covariance-matched multivariate-t fit,
+one common fitted `nu`, no calibration fallback, and independent promotion-candidate
+status. It requires linear loss `L = -xᵀr`, closed-form VaR/ES, and signed analytical
+Euler VaR/ES contributions; it prohibits RNG, scenario count, replication, Monte Carlo
+precision, scenario rows/weights/tails, and scenario contributions. Normal-MC
+validation alone remains stochastic. Historical v1 identities/artifacts remain readable
+and are never pooled with or reinterpreted as v2.
 
 Accepted D106 withdrew D076 and D080–D083 as superseded. Only
 D077–D079/D084–D086 remain as a narrowed proposed post-Release-1 Canadian regulatory
@@ -107,13 +141,14 @@ The owner accepted DR-09/D087–D107 and ADR-0005–ADR-0007 on 2026-08-08:
 | Area | Accepted Release 1 disposition | Decision records |
 |---|---|---|
 | User and surface | self-directed retail investor; polished local loopback browser dashboard primary; CLI secondary | D087, D094, D102–D105; ADR-0005 |
-| Portfolio | positive USD amount plus 1–100 distinct supported long-only ticker weights totaling exactly 100%; no ordinary price/history upload, manual price, or silent normalization | D088–D089 |
-| Data | provider-neutral governed online EOD acquisition, initial `TIINGO_EOD_V1`, distinct acquisition request/attempt identity, sealed snapshots, explicit cutoff/issue/deadline and freshness/cache consent limited to the earlier of three completed sessions or seven calendar days, no provider mixing | D089–D093; ADR-0006 |
+| Portfolio | positive USD amount plus 1–100 distinct supported long-only exact common-stock ticker weights totaling exactly 100%; no user ETF/ETP, ordinary price/history upload, manual price, or silent normalization; SPY is system-only | D088–D089, D111; ADR-0008 |
+| Data | provider-neutral governed online EOD acquisition; mandatory anonymous OpenFIGI v3 identity/taxonomy plus Tiingo catalog/metadata resolution agreement; `TIINGO_EOD_V1` sole price/action source; D113 qualified OS credential custody/session fallback/disabled-by-default named development source; distinct acquisition request/attempt identity, sealed snapshots, explicit cutoff/issue/deadline and freshness/cache consent limited to the earlier of three completed sessions or seven calendar days, no fallback or price-provider mixing | D089–D093, D111, D113; ADR-0006, ADR-0008 |
 | Evidence semantics | `STATIC_TARGET_WEIGHT_RESEARCH`; accepted primary one-session D025 HPL under `STATIC_TARGET_WEIGHT_RESEARCH_HPL_1D`; separate provider-reinvested `STATIC_TARGET_WEIGHT_TOTAL_RETURN_RESEARCH_10D_REALIZATION`; no reconciliation/pooling; closed historical modes plus provider/archive `history_origin`; retained quantity-snapshot evidence separation | D092, D099 |
 | FHS | semantic-major-2 deterministic complete-row 1D and exact 1,241-block recursive non-circular 10D enumeration from the latest 1,250 consecutive sessions; otherwise 10D is unavailable; no FHS RNG/replication/scenario budget | D095–D098; ADR-0007 |
+| Student-t | semantic-major-2 `ANALYTICAL_DELTA_T`/`ANALYTICAL_RISK`; zero-location covariance-matched multivariate-t fit with one common fitted `nu` and no fallback; linear-loss closed-form VaR/ES and signed Euler contributions; no RNG/scenario/tail/precision contract; v1 MC artifacts remain readable but non-poolable | D117; ADR-0009 |
 | Risk horizons | retained one-session grid plus deterministic-FHS and mandatory direct-HS-control ten-session 99% VaR, 97.5% ES, and stored matching 97.5% VaR | D097 |
 | Backtesting | retained one-session framework plus separate deterministic-FHS/direct-HS overlap-aware ten-session ledger, segment-preserving stationary bootstrap, immutable schedule-index cohorts, complete/inferential denominators, diagnostic-only tiers keyed to the inferential count, and `PARTIAL`/no-success-headline behavior when required 10D capability is missing | D100–D101 |
-| Dashboard/API | six accessible sections; exact sealed-attempt reads; explicit connection/credential, resolution, progress, stale-consent, cancellation, and report resources; sector concentration unavailable under Tiingo EOD V1; deterministic performance budgets separate from live-provider observations | D102–D105; ADR-0005 |
+| Dashboard/API | six accessible sections; exact sealed-attempt reads; explicit secret-free unverified connection status and ephemeral credential setup/removal, resolution, progress, stale-consent, cancellation, and report resources; sector concentration unavailable under Tiingo EOD V1; deterministic performance budgets separate from live-provider observations | D102–D105, D113; ADR-0005 |
 | Calendar implementation domain | project-owned XNYS construction fixed at 1970-01-01..2100-12-31; bounds and exact provider version in identity; stable outside-range/terminal-navigation errors; no implied price-history availability | D031, D108 |
 | Sequencing | reopen Phase 0; contract spine and acquisition/valuation/local workflow precede market models | D107 |
 
@@ -122,6 +157,11 @@ D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058, D061–D064,
 D066–D071, D074, and D075 while retaining unaffected D001–D075 controls. No
 executable schema, interface, code, application test, dependency, or lock is created
 by approval or by this synchronization alone.
+
+D117 subsequently supersedes D057's Student-t simulation clause and the remaining
+Student-t portions of D030, D050, D052, D069, D074, D075, and D098. It preserves their
+unaffected family, fit, failure, promotion, artifact-readability, and common-contract
+controls.
 
 ## Resolution register
 
@@ -134,6 +174,7 @@ by approval or by this synchronization alone.
 | Retail product, local API/dashboard | DR-09 / D087–D089, D094, D102–D105 / ADR-0005 | Accepted 2026-08-08 |
 | Governed online EOD acquisition | DR-09 / D089–D093, D104–D105 / ADR-0006 | Accepted 2026-08-08; nondeterministic acquisition request/attempt stays distinct from financial identity |
 | Deterministic 1D/10D FHS, direct-HS control, and ten-session evidence | DR-09 / D095–D101 / ADR-0007 | Accepted 2026-08-08 |
+| Analytical delta-t | D117 / ADR-0009 | Accepted post-gate amendment 2026-08-09 under D112; semantic-major-v1 Student-t MC retained only as readable, non-poolable history |
 | Phase 0 and milestone resequencing | DR-09 / D107 | Accepted; Phase 0 completed and design gate closed 2026-08-08 |
 | Canadian regulatory research | DR-08 / D077–D079, D084–D086 / ADR-0004 | Narrowed post-R1 proposal; D076/D080–D083 withdrawn/superseded 2026-08-08 |
 | Worktree artifact disposition | DR-07 / D073 | Complete 2026-08-08: starter removed intact and quarantined outside worktree; offline HTML retained |
@@ -166,6 +207,7 @@ by approval or by this synchronization alone.
 | DR-06 | backtesting, statistical evidence, holdout, and promotion | D058–D065 | 2026-07-25 |
 | DR-07 | artifacts, reports, performance, runtime, security, and release | D066–D073 | 2026-07-25 |
 | DR-09 | retail dashboard, governed online EOD, deterministic FHS/direct-HS control, professional backtesting, and resequencing | D087–D107; ADR-0005–ADR-0007 | 2026-08-08 |
+| D117/ADR-0009 | replace Student-t MC with analytical delta-t while preserving the fitted multivariate-t family | D117; ADR-0009 | 2026-08-09 |
 
 Package acceptance authorized synchronized design-document updates. The owner's later
 confirmation of candidate baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` closed
@@ -178,6 +220,7 @@ implementation.
 | Package | Outcome | Decisions | Status |
 |---|---|---|---|
 | DR-09 | Replace conflicting Release 1 product/interface/data/FHS/horizon/presentation/sequencing decisions with the retail dashboard, governed online EOD, deterministic FHS plus direct-HS ten-session control, and professional one-/ten-session evidence package | D087–D107 and ADR-0005–ADR-0007 | Accepted 2026-08-08 |
+| D117/ADR-0009 | Replace Release 1 Student-t MC entirely with semantic-major-v2 analytical delta-t, signed analytical Euler contributions, and no stochastic/scenario capability while preserving v1 history without pooling | D117 and ADR-0009 | Accepted 2026-08-09 under D112 |
 | DR-08 | Narrowed Canadian regulatory research after Release 1 | D077–D079/D084–D086 and ADR-0004 | Proposed; D076/D080–D083 withdrawn/superseded |
 
 ## Audit and candidate-baseline verification

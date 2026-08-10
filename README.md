@@ -1,7 +1,9 @@
 # Equity Risk Engine
 
-A reproducible, explainable market-risk and model-comparison platform for long and
-short US-listed common equities and ETFs plus settled USD cash.
+A reproducible, explainable market-risk and model-comparison platform. The ordinary
+Release 1 dashboard accepts long-only US-listed USD common stocks; the internal
+quantity/research boundary retains long/short equity, ETF, and settled-cash semantics,
+and SPY is a separately pinned system benchmark rather than a user holding.
 
 Release 1 calculates one-US-trading-session VaR and Expected Shortfall using four model
 families:
@@ -9,12 +11,17 @@ families:
 - analytical delta-normal;
 - Historical Simulation;
 - Filtered Historical Simulation with GJR-GARCH volatility;
-- covariance-matched multivariate Student-t Monte Carlo.
+- analytical delta-t from a covariance-matched multivariate Student-t fit.
 
 Normal Monte Carlo is a delta-normal validation method, not a fifth family. Every model
 uses common point-in-time data, identity, valuation, sign, risk, lineage, failure, and
 evidence contracts. Scenario and analytical capabilities remain explicitly
 discriminated.
+
+Owner-accepted D117/[ADR-0009](docs/adr/0009-analytical-delta-t.md) replaces the former
+Student-t Monte Carlo evaluation. New Student-t results use deterministic closed-form
+VaR/ES and signed analytical Euler contributions; they contain no synthetic scenarios,
+random stream, scenario budget, replication, or Monte Carlo precision result.
 
 ## Project status
 
@@ -22,28 +29,23 @@ discriminated.
 exact baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and the
 design-finalization gate CLOSED on 2026-08-08.**
 
-DR-01 through DR-07 and decisions D028–D075 are owner-accepted. On 2026-08-08 the
-owner confirmed exact candidate design baseline
-`b4aed678ebe3ca518fb6676eb991702894fe9047` and directed the separate, verified
-gate-closure commit `4c5e47693f6482d781bb1bbb23886044d5606b65`. The bounded
-pre-Milestone-1 dependency package passed its technical checks and mandatory
-independent read-only audit with no findings; qualification commit
-`15c96cc4388564868fe15abee900616dc870b490` records that PASS as the development
-baseline. M1-001 is now the completed first bounded item: its internal domain primitives,
-shareable fixture, and deterministic tests are implemented and local Python gates
-pass. Its first mandatory audit identified a clock-relative provider calendar range;
-the owner accepted D108 on 2026-08-09, and the fixed `1970-01-01` through `2100-12-31`
-calendar-domain correction and 39-test suite pass. Documentation and the offline
-reference are synchronized; the focused independent re-audit returned **PASS WITH
-LIMITATIONS** with no findings, with the wider runtime matrix left to pinned CI. No
-executable public schema or later runtime/application work has started. Normative documents
-and the offline HTML are
-synchronized for the historical pre-DR-08 baseline; that package's source/browser
-checks passed, and the corrected 39-file package received a focused independent
-**PASS** with no remaining finding. D107 replaces that package's former candidate-
-baseline sequence: DR-09 synchronization, audit, approval, and the exact-hash owner
-confirmation above produced the finalized design; this change records the separate
-gate closure.
+Post-gate owner-accepted D111/[ADR-0008](docs/adr/0008-openfigi-common-stock-resolution.md)
+now governs Release 1 resolution: OpenFIGI v3 supplies exact identity/taxonomy,
+Tiingo remains the sole price/action provider, ordinary user holdings are common
+stocks only, user ETFs/ETPs fail closed, and SPY remains system-only.
+
+DR-01 through DR-07 and unaffected D028–D075 controls remain accepted. Gate-closure
+commit `4c5e47693f6482d781bb1bbb23886044d5606b65` and audited qualification commit
+`15c96cc4388564868fe15abee900616dc870b490` precede application work. All ten
+Milestone 1 contract-spine items, the full suite, independent audit, and checkpoint
+`21af7d994e0389d474bd21df0adaeb8d6b586901` are complete.
+
+Milestone 2 is complete under D109/D110. All eight bounded items are implemented:
+the governed provider, credential, freshness, canonical-market-data, adjusted-return,
+retail-valuation, D115 loopback workflow/API, and D116 accessible dashboard boundaries
+now exist. The single M2 full suite passes, and the mandatory independent audit returned
+PASS WITH LIMITATIONS with no remaining findings after focused remedies and re-audit.
+This milestone checkpoint records the accepted package.
 
 [DR-08](docs/planning/design-review-08-canadian-regulatory-alignment.md) is narrowed by
 accepted D106. D076 and D080–D083 are **Withdrawn/Superseded**; D077–D079 and
@@ -52,15 +54,12 @@ D084–D086 plus
 **Proposed post-Release-1** Canadian regulatory research with no retail implementation
 effect.
 
-The repository currently contains foundation package metadata, formally qualified
-Python and Node manifests/locks, pinned CI, the completed M1-001 primitives, and the
-completed M1-002 implementation: closed internal status/finding/failure/
-availability/mode tokens, distinct stable code scalars, deterministic status policy,
-shareable fixtures, and tests. It still contains no executable public schema,
-dashboard, API, provider adapter,
-executable public schema, portfolio contract, valuation, risk model, or backtest
-implementation; those interfaces remain accepted targets rather than implemented
-behavior.
+The repository currently contains qualified manifests/locks and pinned CI; the M1
+domain, portfolio, acquisition, snapshot, seal, workflow/API-manifest, presentation,
+and synthetic-adapter contract spine; M2 provider, credential, freshness, canonical-
+data, adjusted-return, and retail-valuation code; D115's executable strict loopback
+workflow/API boundary; and D116's bundled accessible portfolio-input dashboard. It
+still contains no market model, risk result, or backtest implementation.
 
 [DR-09](docs/planning/design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md)
 is the **owner-accepted Release 1 design**, approved on 2026-08-08. D087–D107 and
@@ -70,24 +69,21 @@ is the **owner-accepted Release 1 design**, approved on 2026-08-08. D087–D107 
 retail dashboard primary, add governed Tiingo EOD acquisition, and replace random FHS
 resampling with deterministic one- and ten-session FHS. The owner-confirmed baseline
 finalizes that design and the separate closure record closes the design gate; the
-pre-M1 dependency qualification now passes. M1-001 is complete after documentation
-synchronization and the mandatory focused re-audit of owner-accepted D108. M1-002 is
-implemented within its internal vocabulary/status-policy boundary. Its first audit's
-two Medium findings are corrected; 25 focused/64 full tests, documentation
-synchronization, and local gates pass. Focused re-audit returned PASS WITH LIMITATIONS
-with no findings. Checkpoint commit
-`49115104898abb2258b9badb02cda79b0528d42e` records the completed M1-002 package;
-M1-003 is next and has not started.
+pre-M1 dependency qualification and checkpointed Milestone 1 now pass. All eight M2
+items, the one milestone-close suite, the independent audit, and this checkpoint pass.
 DR-09 supersedes or refines the conflicting portions of
 D001, D004, D008, D010, D011, D030–D031, D035, D039–D040, D044, D050, D056, D058,
 D061–D064, D066–D071, D074, and D075 while preserving unaffected D001–D075 controls.
+D111 and ADR-0008 subsequently amend only the Release 1 instrument-resolution source
+and user-instrument boundary; they do not change the accepted financial methods.
 
 ## Start here
 
 1. Open the self-contained
    [Design & Engineering Reference](docs/equity-risk-engine-design.html).
-2. Read the [project charter](docs/definition/project-charter.md) and
-   [decision log](docs/definition/decision-log.md).
+2. Read the [project charter](docs/definition/project-charter.md),
+   [decision log](docs/definition/decision-log.md), and accepted
+   [OpenFIGI/Tiingo resolution amendment](docs/adr/0008-openfigi-common-stock-resolution.md).
 3. Review the [system architecture](docs/architecture/system-architecture.md),
    [model contract](docs/architecture/model-contract.md), and
    [result contract](docs/architecture/result-contract.md).
@@ -95,9 +91,10 @@ D061–D064, D066–D071, D074, and D075 while preserving unaffected D001–D075
    [Codex playbook](docs/engineering/codex-playbook.md).
 5. Read the
    [pre-M1 dependency qualification record](docs/engineering/pre-m1-dependency-qualification.md),
-   whose technical checks and independent audit pass. Begin only the accepted bounded
-   work in
-   [Milestone 1](docs/planning/milestone-01-foundation.md).
+   whose technical checks and independent audit pass; the
+   [Milestone 1 foundation](docs/planning/milestone-01-foundation.md), whose checkpoint
+   is complete; and the [active backlog](docs/planning/backlog.md), which records the
+   completed M2 vertical slice and the next foundation gate.
 
 ## Accepted historical CLI targets; accepted secondary adapter
 
@@ -126,26 +123,24 @@ accepted configuration shape. It is deliberately research-labeled and is not acc
 production or promotion evidence. Its accepted DR-09 mapping remains documentation-
 only outside executable schema 1.0. Closing the design gate did not activate it;
 the separately recorded pre-M1 dependency qualification now passes. The documentation-
-only mapping records M1-001 and M1-002 as complete. M1-002 checkpoint commit
-`49115104898abb2258b9badb02cda79b0528d42e` is the next development baseline;
-executable public schemas and M1-003+ items remain unstarted.
+only mapping is not an executable schema. Milestone 1 checkpoint
+`21af7d994e0389d474bd21df0adaeb8d6b586901` is the current committed contract-spine
+baseline; all eight M2 items and the milestone-wide suite pass, with audit/checkpoint
+also passing under the milestone's independent review and this checkpoint.
 
 ## Accepted DR-09 retail product design
 
 The owner accepted this design and confirmed exact baseline
 `b4aed678ebe3ca518fb6676eb991702894fe9047` on 2026-08-08. The design-finalization
 gate is closed, and the separately audited pre-M1 dependency qualification passes.
-The design is being implemented one bounded item at a time. M1-001 is complete. M1-002
-internal vocabulary and status policy, including exhaustive transition and precedence
-tests, exist and pass full local gates and synchronized-document checks. The first
-audit's two findings are corrected and focused re-audit returned PASS WITH LIMITATIONS
-with no findings. M1-002 is complete; the remainder of Milestone 1 remains a target.
+The design is being implemented one bounded item at a time. Milestones 1 and 2 are
+complete and checkpointed as described above.
 The accepted Release 1 design defines exactly
 three kinds of ordinary business input for a self-directed
 retail investor:
 
 - a positive USD portfolio amount;
-- one to 100 distinct supported US-listed common-equity or ETF tickers; and
+- one to 100 distinct supported US-listed USD common-stock tickers; and
 - positive long-only decimal weights summing exactly to 100%, with no silent
   normalization, cash residual, duplicate aggregation, or listing substitution.
 
@@ -163,19 +158,30 @@ the separately identified provider-reinvested
 `STATIC_TARGET_WEIGHT_TOTAL_RETURN_RESEARCH_10D_REALIZATION`, matching the adjusted-
 return wealth process used by ten-session FHS/direct HS. The two are never reconciled,
 pooled, or called actual investor performance. Neither invents tradable share
-precision, user trades, fills, or residual cash. With positive-price long-only
-semantics, modeled loss cannot exceed the entered notional; liquidity, taxes, fees, and
-financing remain outside scope.
+precision, user trades, fills, or residual cash. Positive-price long-only **scenario**
+loss cannot exceed the entered notional. Analytical delta-normal and delta-t instead
+use an unbounded first-order loss proxy and are never silently capped; liquidity,
+taxes, fees, and financing remain outside scope.
 
-After one-time local Tiingo-token setup, a provider-neutral acquisition boundary will
-resolve tickers, acquire and validate a finalized EOD session, seal raw-response and
-canonical lineage, and hand network-isolated snapshots to the financial engine. The
-token enters only a dedicated ephemeral same-origin setup request, never an
+After one-time local Tiingo-token setup, a provider-neutral acquisition boundary uses
+anonymous OpenFIGI v3 identity/taxonomy plus Tiingo catalog/metadata agreement to
+resolve exact common stocks, then acquires and validates a finalized Tiingo EOD
+session, seals both resolution sources and price/action lineage, and hands
+network-isolated snapshots to the financial engine. User ETFs/ETPs are rejected and
+SPY is accepted only through the pinned system-benchmark path. The Tiingo token enters
+only a dedicated ephemeral same-origin setup request, never an
 analysis/acquisition request, browser persistence, configuration example, artifact,
-hash, log, or report. Reconstructed provider history, locally archived point-in-time
+hash, log, or report. `TIINGO_CREDENTIAL_CUSTODY_V1` stores it only in an explicitly
+qualified OS keychain after consent, otherwise in session memory, and permits
+`EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN` only when development-environment access was
+explicitly enabled. Presence status never echoes or derives the token and does not
+claim that Tiingo has verified it. Reconstructed provider history, locally archived point-in-time
 history, and externally preserved strict point-in-time history remain distinct
 evidence classes. A stale sealed cache requires explicit consent, a visible
 warning, and age within the earlier of three completed sessions or seven calendar days.
+D114 measures those limits at exact Eastern instants, verifies the canonical payload
+digest, seal, provider/policy/security scope and failed current fresh attempt, and
+rechecks the exclusive fourth-session/eighth-day deadline when consent is recorded.
 
 The accepted top-level `historical_mode` remains closed; a required
 `history_origin` drives reconstructed/archived display labels.
@@ -187,8 +193,9 @@ The accepted dashboard design shows the one-session model grid plus side-by-side
 deterministic-FHS and `DIRECT_HISTORICAL_10D_CONTROL` ten-session 99% VaR, matching
 97.5% VaR/ES, and method dispersion. Both 10D methods require the exact latest 1,250
 consecutive eligible sessions and enumerate exactly 1,241 blocks; any gap makes 10D
-unavailable. It also shows supported contributions,
-volatility, drawdown, fixed-SPY benchmark statistics, concentration, diversification,
+unavailable. It also shows analytical Euler contributions for delta-normal/delta-t,
+scenario-tail ES contributions for HS/FHS, volatility, drawdown, fixed-SPY benchmark
+statistics, concentration, diversification,
 tail episodes, data quality, and immutable lineage. Historical dashboard results are
 visibly labeled `STATIC_TARGET_WEIGHT_RESEARCH`: today's amount and weights are reset at
 each forecast origin and frozen inside the realization horizon, not represented as the

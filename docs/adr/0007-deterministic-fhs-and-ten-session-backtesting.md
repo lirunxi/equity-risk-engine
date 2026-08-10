@@ -8,6 +8,16 @@
 - Deciders: Project owner, Codex
 - Related decisions: D095–D101, D106
 
+> **Accepted D117/ADR-0009 amendment (2026-08-09):** References below to Student-t
+> simulation and unchanged Student-t RNG/precision describe the accepted DR-09
+> historical baseline only. Release 1 now replaces semantic-major-v1 Student-t Monte
+> Carlo entirely with semantic-major-v2 `ANALYTICAL_DELTA_T`. Student-t accepts no RNG,
+> scenario count, replication, or Monte Carlo precision contract and emits no scenario
+> or tail artifacts. Normal-MC validation alone retains stochastic streams and the
+> twenty-replication precision/convergence contract. Historical v1 Student-t artifacts
+> remain readable under their original identities and are never reinterpreted as v2.
+> See [ADR-0009](0009-analytical-delta-t.md).
+
 ## Context
 
 The pre-DR-09 accepted FHS randomly resampled complete standardized residual rows and
@@ -75,7 +85,9 @@ bounded milestone.
 ### Seeded residual bootstrap
 
 Rejected for FHS because it remains random and its point estimate changes with scenario
-budget. Random simulation remains appropriate for Student-t and normal-MC validation.
+budget. At the DR-09 decision date, random simulation remained accepted for Student-t
+and normal-MC validation; D117 subsequently superseded that statement for Student-t,
+leaving normal-MC validation as the only Release 1 stochastic evaluation.
 
 ### Direct ten-session Historical Simulation as the only estimate
 
@@ -123,7 +135,8 @@ backtesting diagnostics.
 - direct-HS block/count/gap/weight/terminal-value and cross-asset row-integrity tests;
 - explicit absence of FHS random-stream, replication, and requested-scenario fields;
 - weighted finite VaR/ES fractional-boundary and tail-mass tests;
-- regression proving Student-t and normal-MC RNG/precision behavior is unchanged;
+- regression proving normal-MC RNG/precision behavior is unchanged and Student-t v2
+  rejects every RNG/scenario-count/replication/precision input;
 - future-data exclusion, overlapping realization delay, immutable schedule-index
   cohort construction across gaps, complete/inferential denominator separation,
   dependence-aware bootstrap, paired scores, and evidence-tier tests;

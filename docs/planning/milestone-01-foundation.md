@@ -9,8 +9,8 @@
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Historical baseline: DR-01–DR-07 remain accepted records; their unaffected controls
   are incorporated here without rewriting those reviews.
-- Implementation: **IN PROGRESS overall; M1-001 AND M1-002 COMPLETE. M1-002 FOCUSED
-  RE-AUDIT PASS WITH LIMITATIONS, NO FINDINGS. M1-003 has not started.**
+- Implementation: **COMPLETE; all ten items, the full deterministic suite, independent
+  milestone audit, and checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` pass.**
 - Entry status: synchronization, audit, exact-hash confirmation, and design-gate
   closure are complete. Exact dependencies and locks are formally qualified: technical
   checks and the mandatory independent audit pass, and the dedicated qualification
@@ -19,10 +19,10 @@
   deterministic gates pass, including D108's fixed 1970-01-01..2100-12-31 calendar
   domain and stable boundary failures. Its focused independent re-audit returned PASS
   WITH LIMITATIONS with no findings; the wider runtime matrix remains assigned to
-  pinned CI. M1-002's first-audit findings are corrected; 25 focused/64 full tests,
-  synchronized documents, and local gates pass. Focused re-audit returned PASS WITH
-  LIMITATIONS with no findings. M1-002 is complete and M1-003 has not started. Native Linux
-  hosted CI remains pending its first run for later Linux behavioral and release
+  pinned CI. M1-002's first-audit findings were corrected and its focused re-audit
+  returned PASS WITH LIMITATIONS with no findings. M1-003 through M1-010 then completed
+  under the accepted bounded-item cadence; the milestone full suite, independent audit,
+  and checkpoint pass. Native Linux hosted CI remains pending its first run for later Linux behavioral and release
   claims; it is not an additional M1 entry condition.
 
 ## Objective

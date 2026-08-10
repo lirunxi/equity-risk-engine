@@ -12,6 +12,10 @@
 > availability precedence policy. Neither item activates a snapshot, calculation,
 > attempt, artifact, or public schema contract; those executable records remain
 > deferred to their accepted later items.
+> **Accepted D117/ADR-0009 amendment (2026-08-09):** Semantic-major-2 Student-t is an
+> analytical result. It persists formula/fit/contribution evidence and no scenario,
+> tail, RNG, replication, or Monte Carlo precision rows. Historical semantic-major-v1
+> artifacts retain their original schema and are never relabeled or pooled as v2.
 
 ## Purpose
 
@@ -353,8 +357,10 @@ promotion evidence, report reconciliation, and seal. Backtest forecast/observati
 always partitions by target year; rolling always partitions by 60 and 250 sessions.
 Empty partitions are forbidden.
 
-`FULL_DAILY_RISK` retains all scenario portfolio P&L/weights plus requested
-contributions/tails/diagnostics. `BACKTEST_EVIDENCE` retains forecasts, uncertainty,
+`FULL_DAILY_RISK` retains all applicable scenario portfolio P&L/weights plus requested
+capability-supported contributions/tails/diagnostics; for analytical delta-t that means
+analytical risk, Euler contributions, and fit/formula diagnostics without scenario or
+tail tables. `BACKTEST_EVIDENCE` retains forecasts, uncertainty,
 diagnostics, HPL/evaluation links, and configured tail extracts, with full reproduction
 lineage. Storage profile enters calculation identity but cannot change the risk value.
 
@@ -368,14 +374,25 @@ model/method/scenario IDs, explicit weight, portfolio value, signed gain-positiv
 loss, USD currency, and `USD_ABSOLUTE` amount unit. Asset-level or position-level data
 is stored only under the declared profile.
 
+`STUDENT_T/ANALYTICAL_DELTA_T` instead persists one analytical model result, risk-summary
+rows, fitted-`nu`/covariance/portfolio-scale/formula diagnostics, and
+`ANALYTICAL_EULER` contribution rows. It persists no Student-t scenario-P&L,
+tail-scenario, tail-position, random-stream, scenario-count, replication, or Monte Carlo
+precision row. Capability envelopes use the exact analytical reason codes in the
+market-model contract. A retained legacy scenario-contribution field uses
+`ANALYTICAL_METHOD_HAS_NO_SCENARIO_CONTRIBUTIONS`; empty tables and silent nulls cannot
+represent unavailability.
+
 Each risk-summary row identifies:
 
 - current portfolio value, gross/net exposure, currency, and unit;
 - model ID, evaluation method, confidence, horizon, algorithm/formula IDs;
-- raw/public VaR and ES plus boundary/tail diagnostics;
-- analytical flag or total scenario count;
-- effective tail mass/count;
-- precision point/replication estimates, SE, interval, tolerances, and status;
+- raw/public VaR and ES plus applicable analytical or empirical boundary/tail
+  diagnostics;
+- analytical flag or total scenario count, according to capability;
+- effective tail mass/count only for empirical/scenario methods;
+- precision point/replication estimates, SE, interval, tolerances, and status only for
+  Monte Carlo methods;
 - contribution/tail availability;
 - typed status, findings, fallback, and complete lineage.
 
@@ -528,6 +545,13 @@ minor only when all consumed fields/enums are understood. Writers emit one versi
 Migration is a new `SCHEMA_MIGRATION` calculation/attempt reading a sealed source; it
 never rewrites history. Reports declare every source schema version.
 
+The Student-t evaluation-method/output/contribution change is semantic-major. The first
+executable schema admits `ANALYTICAL_DELTA_T` and `ANALYTICAL_EULER` under the new
+model identity and rejects `STUDENT_T_MONTE_CARLO` for new Release 1 requests. A reader
+may retain explicit legacy decoding for historical semantic-major-v1 artifacts, but no
+migration may manufacture analytical exposure/formula evidence, discard stochastic
+lineage, or pool v1 forecasts with v2 evidence.
+
 Accepted milestone, promotion, audit, benchmark, release, rollback, and reference
 evidence is retained indefinitely. Release 1 performs no automatic pruning. Derivable
 caches are not immutable evidence. Licensed/private input bytes remain outside
@@ -547,9 +571,11 @@ Historical accepted artifacts keep their declared schema and semantic versions.
 `RETAIL_WEIGHT_PORTFOLIO_V1` is a versioned portfolio intent, not a claim about owned
 tax lots. Its canonical business content contains:
 
-After one-time provider setup, this intent is the only ordinary analysis input. Price,
-history, action, and SPY benchmark rows arrive through the governed online acquisition
-boundary; the ordinary dashboard has no market-data upload or manual-price field.
+After one-time Tiingo setup, this intent is the only ordinary analysis input. Anonymous
+OpenFIGI v3 supplies required identity/taxonomy evidence; price, history, action, and
+the separately pinned SPY benchmark rows arrive from Tiingo through the governed online
+acquisition boundary. The ordinary dashboard has no market-data upload or manual-price
+field.
 
 ```text
 intent_schema_version
@@ -574,20 +600,22 @@ resolution records, and supported instrument/currency decisions. It never silent
 normalizes weights, infers cash, aggregates duplicates, guesses a listing, or claims
 actual share quantities, historical trades, cash, cost basis, or realized performance.
 
-The retail boundary admits only provider-unambiguous US-listed USD common equity or
-ETF taxonomy. ADRs/depositary receipts, closed-end funds, ETNs, preferreds, mutual
-funds, derivatives, OTC securities, and missing or ambiguous taxonomy fail. A
-provider-classified leveraged or inverse ETF carries a persistent
-`COMPLEX_ETF_PATH_DEPENDENCE_WARNING`; it is never silently treated as an ordinary
-equity.
+Under D111/ADR-0008 the retail boundary admits only an exact active US-listed USD
+common stock for which OpenFIGI v3 and Tiingo catalog/metadata agree. ADRs/depositary
+receipts, closed-end funds, ETNs, preferreds, mutual funds, ETFs/ETPs, derivatives,
+OTC securities, missing FIGIs, and missing, ambiguous, or inconsistent taxonomy fail.
+SPY is admitted only through the separately pinned system-benchmark path; generic
+internal ETF types do not authorize a user ETF holding.
 
 Ticker input is retained for audit/display but never substitutes for `security_id`.
-Each provider-resolution record identifies provider, provider symbol, stable provider
-identifier when available, exchange, currency, instrument type, active state, name,
-effective interval, retrieval time, and response digest. Ambiguous, inconsistent,
-inactive, unsupported, or discontinuous resolution fails before a portfolio snapshot
-can seal. Different entered aliases that resolve to the same `security_id` fail as a
-duplicate and are never silently aggregated.
+Each provider-resolution record identifies the Tiingo symbol; OpenFIGI FIGI,
+composite-FIGI, and share-class FIGI; exchange, currency, instrument type, active
+state, name, and effective interval; and two ordered source-evidence records with
+source/schema version, retrieval time, and response digest. The aggregate resolution
+digest canonically commits to both rows and `security_id` derives from the composite
+FIGI. Ambiguous, inconsistent, inactive, unsupported, or discontinuous resolution
+fails before a portfolio snapshot can seal. Different entered aliases that resolve to
+the same `security_id` fail as a duplicate and are never silently aggregated.
 
 For dashboard backtests, portfolio mode is `STATIC_TARGET_WEIGHT_RESEARCH`: every
 forecast origin creates a hypothetical starting allocation from the same input amount
@@ -721,7 +749,26 @@ attempt and, when content changes, new snapshot IDs. Explicit stale-cache use ch
 the downstream calculation identity and warning. `STALE_CACHE_MAX_AGE_V1` permits
 consent only until the earlier of three completed sessions or seven calendar days; the
 workflow names the exact candidate snapshot/session/age and rejects anything older, partial,
-invalid, or unsealed. No sealed snapshot/result is rewritten.
+invalid, or unsealed. D114 counts sessions strictly after the cached session through the
+latest provider-finalized session and calendar days from the Eastern evaluation date.
+Its exclusive deadline is the earlier fourth-subsequent-session 20:15 Eastern cutoff
+or eighth-day Eastern midnight, and the workflow rechecks it at consent. The candidate
+also binds the provider policy and exact failed fresh-attempt/failure/remediation
+evidence; the canonical snapshot payload must hash to its named ID and use the same
+provider for prices and actions. No sealed snapshot/result is rewritten.
+
+The internal credential status later translated by the provider-connection resource
+is versioned as `TIINGO_CREDENTIAL_CUSTODY_V1`. Its state is exactly
+`NOT_CONFIGURED`, `CONFIGURED_OS_STORE`, `CONFIGURED_SESSION_ONLY`, or
+`CONFIGURED_DEVELOPMENT_ENVIRONMENT`; it may expose credential availability,
+persistence-after-exit, secure-store availability, and the session-fallback finding.
+It must expose `provider_verified = false` until a separate successful provider
+interaction supplies verification. It contains no token, token hash/digest/length,
+backend exception text, keyring value, or environment value. The fixed development
+environment name is `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN` and is disabled by default.
+Credential deletion scrubs the session copy, removes a qualified stored entry
+idempotently, and fails `CREDENTIAL_STORE_UNAVAILABLE` when persistent removal cannot
+be verified; it never pretends an environment value was deleted.
 
 The ordinary Tiingo policy selects only a provider-finalized session under
 `TIINGO_EOD_FINALIZED_SESSION_V1`; the accepted current-session cutoff is 20:15
@@ -782,8 +829,9 @@ replication/SE/interval/stream fields are `NOT_APPLICABLE` or omitted only as de
 by the future schema. At 1,241 equal-weight blocks the 99% VaR boundary is the
 13th-worst loss, and 97.5% ES consumes the 31 worst blocks plus 2.5% of the 32nd-worst
 block's probability mass. The direct-HS control retains parallel count/order/weight,
-complete-row, block/gap, and tail evidence. Student-t and normal-MC retain accepted
-stochastic evidence.
+complete-row, block/gap, and tail evidence. Under D117, analytical delta-t retains
+deterministic fitted-scale/formula/Euler evidence and explicit no-scenario/no-precision
+availability; normal-MC alone retains the market-model stochastic evidence.
 
 ### Accepted workflow and exact sealed-attempt reads
 
@@ -828,6 +876,20 @@ The accepted versioned API shape is:
 | `GET /api/v1/attempts/{attempt_id}/dashboard` | one exact compatible sealed attempt rendered as a read model |
 | `POST /api/v1/report-renders` | start a render from one exact sealed source attempt |
 | `GET /api/v1/attempts/{attempt_id}` | immutable status/findings for one exact attempt |
+
+D115 makes this inventory executable as `LOCAL_LOOPBACK_API_V1`. Every top-level JSON
+body is a strict, closed, versioned schema; nested components are closed parts of and
+versioned by that parent body, never independent bodies. Decimal business inputs remain strings. Public
+failures expose only a stable code, remediation code, safe field, and retryability.
+Public collections are capped at 100 entries, identifiers at 200 characters,
+codes/safe fields at 100, and SSE resume cursors at signed-64 maximum. The credential
+field exists only in its dedicated masked request. Resolved intents and workflows
+remain process-local, retries receive new workflow identities, and stale consent
+rechecks the exact already-bound candidate. Host, Origin, per-launch CSRF, 64-KiB JSON,
+no-CORS/query/docs/access-log/proxy-trust, restrictive security headers, and bounded SSE
+controls fail closed. At M2-007, the attempt-metadata route revalidates one exact seal;
+dashboard and report routes return typed `NOT_AVAILABLE` failures after seal validation
+until compatible stored projections/renderers exist.
 
 Successful or partial workflows return each exact sealed result `attempt_id`. Every
 dashboard/report read names an exact attempt and validates its seal, checksums, schema,

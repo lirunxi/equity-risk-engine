@@ -15,19 +15,27 @@
   design-finalization gate. The ADR-0003 pre-M1 dependency package passed its
   technical checks and mandatory independent read-only audit with no findings; its
   qualification commit `15c96cc4388564868fe15abee900616dc870b490` records the PASS.
-  M1-001 internal domain primitives and deterministic tests are implemented and pass
-  local Python gates. Owner-accepted D108 fixes the calendar construction domain at
-  `1970-01-01` through `2100-12-31`. Documentation and the offline reference are
-  synchronized, and the focused independent re-audit returned **PASS WITH
-  LIMITATIONS** with no findings; the wider runtime matrix remains assigned to pinned
-  CI. M1-001 is complete. M1-002 internal closed vocabulary, typed code scalars,
-  deterministic status policy, fixture, and tests are implemented. The first audit's
-  two Medium findings are corrected; 25 focused/64 full tests, synchronized docs, and
-  local gates pass. Focused re-audit returned PASS WITH LIMITATIONS with no findings.
-  M1-002 is complete and M1-003 has not started.
+  Milestone 1's ten contract-spine items, full suite, independent milestone audit, and
+  checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` pass. All eight M2 items,
+  D115's strict loopback HTTP boundary, and D116's bundled accessible dashboard are
+  complete under D109/D110. The one M2 full suite passes; the independent audit
+  returned PASS WITH LIMITATIONS with no remaining findings; and this milestone
+  checkpoint records the package. No market model, risk calculation, or backtest exists.
   Under accepted D106, DR-08 D076/D080–D083 are withdrawn as superseded; only
   D077–D079/D084–D086 remain as a narrowed **proposed post-Release-1** track with no
   retail implementation effect.
+  Owner-accepted D111/ADR-0008 is a post-gate Release 1 amendment: anonymous OpenFIGI
+  v3 supplies mandatory identity/taxonomy evidence, Tiingo remains the sole
+  price/action provider, ordinary holdings are exact common stocks only, user
+  ETFs/ETPs fail closed, and SPY is system-only.
+  D113, accepted under D110 for the already-active M2 boundary, fixes
+  `TIINGO_CREDENTIAL_CUSTODY_V1`: qualified native OS-store persistence with consent,
+  visible session fallback, disabled-by-default named development source, and
+  secret-free status that does not claim provider verification.
+  Owner-accepted D117/ADR-0009 is a D112-governed post-gate model amendment: the
+  covariance-matched multivariate Student-t fit now evaluates through deterministic
+  analytical delta-t VaR/ES and Euler contributions, with no Student-t scenarios,
+  RNG, replication, or Monte Carlo precision capability.
 
 ## Definition
 
@@ -64,6 +72,14 @@
 - [Milestone 1](planning/milestone-01-foundation.md)
 - [M1-001 domain primitives plan and evidence](planning/m1-001-domain-primitives.md)
 - [M1-002 typed vocabulary and status-policy plan](planning/m1-002-typed-vocabulary.md)
+- [M2-001 OpenFIGI/Tiingo resolution and wire-adapter plan](planning/m2-001-openfigi-tiingo-adapter.md)
+- [M2-002 Tiingo credential-custody plan](planning/m2-002-credential-custody.md)
+- [M2-003 freshness, correction, and stale-cache consent plan](planning/m2-003-freshness-and-stale-cache.md)
+- [M2-004 canonical market-data and raw-response seal plan](planning/m2-004-canonical-market-data-seal.md)
+- [M2-005 adjusted return-history plan](planning/m2-005-adjusted-return-history.md)
+- [M2-006 retail valuation and realization plan](planning/m2-006-retail-valuation-and-realizations.md)
+- [M2-007 loopback workflow and API plan](planning/m2-007-loopback-workflow-api.md)
+- [M2-008 accessible dashboard input-flow plan](planning/m2-008-accessible-dashboard-input-flow.md)
 - [Design finalization](planning/design-finalization.md)
 - [Design review decision sheet](planning/design-review-decision-sheet.md)
 - [Design review 01: scope and model capabilities](planning/design-review-01-scope-and-capabilities.md)
@@ -92,6 +108,10 @@
   — **accepted under DR-09 on 2026-08-08**
 - [Deterministic FHS and ten-session backtesting](adr/0007-deterministic-fhs-and-ten-session-backtesting.md)
   — **accepted under DR-09 on 2026-08-08**
+- [OpenFIGI common-stock resolution](adr/0008-openfigi-common-stock-resolution.md)
+  — **owner-accepted D111 post-gate amendment on 2026-08-09**
+- [Analytical delta-t](adr/0009-analytical-delta-t.md)
+  — **owner-accepted D117 under D112 on 2026-08-09**
 
 ## Milestone delivery rule
 

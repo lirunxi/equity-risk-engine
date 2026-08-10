@@ -14,6 +14,22 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   the decision to the owner.
 - Do not add options, global assets, intraday data, regulatory capital, dashboards, or live trading unless the scope is explicitly expanded.
 - Preserve frozen-position hypothetical P&L as the primary backtesting target.
+- Apply D111/ADR-0008 at the retail acquisition boundary: ordinary user holdings are
+  exact US-listed USD common stocks resolved by mandatory anonymous OpenFIGI v3 plus
+  Tiingo catalog/metadata agreement; Tiingo alone supplies prices/actions; user
+  ETFs/ETPs and user SPY fail closed; SPY is a separately pinned system benchmark.
+- Apply D113/`TIINGO_CREDENTIAL_CUSTODY_V1` to every Tiingo token path: persist only
+  with consent through an explicitly qualified native OS secret-store backend; expose
+  session-only fallback; read only the disabled-by-default
+  `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN` development source; never echo, derive, hash,
+  log, serialize, browser-persist, fixture, or claim provider verification from mere
+  token presence. Tests use synthetic backends and never access a real credential.
+- Apply D114/`STALE_CACHE_MAX_AGE_V1` at exact Eastern instants: completed-session
+  age counts sessions after the cached session through the latest provider-finalized
+  session; calendar age uses the Eastern evaluation date; consent expires exclusively
+  at the earlier fourth-subsequent-session 20:15 cutoff or eighth-day midnight. Offer
+  only an exact complete, valid, sealed, digest-verified, same-scope/same-provider
+  snapshot after a matching failed fresh attempt, and recheck expiry at consent.
 - Prevent look-ahead bias in every data query, cache, fit, and backtest.
 - Keep model-specific code behind the common market-model contract.
 - Keep valuation independent of scenario generation.
@@ -55,7 +71,7 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   and final gates pass. The focused independent read-only re-audit returned **PASS
   WITH LIMITATIONS** with no findings; only the documented macOS/CPython 3.13 local-
   execution limitation remains assigned to pinned CI for the wider runtime matrix.
-- M1-001 creates no executable public schema and no provider, portfolio, API,
+- M1-001 created no executable public schema and no provider, portfolio, API,
   dashboard, valuation, model, risk, or backtest behavior. Its exact checkpoint commits
   `696dfbbf14bb686757e9320edb45b8290373bd7e` and
   `02a7588f4df1985f96fc7e4a1a91b93a716e0a7b` were reported to the owner.
@@ -69,8 +85,15 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   macOS/CPython 3.13 execution boundary assigned to pinned CI. M1-002 is complete and
   creates no executable public schema or M1-003+ behavior. Checkpoint commit
   `49115104898abb2258b9badb02cda79b0528d42e` records that package and has been
-  reported to the owner. M1-003 is the next accepted bounded item and remains not
-  started until its decision-complete plan and smallest discriminating tests are set.
+  reported to the owner.
+- M1-003 through M1-010 subsequently completed. The single full M1 suite, independent
+  milestone audit, and checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` pass.
+  All eight M2 items are complete under the D109 focused-item cadence. D115's strict
+  executable loopback API/application boundary and D116's accessible bundled browser
+  input flow now exist. The one M2 full suite passes; the independent audit returned
+  **PASS WITH LIMITATIONS** with no remaining findings after focused remedies and
+  re-audit; and this milestone checkpoint records the package. No market model, risk
+  result, or backtest exists yet.
 
 ## Permanent Milestone Foundation Entry Gate
 

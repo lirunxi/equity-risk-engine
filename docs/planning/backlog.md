@@ -6,17 +6,23 @@
   `4c5e47693f6482d781bb1bbb23886044d5606b65`
 - Dependency qualification: **PASS — technical checks and mandatory independent audit
   pass; dedicated qualification commit records the package**
-- Milestone 1: **IN PROGRESS — M1-001 AND M1-002 COMPLETE; M1-002 FOCUSED RE-AUDIT
-  PASS WITH LIMITATIONS, NO FINDINGS; M1-003+ NOT STARTED**
+- Milestone 1: **COMPLETE — all ten items, full suite, independent milestone audit,
+  and checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` pass**
+- Milestone 2: **COMPLETE — M2-001–M2-008, full suite, independent audit PASS WITH
+  LIMITATIONS with no remaining findings, and this checkpoint pass under D109/D110**
 
 The items below are the accepted replacement backlog. They preserve the unaffected
 DR-01–DR-07 controls and put the contract spine, acquisition, valuation, local API,
 and minimal accessible workflow ahead of market-model work. Exact dependency manifests
 and locks are formally qualified: technical checks and the mandatory independent audit
 pass, and qualification commit `15c96cc4388564868fe15abee900616dc870b490` records
-the package. One bounded accepted M1 item may be active at a time; M1-001 and M1-002
-are complete. Checkpoint commit `49115104898abb2258b9badb02cda79b0528d42e`
-records M1-002. M1-003 is next and remains unstarted pending its decision-complete plan.
+the package. All ten M1 items, the full suite, independent milestone audit, and
+checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` are complete. M2 followed D109's
+focused-item cadence; all eight items, the single full suite, focused audit remedies,
+PASS WITH LIMITATIONS re-audit with no remaining findings, and this checkpoint pass.
+D117/[ADR-0009](../adr/0009-analytical-delta-t.md) is the accepted future-model
+amendment: Student-t semantic major 2 is deterministic analytical delta-t with signed
+Euler contributions and no Student-t Monte Carlo capability.
 
 ## Permanent Milestone Foundation Entry Gate
 
@@ -72,11 +78,10 @@ Future milestone entries use these compact fields:
 
 ## Milestone 1 — Contract spine
 
-Entry status: **IN PROGRESS. M1-001 and owner-accepted D108 are complete. Its focused
-independent re-audit returned PASS WITH LIMITATIONS with no findings; pinned CI owns
-the disclosed wider runtime matrix. M1-002's first-audit findings are corrected; 25
-focused/64 full tests, synchronization, and local gates pass. Focused re-audit returned
-PASS WITH LIMITATIONS with no findings. M1-002 is complete; M1-003 is not in progress.**
+Final outcome: **COMPLETE. All ten bounded items, the full deterministic suite,
+cross-document/offline-reference synchronization, independent milestone audit, and
+checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` pass. The earlier M1-001/M1-002
+focused-audit limitations remain assigned to pinned CI and contain no findings.**
 
 | ID | Accepted work item and ownership | Depends on | Required verification |
 |---|---|---|---|
@@ -96,11 +101,19 @@ simulation, backtest, or full report belongs in M1.
 
 ## Milestone 2 — Acquisition and valuation vertical slice
 
+Final outcome: **COMPLETE. All eight bounded items and the single milestone suite pass.
+The mandatory independent audit's material findings were corrected with affected
+focused tests; focused re-audit returned PASS WITH LIMITATIONS with no remaining
+findings. The limitations are exact Node/npm and wider platform evidence assigned to
+pinned CI, deliberately absent live-provider/real-credential/native-store acceptance,
+and three-engine 320-CSS-pixel reflow in place of non-portable zoom automation. This
+milestone checkpoint records the accepted package.**
+
 | ID | Accepted work item | Required verification |
 |---|---|---|
-| M2-001 | `TIINGO_EOD_V1` adapter, exact resolution, bounded connection/retry/rate-limit behavior, and provider attribution | synthetic/shareable provider contract fixtures; auth/rate-limit/timeout/TLS/redirect/malformed/oversize failures |
-| M2-002 | OS credential-store token path, dedicated ephemeral same-origin setup request, and narrowly named development-only environment path | token absent from every other request, URLs, browser persistence, echoes, logs, exceptions, hashes, manifests, reports, fixtures, and commits |
-| M2-003 | Finalized-session cutoff, separate forecast issue/forward-seal deadline, freshness/correction lineage, cache validation, and explicit stale-cache consent expiring at the earlier of three completed sessions or seven calendar days | pre/post-cutoff, late/research-only forecast, next-open deadline, correction, outage, cache corruption/expiry/consent, no provider-mixing fixtures |
+| M2-001 | D111 `OPENFIGI_TIINGO_COMMON_STOCK_RESOLUTION_V1` plus `TIINGO_EOD_V1` wire adapter, exact common-stock/user-SPY rejection and pinned-system-SPY resolution, bounded connection/retry/quota/rate-limit behavior, dual-source lineage, and attribution | synthetic/shareable two-source contract fixtures; taxonomy/mismatch/auth/rate-limit/quota/timeout/TLS/redirect/malformed/oversize failures |
+| M2-002 | `TIINGO_CREDENTIAL_CUSTODY_V1`: allowlisted OS credential-store path, explicit session-only fallback, secret-free unverified status, dedicated ephemeral setup boundary, and opt-in `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN` path | synthetic backend success/unavailable/write/read/delete failures and precedence; token absent from every other request, URLs, browser persistence, echoes, logs, exceptions, hashes, manifests, reports, fixtures, and commits |
+| M2-003 | D114 finalized-session cutoff, separate forecast issue/forward-seal deadline, immutable correction/replay lineage, digest/scope/provider cache validation, and explicit stale-cache consent with exact Eastern offer/consent expiry at the earlier of three completed sessions or seven calendar days | pre/post-cutoff, late/research-only forecast, next-open deadline, correction/replay, outage, cache corruption/state/scope/expiry/delayed-consent, no provider-mixing fixtures |
 | M2-004 | Raw-response sealing and deterministic canonical raw/adjusted prices, actions, resolution, and snapshot identity | response-row-order invariance, split/dividend/correction/missing-history and digest fixtures |
 | M2-005 | Adjusted-total-return log returns, aligned intersections, and no-fill/future-data controls | hand returns, gaps, late/revised vintage, calendar/alignment fixtures |
 | M2-006 | Exact current/static-weight allocation and frozen-within-horizon scenario valuation; retained one-session raw-close/action D025 HPL plus separate ten-session provider-reinvested total-return realization | hand allocation/valuation; dividend-before-terminal/later-price-move; no cross-holding rebalancing; horizon identity/ledger separation fixtures |
@@ -114,7 +127,8 @@ simulation, backtest, or full report belongs in M1.
   supported contributions.
 - **M4 Advanced and multi-horizon models:** GJR/GARCH, deterministic 1D FHS, exact
   1,241-block 10D FHS and direct-HS control from the required latest 1,250 consecutive
-  sessions, exact enumeration/tail-cluster evidence, Student-t, and performance evidence.
+  sessions, exact enumeration/tail-cluster evidence, covariance-matched analytical
+  delta-t and Euler contributions, and performance evidence.
 - **M5 Retail dashboard:** complete six-section sealed-result experience, sector
   concentration `NOT_AVAILABLE` under Tiingo EOD V1, and full accessibility/claim/
   reconciliation evidence.
@@ -139,5 +153,5 @@ are accepted, so implementation cannot invent interface or financial decisions.
 3. deterministic valuation and network-isolated sealed inputs;
 4. local API/dashboard orchestration and accessibility without financial math;
 5. risk primitives and independent baselines;
-6. deterministic FHS, direct-HS control, Student-t, and multi-horizon evidence;
+6. deterministic FHS, direct-HS control, analytical delta-t, and multi-horizon evidence;
 7. overlap-aware backtesting, hardening, release evidence, and synchronized audit.

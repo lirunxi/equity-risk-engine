@@ -4,9 +4,11 @@
 - Date: 2026-08-03
 - Accepted: 2026-08-08
 - Design gate: Closed 2026-08-08 against confirmed baseline `b4aed678ebe3ca518fb6676eb991702894fe9047`
-- Activation: Dependency prerequisites qualified; acquisition behavior awaits its bounded items; M1-001 does not activate this ADR
+- Activation: Dependency prerequisites qualified; M2-001–M2-008, full suite,
+  independent audit, and this checkpoint pass; M2-003 implements D114 freshness/cache
+  qualification; amended by accepted D111/ADR-0008 before M2-001 implementation
 - Deciders: Project owner, Codex
-- Related decisions: D089–D093, D104–D105
+- Related decisions: D089–D093, D104–D105, D111, D113–D114
 
 ## Context
 
@@ -39,6 +41,81 @@ The owner accepts the following DR-09 boundary:
   provider/archive `history_origin` discriminator, and display
   `RECONSTRUCTED_PROVIDER_HISTORY`/`ARCHIVED_POINT_IN_TIME`; and
 - prohibit network access during downstream calculation and report rendering.
+
+## D111 amendment: exact common-stock resolution
+
+M2-001 production qualification found that Tiingo's stable supported-ticker catalog
+publishes only the broad `Stock`, `ETF`, and `Mutual Fund` classes. The stable catalog
+and EOD metadata can establish Tiingo symbol, exchange, currency, coverage interval,
+current EOD availability, and name, but cannot unambiguously distinguish common stock
+from ADR/closed-end-fund forms or ETF from ETN and leveraged/inverse products. Tiingo's
+richer search endpoint remains explicitly beta and is still prohibited in production.
+This activated this ADR's required D090 amendment condition.
+
+Under owner-accepted D111 and [ADR-0008](0008-openfigi-common-stock-resolution.md):
+
+- OpenFIGI v3 is the explicit, separately versioned identity and instrument-taxonomy
+  reference source; Tiingo remains the sole Release 1 source of prices, returns,
+  dividends, and splits;
+- ordinary user portfolios accept only an exact active US-listed USD instrument that
+  OpenFIGI classifies as `Common Stock` and whose Tiingo stable catalog and EOD
+  metadata agree;
+- user-entered ETFs/ETPs, ETNs, ADRs, preferreds, closed-end funds, mutual funds,
+  derivatives, unknown classes, and inconsistent or ambiguous mappings fail closed;
+- SPY remains the separately pinned system benchmark, not an expansion of the
+  user-entered instrument universe;
+- both reference-source digests, versions, retrieval instants, identifiers, and
+  mapping evidence enter resolution lineage, while neither source receives portfolio
+  amount, weights, analytics, or results; and
+- OpenFIGI is used without a user account or API key in Release 1. There is no fallback
+  when either required resolution source is unavailable, ambiguous, or inconsistent.
+
+The one-provider rule continues to prohibit mixing price/action providers or silently
+failing over between them. The declared OpenFIGI/Tiingo resolution cross-check is one
+versioned resolution policy, not a price-source fallback.
+
+M2-002 implements the accepted credential boundary as
+`TIINGO_CREDENTIAL_CUSTODY_V1`. Its fixed keyring entry is service
+`equity-risk-engine.tiingo`, account `local-user`; only the explicitly qualified macOS
+Keychain, Windows Credential Locker, Linux Secret Service/libsecret, and Linux KWallet
+keyring backends may persist the token. Persistence requires explicit consent. An
+unavailable or failed secure-store write yields an explicit session-only fallback, not
+a persistence claim. The only environment source is
+`EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN`, disabled unless development-environment access
+was explicitly enabled when the process constructed the custody service. Status
+exposes only configured source/persistence/store availability, always reports provider
+verification as false, and never echoes, hashes, derives, logs, serializes, or chains
+backend text containing the token. D115/M2-007 places this service behind the
+same-origin loopback request; M2-002 itself creates no HTTP or browser surface and does
+not access a real credential during tests.
+
+## D114 refinement: exact stale-cache age and consent boundary
+
+M2-003 fixes `STALE_CACHE_MAX_AGE_V1` without changing D091's accepted maxima.
+Evaluation uses exact aware instants in `America/New_York`. Completed-session age is
+the count of `US_EQUITIES` sessions strictly after the cached session through the
+latest session selected by `TIINGO_EOD_FINALIZED_SESSION_V1`; calendar-day age is the
+Eastern evaluation date minus the cached session date. The exclusive consent expiry is
+the earlier of the 20:15 Eastern cutoff on the fourth subsequent session and midnight
+Eastern beginning the eighth calendar day. Equality is expired.
+
+A candidate exists only after an exact failed fresh attempt for the currently selected
+provider-finalized session. The cache artifact must hash to its content-addressed
+snapshot ID. Its `SEALED_SNAPSHOT_CACHE_MANIFEST_V1` digest also binds the snapshot ID
+to the complete session, provider, scope, policy, lineage, timing, and state manifest;
+both digests are recomputed before candidate consumption. The artifact must be complete,
+valid, and sealed, match the current calendar, provider policy, freshness policy, and
+canonical security scope, and name the same sole provider for prices and corporate
+actions. The pending workflow binds that snapshot, cached and latest sessions, both
+ages, evaluation/expiry instants, provider policy, and failure/remediation evidence.
+Eligibility is checked at offer and again at consent so a delayed user action cannot
+consume an expired candidate. Corrupt, relabeled, mixed, partial, invalid, unsealed,
+future, mismatched, or failure-free cache paths fail with stable typed codes.
+
+For identical acquisition requests, a later completed attempt with unchanged canonical
+content is an immutable replay and retains snapshot identity; changed canonical content
+is a correction and must create a new snapshot identity while retaining predecessor
+attempt/snapshot references. Neither case mutates earlier lineage.
 
 The accepted Tiingo cutoff is 20:15 America/New_York for the current session under
 `TIINGO_EOD_FINALIZED_SESSION_V1`. It deliberately waits beyond the provider's stated
@@ -96,6 +173,11 @@ unambiguously enforce the instrument/ticker-history contract during qualificatio
 D090 must be amended before implementation. This is a design choice, not an accuracy
 guarantee or endorsement.
 
+That qualification condition was reached on 2026-08-09. D111/ADR-0008 now narrows the
+ordinary Release 1 universe to exact common stocks, retains only the pinned SPY system
+benchmark outside that universe, and adds OpenFIGI v3 as explicit identity/taxonomy
+evidence without changing Tiingo's sole price/action-provider role.
+
 ### Massive first adapter
 
 Deferred. Its official API is comprehensive, but dividend adjustment requires a
@@ -111,6 +193,8 @@ never a silent fallback.
 - Provider outage can prevent fresh analysis; stale cache use is explicit.
 - Licensed raw data and credentials require stronger secret, artifact, and retention
   controls.
+- Exact resolution now depends on two declared reference calls. Failure or ambiguity
+  in either blocks acquisition, and user-entered ETFs remain unavailable in Release 1.
 
 ## Verification
 
@@ -121,8 +205,10 @@ never a silent fallback.
 - credential-absence proof across URLs, browser state, logs, exceptions, hashes,
   manifests, reports, and commits;
 - cache corruption/expiry/consent and no-provider-mixing tests;
-- network-denied risk/report execution after input sealing; and
-- licensing review plus independent security/public-interface audit.
+- network-denied risk/report execution after input sealing;
+- licensing review plus independent security/public-interface audit; and
+- exact OpenFIGI/Tiingo agreement, common-stock-only acceptance, rejected ETP/ADR/
+  preferred/closed-end/unknown classes, pinned-SPY isolation, and dual-source lineage.
 
 ## References
 
@@ -132,3 +218,5 @@ never a silent fallback.
 - [Tiingo pricing](https://www.tiingo.com/about/pricing)
 - [Tiingo search metadata](https://www.tiingo.com/documentation/utilities/search)
 - [Tiingo terms of use](https://api.tiingo.com/tos/)
+- [OpenFIGI v3 API documentation](https://www.openfigi.com/api/documentation)
+- [OpenFIGI terms of service](https://www.openfigi.com/docs/terms-of-service)

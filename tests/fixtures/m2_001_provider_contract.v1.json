@@ -1,0 +1,92 @@
+{
+  "schema_version": "M2_001_PROVIDER_CONTRACT_V1",
+  "synthetic_notice": "All provider-like values and payloads in this fixture are synthetic and shareable.",
+  "source_intent_id": "sha256-1111111111111111111111111111111111111111111111111111111111111111",
+  "policy": {
+    "provider_policy_id": "TIINGO_EOD_V1",
+    "provider": "TIINGO_EOD_V1",
+    "provider_version": "TIINGO_EOD_V1",
+    "endpoint_schema_version": "TIINGO_OPENFIGI_WIRE_V1",
+    "resolution_policy_version": "OPENFIGI_TIINGO_COMMON_STOCK_RESOLUTION_V1",
+    "freshness_policy_version": "TIINGO_EOD_FINALIZED_SESSION_V1",
+    "retry_policy_version": "PROVIDER_RETRY_POLICY_V1",
+    "attribution_version": "TIINGO_ATTRIBUTION_V1",
+    "licensing_policy_version": "TIINGO_PERSONAL_INTERNAL_USE_V1"
+  },
+  "openfigi_common": [
+    {
+      "data": [
+        {
+          "figi": "BBG000SYN001",
+          "name": "Synthetic Alpha Incorporated",
+          "ticker": "SYN",
+          "exchCode": "US",
+          "compositeFIGI": "BBG000SYN002",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001SYN003",
+          "securityType2": "Common Stock",
+          "securityDescription": "SYN"
+        }
+      ]
+    }
+  ],
+  "openfigi_spy": [
+    {
+      "data": [
+        {
+          "figi": "BBG000BDTBL9",
+          "name": "Synthetic Broad Market Benchmark",
+          "ticker": "SPY",
+          "exchCode": "US",
+          "compositeFIGI": "BBG000BDTBL9",
+          "securityType": "ETP",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S5N8V8",
+          "securityType2": "Mutual Fund",
+          "securityDescription": "SPY"
+        }
+      ]
+    }
+  ],
+  "tiingo_catalog_csv": "ticker,exchange,assetType,priceCurrency,startDate,endDate\nSYN,NASDAQ,Stock,USD,2001-01-02,2026-08-07\nSPY,NYSE ARCA,ETF,USD,1993-01-29,2026-08-07\n",
+  "tiingo_metadata": {
+    "ticker": "SYN",
+    "name": "Synthetic Alpha Incorporated",
+    "exchangeCode": "NASDAQ",
+    "startDate": "2001-01-02",
+    "endDate": "2026-08-07",
+    "description": "Synthetic metadata only"
+  },
+  "tiingo_spy_metadata": {
+    "ticker": "SPY",
+    "name": "Synthetic Broad Market Benchmark",
+    "exchangeCode": "NYSE ARCA",
+    "startDate": "1993-01-29",
+    "endDate": "2026-08-07",
+    "description": "Synthetic benchmark metadata only"
+  },
+  "tiingo_eod": [
+    {
+      "date": "2026-08-07T00:00:00.000Z",
+      "close": 101.0,
+      "high": 102.0,
+      "low": 99.0,
+      "open": 100.0,
+      "volume": 12345,
+      "adjClose": 101.0,
+      "adjHigh": 102.0,
+      "adjLow": 99.0,
+      "adjOpen": 100.0,
+      "adjVolume": 12345,
+      "divCash": 0.0,
+      "splitFactor": 1.0
+    }
+  ],
+  "attribution": {
+    "tiingo_text": "Data sourced by Tiingo",
+    "tiingo_url": "https://www.tiingo.com",
+    "openfigi_text": "Instrument identifiers and metadata from OpenFIGI",
+    "openfigi_url": "https://www.openfigi.com"
+  }
+}

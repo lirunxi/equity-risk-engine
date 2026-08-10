@@ -40,6 +40,8 @@ risk:
   expected_shortfall_algorithm_id: WEIGHTED_EXACT_TAIL_MASS_ES_V1
   contribution_policy_id: CAPABILITY_AWARE_CONTRIBUTIONS_V1
 
+# These stochastic settings apply to NORMAL_MONTE_CARLO_VALIDATION only. They are not
+# inputs to STUDENT_T/ANALYTICAL_DELTA_T even when both methods share one calculation.
 simulation:
   rng_algorithm_id: NUMPY_GENERATOR_PCG64DXSM_V1
   seed_derivation_policy_id: SEMANTIC_SEEDSEQUENCE_STREAMS_V1
@@ -56,7 +58,7 @@ simulation:
   batch_size: 10000
   scenario_weight_policy_id: EXPLICIT_WEIGHT_NORMALIZATION_V1
   weight_sum_absolute_tolerance: "0.000000000001"
-  precision_policy_id: REPLICATED_STUDENT_T_PRECISION_V1
+  precision_policy_id: REPLICATED_NORMAL_MC_PRECISION_V1
   required_expected_tail_per_replication: 20
 
 backtest:
@@ -103,11 +105,14 @@ models:
     residual_policy_id: CENTERED_UNIT_SAMPLE_VARIANCE_ROWS_V1
   student_t:
     enabled: false
-    model_semantic_version: "1.0.0"
-    evaluation_methods: [STUDENT_T_MONTE_CARLO]
+    model_semantic_version: "2.0.0"
+    evaluation_methods: [ANALYTICAL_DELTA_T]
     degrees_of_freedom_lower_bound: "2.05"
     degrees_of_freedom_upper_bound: "200"
     dependence_policy_id: COMMON_SCALE_COVARIANCE_MATCHED_T_V1
+    analytical_var_formula_id: COVARIANCE_MATCHED_STUDENT_T_VAR_V1
+    analytical_es_formula_id: COVARIANCE_MATCHED_STUDENT_T_ES_V1
+    contribution_algorithm_id: ANALYTICAL_EULER_STUDENT_T_CONTRIBUTION_V1
     fallback_policy: NONE
 
 failure_policy:
@@ -121,6 +126,8 @@ outputs:
   parquet_schema_major: 1
   report_template_version: "1.0"
   display_policy_version: "1.0"
+  # Calculation-wide requests remain capability-aware: analytical delta-t returns the
+  # accepted NOT_APPLICABLE reasons rather than receiving stochastic configuration.
   requested_capabilities:
     scenario_pnl: true
     tail_scenarios: true
@@ -212,11 +219,13 @@ accepted_dr09_nonexecutable_shape:
       - PREFERRED_SHARE
       - ADR_OR_DEPOSITARY_RECEIPT
       - MUTUAL_OR_CLOSED_END_FUND
+      - ETF_OR_OTHER_ETP
       - ETN
       - DERIVATIVE
       - NON_USD_LISTING
       - MISSING_OR_AMBIGUOUS_TAXONOMY
-    complex_etf_warning: COMPLEX_ETF_PATH_DEPENDENCE_WARNING
+    accepted_retail_instrument: OPENFIGI_COMMON_STOCK_ONLY
+    user_spy_policy: REJECT_SYSTEM_BENCHMARK_ONLY
     historical_semantics: STATIC_TARGET_WEIGHT_RESEARCH
     valuation_policy_id: RETAIL_NOTIONAL_TOTAL_RETURN_V1
     initial_value: ENTERED_PORTFOLIO_AMOUNT
@@ -239,18 +248,38 @@ accepted_dr09_nonexecutable_shape:
       - content_addressed_snapshot_ids
       - downstream_calculation_id
       - downstream_financial_attempt_id
-    canonical_provider_work_payload: SYMBOLS_AND_DATE_RANGES_ONLY
+    canonical_provider_work_payload: OPENFIGI_MAPPING_INTENT_AND_TIINGO_SYMBOL_DATE_RANGES_ONLY
     provider_request_excludes: [portfolio_amount, weights, analytics, results]
     outbound_transport_authentication: IN_MEMORY_SECRET_OUTSIDE_IDENTITY_AND_SAFE_METADATA
     adapter_policy_id: TIINGO_EOD_V1
+    resolution_policy_id: OPENFIGI_TIINGO_COMMON_STOCK_RESOLUTION_V1
+    resolution_sources:
+      - OPENFIGI_V3_MAPPING
+      - TIINGO_EOD_V1_METADATA_CATALOG
+    openfigi_credential: NOT_USED
+    price_and_action_provider: TIINGO_EOD_V1_ONLY
     finalized_session_policy_id: TIINGO_EOD_FINALIZED_SESSION_V1
     finalized_session_cutoff: "20:15 America/New_York"
     provider_mix_or_silent_fallback: PROHIBITED
     stale_cache_policy: EXPLICIT_USER_CONSENT_WITH_DISTINCT_IDENTITY
     stale_cache_max_completed_sessions: 3
     stale_cache_max_calendar_days: 7
-    stale_cache_expiry_rule: EARLIER_LIMIT_GOVERNS
-    credential_policy_id: OS_CREDENTIAL_STORE_OR_NAMED_DEVELOPMENT_ENVIRONMENT
+    stale_cache_age_timezone: America/New_York
+    stale_cache_completed_session_age: SESSIONS_STRICTLY_AFTER_CACHE_THROUGH_LATEST_FINALIZED
+    stale_cache_calendar_day_age: EASTERN_EVALUATION_DATE_MINUS_CACHE_SESSION_DATE
+    stale_cache_session_expiry: FOURTH_SUBSEQUENT_SESSION_AT_20_15_EASTERN
+    stale_cache_calendar_expiry: EIGHTH_CALENDAR_DAY_AT_00_00_EASTERN
+    stale_cache_expiry_rule: EARLIER_EXCLUSIVE_LIMIT_GOVERNS_EQUALITY_EXPIRED
+    stale_cache_recheck_at_consent: true
+    stale_cache_requires_failed_current_fresh_attempt: true
+    stale_cache_requires_digest_seal_scope_policy_and_single_provider: true
+    credential_policy_id: TIINGO_CREDENTIAL_CUSTODY_V1
+    credential_keyring_service: equity-risk-engine.tiingo
+    credential_keyring_account: local-user
+    development_token_environment_variable: EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN
+    development_environment_credential_enabled_by_default: false
+    session_only_fallback_when_secure_store_unavailable: true
+    credential_status_provider_verified: false
     credentials_present_in_example: false
     historical_mode: RECONSTRUCTED_RESEARCH
     allowed_historical_modes: [RECONSTRUCTED_RESEARCH, STRICT_POINT_IN_TIME]
@@ -273,6 +302,8 @@ accepted_dr09_nonexecutable_shape:
     report_network_access: false
     benchmark_policy_id: BROAD_US_EQUITY_BENCHMARK_V1
     benchmark_provider_symbol: SPY
+    benchmark_openfigi_composite_figi: BBG000BDTBL9
+    benchmark_user_holding_allowed: false
   filtered_historical_simulation:
     model_semantic_version: "2.0.0-ACCEPTED-DESIGN"
     one_session_method: DETERMINISTIC_FILTERED_HISTORICAL_1D

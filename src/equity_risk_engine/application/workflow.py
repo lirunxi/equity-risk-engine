@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Final, Self
 
@@ -168,8 +168,16 @@ class StaleCacheCandidate:
     """A precise immutable stale snapshot offered for explicit user consent."""
 
     snapshot_id: str
+    snapshot_session_date: date
+    latest_finalized_session_date: date
+    evaluated_at: datetime
     completed_session_age: int
     calendar_day_age: int
+    consent_expires_at: datetime
+    provider_policy_id: str
+    fresh_failure_attempt_id: str
+    fresh_failure_code: FailureCode
+    fresh_failure_remediation_code: FailureCode
     complete: bool
     valid: bool
     sealed: bool
@@ -178,8 +186,16 @@ class StaleCacheCandidate:
         self,
         *,
         snapshot_id: object,
+        snapshot_session_date: object,
+        latest_finalized_session_date: object,
+        evaluated_at: object,
         completed_session_age: object,
         calendar_day_age: object,
+        consent_expires_at: object,
+        provider_policy_id: object,
+        fresh_failure_attempt_id: object,
+        fresh_failure_code: object,
+        fresh_failure_remediation_code: object,
         complete: object,
         valid: object,
         sealed: object,
@@ -203,8 +219,57 @@ class StaleCacheCandidate:
                 field="snapshot_id",
             ),
         )
+        if (
+            isinstance(snapshot_session_date, datetime)
+            or not isinstance(snapshot_session_date, date)
+            or isinstance(latest_finalized_session_date, datetime)
+            or not isinstance(latest_finalized_session_date, date)
+            or snapshot_session_date > latest_finalized_session_date
+        ):
+            raise _error("STALE_CACHE_CANDIDATE_INVALID", "sessions")
+        checked_evaluated = _instant(evaluated_at, field="evaluated_at")
+        checked_expiry = _instant(consent_expires_at, field="consent_expires_at")
+        if checked_expiry <= checked_evaluated:
+            raise _error("STALE_CACHE_CANDIDATE_INVALID", "consent_expires_at")
+        if (
+            type(fresh_failure_code) is not FailureCode
+            or type(fresh_failure_remediation_code) is not FailureCode
+        ):
+            raise _error("STALE_CACHE_CANDIDATE_INVALID", "fresh_failure")
+        object.__setattr__(self, "snapshot_session_date", snapshot_session_date)
+        object.__setattr__(
+            self,
+            "latest_finalized_session_date",
+            latest_finalized_session_date,
+        )
+        object.__setattr__(self, "evaluated_at", checked_evaluated)
         object.__setattr__(self, "completed_session_age", completed_session_age)
         object.__setattr__(self, "calendar_day_age", calendar_day_age)
+        object.__setattr__(self, "consent_expires_at", checked_expiry)
+        object.__setattr__(
+            self,
+            "provider_policy_id",
+            _identifier(
+                provider_policy_id,
+                code="STALE_CACHE_CANDIDATE_INVALID",
+                field="provider_policy_id",
+            ),
+        )
+        object.__setattr__(
+            self,
+            "fresh_failure_attempt_id",
+            _identifier(
+                fresh_failure_attempt_id,
+                code="STALE_CACHE_CANDIDATE_INVALID",
+                field="fresh_failure_attempt_id",
+            ),
+        )
+        object.__setattr__(self, "fresh_failure_code", fresh_failure_code)
+        object.__setattr__(
+            self,
+            "fresh_failure_remediation_code",
+            fresh_failure_remediation_code,
+        )
         object.__setattr__(self, "complete", complete)
         object.__setattr__(self, "valid", valid)
         object.__setattr__(self, "sealed", sealed)
@@ -218,6 +283,15 @@ class StaleCacheCandidate:
             and self.completed_session_age <= 3
             and self.calendar_day_age <= 7
         )
+
+    def is_eligible_at(self, event_at: object) -> bool:
+        """Recheck the exclusive consent deadline at the actual user action instant."""
+
+        try:
+            checked_at = to_utc_instant(event_at)
+        except ValueError:
+            return False
+        return self.is_eligible and self.evaluated_at <= checked_at < self.consent_expires_at
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -326,8 +400,20 @@ class AnalysisWorkflow:
         elif type(pending_stale_candidate) is StaleCacheCandidate:
             checked_pending = StaleCacheCandidate(
                 snapshot_id=pending_stale_candidate.snapshot_id,
+                snapshot_session_date=pending_stale_candidate.snapshot_session_date,
+                latest_finalized_session_date=(
+                    pending_stale_candidate.latest_finalized_session_date
+                ),
+                evaluated_at=pending_stale_candidate.evaluated_at,
                 completed_session_age=pending_stale_candidate.completed_session_age,
                 calendar_day_age=pending_stale_candidate.calendar_day_age,
+                consent_expires_at=pending_stale_candidate.consent_expires_at,
+                provider_policy_id=pending_stale_candidate.provider_policy_id,
+                fresh_failure_attempt_id=pending_stale_candidate.fresh_failure_attempt_id,
+                fresh_failure_code=pending_stale_candidate.fresh_failure_code,
+                fresh_failure_remediation_code=(
+                    pending_stale_candidate.fresh_failure_remediation_code
+                ),
                 complete=pending_stale_candidate.complete,
                 valid=pending_stale_candidate.valid,
                 sealed=pending_stale_candidate.sealed,
@@ -449,11 +535,11 @@ class AnalysisWorkflow:
         progress_percent: object = None,
     ) -> Self:
         self._require_active()
-        if type(candidate) is not StaleCacheCandidate or not candidate.is_eligible:
-            raise _error("STALE_CACHE_CANDIDATE_INVALID", "candidate")
         if self.state is not WorkflowState.ACQUIRING:
             raise _error("WORKFLOW_TRANSITION_INVALID", "state")
         checked_at = _instant(event_at, field="event_at")
+        if type(candidate) is not StaleCacheCandidate or not candidate.is_eligible_at(checked_at):
+            raise _error("STALE_CACHE_CANDIDATE_INVALID", "candidate")
         if checked_at <= self.events[-1].event_at:
             raise _error("WORKFLOW_EVENT_INVALID", "event_at")
         event = WorkflowEvent(
@@ -478,11 +564,12 @@ class AnalysisWorkflow:
         if (
             self.state is not WorkflowState.AWAITING_STALE_CACHE_CONSENT
             or type(candidate) is not StaleCacheCandidate
-            or not candidate.is_eligible
             or candidate != self.pending_stale_candidate
         ):
             raise _error("STALE_CACHE_CONSENT_INVALID", "candidate")
         checked_at = _instant(event_at, field="event_at")
+        if not candidate.is_eligible_at(checked_at):
+            raise _error("STALE_CACHE_CONSENT_EXPIRED", "candidate")
         if checked_at <= self.events[-1].event_at:
             raise _error("WORKFLOW_EVENT_INVALID", "event_at")
         event = WorkflowEvent(

@@ -93,6 +93,8 @@ the milestone checkpoint, confirm that:
   those accepted boundaries;
 - no credential, authorization header, query secret, browser persistence, private
   portfolio, or licensed raw provider payload appears in committed evidence.
+- credential tests use synthetic backends and synthetic values only; never read a real
+  keyring entry or `EQUITY_RISK_ENGINE_DEV_TIINGO_TOKEN` from the developer process.
 
 ## Financial convention changes
 
