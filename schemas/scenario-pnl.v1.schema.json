@@ -1,0 +1,21 @@
+{
+  "schema_name": "scenario-pnl",
+  "schema_version": "1.0",
+  "format": "PARQUET",
+  "path": "models/<registered-model-slug>/<model-id>/evaluations/<evaluation-method>/tables/scenario-pnl.v1/part-NNNNN.parquet",
+  "primary_key": ["model_id", "evaluation_method", "scenario_id"],
+  "fields": [
+    ["calculation_id", "UTF8", false], ["attempt_id", "UTF8", false],
+    ["model_id", "UTF8", false], ["evaluation_method", "UTF8", false],
+    ["scenario_id", "UTF8", false], ["source_date", "DATE32", true],
+    ["scenario_weight", "FLOAT64", false], ["current_portfolio_value", "FLOAT64", false],
+    ["scenario_portfolio_value", "FLOAT64", false], ["signed_portfolio_pnl", "FLOAT64", false],
+    ["loss", "FLOAT64", false], ["currency", "UTF8", false],
+    ["amount_unit", "UTF8", false], ["fitted_model_id", "UTF8", false],
+    ["portfolio_snapshot_id", "UTF8", false], ["market_snapshot_id", "UTF8", true],
+    ["valuation_origin_id", "UTF8", false], ["scenario_set_id", "UTF8", false],
+    ["valued_scenario_set_id", "UTF8", false], ["scenario_vector_id", "UTF8", false],
+    ["scenario_valuation_id", "UTF8", false]
+  ],
+  "capability": "SCENARIO_METHODS"
+}

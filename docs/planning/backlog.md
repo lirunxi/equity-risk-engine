@@ -11,8 +11,9 @@
 - Milestone 2: **COMPLETE — M2-001–M2-008, full suite, independent audit PASS WITH
   LIMITATIONS with no remaining findings, and checkpoint
   `744a07da5a9cd517a829c8a125eaf734d70e842d` passes under D109/D110**
-- Milestone 3 entry: **READY under owner-accepted D118/ADR-0010; no market-model code
-  starts before the dedicated gate-closure checkpoint**
+- Milestone 3: **COMPLETE — M3-001–M3-008, exactly-once full suite, independent audit
+  PASS WITH LIMITATIONS with no remaining findings after focused remedies, and the
+  single milestone checkpoint containing this closure record pass under D110/D112**
 
 The items below are the accepted replacement backlog. They preserve the unaffected
 DR-01–DR-07 controls and put the contract spine, acquisition, valuation, local API,
@@ -23,10 +24,14 @@ the package. All ten M1 items, the full suite, independent milestone audit, and
 checkpoint `21af7d994e0389d474bd21df0adaeb8d6b586901` are complete. M2 followed D109's
 focused-item cadence; all eight items, the single full suite, focused audit remedies,
 PASS WITH LIMITATIONS re-audit with no remaining findings, and checkpoint
-`744a07da5a9cd517a829c8a125eaf734d70e842d` pass. M3's D112 source synthesis is
-complete, and owner-accepted D118/ADR-0010 freezes the protected executable identity,
-covariance, RNG, reconciliation, and statistical-threshold decisions. The foundation
-is READY; implementation starts only after the dedicated gate-closure checkpoint.
+`744a07da5a9cd517a829c8a125eaf734d70e842d` pass. M3's D112 source synthesis and
+owner-accepted D118/ADR-0010 froze the protected executable identity, covariance, RNG,
+reconciliation, and statistical-threshold decisions. All eight M3 items and their
+focused tests are complete. The exactly-once full suite passed 492 Python tests at 88%
+coverage, all frontend gates, Playwright 9/9, and fixed million-scenario convergence
+evidence. D119/ADR-0011 resolved the audit-discovered evaluation-path collision. After
+focused remedies, the independent audit returned PASS WITH LIMITATIONS with no
+remaining findings; the single milestone checkpoint contains this closure record.
 D117/[ADR-0009](../adr/0009-analytical-delta-t.md) is the accepted future-model
 amendment: Student-t semantic major 2 is deterministic analytical delta-t with signed
 Euler contributions and no Student-t Monte Carlo capability.
@@ -131,7 +136,7 @@ milestone checkpoint records the accepted package.**
 
 | Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |
 |---|---|---|---|
-| `M3` | [M3 foundation](milestone-03-risk-primitives-and-baseline-models.md) | **READY** — M2 suite/audit/checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` pass; D118/ADR-0010 owner-accepted 2026-08-10 under D112 | Pending; starts after the D118 gate-closure checkpoint |
+| `M3` | [M3 foundation](milestone-03-risk-primitives-and-baseline-models.md) | **READY** — M2 suite/audit/checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` pass; D118/ADR-0010 owner-accepted 2026-08-10 under D112 | **COMPLETE** — M3-001–M3-008 and exactly-once full suite pass; final independent audit **PASS WITH LIMITATIONS**, no remaining findings after focused remedies; single checkpoint is the commit containing this closure record |
 
 | Item | Outcome | Dependencies | Focused verification | Foundation |
 |---|---|---|---|---|
@@ -144,9 +149,10 @@ milestone checkpoint records the accepted package.**
 | `M3-007` | Fixed synthetic analytical convergence ladder with moment/covariance and improvement evidence | M3-004/M3-006; owner-accepted D118 | 100k/250k/1m ladder, three-SE/two-percent/materiality, six-SE moments/covariance, half-width reduction | [M3](milestone-03-risk-primitives-and-baseline-models.md) |
 | `M3-008` | One-session plain HS through shared valuation/risk, scenario ES contributions, and compatible sealed baseline results | M3-001–007; M1 seal; M2 returns/valuation | unchanged date rows/equal weights/no RNG, no-lookahead, tails/contributions, schemas/keys/seal/network isolation | [M3](milestone-03-risk-primitives-and-baseline-models.md) |
 
-No M3 item starts before owner-accepted D118 is synchronized and recorded by the
-dedicated gate-closure checkpoint. At closure, M3 receives one full suite, one
-independent milestone audit, and one checkpoint under D109/D112.
+M3 closed under D110/D112 after one full suite, one independent milestone audit with
+focused remedies/re-audit, and the single checkpoint containing this record. Its exact
+hash is reported to the owner after Git creates it. M4 remains subject to its own D112
+Foundation Entry Gate before any M4 code.
 
 ## Milestones 4–7
 

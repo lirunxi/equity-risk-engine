@@ -94,12 +94,18 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   **PASS WITH LIMITATIONS** with no remaining findings after focused remedies and
   re-audit; and checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` records the
   package. No market model, risk result, or backtest exists yet.
-- The M3 D112 Foundation Entry Gate verified the predecessor evidence and created
-  `docs/planning/milestone-03-risk-primitives-and-baseline-models.md`. The owner accepted
-  D118/ADR-0010 on 2026-08-10, freezing the exact executable model/fitted identities,
-  covariance/RNG semantics, numerical reconciliations, and normal-MC release thresholds.
-  The synchronized foundation is **READY**; M3-001 may begin only after the dedicated
-  gate-closure checkpoint is created and verified.
+- M3-001 through M3-008 are complete under the milestone delivery policy and accepted
+  D118/ADR-0010. The owner accepted audit-discovered D119/ADR-0011 on 2026-08-10,
+  placing each model evaluation beneath its own closed method namespace without
+  changing model identity or financial semantics. The exactly-once full suite passed
+  492 Python tests at 88% coverage, all frontend gates, Playwright 9/9, and the fixed
+  million-scenario convergence evidence. The mandatory milestone audit's four High
+  findings and one focused Medium schema finding were remedied with affected tests;
+  its final focused re-audit returned **PASS WITH LIMITATIONS** with no findings. The
+  limitations are the disclosed wider pinned-runtime and installed-wheel evidence
+  boundaries. The single M3 milestone checkpoint is the commit containing this closure
+  record; its exact hash is reported to the owner after Git creates it. M4 code cannot
+  start until the M4 D112 Foundation Entry Gate completes.
 
 ## Permanent Milestone Foundation Entry Gate
 

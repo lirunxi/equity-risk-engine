@@ -1,0 +1,20 @@
+{
+  "schema_name": "tail-scenario",
+  "schema_version": "1.0",
+  "format": "PARQUET",
+  "path": "models/<registered-model-slug>/<model-id>/evaluations/<evaluation-method>/tables/tail-scenario.v1/part-NNNNN.parquet",
+  "primary_key": ["model_id", "evaluation_method", "confidence_level", "tail_set_id", "tail_rank", "scenario_id"],
+  "fields": [
+    ["calculation_id", "UTF8", false], ["attempt_id", "UTF8", false],
+    ["model_id", "UTF8", false], ["evaluation_method", "UTF8", false],
+    ["confidence_level", "FLOAT64", false], ["tail_set_id", "UTF8", false],
+    ["tail_rank", "INT64", false], ["scenario_id", "UTF8", false],
+    ["source_date", "DATE32", true], ["loss", "FLOAT64", false],
+    ["signed_portfolio_pnl", "FLOAT64", false], ["original_scenario_weight", "FLOAT64", false],
+    ["es_consumed_weight", "FLOAT64", false], ["es_consumed_fraction", "FLOAT64", false],
+    ["selection_reason", "UTF8", false], ["scenario_set_id", "UTF8", false],
+    ["valued_scenario_set_id", "UTF8", false], ["scenario_vector_id", "UTF8", false],
+    ["scenario_valuation_id", "UTF8", false]
+  ],
+  "capability": "EMPIRICAL_TAIL"
+}

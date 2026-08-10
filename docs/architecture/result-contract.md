@@ -279,6 +279,10 @@ layout is:
     ├── attempt-manifest.v1.json
     ├── tables/
     ├── models/<registered-model-slug>/<model_id>/
+    │   └── evaluations/<EVALUATION_METHOD>/
+    │       ├── model-result.v1.json
+    │       ├── diagnostics.v1.json       # when applicable
+    │       └── tables/                   # capability-applicable tables only
     ├── backtest/
     ├── report/
     ├── checksums.sha256
@@ -287,9 +291,11 @@ layout is:
 
 IDs must match their closed patterns; user-controlled portfolio/ticker/source values
 never become path components. Paths must resolve beneath the root and symlinks are
-forbidden in sealed attempts. Model paths include both closed slug and derived
-`model_id`. Only run-type-applicable branches exist. The report branch exists only in a
-separate `REPORT_RENDER` attempt.
+forbidden in sealed attempts. Model paths include the closed slug, derived `model_id`,
+and exact closed `evaluation_method` token under `evaluations/`. Only
+run-type/capability-applicable branches exist. The report branch exists only in a
+separate `REPORT_RENDER` attempt. D119/ADR-0011 is the sole M3 v1 layout; no unscoped
+model-result alias is valid.
 
 Publication:
 
@@ -335,11 +341,11 @@ Canonical logical tables and ordered keys are:
 |---|---|---|
 | findings | `tables/findings.v1/part-NNNNN.parquet` | `finding_sequence` |
 | HPL realization | `tables/hpl-realization.v1/part-NNNNN.parquet` | target date, portfolio snapshot |
-| risk summary | `models/<slug>/<model_id>/tables/risk-summary.v1/part-NNNNN.parquet` | model, method, confidence |
-| contribution | `models/<slug>/<model_id>/tables/contribution.v1/part-NNNNN.parquet` | model, method, confidence, measure, dimension, member |
-| scenario P&L | `models/<slug>/<model_id>/tables/scenario-pnl.v1/part-NNNNN.parquet` | model, method, scenario |
-| tail scenario | `models/<slug>/<model_id>/tables/tail-scenario.v1/part-NNNNN.parquet` | model, method, confidence, tail set, rank, scenario |
-| tail position | `models/<slug>/<model_id>/tables/tail-scenario-position.v1/part-NNNNN.parquet` | model, method, confidence, tail set, scenario, component type/ID |
+| risk summary | `models/<slug>/<model_id>/evaluations/<evaluation-method>/tables/risk-summary.v1/part-NNNNN.parquet` | model, method, confidence |
+| contribution | `models/<slug>/<model_id>/evaluations/<evaluation-method>/tables/contribution.v1/part-NNNNN.parquet` | model, method, confidence, measure, dimension, member |
+| scenario P&L | `models/<slug>/<model_id>/evaluations/<evaluation-method>/tables/scenario-pnl.v1/part-NNNNN.parquet` | model, method, scenario |
+| tail scenario | `models/<slug>/<model_id>/evaluations/<evaluation-method>/tables/tail-scenario.v1/part-NNNNN.parquet` | model, method, confidence, tail set, rank, scenario |
+| tail position | `models/<slug>/<model_id>/evaluations/<evaluation-method>/tables/tail-scenario-position.v1/part-NNNNN.parquet` | model, method, confidence, tail set, scenario, component type/ID |
 | forecast | `backtest/tables/forecast.v1/target_year=<year>/part-NNNNN.parquet` | target date, model, method, confidence |
 | observation | `backtest/tables/observation.v1/target_year=<year>/part-NNNNN.parquet` | target date, model, method, confidence |
 | backtest summary | `backtest/tables/summary.v1/part-NNNNN.parquet` | model, method, confidence |
@@ -366,8 +372,13 @@ lineage. Storage profile enters calculation identity but cannot change the risk 
 
 ## Model and risk results
 
-Every enabled `(model_id, evaluation_method)` has one `model-result.v1` record with
-model status and an availability envelope for every schema-defined capability.
+Every enabled `(model_id, evaluation_method)` has one
+`models/<slug>/<model_id>/evaluations/<evaluation-method>/model-result.v1.json` record
+with model status and an availability envelope for every schema-defined capability.
+The reader derives that exact path from the record, rejects a mismatch or duplicate
+pair, and requires every model/table calculation and attempt identity to equal the
+validated sealed package. Failed or cancelled attempts may preserve non-financial
+diagnostics but cannot contain or expose a model-result or model table.
 
 Scenario market output is valued downstream into rows containing calculation/attempt,
 model/method/scenario IDs, explicit weight, portfolio value, signed gain-positive P&L,
@@ -399,6 +410,15 @@ Each risk-summary row identifies:
 The exact VaR, ES, analytical, covariance, weight, contribution, RNG, and precision
 rules are normative in the market-model contract. Persistence cannot recompute or
 reinterpret them.
+
+For `NORMAL_MONTE_CARLO_VALIDATION`, the evaluation root also contains
+`diagnostics.v1.json`. It retains the canonical stream-plan preimage/ID, all twenty
+semantic stream reconstruction records, exact replication allocation and probability
+evidence, scenario/valued-scenario lineage, gross exposure, and all five complete
+replicated-precision records. The risk-summary rows retain the corresponding point,
+replication, interval, tolerance, and status fields. Writers and readers reconcile
+these records with each other and independently rederive streams and precision
+evidence; an availability claim without complete valid evidence fails closed.
 
 ## Immutable backtest derivation graph
 

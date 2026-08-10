@@ -76,9 +76,16 @@ default = true
 [tool.hatch.build.targets.wheel]
 packages = ["src/equity_risk_engine"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"schemas" = "equity_risk_engine/schemas"
+
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers"
 testpaths = ["tests"]
+markers = [
+  "slow: deterministic long-running evidence test",
+  "statistical: deterministic slow statistical release evidence",
+]
 
 [tool.ruff]
 line-length = 100

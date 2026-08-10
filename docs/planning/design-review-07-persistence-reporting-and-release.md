@@ -32,6 +32,13 @@
 > readable under their original identities and are never pooled with or reinterpreted
 > as v2. See [ADR-0009](../adr/0009-analytical-delta-t.md).
 
+> **Accepted D119/ADR-0011 post-gate amendment (2026-08-10):** Every risk artifact is
+> scoped below the exact closed `evaluations/<EVALUATION_METHOD>/` directory. This
+> resolves the pre-M3-checkpoint collision between multiple methods sharing one model
+> identity. Model/fitted identities and logical schema meanings are unchanged, and no
+> legacy migration applies. See
+> [ADR-0011](../adr/0011-evaluation-scoped-risk-artifact-layout.md).
+
 ## Review outcome
 
 This package defines:
@@ -92,14 +99,16 @@ Canonical layout:
                 ├── models/
                 │   └── <registered-model-slug>/
                 │       └── <model-sha256-64-lowercase-hex>/
-                │           ├── model-result.v1.json
-                │           ├── diagnostics.v1.json
-                │           └── tables/
-                │               ├── risk-summary.v1/
-                │               ├── contribution.v1/
-                │               ├── scenario-pnl.v1/
-                │               ├── tail-scenario.v1/
-                │               └── tail-scenario-position.v1/
+                │           └── evaluations/
+                │               └── <EVALUATION_METHOD>/
+                │                   ├── model-result.v1.json
+                │                   ├── diagnostics.v1.json
+                │                   └── tables/
+                │                       ├── risk-summary.v1/
+                │                       ├── contribution.v1/
+                │                       ├── scenario-pnl.v1/
+                │                       ├── tail-scenario.v1/
+                │                       └── tail-scenario-position.v1/
                 ├── backtest/
                 │   ├── tables/
                 │   │   ├── forecast.v1/
@@ -296,19 +305,20 @@ bitwise or byte identity.
 ### Release 1 table catalog
 
 Paths below are relative to the sealed attempt. `<model-slug>` is a registered model
-slug, `<model-id>` is its D074 `model-sha256-<64-lowercase-hex>` identity, `<year>` is
-a four-digit target year, and every terminal table directory contains
+slug, `<model-id>` is its D074 `model-sha256-<64-lowercase-hex>` identity,
+`<evaluation-method>` is the exact closed D119 method token, `<year>` is a four-digit
+target year, and every terminal table directory contains
 `part-00000.parquet` plus sequential parts when required.
 
 | Logical schema | Canonical physical path | Grain and ordered primary key |
 |---|---|---|
 | `findings.v1` | `tables/findings.v1/part-NNNNN.parquet` | one control finding; `(finding_sequence)` |
 | `hpl-realization.v1` | `tables/hpl-realization.v1/part-NNNNN.parquet` | one frozen-portfolio realization; `(target_date, portfolio_snapshot_id)` |
-| `risk-summary.v1` | `models/<model-slug>/<model-id>/tables/risk-summary.v1/part-NNNNN.parquet` | one model/method/level; `(model_id, evaluation_method, confidence_level)` |
-| `contribution.v1` | `models/<model-slug>/<model-id>/tables/contribution.v1/part-NNNNN.parquet` | one position, cash, or grouped contribution; `(model_id, evaluation_method, confidence_level, risk_measure, aggregation_dimension, member_id)` |
-| `scenario-pnl.v1` | `models/<model-slug>/<model-id>/tables/scenario-pnl.v1/part-NNNNN.parquet` | one portfolio scenario; `(model_id, evaluation_method, scenario_id)` |
-| `tail-scenario.v1` | `models/<model-slug>/<model-id>/tables/tail-scenario.v1/part-NNNNN.parquet` | one selected scenario/tail set; `(model_id, evaluation_method, confidence_level, tail_set_id, tail_rank, scenario_id)` |
-| `tail-scenario-position.v1` | `models/<model-slug>/<model-id>/tables/tail-scenario-position.v1/part-NNNNN.parquet` | one position/cash component within a selected scenario; `(model_id, evaluation_method, confidence_level, tail_set_id, scenario_id, component_type, component_id)` |
+| `risk-summary.v1` | `models/<model-slug>/<model-id>/evaluations/<evaluation-method>/tables/risk-summary.v1/part-NNNNN.parquet` | one model/method/level; `(model_id, evaluation_method, confidence_level)` |
+| `contribution.v1` | `models/<model-slug>/<model-id>/evaluations/<evaluation-method>/tables/contribution.v1/part-NNNNN.parquet` | one position, cash, or grouped contribution; `(model_id, evaluation_method, confidence_level, risk_measure, aggregation_dimension, member_id)` |
+| `scenario-pnl.v1` | `models/<model-slug>/<model-id>/evaluations/<evaluation-method>/tables/scenario-pnl.v1/part-NNNNN.parquet` | one portfolio scenario; `(model_id, evaluation_method, scenario_id)` |
+| `tail-scenario.v1` | `models/<model-slug>/<model-id>/evaluations/<evaluation-method>/tables/tail-scenario.v1/part-NNNNN.parquet` | one selected scenario/tail set; `(model_id, evaluation_method, confidence_level, tail_set_id, tail_rank, scenario_id)` |
+| `tail-scenario-position.v1` | `models/<model-slug>/<model-id>/evaluations/<evaluation-method>/tables/tail-scenario-position.v1/part-NNNNN.parquet` | one position/cash component within a selected scenario; `(model_id, evaluation_method, confidence_level, tail_set_id, scenario_id, component_type, component_id)` |
 | `backtest-forecast.v1` | `backtest/tables/forecast.v1/target_year=<year>/part-NNNNN.parquet` | one forecast/level; `(target_date, model_id, evaluation_method, confidence_level)` |
 | `backtest-observation.v1` | `backtest/tables/observation.v1/target_year=<year>/part-NNNNN.parquet` | one evaluated forecast/level; `(target_date, model_id, evaluation_method, confidence_level)` |
 | `backtest-summary.v1` | `backtest/tables/summary.v1/part-NNNNN.parquet` | one full-period result; `(model_id, evaluation_method, confidence_level)` |
@@ -335,16 +345,18 @@ Required JSON documents:
 |---|---|---|
 | `calculation-manifest.v1` | `calculation-manifest.v1.json` | deterministic calculation inputs and identity |
 | `attempt-manifest.v1` | `attempt-manifest.v1.json` | operational execution, environment, status, and lineage |
-| `model-result.v1` | `models/<model-slug>/<model-id>/model-result.v1.json` | capability availability and model result status |
-| `diagnostics.v1` | `models/<model-slug>/<model-id>/diagnostics.v1.json` | typed model-specific fitted state and diagnostics |
+| `model-result.v1` | `models/<model-slug>/<model-id>/evaluations/<evaluation-method>/model-result.v1.json` | capability availability and model result status |
+| `diagnostics.v1` | `models/<model-slug>/<model-id>/evaluations/<evaluation-method>/diagnostics.v1.json` | typed method-specific fitted, stream, and precision diagnostics when applicable |
 | `promotion-evidence.v1` | `backtest/promotion-evidence.v1.json` | locked protocol, gates, audit, and owner decision |
 | `reconciliation.v1` | `report/reconciliation.v1.json` | HTML displayed-value and source-cell reconciliation |
 | `seal.v1` | `seal.v1.json` | immutable package closure and checksum references |
 
 ### Partitioning
 
-- a daily-risk attempt stores one model directory per enabled model;
-- scenario P&L is split only by registered model and sequential part number;
+- a daily-risk attempt stores one model directory per enabled model and one D119
+  evaluation directory per enabled method result;
+- scenario P&L is split only by registered model, evaluation method, and sequential part
+  number;
 - no partition is created for portfolio, ticker, sector, security, or confidence level;
 - backtest forecast and observation tables always partition by
   `target_year=YYYY/part-NNNNN.parquet`;

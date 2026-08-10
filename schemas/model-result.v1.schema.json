@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "model-result.v1",
+  "title": "Equity Risk Engine model-result.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "attempt_id",
+    "calculation_id",
+    "capabilities",
+    "evaluation_method",
+    "fitted_model_id",
+    "horizon",
+    "model_family",
+    "model_id",
+    "model_result_status",
+    "observed_scenario_count",
+    "registered_model_slug",
+    "requested_scenario_count",
+    "schema_name",
+    "schema_version",
+    "validation_only"
+  ],
+  "properties": {
+    "attempt_id": {"type": "string"},
+    "calculation_id": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "empirical_tail",
+        "es_contributions",
+        "monte_carlo_precision",
+        "random_stream",
+        "risk_summary",
+        "scenario_pnl",
+        "var_contributions"
+      ],
+      "properties": {
+        "empirical_tail": {"$ref": "#/$defs/availability"},
+        "es_contributions": {"$ref": "#/$defs/availability"},
+        "monte_carlo_precision": {"$ref": "#/$defs/availability"},
+        "random_stream": {"$ref": "#/$defs/availability"},
+        "risk_summary": {"$ref": "#/$defs/availability"},
+        "scenario_pnl": {"$ref": "#/$defs/availability"},
+        "var_contributions": {"$ref": "#/$defs/availability"}
+      }
+    },
+    "evaluation_method": {
+      "enum": ["ANALYTICAL", "NORMAL_MONTE_CARLO_VALIDATION", "EMPIRICAL_HISTORICAL"]
+    },
+    "fitted_model_id": {"type": "string", "pattern": "^fitted-model-sha256-[0-9a-f]{64}$"},
+    "horizon": {"const": "ONE_US_SESSION"},
+    "model_family": {"enum": ["DELTA_NORMAL", "HISTORICAL_SIMULATION"]},
+    "model_id": {"type": "string", "pattern": "^model-sha256-[0-9a-f]{64}$"},
+    "model_result_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS"]},
+    "observed_scenario_count": {"type": ["integer", "null"], "minimum": 1},
+    "registered_model_slug": {
+      "enum": ["delta-normal", "historical-simulation"]
+    },
+    "requested_scenario_count": {"type": ["integer", "null"], "minimum": 1},
+    "schema_name": {"const": "model-result"},
+    "schema_version": {"const": "1.0"},
+    "validation_only": {"type": "boolean"}
+  },
+  "$defs": {
+    "availability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_paths",
+        "diagnostic_reference",
+        "error_code",
+        "reason_code",
+        "request_reference",
+        "state"
+      ],
+      "properties": {
+        "artifact_paths": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "diagnostic_reference": {"type": ["string", "null"]},
+        "error_code": {"type": ["string", "null"]},
+        "reason_code": {"type": ["string", "null"]},
+        "request_reference": {"type": ["string", "null"]},
+        "state": {"enum": ["AVAILABLE", "NOT_APPLICABLE", "NOT_REQUESTED", "FAILED"]}
+      }
+    }
+  }
+}

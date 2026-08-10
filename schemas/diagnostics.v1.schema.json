@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "diagnostics.v1",
+  "title": "Equity Risk Engine evaluation diagnostics.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "attempt_id",
+    "calculation_id",
+    "evaluation_method",
+    "fitted_model_id",
+    "gross_market_exposure",
+    "model_id",
+    "precision_evidence",
+    "scenario_profile",
+    "scenario_set_id",
+    "schema_name",
+    "schema_version",
+    "stream_evidence",
+    "stream_plan_canonical_json",
+    "stream_plan_id",
+    "total_scenario_count",
+    "valued_scenario_set_id",
+    "weight_evidence"
+  ],
+  "properties": {
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "calculation_id": {"$ref": "#/$defs/sha256Id"},
+    "evaluation_method": {"const": "NORMAL_MONTE_CARLO_VALIDATION"},
+    "fitted_model_id": {
+      "type": "string",
+      "pattern": "^fitted-model-sha256-[0-9a-f]{64}$"
+    },
+    "gross_market_exposure": {"type": "number", "minimum": 0},
+    "model_id": {
+      "type": "string",
+      "pattern": "^model-sha256-[0-9a-f]{64}$"
+    },
+    "precision_evidence": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {"$ref": "#/$defs/precisionEvidence"}
+    },
+    "scenario_profile": {
+      "enum": ["DEVELOPMENT", "DAILY_FINAL", "CONVERGENCE_SLOW"]
+    },
+    "scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+    "schema_name": {"const": "diagnostics"},
+    "schema_version": {"const": "1.0"},
+    "stream_evidence": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/replicationGenerationEvidence"}
+    },
+    "stream_plan_canonical_json": {"type": "string", "minLength": 1},
+    "stream_plan_id": {"$ref": "#/$defs/sha256Id"},
+    "total_scenario_count": {"type": "integer", "minimum": 20},
+    "valued_scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+    "weight_evidence": {"$ref": "#/$defs/weightEvidence"}
+  },
+  "$defs": {
+    "sha256Id": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "scenarioId": {
+      "type": "string",
+      "pattern": "^rep-(000[0-9]|001[0-9])/scenario-[0-9]{8}$"
+    },
+    "scenarioIdRange": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"$ref": "#/$defs/scenarioId"}
+    },
+    "twentyPositiveIntegers": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {"type": "integer", "minimum": 1}
+    },
+    "twentyNumbers": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {"type": "number"}
+    },
+    "semanticKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calculation_schema_version",
+        "child_calculation_id",
+        "evaluation_method",
+        "forecast_session",
+        "model_family",
+        "purpose",
+        "replication_index",
+        "stream_schema_version",
+        "target_session"
+      ],
+      "properties": {
+        "calculation_schema_version": {"const": "CALCULATION_IDENTITY_V1"},
+        "child_calculation_id": {"$ref": "#/$defs/sha256Id"},
+        "evaluation_method": {"const": "NORMAL_MONTE_CARLO_VALIDATION"},
+        "forecast_session": {"type": "string", "format": "date"},
+        "model_family": {"const": "DELTA_NORMAL"},
+        "purpose": {"const": "SCENARIO"},
+        "replication_index": {"type": "integer", "minimum": 0, "maximum": 19},
+        "stream_schema_version": {"const": "1.0"},
+        "target_session": {"type": "string", "format": "date"}
+      }
+    },
+    "semanticStreamEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bit_generator_algorithm_id",
+        "bit_generator_identity",
+        "digest_words",
+        "draw_order_algorithm_id",
+        "generator_algorithm_id",
+        "generator_identity",
+        "normal_transform_algorithm_id",
+        "numpy_version",
+        "replication_id",
+        "replication_index",
+        "replication_scenario_count",
+        "root_seed",
+        "scenario_id_range",
+        "scenario_index_range",
+        "seed_sequence_identity",
+        "seed_sequence_version",
+        "semantic_key",
+        "semantic_key_canonical_json",
+        "semantic_key_sha256",
+        "spawn_key",
+        "stream_derivation_algorithm_id"
+      ],
+      "properties": {
+        "bit_generator_algorithm_id": {"const": "NUMPY_GENERATOR_PCG64DXSM_V1"},
+        "bit_generator_identity": {"const": "numpy.random.PCG64DXSM"},
+        "digest_words": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+        },
+        "draw_order_algorithm_id": {
+          "const": "NUMPY_STANDARD_NORMAL_FLOAT64_SCENARIO_MAJOR_V1"
+        },
+        "generator_algorithm_id": {"const": "NUMPY_GENERATOR_PCG64DXSM_V1"},
+        "generator_identity": {"const": "numpy.random.Generator"},
+        "normal_transform_algorithm_id": {
+          "const": "NUMPY_STANDARD_NORMAL_FLOAT64_SCENARIO_MAJOR_V1"
+        },
+        "numpy_version": {"const": "2.4.6"},
+        "replication_id": {
+          "type": "string",
+          "pattern": "^rep-(000[0-9]|001[0-9])$"
+        },
+        "replication_index": {"type": "integer", "minimum": 0, "maximum": 19},
+        "replication_scenario_count": {"type": "integer", "minimum": 1},
+        "root_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 340282366920938463463374607431768211455
+        },
+        "scenario_id_range": {"$ref": "#/$defs/scenarioIdRange"},
+        "scenario_index_range": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "seed_sequence_identity": {"const": "numpy.random.SeedSequence"},
+        "seed_sequence_version": {"const": "2.4.6"},
+        "semantic_key": {"$ref": "#/$defs/semanticKey"},
+        "semantic_key_canonical_json": {"type": "string", "minLength": 1},
+        "semantic_key_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "spawn_key": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "prefixItems": [
+            {"const": 1163019521},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295}
+          ],
+          "items": false
+        },
+        "stream_derivation_algorithm_id": {
+          "const": "SEMANTIC_SEEDSEQUENCE_STREAMS_V1"
+        }
+      }
+    },
+    "replicationGenerationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replication_index", "scenario_id_range", "stream"],
+      "properties": {
+        "replication_index": {"type": "integer", "minimum": 0, "maximum": 19},
+        "scenario_id_range": {"$ref": "#/$defs/scenarioIdRange"},
+        "stream": {"$ref": "#/$defs/semanticStreamEvidence"}
+      }
+    },
+    "weightEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pooled_weight",
+        "pooled_weight_total",
+        "replication_count",
+        "replication_scenario_counts",
+        "replication_weight_totals",
+        "replication_weights",
+        "scenario_id_ranges",
+        "total_scenario_count"
+      ],
+      "properties": {
+        "pooled_weight": {"type": "number", "exclusiveMinimum": 0},
+        "pooled_weight_total": {"type": "number", "minimum": 0},
+        "replication_count": {"const": 20},
+        "replication_scenario_counts": {"$ref": "#/$defs/twentyPositiveIntegers"},
+        "replication_weight_totals": {"$ref": "#/$defs/twentyNumbers"},
+        "replication_weights": {
+          "type": "array",
+          "minItems": 20,
+          "maxItems": 20,
+          "items": {"type": "number", "exclusiveMinimum": 0}
+        },
+        "scenario_id_ranges": {
+          "type": "array",
+          "minItems": 20,
+          "maxItems": 20,
+          "items": {"$ref": "#/$defs/scenarioIdRange"}
+        },
+        "total_scenario_count": {"type": "integer", "minimum": 20}
+      }
+    },
+    "precisionTolerance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "final_tolerance",
+        "gross_exposure_component",
+        "one_usd_floor_component",
+        "pooled_relative_component"
+      ],
+      "properties": {
+        "final_tolerance": {"type": "number", "minimum": 0},
+        "gross_exposure_component": {"type": "number", "minimum": 0},
+        "one_usd_floor_component": {"const": 1.0},
+        "pooled_relative_component": {"type": "number", "minimum": 0}
+      }
+    },
+    "precisionEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "absolute_pooled_mean_difference",
+        "algorithm_id",
+        "confidence_interval",
+        "confidence_level",
+        "expected_tail_counts",
+        "full_sample_standard_error",
+        "interval_half_width",
+        "maximum_requested_confidence",
+        "minimum_required_expected_tail_count",
+        "nonfinite_fields",
+        "pooled_estimate",
+        "pooled_minus_replication_mean",
+        "precision_status",
+        "relative_standard_error",
+        "relative_standard_error_denominator",
+        "replication_count",
+        "replication_estimates",
+        "replication_mean",
+        "replication_scenario_counts",
+        "sample_standard_deviation",
+        "statistic_kind",
+        "student_t_critical",
+        "student_t_critical_policy_id",
+        "tolerance"
+      ],
+      "properties": {
+        "absolute_pooled_mean_difference": {"type": "number", "minimum": 0},
+        "algorithm_id": {"const": "REPLICATED_NORMAL_MC_PRECISION_V1"},
+        "confidence_interval": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "number"}
+        },
+        "confidence_level": {"enum": [0.95, 0.975, 0.99]},
+        "expected_tail_counts": {"$ref": "#/$defs/twentyNumbers"},
+        "full_sample_standard_error": {"type": "number", "minimum": 0},
+        "interval_half_width": {"type": "number", "minimum": 0},
+        "maximum_requested_confidence": {"const": 0.99},
+        "minimum_required_expected_tail_count": {"const": 20.0},
+        "nonfinite_fields": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {"type": "string"}
+        },
+        "pooled_estimate": {"type": "number"},
+        "pooled_minus_replication_mean": {"type": "number"},
+        "precision_status": {
+          "enum": [
+            "INSUFFICIENT_REPLICATION_TAIL",
+            "INTERVAL_TOO_WIDE",
+            "POOLED_REPLICATION_MISMATCH",
+            "PRECISION_PASS"
+          ]
+        },
+        "relative_standard_error": {"type": ["number", "null"], "minimum": 0},
+        "relative_standard_error_denominator": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "replication_count": {"const": 20},
+        "replication_estimates": {"$ref": "#/$defs/twentyNumbers"},
+        "replication_mean": {"type": "number"},
+        "replication_scenario_counts": {"$ref": "#/$defs/twentyPositiveIntegers"},
+        "sample_standard_deviation": {"type": "number", "minimum": 0},
+        "statistic_kind": {"enum": ["VAR", "ES"]},
+        "student_t_critical": {"const": 2.0930240544083087},
+        "student_t_critical_policy_id": {"const": "STUDENT_T_0_975_DF19_V1"},
+        "tolerance": {"$ref": "#/$defs/precisionTolerance"}
+      }
+    }
+  }
+}

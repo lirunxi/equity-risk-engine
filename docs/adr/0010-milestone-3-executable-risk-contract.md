@@ -400,6 +400,13 @@ M3 instantiates only the already accepted internal/common model and artifact inv
   `tail-scenario-position.v1` tables at the accepted paths; and
 - existing calculation/attempt manifests, checksum manifest, schema catalog, and seal.
 
+D119/ADR-0011 refines the physical placement, without changing this inventory or any
+identity: every record and applicable table above lives under
+`models/<registered-model-slug>/<model_id>/evaluations/<EVALUATION_METHOD>/`. The
+evaluation token is closed and validated. The unscoped pre-D119 sketch is not a legacy
+format because the collision was corrected before the first M3 checkpoint or released
+M3 artifact.
+
 The exact accepted field inventory, units, physical types, paths, primary-key orders,
 availability states, and capability conditionality in the result contract are binding.
 M3 may make that inventory executable as closed schema version `1.0`; it may not add a

@@ -11,9 +11,12 @@
   mandatory independent audit returned **PASS WITH LIMITATIONS** with no remaining
   findings after focused remedies; the checkpoint is clean and dependency locks are
   unchanged.
-- Accepted executable decision:
+- Accepted executable decisions:
   [D118 / ADR-0010](../adr/0010-milestone-3-executable-risk-contract.md), owner-accepted
-  2026-08-10 under D112
+  2026-08-10 under D112; and
+  [D119 / ADR-0011](../adr/0011-evaluation-scoped-risk-artifact-layout.md),
+  owner-accepted 2026-08-10 under D112 after the milestone audit exposed a physical
+  evaluation-path collision
 - Application state: no market-model, risk-measure, simulation, or backtest code has
   started. `models/`, `risk/`, and `simulation/` remain empty ownership boundaries.
 
@@ -80,9 +83,9 @@ Simulation challenges later conditional-volatility/FHS behavior.
 | Random streams and precision | [DR-04](design-review-04-risk-primitives-and-baselines.md); [model contract](../architecture/model-contract.md); [testing strategy](../engineering/testing-strategy.md) | D050, D075, D098/D117 narrowing to normal-MC only |
 | Contributions | [DR-04](design-review-04-risk-primitives-and-baselines.md); [model contract](../architecture/model-contract.md); [acceptance criteria](../definition/acceptance-criteria.md) | D052; D117 affects M4 Student-t only |
 | Data and valuation inputs | [data contract](../definition/data-contract.md); [system architecture](../architecture/system-architecture.md); M2 return and valuation code/tests | D024–D038; M2-005/M2-006 |
-| Persistence and seal | [ADR-0002](../adr/0002-calculation-attempt-and-artifact-contract.md); [result contract](../architecture/result-contract.md); M1 seal code/tests | D039–D043, D066–D067; M1-007 |
+| Persistence and seal | [ADR-0002](../adr/0002-calculation-attempt-and-artifact-contract.md); [ADR-0011](../adr/0011-evaluation-scoped-risk-artifact-layout.md); [result contract](../architecture/result-contract.md); M1 seal code/tests | D039–D043, D066–D067, D119; M1-007 |
 | Failure and release blockers | [risk register](../definition/risk-register.md); [quality gates](../engineering/quality-gates.md); [release process](../engineering/release-process.md) | R03, R05, R18, R19 and accepted release blockers |
-| Executable decision package | this foundation and [accepted ADR-0010](../adr/0010-milestone-3-executable-risk-contract.md) | **D118 owner-accepted 2026-08-10** |
+| Executable decision package | this foundation, [accepted ADR-0010](../adr/0010-milestone-3-executable-risk-contract.md), and [accepted ADR-0011](../adr/0011-evaluation-scoped-risk-artifact-layout.md) | **D118 and D119 owner-accepted 2026-08-10** |
 
 When shortened historical text conflicts with a later explicit accepted amendment, the
 later exact amendment governs. In particular, current Release 1 FHS is deterministic
@@ -302,6 +305,8 @@ slow statistical evidence, not repeated in routine item tests.
 date, value only through shared valuation, calculate common VaR/ES/tails and signed
 scenario ES contributions, mark scenario VaR contribution unavailable, and seal
 compatible delta-normal, normal-MC-validation, and HS results without recomputation.
+Under D119, every `(model_id, evaluation_method)` uses its own exact closed evaluation
+namespace so analytical and validation results from the same model identity coexist.
 
 **Dependencies.** M3-001–M3-007; M1 seal and M2 return/valuation contracts.
 
@@ -310,7 +315,9 @@ observed vectors and date-derived stable IDs; observed count with no requested c
 RNG; exact one-over-N weights; no look-ahead; shared `exp(r)-1` valuation; hand tails,
 tied-boundary position/group reconciliation, and worst rows; capability availability;
 explicit artifact schemas/keys/order; input/result/checksum/seal tamper failures;
-network-disabled execution; proof that persistence does not recalculate risk.
+network-disabled execution; proof that persistence does not recalculate risk; same-
+model multi-method path coexistence; failed-attempt and cross-package-lineage rejection;
+and complete stream/replicated-precision round-trip plus re-signed tamper rejection.
 
 ## Ownership and Interface Boundaries
 
@@ -339,7 +346,8 @@ sealed return snapshot
 
 Milestone 3 is complete only when:
 
-1. D118 is owner-accepted and synchronized before M3-001 starts;
+1. D118 is owner-accepted and synchronized before M3-001 starts, and audit-discovered
+   D119 is owner-accepted and synchronized before the M3 checkpoint;
 2. all eight bounded items and their focused tests pass;
 3. exact identities, lineage, availability, sign, tail, covariance, RNG, contribution,
    and failure behavior match the accepted foundation;

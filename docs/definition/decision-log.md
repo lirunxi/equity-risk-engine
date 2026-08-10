@@ -67,6 +67,12 @@
   accepted D118/ADR-0010 on 2026-08-10 as the consolidated resolution. The foundation
   is READY pending its dedicated gate-closure checkpoint; no market-model code starts
   before that checkpoint.
+- On 2026-08-10 the owner accepted D119 as recommended after the mandatory M3 audit
+  exposed a physical-path collision between two evaluation methods sharing one D118
+  model identity. ADR-0011 places every M3 risk result beneath the exact closed
+  `evaluations/<EVALUATION_METHOD>/` namespace without changing model/fitted identity,
+  schema meaning, or financial convention. No legacy migration applies because no M3
+  checkpoint or released M3 risk artifact preceded the decision.
 
 ## Accepted decisions
 
@@ -229,6 +235,7 @@ checkpoint records the package and no risk model or backtest is claimed.
 | ID | Proposed outcome | Why owner disposition is required | Status |
 |---|---|---|---|
 | D118 | Freeze the M3 executable risk contract: exact delta-normal/HS fit and evaluation IDs; semantic/config/fitted-state identity; stochastic-only requested scenario counts; project-owned Ledoit–Wolf scaled-identity formula and matrix-health residual; negative-variance, finite-tail, ES/VaR, and contribution reconciliation tolerances; canonical PCG64DXSM/SeedSequence stream mapping and scenario-major normal draw order; and exact normal-MC materiality, moment/covariance, count-ladder, and precision-improvement gates | These choices affect public model/fitted identity, numerical and financial behavior, storage evidence, and release thresholds, so D112 reserved them to the owner. | **Owner accepted 2026-08-10 under D112; M3 Foundation Entry Gate READY after its dedicated checkpoint**; [ADR-0010](../adr/0010-milestone-3-executable-risk-contract.md) and [M3 foundation](../planning/milestone-03-risk-primitives-and-baseline-models.md) |
+| D119 | Place every model evaluation at `models/<registered-model-slug>/<model_id>/evaluations/<EVALUATION_METHOD>/`, with its own `model-result.v1.json`, applicable `diagnostics.v1.json`, and method tables; retain the D118 model/fitted identities and schema meanings; create no legacy alias or migration before the first M3 checkpoint | The prior model-scoped filenames collided when one accepted `model_id` emitted both analytical and normal-MC validation results. Physical public paths are change-controlled under D112. | **Owner accepted 2026-08-10 under D112**; [ADR-0011](../adr/0011-evaluation-scoped-risk-artifact-layout.md) |
 
 ## Evidence-deferred outcome
 
