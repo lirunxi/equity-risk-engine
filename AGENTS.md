@@ -93,7 +93,7 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   input flow now exist. The one M2 full suite passes; the independent audit returned
   **PASS WITH LIMITATIONS** with no remaining findings after focused remedies and
   re-audit; and checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` records the
-  package. No market model, risk result, or backtest exists yet.
+  package. That checkpoint itself predates all market-model and risk-result behavior.
 - M3-001 through M3-008 are complete under the milestone delivery policy and accepted
   D118/ADR-0010. The owner accepted audit-discovered D119/ADR-0011 on 2026-08-10,
   placing each model evaluation beneath its own closed method namespace without
@@ -103,9 +103,16 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   findings and one focused Medium schema finding were remedied with affected tests;
   its final focused re-audit returned **PASS WITH LIMITATIONS** with no findings. The
   limitations are the disclosed wider pinned-runtime and installed-wheel evidence
-  boundaries. The single M3 milestone checkpoint is the commit containing this closure
-  record; its exact hash is reported to the owner after Git creates it. M4 code cannot
-  start until the M4 D112 Foundation Entry Gate completes.
+  boundaries. Checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` is the single
+  M3 milestone checkpoint.
+- The M4 D112 Foundation Entry Gate verified the M3 predecessor and synthesized the
+  accepted advanced-model, multi-horizon, result, testing, and release sources. The
+  owner accepted D120/ADR-0012 as recommended on 2026-08-10, freezing the exact
+  GJR/GARCH and Student-t numerical policies, M4 model/fitted identities, public
+  schema/storage generation, tail-source concentration semantics, unsupported-horizon
+  reason codes, and inherited availability behavior. The decision-complete proposal's
+  focused independent re-audit returned **PASS** with no findings. The synchronized M4
+  foundation is **READY**, and M4-001 is the first authorized bounded item.
 
 ## Permanent Milestone Foundation Entry Gate
 

@@ -20,10 +20,13 @@
   D115's strict loopback HTTP boundary, and D116's bundled accessible dashboard are
   complete under D109/D110. The one M2 full suite passes; the independent audit
   returned PASS WITH LIMITATIONS with no remaining findings; and checkpoint
-  `744a07da5a9cd517a829c8a125eaf734d70e842d` records the package. The M3 D112
-  foundation review is complete, D118/ADR-0010 was owner-accepted on 2026-08-10, and
-  entry is **READY** pending only the dedicated gate-closure checkpoint. No market
-  model, risk calculation, or backtest exists before that checkpoint.
+  `744a07da5a9cd517a829c8a125eaf734d70e842d` records the package. M3 is complete at
+  checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70`: its exactly-once suite
+  passed and the final audit result is PASS WITH LIMITATIONS with no findings.
+  D118/ADR-0010 and D119/ADR-0011 govern its executable identity and evaluation-scoped
+  artifact layout. The owner accepted D120/ADR-0012 on 2026-08-10 after its focused
+  independent contract re-audit passed with no findings. The synchronized M4 D112
+  foundation is **READY**, and M4-001 is the first authorized bounded item.
   Under accepted D106, DR-08 D076/D080–D083 are withdrawn as superseded; only
   D077–D079/D084–D086 remain as a narrowed **proposed post-Release-1** track with no
   retail implementation effect.
@@ -77,7 +80,9 @@
 - [Initial backlog](planning/backlog.md)
 - [Milestone 1](planning/milestone-01-foundation.md)
 - [Milestone 3 risk primitives and baseline-model foundation](planning/milestone-03-risk-primitives-and-baseline-models.md)
-  — **READY under owner-accepted D118 after its gate checkpoint**
+  — **COMPLETE at checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70`**
+- [Milestone 4 advanced and multi-horizon model foundation](planning/milestone-04-advanced-and-multi-horizon-models.md)
+  — **READY under owner-accepted D120/ADR-0012**
 - [M1-001 domain primitives plan and evidence](planning/m1-001-domain-primitives.md)
 - [M1-002 typed vocabulary and status-policy plan](planning/m1-002-typed-vocabulary.md)
 - [M2-001 OpenFIGI/Tiingo resolution and wire-adapter plan](planning/m2-001-openfigi-tiingo-adapter.md)
@@ -122,6 +127,10 @@
   — **owner-accepted D117 under D112 on 2026-08-09**
 - [Milestone 3 executable risk contract](adr/0010-milestone-3-executable-risk-contract.md)
   — **accepted D118 on 2026-08-10 under D112**
+- [Evaluation-scoped risk artifact layout](adr/0011-evaluation-scoped-risk-artifact-layout.md)
+  — **accepted D119 on 2026-08-10 under D112**
+- [Milestone 4 executable advanced-model contract](adr/0012-milestone-4-executable-advanced-model-contract.md)
+  — **accepted D120 on 2026-08-10 under D112**
 
 ## Milestone delivery rule
 
@@ -135,5 +144,5 @@ milestone begins with `docs/planning/milestone-NN-<descriptive-slug>.md` and a c
 entry in the authoritative backlog index. A faithful foundation proceeds without
 approval; a genuine conflict or missing decision in a change-controlled area requires
 owner disposition.
-The M3 foundation found such missing decisions; the owner accepted D118/ADR-0010 on
-2026-08-10, and the synchronized gate checkpoint activates the READY foundation.
+The M4 foundation found such missing decisions. Owner-accepted D120/ADR-0012 resolves
+them, and the synchronized READY foundation authorizes M4-001.

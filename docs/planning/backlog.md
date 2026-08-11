@@ -13,7 +13,10 @@
   `744a07da5a9cd517a829c8a125eaf734d70e842d` passes under D109/D110**
 - Milestone 3: **COMPLETE — M3-001–M3-008, exactly-once full suite, independent audit
   PASS WITH LIMITATIONS with no remaining findings after focused remedies, and the
-  single milestone checkpoint containing this closure record pass under D110/D112**
+  single milestone checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` pass
+  under D110/D112**
+- Milestone 4 entry: **READY — M3 predecessor evidence passes; the owner accepted
+  D120/ADR-0012 on 2026-08-10 under D112; M4-001 is authorized**
 
 The items below are the accepted replacement backlog. They preserve the unaffected
 DR-01–DR-07 controls and put the contract spine, acquisition, valuation, local API,
@@ -31,7 +34,12 @@ focused tests are complete. The exactly-once full suite passed 492 Python tests 
 coverage, all frontend gates, Playwright 9/9, and fixed million-scenario convergence
 evidence. D119/ADR-0011 resolved the audit-discovered evaluation-path collision. After
 focused remedies, the independent audit returned PASS WITH LIMITATIONS with no
-remaining findings; the single milestone checkpoint contains this closure record.
+remaining findings; checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` records
+the single accepted M3 package. The M4 Foundation Entry Gate found no conflict in the
+accepted financial methods, but exact numerical, identity, public-schema, tail-source,
+and applicability decisions required protected owner disposition. The owner accepted
+D120/ADR-0012 on 2026-08-10; its focused independent contract re-audit passed with no
+findings, and the synchronized M4 foundation is READY.
 D117/[ADR-0009](../adr/0009-analytical-delta-t.md) is the accepted future-model
 amendment: Student-t semantic major 2 is deterministic analytical delta-t with signed
 Euler contributions and no Student-t Monte Carlo capability.
@@ -136,7 +144,7 @@ milestone checkpoint records the accepted package.**
 
 | Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |
 |---|---|---|---|
-| `M3` | [M3 foundation](milestone-03-risk-primitives-and-baseline-models.md) | **READY** — M2 suite/audit/checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` pass; D118/ADR-0010 owner-accepted 2026-08-10 under D112 | **COMPLETE** — M3-001–M3-008 and exactly-once full suite pass; final independent audit **PASS WITH LIMITATIONS**, no remaining findings after focused remedies; single checkpoint is the commit containing this closure record |
+| `M3` | [M3 foundation](milestone-03-risk-primitives-and-baseline-models.md) | **READY** — M2 suite/audit/checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` pass; D118/ADR-0010 owner-accepted 2026-08-10 under D112 | **COMPLETE** — M3-001–M3-008 and exactly-once full suite pass; final independent audit **PASS WITH LIMITATIONS**, no remaining findings after focused remedies; checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` records the package |
 
 | Item | Outcome | Dependencies | Focused verification | Foundation |
 |---|---|---|---|---|
@@ -150,16 +158,31 @@ milestone checkpoint records the accepted package.**
 | `M3-008` | One-session plain HS through shared valuation/risk, scenario ES contributions, and compatible sealed baseline results | M3-001–007; M1 seal; M2 returns/valuation | unchanged date rows/equal weights/no RNG, no-lookahead, tails/contributions, schemas/keys/seal/network isolation | [M3](milestone-03-risk-primitives-and-baseline-models.md) |
 
 M3 closed under D110/D112 after one full suite, one independent milestone audit with
-focused remedies/re-audit, and the single checkpoint containing this record. Its exact
-hash is reported to the owner after Git creates it. M4 remains subject to its own D112
-Foundation Entry Gate before any M4 code.
+focused remedies/re-audit, and checkpoint
+`c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70`.
 
-## Milestones 4–7
+## Milestone 4 — Advanced and multi-horizon models
 
-- **M4 Advanced and multi-horizon models:** GJR/GARCH, deterministic 1D FHS, exact
-  1,241-block 10D FHS and direct-HS control from the required latest 1,250 consecutive
-  sessions, exact enumeration/tail-cluster evidence, covariance-matched analytical
-  delta-t and Euler contributions, and performance evidence.
+| Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |
+|---|---|---|---|
+| `M4` | [M4 foundation](milestone-04-advanced-and-multi-horizon-models.md) | **READY** — M3 full suite/audit/checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` pass; owner accepted D120/ADR-0012 on 2026-08-10 | pending |
+
+| Item | Outcome | Dependencies | Focused verification | Foundation |
+|---|---|---|---|---|
+| `M4-001` | Exact M4 registry, horizons, configuration/fitted/scenario/component identities, applicability/failure vocabulary, and closed nested public schema generation 2.0; no model math | D120; M3 contracts; D119 layout | golden preimages/IDs; capability/count matrix; v1-read/v2-write/no-mix; exact nested schema/key/nullability/path and rejection fixtures | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
+| `M4-002` | Deterministic zero-mean per-factor GJR-GARCH Gaussian-QMLE and sole explicit symmetric-GARCH warning fallback | M4-001; qualified NumPy/SciPy | hand objectives/recursions; starts/optimizer/constraints/termination; diagnostics/warnings/fallback/failures | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
+| `M4-003` | Complete aligned raw/centered/unit-sample-variance residual state and immutable FHS fit identity | M4-002; return/fitted contracts | denominator/reconciliation/order/hash; missing/zero/non-finite/gap/future/stale failures | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
+| `M4-004` | Deterministic FHS 1D exact residual-row enumeration through shared valuation/risk/tails/contributions and source clusters | M4-001–M4-003; M3 risk/valuation | count/order/IDs/weights/grid/tails/contributions/clusters; no RNG/count/drift; replay invariance | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
+| `M4-005` | Exact recursive FHS 10D enumeration of 1,241 blocks from the latest 1,250 consecutive sessions | M4-004 | hand ten-step states; exact block/gap/tail arithmetic; no wrap/scaling/rebalancing; partial behavior | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
+| `M4-006` | Mandatory direct-HS 10D control on the identical source window, separately identified and never substituted/averaged | M4-005; M3 HS; shared valuation | same-window observed-row/count/order/weight/terminal-value/source evidence; distinct identity; required-pair failure | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
+| `M4-007` | Covariance-matched Student-t fit/profile and analytical delta-t VaR/ES/signed Euler with no stochastic capability | M4-001; M3 covariance/exposure/contributions | likelihood/bounds/profile/recovery; scale/formulas/Euler; N/A/rejected stochastic fields; no fallback | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
+| `M4-008` | Coherent v2 all-model seal/read validation and accepted three-run all-model time/RSS evidence | M4-001–M4-007; seal/persistence/performance contracts | all-method package/tamper/partial/network/no-recompute plus deterministic 300-second/4-GiB reference gate | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
+
+M4-001 is the first authorized bounded item. Routine per-item status is not tracked in
+this compact index while the milestone remains open.
+
+## Milestones 5–7
+
 - **M5 Retail dashboard:** complete six-section sealed-result experience, sector
   concentration `NOT_AVAILABLE` under Tiingo EOD V1, and full accessibility/claim/
   reconciliation evidence.

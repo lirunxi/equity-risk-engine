@@ -65,7 +65,7 @@
   accepted financial methods, then identified protected missing executable identity,
   covariance, RNG, reconciliation, and statistical-threshold decisions. The owner
   accepted D118/ADR-0010 on 2026-08-10 as the consolidated resolution. The foundation
-  is READY pending its dedicated gate-closure checkpoint; no market-model code starts
+  became READY in its dedicated gate-closure checkpoint; no market-model code started
   before that checkpoint.
 - On 2026-08-10 the owner accepted D119 as recommended after the mandatory M3 audit
   exposed a physical-path collision between two evaluation methods sharing one D118
@@ -73,6 +73,15 @@
   `evaluations/<EVALUATION_METHOD>/` namespace without changing model/fitted identity,
   schema meaning, or financial convention. No legacy migration applies because no M3
   checkpoint or released M3 risk artifact preceded the decision.
+- M3 subsequently closed at checkpoint
+  `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70`. Its exactly-once suite passed, and
+  the final mandatory audit result is PASS WITH LIMITATIONS with no findings. The M4
+  D112 Foundation Entry Gate verified that predecessor evidence and found the accepted
+  advanced-model methods consistent, but exposed protected missing numerical,
+  identity, public-schema/storage, tail-source, applicability, and release-threshold
+  details. On 2026-08-10 the owner accepted D120/ADR-0012 as recommended. Its focused
+  independent re-audit returned PASS with no findings, the synchronized M4 foundation
+  is READY, and M4-001 is authorized as the first bounded item.
 
 ## Accepted decisions
 
@@ -236,6 +245,12 @@ checkpoint records the package and no risk model or backtest is claimed.
 |---|---|---|---|
 | D118 | Freeze the M3 executable risk contract: exact delta-normal/HS fit and evaluation IDs; semantic/config/fitted-state identity; stochastic-only requested scenario counts; project-owned Ledoit–Wolf scaled-identity formula and matrix-health residual; negative-variance, finite-tail, ES/VaR, and contribution reconciliation tolerances; canonical PCG64DXSM/SeedSequence stream mapping and scenario-major normal draw order; and exact normal-MC materiality, moment/covariance, count-ladder, and precision-improvement gates | These choices affect public model/fitted identity, numerical and financial behavior, storage evidence, and release thresholds, so D112 reserved them to the owner. | **Owner accepted 2026-08-10 under D112; M3 Foundation Entry Gate READY after its dedicated checkpoint**; [ADR-0010](../adr/0010-milestone-3-executable-risk-contract.md) and [M3 foundation](../planning/milestone-03-risk-primitives-and-baseline-models.md) |
 | D119 | Place every model evaluation at `models/<registered-model-slug>/<model_id>/evaluations/<EVALUATION_METHOD>/`, with its own `model-result.v1.json`, applicable `diagnostics.v1.json`, and method tables; retain the D118 model/fitted identities and schema meanings; create no legacy alias or migration before the first M3 checkpoint | The prior model-scoped filenames collided when one accepted `model_id` emitted both analytical and normal-MC validation results. Physical public paths are change-controlled under D112. | **Owner accepted 2026-08-10 under D112**; [ADR-0011](../adr/0011-evaluation-scoped-risk-artifact-layout.md) |
+
+## Accepted Milestone 4 executable-contract disposition
+
+| ID | Accepted outcome | Why owner disposition was required | Status |
+|---|---|---|---|
+| D120 | Freeze the M4 executable advanced-model contract: exact zero-mean GJR/GARCH average Gaussian-QMLE, four-start initialization floor, scale-normalized SciPy SLSQP policy, postchecks and residual diagnostics; exact covariance-matched Student-t average likelihood, bounded optimizer, LR95 profile/flat-warning and fixed recovery gate; semantic-major-2 Historical/FHS/Student-t registries with horizon-bearing model identities, exact fit/residual/matrix/row/profile component preimages, and closed fitted/scenario identities; coherent public artifact generation 2.0 with closed nested fitted/diagnostic schemas, explicit requested-count availability, immutable v1 readability, and D119 evaluation roots; exact non-recursive 1D FHS state, 1D/10D source-tail cluster/concentration arithmetic, unsupported-horizon/applicability and 10D failure tokens; and the existing all-model 300-second/4-GiB reference gate with no new dependency | These choices affect numerical/financial behavior, public model/fitted/scenario identity, schema/storage and migration, warning/availability state, source-tail evidence, and a release threshold. D112 reserves each to the owner; D110 could not auto-accept it. | **Owner accepted 2026-08-10 under D112; focused independent contract re-audit PASS with no findings; M4 Foundation Entry Gate READY**; [ADR-0012](../adr/0012-milestone-4-executable-advanced-model-contract.md) and [M4 foundation](../planning/milestone-04-advanced-and-multi-horizon-models.md) |
 
 ## Evidence-deferred outcome
 
