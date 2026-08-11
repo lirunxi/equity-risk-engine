@@ -26,7 +26,14 @@
   D118/ADR-0010 and D119/ADR-0011 govern its executable identity and evaluation-scoped
   artifact layout. The owner accepted D120/ADR-0012 on 2026-08-10 after its focused
   independent contract re-audit passed with no findings. The synchronized M4 D112
-  foundation is **READY**, and M4-001 is the first authorized bounded item.
+  foundation is **READY**, and M4-001 is the first authorized bounded item. Owner-
+  accepted D121 resolves D120's only implementation-discovered §6 conflict by adding
+  non-null `fitted_model_id` to the two v2 tail-table append lists without changing
+  their keys, v1 history, migration policy, or schema version `2.0`.
+  Owner-accepted D122 closes the subsequent optimizer-evidence and residual-diagnostic
+  gaps by fixing JSON-safe invalid-state evidence, exact evaluation indexing and
+  termination precedence, closed volatility findings, and rank-aware ARCH-LM
+  semantics without changing the unreleased v2 or immutable v1 version boundaries.
   Under accepted D106, DR-08 D076/D080–D083 are withdrawn as superseded; only
   D077–D079/D084–D086 remain as a narrowed **proposed post-Release-1** track with no
   retail implementation effect.
@@ -82,7 +89,7 @@
 - [Milestone 3 risk primitives and baseline-model foundation](planning/milestone-03-risk-primitives-and-baseline-models.md)
   — **COMPLETE at checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70`**
 - [Milestone 4 advanced and multi-horizon model foundation](planning/milestone-04-advanced-and-multi-horizon-models.md)
-  — **READY under owner-accepted D120/ADR-0012**
+  — **READY under owner-accepted D120–D122 and ADR-0012**
 - [M1-001 domain primitives plan and evidence](planning/m1-001-domain-primitives.md)
 - [M1-002 typed vocabulary and status-policy plan](planning/m1-002-typed-vocabulary.md)
 - [M2-001 OpenFIGI/Tiingo resolution and wire-adapter plan](planning/m2-001-openfigi-tiingo-adapter.md)
@@ -130,7 +137,7 @@
 - [Evaluation-scoped risk artifact layout](adr/0011-evaluation-scoped-risk-artifact-layout.md)
   — **accepted D119 on 2026-08-10 under D112**
 - [Milestone 4 executable advanced-model contract](adr/0012-milestone-4-executable-advanced-model-contract.md)
-  — **accepted D120 on 2026-08-10 under D112**
+  — **accepted D120 with D121/D122 amendments on 2026-08-10 under D112**
 
 ## Milestone delivery rule
 
@@ -139,10 +146,13 @@ checkpoint for the completed milestone. Routine progress does not synchronize th
 index or the derived offline reference. If final code intentionally differs from
 accepted design, update only the directly affected authoritative source.
 
-Prospectively under D112, after the milestone already in progress closes, every later
-milestone begins with `docs/planning/milestone-NN-<descriptive-slug>.md` and a compact
-entry in the authoritative backlog index. A faithful foundation proceeds without
-approval; a genuine conflict or missing decision in a change-controlled area requires
-owner disposition.
+Every future milestone begins with
+`docs/planning/milestone-NN-<descriptive-slug>.md` and a compact entry in the
+authoritative backlog index. Under D123 the Main Agent resolves, accepts, and narrowly
+records every in-scope Release 1 decision without individual owner approval, including
+any material foundation conflict or missing decision. D112's entry-gate mechanics
+remain mandatory.
 The M4 foundation found such missing decisions. Owner-accepted D120/ADR-0012 resolves
-them, and the synchronized READY foundation authorizes M4-001.
+them; D121 resolves the implementation-discovered tail-table schema conflict; D122
+resolves the optimizer-evidence, finding-vocabulary, index, precedence, and ARCH-LM
+gaps; and the synchronized READY foundation authorizes M4 execution.

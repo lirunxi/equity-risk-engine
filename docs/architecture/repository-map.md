@@ -265,11 +265,11 @@ M2-008's complete browser/bootstrap boundary is recorded in the
 [accessible dashboard input-flow plan](../planning/m2-008-accessible-dashboard-input-flow.md).
 
 `docs/equity-risk-engine-design.html` is an intentional, self-contained, derived Design
-& Engineering Reference. Markdown and ADR sources remain normative. The HTML must be
-synchronized when an accepted design or governance change directly affects it, show
-its source baseline/status, load no external runtime resource, and pass link, anchor,
-parsing, and rendered-layout checks. Routine item or milestone status does not update
-it.
+& Engineering Reference. Markdown and ADR sources remain normative. Under D123, refresh
+the HTML only at milestone completion and only when the accepted design materially
+changed during that milestone. When refreshed, it must show its source baseline/status,
+load no external runtime resource, and pass link, anchor, parsing, and rendered-layout
+checks. Routine item or milestone status does not update it.
 
 ### `release-evidence` — planned
 

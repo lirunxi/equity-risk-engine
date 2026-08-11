@@ -152,8 +152,9 @@ is analytical, semantic-major 2, and subject to the exact criteria below.
   target.
 - Holdout transitions are one-way `DRAFT -> LOCKED -> OPENED -> SPENT`. Opening always
   spends the holdout. No code path can produce `PROMOTED_BY_OWNER`; the final outcome
-  remains a separate product-runtime owner decision after independent audit. D110
-  removes development approval gates but does not automate model promotion.
+  remains a separate human-governance decision after independent audit. Under D123 the
+  Main Agent records that decision using delegated owner authority; product runtime
+  never automates model promotion and the public token remains unchanged.
 
 ## Identity, artifacts, reports, and reproducibility
 
@@ -221,15 +222,15 @@ Student-t scenario budget:
   benchmark, reconciled report, limitations, checksums, and independent audit form one
   immutable release-evidence bundle.
 - No unresolved critical/high audit finding or release blocker remains.
-- For every milestone entering after D112, predecessor suite/audit/checkpoint evidence,
+- For every milestone, predecessor suite/audit/checkpoint evidence,
   the required conflict-free milestone foundation, and its compact backlog index entry
   exist before the first item begins.
 - Any intentional code/design difference is recorded in the directly affected
   authoritative source; routine progress and the offline reference are not synchronized.
 - The Main Agent records automatic milestone/release acceptance and permitted
-  limitations under D110 without conversational approval. A genuine conflict or
-  missing decision in a D112 change-controlled area requires owner disposition before
-  implementation.
+  limitations under D123 without conversational approval. It selects and records the
+  smallest safe deterministic resolution for any in-scope change-controlled conflict
+  or missing decision before implementation.
 
 ## Accepted DR-09 acceptance addendum
 

@@ -518,9 +518,11 @@ Promotion requires clean source, locked-before-open protocol, strict point-in-ti
 data, historical snapshot schedule, require-all policy, complete sample, no unresolved
 core/model/numerical failure or ineligible fallback, every required capability and
 precision gate, and an independent audit with no unresolved critical/high finding.
-The owner decision records selected model/method/version, protocol/evidence IDs, gate
-table, limitations, challenger comparison, audit, rationale, expiry/review trigger,
-and rollback model.
+The Main Agent's human-governance decision under D123 delegated owner authority records
+selected model/method/version, protocol/evidence IDs, gate table, limitations,
+challenger comparison, audit, rationale, expiry/review trigger, and rollback model. The
+retained public owner-review/promotion tokens remain unchanged for backward
+compatibility.
 
 ## Deterministic report derivation
 

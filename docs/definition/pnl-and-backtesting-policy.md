@@ -415,17 +415,19 @@ The holdout lifecycle is irreversible:
 DRAFT -> LOCKED -> OPENED -> SPENT
 ```
 
-Before `LOCKED`, the owner approves and hashes candidates, model/configuration versions,
-dates, portfolio/data modes, failure and cache policies, scenarios/seeds/precision,
-scores/tests/regimes/sample gates, planned comparisons, known limitations, and allowed
-outcomes. After `OPENED`, changed candidates, dates, gates, or metrics are exploratory
-on that spent holdout. A new primary-model claim needs genuinely new forward
-observations or a previously untouched approved holdout.
+Before `LOCKED`, the Main Agent, acting under D123 delegated owner authority, approves
+and hashes candidates, model/configuration versions, dates, portfolio/data modes,
+failure and cache policies, scenarios/seeds/precision, scores/tests/regimes/sample
+gates, planned comparisons, known limitations, and allowed outcomes. After `OPENED`,
+changed candidates, dates, gates, or metrics are exploratory on that spent holdout. A
+new primary-model claim needs genuinely new forward observations or a previously
+untouched approved holdout.
 
-## Eligibility and owner promotion
+## Eligibility and human-governance promotion
 
 Automation may determine evidence eligibility and statistical-screen status. It cannot
-promote a model. A candidate reaches owner review only when:
+promote a model. A candidate reaches the retained `ELIGIBLE_FOR_OWNER_REVIEW` state,
+whose decision is now exercised by the Main Agent under D123, only when:
 
 1. source and configuration come from a clean accepted Git commit;
 2. the protocol was locked before the holdout opened;
@@ -456,16 +458,19 @@ REJECTED_BY_OWNER
 
 A red coverage, independence, conditional-coverage, or one-sided Z2 screen creates
 `MATERIAL_STATISTICAL_CONCERN`, moves the presentation to
-`EVIDENCE_ELIGIBLE_WITH_MATERIAL_CONCERNS`, and requires explicit owner disposition and
-audit commentary; it is not an automatic statistical exclusion. Amber or
-boundary-sensitive evidence requires an owner-accepted limitation for promotion. No
-fixed score threshold selects a model.
+`EVIDENCE_ELIGIBLE_WITH_MATERIAL_CONCERNS`, and requires a recorded Main-Agent decision
+under D123 delegated owner authority plus audit commentary; it is not an automatic
+statistical exclusion. Amber or boundary-sensitive evidence requires a limitation
+accepted and recorded under D123 for promotion. No fixed score threshold selects a
+model.
 
-Only the owner may create `PROMOTED_BY_OWNER`, after reviewing a locked, spent holdout
-package and independent audit. The promotion record names the selected model and
-version, evidence IDs, gate table, accepted limitations, challenger comparison,
-rationale, review/expiry trigger, and rollback model. If no candidate is eligible, no
-primary model is selected and Release 1 remains a research preview.
+Product runtime may never create `PROMOTED_BY_OWNER`. After reviewing a locked, spent
+holdout package and independent audit, the Main Agent may record that human-governance
+outcome under D123 delegated owner authority. The retained public token is unchanged.
+The promotion record names the selected model and version, evidence IDs, gate table,
+accepted limitations, challenger comparison, rationale, review/expiry trigger, and
+rollback model. If no candidate is eligible, no primary model is selected and Release
+1 remains a research preview.
 
 ## Accepted DR-09 deterministic FHS and retail backtesting policy
 
@@ -644,7 +649,7 @@ headline or completion badge. The inverse is not allowed.
 
 The unaffected accepted immutable lifecycle, complete schedule ledger, future-data
 exclusion, daily refit/exact cache identity, proper scores, holdout controls, and
-owner-only promotion remain. In addition:
+human-governed non-automated promotion under D123 remain. In addition:
 
 - ledgers never pool horizons, portfolio modes, `historical_mode`, `history_origin`,
   model semantic versions, or provider vintages;

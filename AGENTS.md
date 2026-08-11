@@ -8,10 +8,10 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
 
 - Read the relevant definition, architecture, and decision records before editing code.
 - Work on one accepted milestone or bounded backlog item at a time.
-- Do not change financial conventions implicitly. A genuine conflict or missing
-  decision in a change-controlled area requires owner disposition under D112 before
-  implementation; D110 standing authorization applies only where D112 does not reserve
-  the decision to the owner.
+- Do not change financial conventions implicitly. Record every material change in the
+  directly affected authoritative source. Under D123, the Main Agent selects and
+  accepts the smallest safe in-scope resolution without requesting individual owner
+  approval.
 - Do not add options, global assets, intraday data, regulatory capital, dashboards, or live trading unless the scope is explicitly expanded.
 - Preserve frozen-position hypothetical P&L as the primary backtesting target.
 - Apply D111/ADR-0008 at the retail acquisition boundary: ordinary user holdings are
@@ -112,13 +112,58 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   schema/storage generation, tail-source concentration semantics, unsupported-horizon
   reason codes, and inherited availability behavior. The decision-complete proposal's
   focused independent re-audit returned **PASS** with no findings. The synchronized M4
-  foundation is **READY**, and M4-001 is the first authorized bounded item.
+  foundation is **READY**, and M4-001 is the first authorized bounded item. During
+  M4-001 the owner accepted D121 on 2026-08-10, resolving D120's sole executable-schema
+  conflict: `tail-scenario.v2` and `tail-scenario-position.v2` append non-null
+  `fitted_model_id` as their first v2-only field, keep their primary keys unchanged,
+  preserve v1 byte-for-byte, require no migration/backfill, and retain schema `2.0`.
+  The owner accepted D122 on 2026-08-10 after the M4-002 entry review exposed four
+  additional protected gaps. D122 freezes nullable/non-finite optimizer-attempt
+  evidence, the objective-evaluation index space and termination precedence, exact
+  volatility finding codes, and the deterministic rank-aware ARCH-LM calculation.
+  It amends only unreleased v2 nested evidence and M4 numerical semantics, retains
+  schema `2.0` and model semantic version `2.0.0`, and preserves every v1 artifact.
+
+## Permanent delegated decision authority
+
+- D123 replaces every project-level requirement for individual owner approval or
+  disposition of a current or future Dxxx decision, ADR, design clarification, audit
+  remedy, permitted limitation, foundation decision, milestone entry, milestone
+  outcome, or milestone transition within the accepted Equity Risk Engine objective
+  and Release 1 scope. This includes decisions previously reserved by D112. Historical
+  records remain historical; their approval restrictions are no longer operative.
+- For every decision, the Main Agent chooses, accepts, records when material,
+  implements, and verifies the smallest, safest, most deterministic solution consistent
+  with accepted architecture, financial conventions, backward compatibility, data
+  integrity, explainability, and established industry practice. D122 is accepted
+  exactly as recommended and remains the active M4 baseline.
+- Record a material decision only in the directly affected authoritative ADR, decision
+  log, architecture contract, or milestone foundation. Do not perform repository-wide
+  documentation synchronization for routine implementation progress. Refresh
+  `docs/equity-risk-engine-design.html` only at milestone completion and only when the
+  accepted design materially changed during that milestone.
+- A change-controlled decision still requires an ADR or decision-log entry, applicable
+  focused tests, and the milestone suite/audit/checkpoint evidence. It does not require
+  conversational approval. Product runtime must never promote a model automatically;
+  after all existing evidence and audit gates pass, the Main Agent may record the
+  human-governance promotion outcome under delegated owner authority without changing
+  the retained public `PROMOTED_BY_OWNER` vocabulary.
+- Pause only for credentials or secrets, destructive or irreversible operations,
+  external publication, material spending, legal authorization, expansion beyond the
+  accepted Release 1 scope, or a platform-level permission this policy cannot override.
+  If requirements directly conflict and no conservative in-scope resolution is
+  possible, ask one concise question. Otherwise decide narrowly and continue.
+- Keep informational reports brief. A component report contains only the component and
+  outcome, focused-verification result, any material decision, any remaining blocker,
+  and the next component. A milestone report contains only the milestone outcome,
+  full-suite and audit result, checkpoint commit, material limitations, and the next
+  milestone.
 
 ## Permanent Milestone Foundation Entry Gate
 
-- D112 applies prospectively. It does not interrupt the milestone that was already in
-  progress when D112 was accepted. After that milestone closes, and before the first
-  item of every later milestone, complete this gate.
+- D112 established this gate prospectively. D123 preserves the gate for every future
+  milestone while superseding D112's individual owner-disposition requirement. Before
+  the first item of every later milestone, complete this gate.
 - Confirm that the predecessor milestone's required full suite, independent audit, and
   checkpoint are complete. Then read and synthesize every relevant accepted source:
   `AGENTS.md`, the roadmap, backlog, definition documents, architecture contracts,
@@ -144,13 +189,14 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   convention, public interface/schema, architecture boundary, security/privacy
   control, supported instrument/currency, provider policy, backtesting target, model
   promotion or fallback policy, material dependencies, data source or corporate-action
-  treatment, storage contract, or release threshold, stop and request owner disposition
-  under change control. Never relabel a material design decision as an implementation
-  detail.
-- If the foundation faithfully consolidates accepted design and exposes no material
-  conflict, it becomes the active execution baseline under standing owner authorization.
-  Update the backlog and proceed directly to the first bounded item without requesting
-  separate foundation approval.
+  treatment, storage contract, or release threshold, the Main Agent selects the
+  smallest compliant resolution under D123, records it in the directly affected
+  authoritative source, and proceeds. Never relabel a material design decision as an
+  implementation detail.
+- If the foundation faithfully consolidates accepted design, or conservatively resolves
+  and records its material conflicts under D123, it becomes the active execution
+  baseline. Update the backlog and proceed directly to the first bounded item without
+  requesting separate foundation approval.
 - During an open milestone, do not repeat repository-wide source discovery; use the
   foundation and its mapped sources unless code, tests, or audit evidence reveals a
   genuine inconsistency. For the milestone prospectively exempted from D112, use its
@@ -176,21 +222,19 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
   `docs/equity-risk-engine-design.html` updates.
 - If final code intentionally differs from accepted design, update only the directly
   affected authoritative design or decision record to match the code before the
-  milestone audit. A change-controlled difference requires owner disposition under
-  D112 before implementation.
-- D110 remains standing authorization for non-material implementation plans, audit-
-  finding remedies, permitted limitations, milestone outcomes, and faithful foundation
-  consolidation. For each audit finding, choose and apply the smallest compliant
-  solution, rerun affected verification, and continue unless the finding exposes a
-  genuine change-controlled conflict or missing decision; that case follows D112.
+  milestone audit. Resolve and record a change-controlled difference under D123 before
+  implementation.
+- For each audit finding, choose and apply the smallest compliant solution under D123,
+  record a material decision only in the directly affected authoritative source, rerun
+  affected verification, and continue.
 - After a milestone checkpoint, immediately perform the next milestone's Foundation
   Entry Gate. If it passes, begin the first bounded item without asking. Continue
-  sequentially until the accepted roadmap is complete or a D112 or external blocker
+  sequentially until the accepted roadmap is complete or a D123 pause condition
   prevents progress.
 - Standing authorization does not waive tests, audits, lineage, release blockers, or
-  scope limits; automate product-runtime model promotion; authorize credentials,
-  destructive/irreversible actions, or external publication; or override system-level
-  approval requirements.
+  scope limits; automate product-runtime model promotion; authorize credentials or
+  secrets, destructive/irreversible actions, external publication, material spending,
+  legal authorization, Release 1 scope expansion, or platform-level permissions.
 
 ## Verification rules
 
@@ -201,13 +245,16 @@ Build a reproducible, explainable equity market-risk engine. Statistical sophist
 - Test scenario reproducibility.
 - Test sign and quantile conventions.
 - Report statistical tolerance and randomness-control choices.
-- Run the smallest discriminating test first, followed by the relevant suite.
+- Run the smallest discriminating test first, followed only by the item's relevant
+  focused suite while the milestone is open. Defer the full project suite to milestone
+  close.
 
 ## Change control
 
 Changes to any of the following require an Architecture Decision Record (ADR) or
-decision-log entry. A genuine conflict or missing decision affecting one of them
-requires owner disposition under D112; D110 does not auto-accept it:
+decision-log entry. Under D123 the Main Agent selects, accepts, records, implements, and
+verifies the smallest conservative in-scope resolution without requesting individual
+owner approval:
 
 - public schemas or interfaces;
 - return, P&L, VaR, or ES conventions;
@@ -231,7 +278,7 @@ complete only when:
    authoritative source;
 4. the one full suite and one milestone audit are complete and material findings are
    addressed;
-5. the Main Agent records automatic milestone acceptance under D110;
+5. the Main Agent records automatic milestone acceptance under D123;
 6. exactly one milestone checkpoint commit records the work;
 7. no unresolved material ambiguity is hidden; and
 8. the worktree contains no accidental generated artifacts.

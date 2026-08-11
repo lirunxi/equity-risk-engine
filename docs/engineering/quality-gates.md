@@ -53,8 +53,9 @@ to every later bounded item.
 
 ## Gate -1 — Milestone Foundation Entry
 
-D112 applies this gate prospectively after the milestone already in progress on
-2026-08-09 closes. Before the first item of every later milestone:
+D112 established this permanent gate; D123 preserves it while superseding D112's
+individual-owner-disposition requirement. Before the first item of every later
+milestone:
 
 - predecessor full-suite, independent-audit, and checkpoint evidence is complete;
 - every relevant accepted governance, roadmap, backlog, definition, architecture,
@@ -74,9 +75,11 @@ D112 applies this gate prospectively after the milestone already in progress on
   provider, backtesting-target, model-promotion/fallback, material-dependency,
   data-source/corporate-action, storage, or release-threshold area.
 
-A faithful foundation with no material conflict passes without separate owner approval
-and becomes the active execution baseline. A genuine change-controlled conflict or
-missing decision blocks entry pending owner disposition under D112.
+A faithful foundation passes without separate approval and becomes the active execution
+baseline. A genuine change-controlled conflict or missing decision is resolved and
+recorded by the Main Agent under D123; entry pauses only for a D123 external-authority
+condition or an irreconcilable direct contradiction with no conservative in-scope
+resolution.
 
 Current application: the [M3 foundation](../planning/milestone-03-risk-primitives-and-baseline-models.md)
 passes predecessor verification and source synthesis. The owner accepted
@@ -188,11 +191,10 @@ complete, not after each item.
 
 Obtain exactly one independent read-only audit of the entire milestone after the one
 full-suite run. Fix material implementation findings and rerun affected focused tests;
-do not run a routine second full suite. Under D110, the Main Agent chooses and accepts
-the smallest compliant non-material remedy and continues without owner interaction. If
-the finding exposes a genuine change-controlled conflict or missing decision, D112
-requires owner disposition before the change. Run any focused re-audit required by
-higher-level policy automatically.
+do not run a routine second full suite. Under D123, the Main Agent chooses and accepts
+the smallest safe compliant remedy, records a material change only in the directly
+affected authoritative source, and continues without individual owner interaction. Run
+any focused re-audit required by higher-level policy automatically.
 
 Required review package:
 
@@ -220,16 +222,15 @@ Material findings are fixed and affected verification rerun.
 - all milestone criteria pass;
 - accepted evidence is bound to the exact milestone candidate and `REQUIRE_ALL_MODELS`;
 - any intentional code/design difference is recorded only in the directly affected
-  authoritative source; a change-controlled difference has owner disposition under
-  D112;
+  authoritative source and a change-controlled difference is resolved under D123;
 - exactly one checkpoint commit records the completed milestone;
-- known limitations accepted by the Main Agent under D110;
+- known limitations accepted by the Main Agent under D123;
 - reconstructed/static-target-weight evidence is labeled and ineligible for promotion
   where required; provider data/license and local-only product limits are accepted;
 - acquisition, calculation, dashboard, backtest, and report evidence reconcile without
   exposing credentials or licensed raw payloads;
 - rollback or last-known-good state exists;
-- the Main Agent records automatic milestone acceptance under D110, completes the next
+- the Main Agent records automatic milestone acceptance under D123, completes the next
   milestone's Foundation Entry Gate, and starts its first item only after that gate
   passes.
 

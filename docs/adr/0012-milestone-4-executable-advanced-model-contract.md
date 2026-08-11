@@ -1,12 +1,12 @@
 # ADR-0012: Freeze the Milestone 4 executable advanced-model contract
 
-- Status: **Accepted**
+- Status: **Accepted as amended by D121 and D122**
 - Proposed: 2026-08-10
 - Accepted: 2026-08-10 by explicit project-owner approval under D112
 - Owners: Project owner and Codex
-- Decision: D120
+- Decision: D120, amended by D121 and D122
 - Related decisions: D013–D018, D030, D045–D057, D074–D075, D095–D101,
-  D109–D112, D117–D119
+  D109–D112, D117–D122
 - Activation: active with the synchronized M4 foundation marked `READY` in the
   gate-closure commit
 
@@ -261,16 +261,74 @@ primary nor fallback success fails the whole FHS fit.
 - Ljung-Box uses
   `Q_m = n*(n+2)*sum(k=1..m, rho_k^2/(n-k))` for `m=10,20` on residuals and centered
   squared residuals, with `scipy.stats.chi2.sf(Q_m, m)`;
-- ARCH-LM uses OLS with an intercept and the prior `m=10,20` squared residuals,
-  statistic `(n-m)*R^2`, and `scipy.stats.chi2.sf(statistic, m)`; a singular or
-  non-finite regression is a diagnostic failure, not a substituted p-value; and
+- ARCH-LM evaluates `m=10` and then `m=20`. For raw fitted standardized residuals
+  `e[0..n-1]`, set `u[t]=e[t]^2`, `T=n-m`, `y[r]=u[m+r]`, `X[r,0]=1`, and
+  `X[r,j]=u[m+r-j]` for `r=0..T-1`, `j=1..m`. Require `T > m+1` and call qualified
+  SciPy 1.17.1 exactly as
+
+  ```python
+  scipy.linalg.lstsq(
+      X,
+      y,
+      cond=eps64 * max(T, m + 1),
+      lapack_driver="gelsd",
+      overwrite_a=False,
+      overwrite_b=False,
+      check_finite=True,
+  )
+  ```
+
+  Require returned rank exactly `m+1`; finite coefficients, singular values, fitted
+  values, residuals, SSE, and TSS; and `TSS > 0`. With
+  `R^2 = 1 - SSE/TSS`, require finite `R^2` in `[0,1]`; set
+  `statistic=T*R^2`; require a finite non-negative statistic and finite
+  `p=scipy.stats.chi2.sf(statistic,m)` in `[0,1]`. Never clip `R^2`, change the
+  rank cutoff/driver, or substitute a statistic or p-value. Rank, degeneracy, solver,
+  or finite/range failure produces `VOLATILITY_RESIDUAL_DIAGNOSTICS_FAILED`; lag 10
+  failure precedes lag 20; and
 - the accepted `0.05`, `[0.8,1.2]`, and p-value `<0.01` warning boundaries remain
   unchanged. Non-negativity-boundary distance uses
   `min(kappa, alpha, gamma, beta)` for GJR and `min(kappa, alpha, beta)` for GARCH;
   the fixed symmetric `gamma=0` is excluded. Distance `<=1e-6` warns.
 
-The accepted persistence warning `alpha + beta + gamma/2 > 0.999` remains exact. None
-of these warnings changes residuals, parameters, or scenarios.
+The exact sorted, duplicate-free warning vocabulary and derivation is:
+
+```text
+VOLATILITY_RESIDUAL_MEAN_WARNING
+    abs(residual_mean) > 0.05
+VOLATILITY_RESIDUAL_SAMPLE_VARIANCE_WARNING
+    residual_sample_variance < 0.8 or > 1.2
+VOLATILITY_RESIDUAL_LJUNG_BOX_WARNING
+    either residual Ljung-Box p-value < 0.01
+VOLATILITY_SQUARED_RESIDUAL_LJUNG_BOX_WARNING
+    either squared-residual Ljung-Box p-value < 0.01
+VOLATILITY_ARCH_LM_WARNING
+    either ARCH-LM p-value < 0.01
+VOLATILITY_NONNEGATIVITY_BOUNDARY_WARNING
+    nonnegativity_boundary_distance <= 1e-6
+VOLATILITY_NEAR_INTEGRATED_WARNING
+    persistence > 0.999
+SYMMETRIC_GARCH_CALIBRATION_FALLBACK
+    symmetric fallback selected
+```
+
+The exact hard-fit findings are:
+
+```text
+VOLATILITY_PRESAMPLE_VARIANCE_INVALID
+VOLATILITY_CALIBRATION_FAILED
+VOLATILITY_RESIDUAL_DIAGNOSTICS_FAILED
+```
+
+Existing `MODEL_*` input-contract failures remain unchanged. Diagnostic
+`finding_codes` are exactly the derived diagnostic warning set. Factor finding codes
+are their union with `SYMMETRIC_GARCH_CALIBRATION_FALLBACK` when applicable. The
+presample, calibration, and diagnostics hard findings describe failed fit outcomes,
+never a successful `VolatilityResidualDiagnostics` record. A residual-diagnostic
+failure occurs only after selecting an accepted calibration, fails that factor, and
+does not activate symmetric fallback; fallback remains restricted to all four primary
+calibration starts failing. None of these warnings changes residuals, parameters, or
+scenarios.
 
 ### 3. Exact residual state and deterministic enumeration identities
 
@@ -751,7 +809,7 @@ initial_omega FLOAT64
 initial_alpha FLOAT64
 initial_gamma FLOAT64
 initial_beta FLOAT64
-initial_objective FLOAT64
+initial_objective FLOAT64?
 solver_success BOOLEAN
 solver_status_code INT64?
 iteration_count INT64
@@ -765,6 +823,7 @@ returned_alpha FLOAT64?
 returned_gamma FLOAT64?
 returned_beta FLOAT64?
 returned_objective FLOAT64?
+returned_nonfinite_fields [VolatilityReturnedField]
 relative_objective_change FLOAT64?
 constraint_margin FLOAT64?
 minimum_conditional_variance FLOAT64?
@@ -772,6 +831,18 @@ one_step_forecast_variance FLOAT64?
 objective_reconciliation_residual FLOAT64?
 termination_code VolatilityTerminationCode
 selected BOOLEAN
+```
+
+`VolatilityReturnedField` is closed to the following lowercase field names. The
+stored array is sorted by exact ASCII code point and duplicate-free:
+
+```text
+returned_alpha
+returned_beta
+returned_gamma
+returned_kappa
+returned_objective
+returned_omega
 ```
 
 `VolatilityObjectiveRecord` contains exactly:
@@ -805,14 +876,54 @@ iteration limit. `solver_status_code=null` means the call raised before returnin
 result and maps to `OPTIMIZER_EXCEPTION`; free-form solver text is never persisted or
 hashed.
 
-Postchecks apply in that displayed precedence after any objective-trial failure or
-optimizer exception. The first non-finite objective or non-positive/non-finite trial
-variance aborts only that start as `INVALID_NUMERICAL_TRIAL`; no penalty objective is
-invented. Nullable returned/postcheck fields are non-null exactly when that stage was
-reached. Objective records contain finite values only, use contiguous zero-based
-indices, begin with exactly one `INITIAL`, retain callbacks in call order, and end with
-exactly one `RETURNED` when a result exists. `selected=true` requires
-`termination_code=ACCEPTED`; exactly one attempt per successful factor is selected.
+Termination follows this exact precedence for one start:
+
+1. first invalid objective or variance trial: `INVALID_NUMERICAL_TRIAL`;
+2. otherwise optimizer exception: `OPTIMIZER_EXCEPTION`;
+3. otherwise unsuccessful solver: `SOLVER_DID_NOT_CONVERGE`;
+4. otherwise non-finite returned point: `RETURNED_POINT_NONFINITE`;
+5. otherwise parameter-constraint failure: `PARAMETER_CONSTRAINT_FAILED`;
+6. otherwise conditional-variance postcheck failure:
+   `CONDITIONAL_VARIANCE_POSTCHECK_FAILED`;
+7. otherwise relative-objective-change failure:
+   `RELATIVE_OBJECTIVE_CHANGE_FAILED`;
+8. otherwise objective-reconciliation failure:
+   `OBJECTIVE_RECONCILIATION_FAILED`; and
+9. otherwise `ACCEPTED`.
+
+An invalid trial surfaced through an internal abort exception remains
+`INVALID_NUMERICAL_TRIAL`, not `OPTIMIZER_EXCEPTION`. The first invalid objective or
+non-positive/non-finite trial variance aborts only that start; no penalty objective is
+invented.
+
+`invalid_trial_evaluation_index` is the zero-based ordinal assigned immediately before
+every invocation of the shared objective/variance-recursion evaluator for one start.
+The explicit initial evaluation is index `0`. SLSQP objective calls, explicit callback
+evaluations, and returned-point recomputation then consume indices in their actual call
+order. The field identifies the first invalid invocation and is non-null exactly for
+`INVALID_NUMERICAL_TRIAL`. It is not an objective `record_index`, iteration number,
+SciPy status, or SciPy `nfev`.
+
+Objective records contain finite values only and use their own contiguous zero-based
+`record_index`. A finite initial evaluation requires non-null `initial_objective` and
+exactly one leading `INITIAL` record equal to it. An invalid initial evaluation has
+`initial_objective=null`, no objective records,
+`invalid_trial_evaluation_index=0`, and `INVALID_NUMERICAL_TRIAL`. Finite callback
+records follow in call order.
+
+Returned numeric fields are independently nullable. Every observed finite returned
+coordinate is retained. Every observed non-finite coordinate is serialized as null and
+named in `returned_nonfinite_fields`; non-finite values never enter canonical JSON.
+When no result object exists, all returned fields are null and the non-finite-field
+array is empty. A returned objective that cannot produce a valid finite objective is
+null; a non-finite objective is named in `returned_nonfinite_fields`, while a
+non-positive/non-finite recursion variance is evidenced instead by
+`INVALID_NUMERICAL_TRIAL` and its evaluation index. A finite returned-point evaluation
+requires a final `RETURNED` objective record equal to `returned_objective`.
+
+Nullable postcheck fields are non-null exactly when their stage was reached.
+`selected=true` requires `termination_code=ACCEPTED`; exactly one attempt per
+successful factor is selected.
 
 `VolatilityResidualDiagnostics` contains exactly:
 
@@ -1201,6 +1312,7 @@ scenario-pnl:
   (source_end_schedule_index, INT64, true)
 
 tail-scenario and tail-scenario-position, in each schema:
+  (fitted_model_id, UTF8, false)
   (model_semantic_version, UTF8, false)
   (horizon, UTF8, false)
   (horizon_sessions, INT64, false)
@@ -1220,6 +1332,14 @@ enumeration index for empirical methods. Source fields and `source_tail_cluster_
 are null only when the method has no historical source interval or the row belongs to
 an ES level for which source clustering is not required. No other appended field is
 nullable.
+
+D121 fixes `fitted_model_id` as the first v2-only row for both tail schemas,
+immediately after the complete retained v1 prefix and before `model_semantic_version`.
+It is lineage, not a row discriminator, so both primary keys remain exactly as stated
+above. All v1 schemas/readers remain byte-immutable; no alias, migration, manufactured
+backfill, or version relabel is permitted. Because the conflict was found in
+uncommitted drafts before the first M4 checkpoint or released v2 artifact, the initial
+public generation remains `schema_version = 2.0` rather than creating `2.1` or `3.0`.
 
 The five new table field lists and order are exact:
 
@@ -1831,3 +1951,36 @@ The project owner explicitly accepted D120 as recommended on 2026-08-10. The fin
 focused independent review of the decision-complete contract returned **PASS** with no
 findings. The synchronized M4 foundation is `READY`; the gate-closure commit authorizes
 M4-001 and no additional milestone approval is required.
+
+## D121 Amendment Acceptance
+
+During M4-001, executable schema construction exposed one internal §6 contradiction:
+the universal table-lineage rule required non-null `fitted_model_id`, while the exact
+append lists omitted it from the only two v1 tail tables that did not already contain
+it. A focused read-only consolidation found no other D120 §6 implementability
+contradiction. The project owner accepted D121 as recommended on 2026-08-10, adopting
+the exact field-order, key, compatibility, migration, and version treatment recorded
+above.
+
+## D122 Amendment Acceptance
+
+The M4-002 entry review found four further protected implementability gaps. D120's
+mandatory finite initial objective, finite-only objective records, and coupled returned
+fields could not represent the required invalid initial and returned paths without
+either prohibited NaN/Infinity values or missing stage evidence. D120 also left the
+invalid-trial evaluation index space, exact optimizer termination precedence, most
+public volatility finding tokens, and material ARCH-LM rank/degeneracy behavior open.
+
+An independent read-only challenge confirmed that no accepted source resolved those
+gaps and that they affect public nested fitted-model evidence and numerical semantics
+reserved to the owner by D112. The project owner accepted D122 as recommended on
+2026-08-10. The exact nullable evidence, closed field/finding vocabularies, evaluator
+index, termination precedence, and rank-aware ARCH-LM policy are therefore part of
+this ADR. Because generation 2 is still uncommitted and unreleased, the amendment
+retains public schema version `2.0` and model semantic version `2.0.0`, creates no
+migration or backfill, and preserves every v1 schema and reader byte-for-byte.
+
+D123 subsequently supersedes D112's individual-owner-approval restriction for every
+in-scope Release 1 decision. The D120–D122 acceptance history above remains evidence;
+future clarification or remedy follows D123 standing delegated authority without a
+separate approval pause.

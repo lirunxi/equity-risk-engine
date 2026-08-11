@@ -570,8 +570,9 @@ Tests must prove:
 - no ten-session path can emit `PASSED`, `SAFE`, `ACCURATE`, or `PROVEN`; permitted
   user-facing calibration states remain `NOT_ENOUGH_EVIDENCE`,
   `NO_EVIDENCE_OF_MISCALIBRATION`, `WATCH`, and `CONCERN`;
-- a promotion record requires owner decision, independent audit, accepted limitations,
-  challenger comparison, expiry/review trigger, and rollback model.
+- a promotion record requires a Main-Agent decision under D123 delegated owner
+  authority, independent audit, accepted limitations, challenger comparison,
+  expiry/review trigger, and rollback model; product runtime cannot create it.
 
 ## Persistence, report, performance, security, and release evidence
 

@@ -16,7 +16,9 @@
   single milestone checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` pass
   under D110/D112**
 - Milestone 4 entry: **READY — M3 predecessor evidence passes; the owner accepted
-  D120/ADR-0012 on 2026-08-10 under D112; M4-001 is authorized**
+  D120–D122 and ADR-0012 on 2026-08-10 under D112; M4 execution is authorized**
+- Standing decision authority: **D123 — Main Agent accepts every in-scope Release 1
+  decision without individual owner approval; D122 is accepted exactly as recommended**
 
 The items below are the accepted replacement backlog. They preserve the unaffected
 DR-01–DR-07 controls and put the contract spine, acquisition, valuation, local API,
@@ -37,9 +39,15 @@ focused remedies, the independent audit returned PASS WITH LIMITATIONS with no
 remaining findings; checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` records
 the single accepted M3 package. The M4 Foundation Entry Gate found no conflict in the
 accepted financial methods, but exact numerical, identity, public-schema, tail-source,
-and applicability decisions required protected owner disposition. The owner accepted
+and applicability decisions required a protected decision record. The owner accepted
 D120/ADR-0012 on 2026-08-10; its focused independent contract re-audit passed with no
-findings, and the synchronized M4 foundation is READY.
+findings, and the synchronized M4 foundation is READY. During M4-001, owner-accepted
+D121 resolved D120's only implementation-discovered §6 contradiction by adding the
+required non-null fitted-model lineage to both v2 tail tables without changing their
+keys, immutable v1 history, migration policy, or schema version.
+D122 then resolved the protected optimizer-evidence, finding-vocabulary, evaluation-
+index, termination-precedence, and ARCH-LM numerical gaps found at the M4-002 boundary,
+while retaining unreleased schema `2.0`, semantic version `2.0.0`, and immutable v1.
 D117/[ADR-0009](../adr/0009-analytical-delta-t.md) is the accepted future-model
 amendment: Student-t semantic major 2 is deterministic analytical delta-t with signed
 Euler contributions and no Student-t Monte Carlo capability.
@@ -47,10 +55,10 @@ Euler contributions and no Student-t Monte Carlo capability.
 ## Permanent Milestone Foundation Entry Gate
 
 This file is the authoritative compact index of accepted milestone work. Detailed
-implementation instructions belong in each milestone foundation, not here. D112 applies
-prospectively and does not interrupt or require a retrofit of the milestone already in
-progress on 2026-08-09. After that milestone closes, every later milestone must pass
-the Foundation Entry Gate before its first item begins.
+implementation instructions belong in each milestone foundation, not here. D112
+established the gate; D123 preserves it and supersedes its former individual-owner-
+disposition requirement. Every future milestone must pass the Foundation Entry Gate
+before its first item begins.
 
 At entry:
 
@@ -71,15 +79,16 @@ Do not duplicate those instructions here and do not perform routine per-item sta
 updates. At closure, update only the milestone's final outcome, independent-audit
 result, and checkpoint.
 
-A faithful foundation with no material conflict becomes the active execution baseline
-under standing owner authorization and its first bounded item starts without a separate
-approval. A non-material implementation uncertainty uses the safest established
-industry practice recorded with rationale in the foundation. A genuine conflict or
-missing decision affecting a financial convention, public interface/schema,
+A faithful foundation, including any material conflict resolved under D123, becomes the
+active execution baseline and its first bounded item starts without separate approval.
+A non-material implementation uncertainty uses the safest established industry
+practice recorded with rationale in the foundation. A genuine conflict or missing
+decision affecting a financial convention, public interface/schema,
 architecture boundary, security/privacy control, supported instrument/currency,
 provider policy, backtesting target, model promotion or fallback policy, material
 dependencies, data source or corporate-action treatment, storage contract, or release
-threshold requires owner disposition under D112 before implementation.
+threshold is resolved by the Main Agent under D123 and recorded only in the directly
+affected authoritative source before implementation.
 
 During an open milestone, do not repeat repository-wide source discovery. Execute from
 the foundation and its mapped sources unless code, tests, or audit evidence reveals a
@@ -165,12 +174,12 @@ focused remedies/re-audit, and checkpoint
 
 | Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |
 |---|---|---|---|
-| `M4` | [M4 foundation](milestone-04-advanced-and-multi-horizon-models.md) | **READY** — M3 full suite/audit/checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` pass; owner accepted D120/ADR-0012 on 2026-08-10 | pending |
+| `M4` | [M4 foundation](milestone-04-advanced-and-multi-horizon-models.md) | **READY** — M3 full suite/audit/checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` pass; owner accepted D120–D122 and ADR-0012 on 2026-08-10 | pending |
 
 | Item | Outcome | Dependencies | Focused verification | Foundation |
 |---|---|---|---|---|
-| `M4-001` | Exact M4 registry, horizons, configuration/fitted/scenario/component identities, applicability/failure vocabulary, and closed nested public schema generation 2.0; no model math | D120; M3 contracts; D119 layout | golden preimages/IDs; capability/count matrix; v1-read/v2-write/no-mix; exact nested schema/key/nullability/path and rejection fixtures | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
-| `M4-002` | Deterministic zero-mean per-factor GJR-GARCH Gaussian-QMLE and sole explicit symmetric-GARCH warning fallback | M4-001; qualified NumPy/SciPy | hand objectives/recursions; starts/optimizer/constraints/termination; diagnostics/warnings/fallback/failures | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
+| `M4-001` | Exact M4 registry, horizons, configuration/fitted/scenario/component identities, applicability/failure vocabulary, and closed nested public schema generation 2.0; no model math | D120–D122; M3 contracts; D119 layout | golden preimages/IDs; capability/count matrix; v1-read/v2-write/no-mix; exact nested schema/key/nullability/path and rejection fixtures | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
+| `M4-002` | Deterministic zero-mean per-factor GJR-GARCH Gaussian-QMLE, exact rank-aware diagnostics, and sole explicit symmetric-GARCH warning fallback | M4-001; D122; qualified NumPy/SciPy | hand objectives/recursions; starts/optimizer/constraints/termination; exact ARCH-LM rank/degeneracy behavior; diagnostics/warnings/fallback/failures | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
 | `M4-003` | Complete aligned raw/centered/unit-sample-variance residual state and immutable FHS fit identity | M4-002; return/fitted contracts | denominator/reconciliation/order/hash; missing/zero/non-finite/gap/future/stale failures | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
 | `M4-004` | Deterministic FHS 1D exact residual-row enumeration through shared valuation/risk/tails/contributions and source clusters | M4-001–M4-003; M3 risk/valuation | count/order/IDs/weights/grid/tails/contributions/clusters; no RNG/count/drift; replay invariance | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
 | `M4-005` | Exact recursive FHS 10D enumeration of 1,241 blocks from the latest 1,250 consecutive sessions | M4-004 | hand ten-step states; exact block/gap/tail arithmetic; no wrap/scaling/rebalancing; partial behavior | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
@@ -191,11 +200,12 @@ this compact index while the milestone remains open.
   bootstrap without gap bridging, ten immutable-schedule-index sensitivity cohorts,
   complete/inferential denominators, evidence tiers keyed only to inferential count,
   scores, horizon-specific realization isolation, immutable evidence, `PARTIAL`/no-success-headline behavior for missing
-  required ten-session capability, and owner-only promotion.
+  required ten-session capability, and human-governed promotion recorded by the Main
+  Agent under D123 delegated owner authority.
 - **M7 Hardening and Release 1:** compatibility, qualified dependencies/locks,
   provider/license/API/security/privacy/accessibility and exact
   `RETAIL_PERFORMANCE_BUDGET_V1` validation, release evidence, independent audit,
-  automatic D110 release-milestone acceptance, rollback, and release readiness.
+  automatic D123 release-milestone acceptance, rollback, and release readiness.
 
 Detailed items are decomposed only after the predecessor milestone and public contracts
 are accepted, so implementation cannot invent interface or financial decisions.

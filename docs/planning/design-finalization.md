@@ -132,7 +132,9 @@ The 2026-07-25 owner acceptance remains historical evidence for:
 - delta-normal, Historical Simulation, FHS v1, and Student-t families, with normal MC
   as a validation capability;
 - deterministic identity, typed failures, immutable attempts/artifacts, sealed reports,
-  walk-forward evidence, and owner-only promotion;
+  walk-forward evidence, and the historical human-governance promotion framework,
+  whose individual-owner restriction is now superseded by D123 delegated authority
+  without runtime automation;
 - accepted runtime, dependency, security, quality, and release controls.
 
 DR-09 acceptance does not rewrite this history. Where DR-09 conflicts, the old decision
@@ -186,8 +188,9 @@ controls.
 
 ## Safely outcome-deferred decisions
 
-- D022 primary-model selection remains an owner decision only after the applicable
-  locked holdout is spent; no automated promotion is permitted.
+- D022 primary-model selection remains human-governed only after the applicable locked
+  holdout is spent; the Main Agent records it under D123 delegated owner authority and
+  no automated promotion is permitted.
 - Exact Python/Node/browser dependency versions and locks are formally qualified under
   ADR-0003: technical checks and the mandatory independent audit pass, and the
   dedicated qualification commit records the package.
@@ -291,6 +294,8 @@ requirements in candidate baseline commit
 `b4aed678ebe3ca518fb6676eb991702894fe9047` are finalized and directed this separate
 gate closure. The confirmation does not waive pre-M1 dependency qualification,
 milestone boundaries, testing, review, ADR, cross-document synchronization, or
-change-control requirements. Gate closure is recorded by commit
+change-control requirements as they stood on that date. D109 and D123 later supersede
+routine synchronization and individual-approval requirements. Gate closure is recorded
+by commit
 `4c5e47693f6482d781bb1bbb23886044d5606b65`; formal dependency qualification now
 passes and is recorded by its dedicated commit.

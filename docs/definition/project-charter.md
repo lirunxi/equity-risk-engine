@@ -105,28 +105,31 @@ session. The application produces:
 
 ### Project owner
 
-- grants D110 standing authorization for faithful foundation consolidation,
-  non-material implementation and audit-remediation choices, permitted limitations,
-  and milestone acceptance without per-decision approval;
-- retains disposition of genuine conflicts or missing decisions in D112
-  change-controlled areas;
+- grants D123 permanent standing delegated authority to the Main Agent for every
+  current and future in-scope Release 1 project decision, including Dxxx decisions,
+  ADRs, design clarifications, audit remedies, permitted limitations, milestone entry,
+  milestone acceptance, and milestone transition;
 - provides representative portfolio or data fixtures only when external information is
   genuinely required;
-- retains the product-runtime decision to promote a model; implementation of the
-  owner-only promotion framework does not require a promotion outcome.
+- retains authority only for D123 pause conditions: credentials or secrets,
+  destructive/irreversible action, external publication, material spending, legal
+  authorization, Release 1 scope expansion, and platform-level permissions.
 
 ### Codex
 
 - teaches the relevant concepts;
-- completes the prospective D112 Milestone Foundation Entry Gate, maintains the backlog
+- completes the permanent Milestone Foundation Entry Gate, maintains the backlog
   as the compact accepted-work index, and converts each conflict-free foundation into
   bounded items without requesting separate approval;
 - implements and verifies scoped work;
 - updates only the directly affected authoritative design/decision source when final
   code intentionally differs from accepted design;
-- chooses and accepts the smallest compliant non-material solution to audit findings
-  under D110, but requests owner disposition for genuine D112 change-controlled
-  conflicts or missing decisions;
+- chooses, accepts, records when material, implements, and verifies the smallest safe
+  deterministic solution for every in-scope decision under D123, including genuine
+  change-controlled conflicts or missing decisions;
+- records an evidence-gated model-promotion outcome under delegated owner authority;
+  product runtime never promotes automatically and the retained public
+  `PROMOTED_BY_OWNER` vocabulary does not change;
 - closes each verified milestone, completes the next milestone's Foundation Entry Gate,
   and immediately starts its first item when that gate passes.
 

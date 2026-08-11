@@ -41,7 +41,7 @@ Release 1 uses this exact mapping:
 | Git tag | `v1.0.0-rc.N` | `v1.0.0` |
 
 The repository remains `0.x` until Release 1 criteria pass and the Main Agent records
-D110 automatic release-milestone acceptance. After Release 1:
+D123 automatic release-milestone acceptance. After Release 1:
 
 - major changes are incompatible public-schema or convention changes;
 - minor changes add backward-compatible capability;
@@ -128,7 +128,7 @@ A Release 1 package is accepted only from:
 - one self-contained reconciled reference report;
 - one current risk/limitations review;
 - one independent audit;
-- recorded D110/D112 decisions and Main-Agent acceptance of permitted limitations.
+- recorded D123 decisions and Main-Agent acceptance of permitted limitations.
 
 The evidence is immutable and stored as:
 
@@ -158,7 +158,7 @@ The release manifest records the tag/commit and clean-tree proof; distribution h
 `uv` and lock hashes; Python/platform matrix; schema/config/template/fixture versions;
 test commands, status, duration, and result hashes; statistical tolerances; complete
 backtest/holdout references; benchmark environment/raw measurements; report
-reconciliation hash; risk review; audit recommendation; and D110/D112 decision records.
+reconciliation hash; risk review; audit recommendation; and D123 decision records.
 
 All referenced calculation and report attempts must be sealed and checksum/schema
 validated. `PARTIAL`, `FAILED`, `CANCELLED`, pending backtest, unsealed, incompatible,
@@ -224,7 +224,7 @@ or a failed precision gate invalidates the repetition.
 
 ## Release checklist
 
-1. Confirm the release milestone passed its D112 Foundation Entry Gate, then confirm
+1. Confirm the release milestone passed its Foundation Entry Gate, then confirm
    Release 1 scope, accepted decisions, ADRs, limitations, and clean tagged source.
 2. Prove project metadata and the universal lock agree; recreate the locked supported
    environments without rewriting the lock.
@@ -256,13 +256,14 @@ or a failed precision gate invalidates the repetition.
     security/privacy limitations, model limitations, and
     licensed/private-data exclusions.
 13. If final code intentionally differs from accepted design, update only the directly
-    affected authoritative source; obtain owner disposition first when the difference
-    is change-controlled under D112.
+    affected authoritative source; resolve and record a change-controlled difference
+    under D123 before implementation.
 14. Assemble the immutable evidence tree and checksum manifest without credentials or
     licensed raw provider payloads.
 15. Obtain the independent release audit; automatically accept and apply the Main
-    Agent's compliant non-material remedies and disposition permitted limitations under
-    D110. A genuine D112 change-controlled conflict requires owner disposition.
+    Agent's smallest safe compliant remedies and disposition permitted limitations
+    under D123, recording any material decision only in the directly affected
+    authoritative source.
 16. Record automatic release-milestone acceptance and preserve the prior accepted
     package and evidence. Tag/distribution publication remains a separately authorized
     external action.
@@ -297,7 +298,8 @@ A critical correction must:
 Routine implementation and release progress does not trigger cross-document or offline-
 HTML synchronization. If final code intentionally differs from accepted design, update
 only the directly affected authoritative design or decision source after any required
-owner/ADR disposition. The offline HTML remains a non-authoritative snapshot.
+D123 decision record. The offline HTML remains a non-authoritative snapshot and is
+refreshed at milestone completion only if the accepted design materially changed.
 
 The unrelated `engineering-docs-site/` starter was not release evidence or application
 architecture. Its approved recoverability-aware disposition completed on 2026-08-08:

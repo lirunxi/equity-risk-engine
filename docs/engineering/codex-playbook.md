@@ -2,7 +2,8 @@
 
 ## Roles
 
-The project owner owns product intent and accepts material financial decisions.
+The project owner owns the accepted product objective and Release 1 scope. Under D123,
+the Main Agent holds standing delegated authority for every in-scope project decision.
 
 Codex acts as:
 
@@ -12,7 +13,8 @@ Codex acts as:
 - implementation agent;
 - verification coordinator.
 
-Codex must not silently decide public financial conventions or expand scope.
+Codex records material public financial decisions in the directly affected
+authoritative source and must not expand scope.
 
 DR-09/D087–D107 and ADR-0005–ADR-0007 were owner-accepted on 2026-08-08. The owner
 confirmed candidate design baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` on that
@@ -77,8 +79,9 @@ genuine conflict or missing decision affecting an accepted financial convention,
 public interface/schema, architecture boundary, security/privacy control, supported
 instrument/currency, provider policy, backtesting target, model promotion or fallback
 policy, material dependencies, data source or corporate-action treatment, storage
-contract, or release threshold, Codex stops for owner disposition under D112. It must
-not disguise that decision as an implementation detail.
+contract, or release threshold, Codex selects the smallest safe deterministic in-scope
+resolution under D123 and records it only in the directly affected authoritative
+source. It must not disguise that decision as an implementation detail.
 
 A faithful, conflict-free foundation is the active execution baseline under standing
 owner authorization. Codex proceeds directly to its first bounded item without asking
@@ -94,14 +97,14 @@ Under the accepted DR-09 sequence, the first implementation milestone is the con
 spine, followed by governed acquisition/valuation/local-workflow evidence. Market
 models do not begin until those boundaries are accepted and verified.
 
-Example for the first post-D112 milestone:
+Example for a future milestone:
 
 ```text
 After the active milestone's suite, audit, and checkpoint are complete, execute the
 Milestone Foundation Entry Gate for the next milestone. Create the required foundation,
 update the compact backlog index, classify every uncertainty, and proceed directly to
-the first bounded item if no material conflict exists. Stop only for owner disposition
-of a genuine change-controlled conflict or missing decision.
+the first bounded item. Resolve and record any material conflict under D123 without
+requesting individual approval.
 ```
 
 ## How to request implementation — M1-001 example completed
@@ -168,37 +171,49 @@ explainability, and fallback behavior. Recommend one but do not implement it.
 
 ## Continuous autonomous execution
 
-D110 is standing owner authorization for faithful foundation consolidation,
-non-material implementation choices, compliant audit remedies, permitted limitations,
-milestone acceptance, and conflict-free transitions. Codex applies the smallest
-compliant fix, runs affected verification and any higher-level required focused
-re-audit, creates the milestone checkpoint, performs the next Foundation Entry Gate,
-and continues through the roadmap.
+D123 supersedes every conflicting project-level individual-owner-approval requirement,
+including D112's former reservation, for current and future decisions within the
+accepted Equity Risk Engine objective and Release 1 scope. Codex selects, accepts,
+records when material, implements, and verifies the smallest, safest, most deterministic
+solution consistent with accepted architecture, financial conventions, backward
+compatibility, data integrity, explainability, and established industry practice. It
+applies audit remedies, runs affected verification and any required focused re-audit,
+creates the milestone checkpoint, performs the next Foundation Entry Gate, and
+continues through the roadmap without requesting approval.
 
-D112 narrows that authorization for genuine conflicts or missing decisions affecting a
-change-controlled area. Those require owner disposition; ordinary implementation
-details and faithful consolidation do not.
+Product runtime never promotes a model automatically. Once the locked/spent holdout,
+eligibility, and independent-audit gates pass, Codex may record the promotion outcome
+under delegated owner authority; the retained `PROMOTED_BY_OWNER` public token remains
+unchanged.
 
-Codex still stops for a blocker that needs authority D110 does not grant: credentials or
-external data only the owner can supply, destructive/irreversible action, external
-publication, scope expansion beyond the accepted roadmap, or a system-level approval.
+Codex stops only for credentials or secrets, destructive or irreversible operations,
+external publication, material spending, legal authorization, expansion beyond the
+accepted Release 1 scope, or platform-level permission. If requirements directly
+contradict one another and no conservative in-scope resolution is possible, it asks one
+concise question. Otherwise it decides narrowly and continues.
 
-## End-of-task evidence
+## Informational reports
 
-Codex should report:
+A component report contains only:
 
-- what changed;
-- why it satisfies the requirement;
-- focused tests per item and the single milestone full-suite result;
-- the one milestone-audit result and disposition of findings;
-- the one milestone checkpoint;
-- limitations or deferred work;
-- next ready work item.
+- component and outcome;
+- focused verification result;
+- material decision made, if any;
+- remaining blocker, if any; and
+- next component.
+
+A milestone report contains only:
+
+- milestone outcome;
+- full-suite and audit result;
+- checkpoint commit;
+- material limitations; and
+- next milestone.
 
 Routine implementation progress requires no documentation update. Only when final code
 intentionally differs from accepted design does Codex update the directly affected
-authoritative design or decision source before the milestone audit. No broad source or
-offline-HTML synchronization is performed.
+authoritative design or decision source before the milestone audit. It refreshes the
+offline HTML at milestone completion only when the accepted design materially changed.
 
 For accepted DR-09 work, the evidence report must distinguish:
 

@@ -73,8 +73,9 @@ for scenario-valued long-only results.
 - public JSON/Parquet artifacts are versioned, checksummed, sealed, and immutable;
 - HTML reports are separate self-contained render calculations and never recalculate
   risk;
-- model promotion is an owner decision after locked/spent holdout evidence and
-  independent audit;
+- model promotion is a human-governance decision recorded by the Main Agent under D123
+  delegated owner authority after locked/spent holdout evidence and independent audit;
+  product runtime never promotes automatically;
 - Release 1 is a single-user local application; calculations and reports require no
   network access, while governed market-data acquisition is the sole online boundary.
 

@@ -145,8 +145,9 @@ The predecessor gate is satisfied:
   changes, new instruments, options, global equities, other currencies, intraday data,
   liquidity risk, regulatory capital, advice, or trading;
 - a new dependency or lock change; and
-- selecting a primary model. D022 remains owner-only after eligible locked-holdout
-  evidence.
+- selecting a primary model. D022 remains human-governed after eligible locked-holdout
+  evidence; the Main Agent records the later outcome under D123 delegated owner
+  authority and product runtime cannot promote.
 
 ## Governing Conventions
 

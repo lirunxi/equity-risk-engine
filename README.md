@@ -104,8 +104,9 @@ and user-instrument boundary; they do not change the accepted financial methods.
    whose technical checks and independent audit pass; the
    [Milestone 1 foundation](docs/planning/milestone-01-foundation.md), whose checkpoint
    is complete; the
-   [Milestone 3 foundation](docs/planning/milestone-03-risk-primitives-and-baseline-models.md),
-   which records the current D112 blocker; and the [active backlog](docs/planning/backlog.md).
+   [Milestone 4 foundation](docs/planning/milestone-04-advanced-and-multi-horizon-models.md),
+   which is the active D123-governed execution baseline; and the
+   [active backlog](docs/planning/backlog.md).
 
 ## Accepted historical CLI targets; accepted secondary adapter
 
@@ -264,12 +265,13 @@ See the [repository map](docs/architecture/repository-map.md).
 Routine implementation progress does not trigger documentation synchronization. Each
 item gets focused tests; each milestone gets one full suite, one independent audit, and
 one checkpoint. If final code intentionally differs from accepted design, update only
-the directly affected authoritative source. D110 removes conversational approval for
-faithful foundations, non-material implementation choices, audit remedies, and
-milestone acceptance. Under D112, every future milestone after the one already in
-progress requires a foundation and compact backlog entry before its first item; a
-genuine change-controlled conflict or missing decision still requires owner
-disposition.
+the directly affected authoritative source. D123 removes individual owner approval for
+every in-scope Release 1 project decision, including Dxxx/ADR decisions, design
+clarifications, audit remedies, permitted limitations, and milestone entry or
+transition. The D112 Foundation Entry Gate remains mandatory for every future
+milestone, and the Main Agent resolves and narrowly records any material conflict.
+Refresh the offline HTML only at milestone completion and only if accepted design
+materially changed.
 
 ## Important limitation
 

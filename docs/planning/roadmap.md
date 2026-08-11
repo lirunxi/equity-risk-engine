@@ -16,8 +16,8 @@
 
 This sequence is the accepted Release 1 roadmap. DR-01–DR-07 remain accepted historical
 records; their unaffected controls are carried forward. Every milestone begins only
-after its accepted predecessor evidence is preserved. Prospectively under D112, the
-milestone after the one already in progress and every later milestone also requires a
+after its accepted predecessor evidence is preserved. Under the permanent Foundation
+Entry Gate, every future milestone also requires a
 conflict-free `docs/planning/milestone-NN-<descriptive-slug>.md` foundation and compact
 backlog index entry before its first item. The design gate is closed. Exact
 dependency versions and deterministic locks are formally qualified: technical checks
@@ -38,14 +38,15 @@ D117/[ADR-0009](../adr/0009-analytical-delta-t.md) replaces the planned Student-
 Carlo evaluator with deterministic analytical delta-t semantic major 2 while retaining
 Student-t as an independent fit, forecast, backtest, and promotion candidate.
 
-Under D110 standing authorization, a faithful milestone foundation, non-material
-implementation choices, compliant audit remedies, and milestone acceptance need no
-conversational approval. After each milestone's focused item tests, one full suite,
-audit, and checkpoint, the Main Agent completes the next milestone's D112 Foundation
-Entry Gate and immediately begins its first item if the gate passes. A genuine conflict
-or missing decision in a D112 change-controlled area requires owner disposition;
-external-authority, credential/data, destructive-action, publication, scope, and
-system-approval blockers also pause execution when applicable.
+Under D123 standing delegated authority, every faithful foundation, implementation
+choice, in-scope design or architecture decision, compliant audit remedy, permitted
+limitation, and milestone acceptance needs no conversational approval. After each
+milestone's focused item tests, one full suite, audit, and checkpoint, the Main Agent
+completes the next Foundation Entry Gate and immediately begins its first item if the
+gate passes. It resolves and narrowly records genuine in-scope change-controlled
+conflicts. Only credentials/secrets, destructive or irreversible action, external
+publication, material spending, legal authorization, Release 1 scope expansion,
+platform-level permission, or an irreconcilable direct contradiction pause execution.
 
 ## Phase 0 — Completed design baseline
 
@@ -213,7 +214,8 @@ Deliver:
 Deliver:
 
 - retained immutable one-session forecast/realization/evaluation evidence, tests,
-  scores, regimes, holdout controls, and owner-only promotion;
+  scores, regimes, holdout controls, and human-governed promotion recorded by the Main
+  Agent under D123 delegated owner authority;
 - separately identified `STATIC_TARGET_WEIGHT_RESEARCH`; closed
   `RECONSTRUCTED_RESEARCH`/`STRICT_POINT_IN_TIME` modes; and required provider/archive
   `history_origin` with `RECONSTRUCTED_PROVIDER_HISTORY`/`ARCHIVED_POINT_IN_TIME`
@@ -245,8 +247,8 @@ Deliver:
   quota/15-minute preflight, network-isolated calculation, dashboard projection/render/
   interaction, and report evidence, with live-provider timing observational only;
 - complete one- and ten-session backtesting evidence with limitations;
-- immutable release bundle, rollback/hotfix drills, independent audit, owner
-  acceptance, tag, and distributions.
+- immutable release bundle, rollback/hotfix drills, independent audit, Main-Agent D123
+  release acceptance, and separately authorized tag/distribution publication.
 
 ## Post-Release 1
 

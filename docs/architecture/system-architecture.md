@@ -365,7 +365,7 @@ ten-session method is a regulatory-capital measure.
 | D044 | Extend strict CLI/configuration principles to versioned local HTTP requests/responses, workflow states, and typed errors |
 | D050/D075 | Remove FHS from stochastic streams/replications; retain accepted RNG and 20-replication evidence for normal-MC validation only under D117 |
 | D056/D074 | Replace FHS sampling/evaluation with semantic-major-v2 deterministic methods and extend the closed typed model contract; D117 separately replaces Student-t Monte Carlo with analytical delta-t semantic major 2 |
-| D058/D061–D064 | Add static-target-weight research and overlap-aware horizon evidence; retain immutable ledgers, proper scores, holdout, and owner-only promotion |
+| D058/D061–D064 | Add static-target-weight research and overlap-aware horizon evidence; retain immutable ledgers, proper scores, holdout, and human-governed non-automated promotion recorded by the Main Agent under D123 delegated owner authority |
 | D069–D071 | Add online-acquisition and browser/API budgets/threat controls; retain local privacy and network-disabled calculations/reports |
 
 D111/[ADR-0008](../adr/0008-openfigi-common-stock-resolution.md) subsequently amends

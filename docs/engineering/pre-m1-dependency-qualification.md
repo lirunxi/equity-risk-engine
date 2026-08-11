@@ -221,7 +221,8 @@ Formal qualification passed because all required controls occurred:
    hash is reported to the owner and becomes the next development baseline; a commit
    is not required to self-identify its own hash; and
 4. the audit identified no new material limitation or decision outside the accepted
-   design requiring owner disposition.
+   design requiring owner disposition under the policy then in force; D123 now
+   supersedes that prospective approval requirement for in-scope Release 1 decisions.
 
 Formal status is **PASS**. At this record's completion, M1 entry was ready and M1-001
 had not begun. This qualification commit contains no application implementation;

@@ -2,7 +2,8 @@
 
 ## Status and Foundation Entry Gate
 
-- Foundation status: **READY — owner-accepted D120 governs execution**
+- Foundation status: **READY — accepted D120–D122 govern execution; D123 standing
+  delegated authority is active**
 - Prepared: 2026-08-10 under D112
 - Owner acceptance: 2026-08-10 under D112
 - Predecessor checkpoint:
@@ -14,7 +15,7 @@
   returned **PASS WITH LIMITATIONS** with no findings; the single M3 checkpoint is
   clean.
 - Required executable decision:
-  [accepted D120 / ADR-0012](../adr/0012-milestone-4-executable-advanced-model-contract.md)
+  [accepted D120–D122 / ADR-0012](../adr/0012-milestone-4-executable-advanced-model-contract.md)
 - Entry snapshot: at gate closure, no GJR/GARCH, symmetric fallback, deterministic
   FHS, direct-HS 10D, Student-t v2, M4 public schema, or multi-horizon result code/test
   existed.
@@ -22,11 +23,21 @@
 The source synthesis found no contradiction in the accepted financial methods or M4
 roadmap. It did find protected missing decisions for exact optimization, model/fitted
 identity, public schema/storage, tail-source concentration, applicability/failure
-tokens, and one Student-t release threshold. D112 prohibits implementation from
-inventing them and D110 cannot auto-accept them. D120 consolidates the recommended
+tokens, and one Student-t release threshold. D120 consolidates the recommended
 resolution. The owner explicitly accepted D120 as recommended on 2026-08-10, and the
 decision-complete contract's focused independent re-audit returned PASS with no
 findings. This synchronized foundation is `READY`.
+During M4-001, executable schema construction exposed D120's sole internal §6
+contradiction. The owner accepted D121 on 2026-08-10: both v2 tail tables append
+non-null `fitted_model_id` first after their immutable v1 prefix, their primary keys
+remain unchanged, no migration/backfill exists, and schema version `2.0` remains exact.
+The M4-002 entry review then exposed four additional protected gaps: invalid optimizer
+states were not JSON-representable, the invalid-trial index space and termination
+precedence were open, volatility finding tokens were incomplete, and ARCH-LM rank and
+degeneracy behavior was not fixed. The owner accepted D122 on 2026-08-10. Its exact
+nullable evidence, closed findings, evaluator index, precedence, and deterministic
+rank-aware ARCH-LM rules amend the unreleased v2 contract without changing schema
+`2.0`, semantic version `2.0.0`, or any v1 artifact.
 
 ## Objective and Intended Outcome
 
@@ -79,7 +90,7 @@ advanced method behind permanent shared contracts.
 |---|---|---|
 | Governance and cadence | `AGENTS.md`; [development workflow](../engineering/development-workflow.md); [Codex playbook](../engineering/codex-playbook.md); [quality gates](../engineering/quality-gates.md) | D109, D110, D112; permanent one-milestone delivery policy |
 | Release 1 and M4 scope | [scope](../definition/scope.md); [charter](../definition/project-charter.md); [roadmap](roadmap.md); [backlog](backlog.md); [DR-09](design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md) | D087–D107; M4 roadmap outcome |
-| Conditional volatility and FHS fit | [DR-05](design-review-05-advanced-market-models.md); [model contract](../architecture/model-contract.md); [testing strategy](../engineering/testing-strategy.md) | D054–D056; retained by D095–D098 |
+| Conditional volatility and FHS fit | [DR-05](design-review-05-advanced-market-models.md); [model contract](../architecture/model-contract.md); [testing strategy](../engineering/testing-strategy.md) | D054–D056; retained by D095–D098; executable D120/D122 |
 | Deterministic 1D/10D FHS | [ADR-0007](../adr/0007-deterministic-fhs-and-ten-session-backtesting.md); [DR-09](design-review-09-retail-dashboard-online-data-and-deterministic-fhs.md); [model contract](../architecture/model-contract.md) | D095–D098 |
 | Direct-HS 10D control and realization boundary | [ADR-0007](../adr/0007-deterministic-fhs-and-ten-session-backtesting.md); [P&L policy](../definition/pnl-and-backtesting-policy.md); [result contract](../architecture/result-contract.md) | D097, D099–D101; M2-006 realization identities |
 | Analytical delta-t | [ADR-0009](../adr/0009-analytical-delta-t.md); [DR-05](design-review-05-advanced-market-models.md); [model contract](../architecture/model-contract.md) | D057, D117 |
@@ -87,7 +98,7 @@ advanced method behind permanent shared contracts.
 | Model and fitted identity | [ADR-0001](../adr/0001-common-model-contract.md); [model contract](../architecture/model-contract.md); current `models/contracts.py` | D030, D074, D118 |
 | Persistence and physical layout | [ADR-0002](../adr/0002-calculation-attempt-and-artifact-contract.md); [ADR-0011](../adr/0011-evaluation-scoped-risk-artifact-layout.md); [result contract](../architecture/result-contract.md); current M3 schemas/writer/reader | D039–D043, D066–D067, D119 |
 | Performance/dependencies | [ADR-0003](../adr/0003-numerical-runtime-and-dependencies.md); [pre-M1 qualification](../engineering/pre-m1-dependency-qualification.md); [release process](../engineering/release-process.md); [acceptance criteria](../definition/acceptance-criteria.md) | qualified NumPy/SciPy/PyArrow; `RETAIL_PERFORMANCE_BUDGET_V1` |
-| Executable M4 disposition | this foundation and [accepted ADR-0012](../adr/0012-milestone-4-executable-advanced-model-contract.md) | **D120 owner-accepted 2026-08-10; READY** |
+| Executable M4 disposition | this foundation and [accepted ADR-0012](../adr/0012-milestone-4-executable-advanced-model-contract.md) | **D120–D122 owner-accepted 2026-08-10; READY** |
 
 Later explicit amendments govern shortened historical wording. In particular, DR-09
 replaces randomized FHS with deterministic semantic-major-2 enumeration, and
@@ -146,8 +157,9 @@ freezes the protected details before any M4 executable artifact exists.
   projection; that is M5 after v2 sealed artifacts exist;
 - walk-forward forecast/realization ledgers, exception tests, dependence-aware
   bootstrap, scores, regimes, holdout, or model promotion; those are M6;
-- automatic primary-model selection. D022 remains owner-only after eligible locked and
-  spent holdout evidence;
+- automatic primary-model selection. D022 remains human-governed after eligible locked
+  and spent holdout evidence; the Main Agent records the outcome under D123 delegated
+  owner authority and product runtime cannot promote;
 - live provider calls, real credentials, licensed raw data, or provider-policy change;
 - portfolio rebalancing within a scenario, square-root-of-time scaling, drift,
   resampling/replacement, circular blocks, or independent factor/day selection;
@@ -229,8 +241,8 @@ freezes the protected details before any M4 executable artifact exists.
 
 ## Ordered Bounded Work
 
-D120 is owner-accepted, synchronized, and this foundation is `READY`. Execute exactly
-this order.
+D120 and its D121/D122 amendments are owner-accepted and synchronized, and this
+foundation is `READY`. Execute exactly this order.
 
 ### M4-001 — M4 contract, registry, identity, and schema generation
 
@@ -241,7 +253,7 @@ component-content preimages, availability/failure tokens, exact requested-count
 envelope, and closed nested v2 schema sources. Preserve M3 behavior and v1 reader
 semantics; implement no fit or risk calculation yet.
 
-**Dependencies.** D120; M3 model/fitted contracts; D119 persistence layout; M1
+**Dependencies.** D120–D122; M3 model/fitted contracts; D119 persistence layout; M1
 canonical/status/schema compatibility primitives.
 
 **Focused verification.** Golden configuration/model/fitted/scenario preimages and IDs;
@@ -255,18 +267,21 @@ is activated.
 
 ### M4-002 — Deterministic conditional-volatility fit and fallback
 
-**Outcome.** Implement the four-operation zero-mean volatility boundary and exact D120
-Gaussian-QMLE/SLSQP multistart GJR-GARCH fit, diagnostics, one-step forecast, and sole
-explicit symmetric fallback, one factor at a time behind `models`.
+**Outcome.** Implement the four-operation zero-mean volatility boundary and exact
+D120/D122 Gaussian-QMLE/SLSQP multistart GJR-GARCH fit, rank-aware diagnostics,
+one-step forecast, and sole explicit symmetric fallback, one factor at a time behind
+`models`.
 
-**Dependencies.** M4-001; qualified NumPy/SciPy; accepted return snapshot.
+**Dependencies.** M4-001; D122; qualified NumPy/SciPy; accepted return snapshot.
 
 **Focused verification.** Hand objective/recursion/forecast; all four starts and omega
 floor; coordinate scaling, constraints, derivative/tolerance/iteration settings,
 success and tie selection; solver-success/invalid-point and non-finite failures;
-boundary/near-integration/residual/Ljung-Box/ARCH warnings; primary-all-fail before
-fallback; enabled/disabled fallback identity; no stale/EWMA/constant/other-factor
-substitution.
+exact objective-evaluation indices and termination precedence; boundary/near-
+integration/residual/Ljung-Box/ARCH warnings; hand ARCH-LM orientation, rank cutoff,
+constant/collinear/non-finite failures, and no clipping/substitution; primary-all-fail
+before fallback; enabled/disabled fallback identity; no stale/EWMA/constant/other-
+factor substitution.
 
 ### M4-003 — Aligned residual and fitted-state construction
 
@@ -396,34 +411,39 @@ No arrow points from persistence/UI back into financial calculation.
 
 Milestone 4 is complete only when:
 
-1. D120 is owner-accepted and synchronized before M4-001 starts;
+1. D120 and the implementation-discovered D121/D122 amendments are owner-accepted and
+   synchronized before the affected M4-001 public schemas are finalized;
 2. all eight bounded items and their focused discriminating tests pass in order;
 3. exact optimization, identity, horizon, source, tail, capability, failure, and v2
-   storage behavior matches D120 and the accepted design;
+   storage behavior matches D120–D122 and the accepted design;
 4. no M5/M6/M7 behavior, promotion decision, live provider/credential, licensed raw
    fixture, new dependency, or lock change enters the package;
 5. the full project suite runs exactly once after all items and passes, including the
    declared statistical, schema/seal, browser-regression, and performance evidence
    applicable at this milestone;
 6. one mandatory independent read-only milestone audit reviews the request, accepted
-   foundation/D120, final diff, focused/full-suite output, numerical/statistical,
+   foundation/D120–D122, final diff, focused/full-suite output, numerical/statistical,
    identity/schema/seal, performance, and limitation evidence;
 7. material audit findings receive the smallest compliant remedy and affected focused
    tests; a focused re-audit occurs only if the higher-level audit rule requires it;
-8. any intentional code/design difference is accepted under D112 and recorded only in
+8. any intentional code/design difference is accepted under D123 and recorded only in
    the directly authoritative source before audit;
 9. generated benchmark/test/build/cache artifacts are absent from the worktree; and
-10. one M4 checkpoint records the accepted package, after which the M5 D112 Foundation
+10. one M4 checkpoint records the accepted package, after which the M5 Foundation
     Entry Gate begins automatically.
 
 ## Classified Risks, Assumptions, Uncertainties, and Limitations
 
 ### Resolved entry disposition
 
-- **B-M4-01 — resolved by owner-accepted D120.** Exact numerical fit policies,
+- **B-M4-01 — resolved by accepted D120.** Exact numerical fit policies,
   model/fitted/scenario identities, public v2 storage, source-cluster arithmetic,
   applicability/failure tokens, and Student-t recovery threshold are protected under
-  D112. D120/ADR-0012 resolves them and authorizes M4-001 after this gate closure.
+  change control. D120/ADR-0012 resolves them and authorizes M4-001 after this gate closure.
+- **B-M4-02 — resolved by accepted D121/D122.** D121 closes the two-tail-table
+  lineage contradiction. D122 closes invalid optimizer-state representation, finding
+  vocabulary, evaluator indexing, termination precedence, and ARCH-LM numerical
+  semantics before M4-001 closure and M4-002 execution.
 
 ### Material risks with accepted/proposed controls
 
@@ -444,17 +464,17 @@ Milestone 4 is complete only when:
 - **Performance/storage growth:** exact partition policy, retained reference budget,
   process-tree RSS evidence, and no reduction of required states to pass a gate.
 
-### Non-material implementation assumptions under D112
+### Non-material implementation assumptions
 
 - Use frozen dataclasses/tuples and the existing `CanonicalObject`/canonical JSON
   boundary; convert NumPy/SciPy values to finite project scalars before identity or
   persistence.
 - Use qualified SciPy `gammaln`, triangular solve, chi-square survival function,
-  SLSQP, bounded scalar minimization, and Brent root finding exactly as D120; no
+  SLSQP, bounded scalar minimization, and Brent root finding exactly as D120/D122; no
   independent optimization dependency is added.
 - Reuse D118 compensated sums, matrix health, variance-roundoff, and reconciliation
-  tolerances. D120 adds no alternate floating-point tolerance except where explicitly
-  stated.
+  tolerances. D120/D122 add no alternate floating-point tolerance except where
+  explicitly stated.
 - Parallelize only independent factor fits or scenario blocks after proving stable
   semantic order and identical logical/byte output for worker counts 1, 2, and 4.
 - Preserve the current model-evaluation outcome/status precedence and immutable seal
@@ -478,7 +498,7 @@ Milestone 4 is complete only when:
 
 ## Activated First Action
 
-The owner accepted D120 as recommended. This synchronized `Accepted` / `READY` package,
-acceptance record, verified links/statuses, and gate-closure commit activate **M4-001
-contract, registry, identity, and schema generation** with golden preimage and
-closed-schema tests. No additional milestone approval is required.
+D120–D122 are accepted exactly as recommended. Under D123 this `Accepted` / `READY`
+package activates **M4-001 contract, registry, identity, and schema generation** with
+golden preimage and closed-schema tests. No additional milestone or decision approval
+is required.

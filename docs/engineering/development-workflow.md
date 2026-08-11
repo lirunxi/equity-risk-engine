@@ -48,9 +48,9 @@ Every change should state:
 
 ## Milestone Foundation Entry Gate
 
-This permanent gate applies before the first item of every future milestone. D112 is
-prospective: it does not interrupt the milestone already in progress on 2026-08-09.
-When that milestone closes, the next milestone and every milestone after it use this
+This permanent gate applies before the first item of every future milestone. D112
+created the gate; D123 preserves it and supersedes D112's former individual-owner-
+disposition requirement. The next milestone and every milestone after it use this
 gate.
 
 1. Confirm that the predecessor milestone's required full suite, independent audit,
@@ -79,16 +79,17 @@ gate.
    source or corporate-action treatment, storage contract, or release threshold,
    select the safest established industry practice, record the choice and rationale in
    the foundation, and proceed. A genuine conflict or missing decision affecting any
-   of those change-controlled areas requires owner disposition under D112 before
-   implementation. Do not disguise a material design decision as an implementation
-   detail.
+   of those change-controlled areas is resolved by the Main Agent under D123. Record
+   the smallest safe deterministic resolution in only the directly affected
+   authoritative source before implementation. Do not disguise a material design
+   decision as an implementation detail.
 6. Update the authoritative compact index in `docs/planning/backlog.md` with the
    milestone, foundation link, entry status, and numbered items. Each item records only
    its outcome, dependencies, focused verification, and foundation link; detailed
    instructions remain in the foundation.
-7. If the foundation faithfully consolidates accepted design and contains no material
-   conflict, mark its entry status ready. It is the active execution baseline under
-   standing owner authorization, so begin the first bounded item without requesting a
+7. If the foundation faithfully consolidates accepted design, including any material
+   conflict resolved and recorded under D123, mark its entry status ready. It is the
+   active execution baseline, so begin the first bounded item without requesting a
    separate foundation approval.
 
 Do not perform routine per-item foundation or backlog status updates. At milestone
@@ -130,11 +131,10 @@ After every item in the milestone is locally complete:
 
 1. run the full project suite exactly once;
 2. obtain exactly one independent read-only audit of the entire milestone;
-3. for every audit finding, choose and apply the smallest compliant non-material
-   solution under D110, implement it, and rerun affected focused tests;
-4. if a finding exposes a genuine change-controlled conflict or missing decision, stop
-   for owner disposition under D112; otherwise record any directly affected design
-   update and run a focused re-audit only when higher-level policy requires one;
+3. for every audit finding, choose and apply the smallest safe compliant solution under
+   D123, record any material decision only in the directly affected authoritative
+   source, implement it, and rerun affected focused tests;
+4. run a focused re-audit only when higher-level policy requires one;
 5. record automatic milestone acceptance and create exactly one milestone checkpoint
    commit; and
 6. immediately perform the next milestone's Foundation Entry Gate and, if it passes,
@@ -167,12 +167,11 @@ Prevent future observations in rolling return queries
 ## Review requirements
 
 Exactly one independent read-only audit is required for the completed milestone, not
-for each item. Ordinary implementation findings are fixed and affected focused tests
-rerun without a routine second full suite. The Main Agent's proposed remedy is deemed
-accepted under D110 when it does not alter a change-controlled area. A finding that
-exposes a genuine change-controlled conflict or missing decision follows D112 and
-requires owner disposition. If higher-level policy requires a focused re-audit after a
-fix, run it automatically without asking the owner.
+for each item. Material findings are fixed and affected focused tests rerun without a
+routine second full suite. Under D123 the Main Agent's smallest safe compliant remedy,
+including a change-controlled remedy, is deemed accepted and is recorded only in the
+directly affected authoritative source. If higher-level policy requires a focused
+re-audit after a fix, run it automatically.
 
 ## Documentation rule
 
@@ -180,10 +179,26 @@ Routine implementation and milestone progress does not update documentation. If 
 code intentionally differs from accepted design, update only the directly affected
 authoritative design or decision record so it matches the code before the milestone
 audit. Do not perform a broad impact scan or synchronize README, trackers, status prose,
-configuration examples, the index, or the derived offline HTML. Change-controlled
-differences first require owner disposition and the applicable recorded decision or ADR
-under D112. Creating a future milestone foundation and its compact backlog entry is a
+configuration examples, or the index. A change-controlled difference is selected and
+recorded under D123 before implementation. Refresh the derived offline HTML only at
+milestone completion and only when the accepted design materially changed during that
+milestone. Creating a future milestone foundation and its compact backlog entry is a
 required gate record, not a routine implementation-status update.
+
+## Decision authority and reporting
+
+D123 delegates every in-scope Release 1 project decision to the Main Agent and
+supersedes conflicting individual-owner-approval requirements in earlier decisions or
+guidance. The Main Agent proceeds automatically through bounded items and milestones.
+It pauses only for credentials or secrets, destructive or irreversible operations,
+external publication, material spending, legal authorization, expansion beyond
+accepted Release 1 scope, platform-level permission, or a direct contradiction with no
+conservative in-scope resolution.
+
+Component reports contain only: component and outcome; focused verification; material
+decision, if any; remaining blocker, if any; and next component. Milestone reports
+contain only: milestone outcome; full-suite and audit result; checkpoint commit;
+material limitations; and next milestone.
 
 ## Dependency policy
 
