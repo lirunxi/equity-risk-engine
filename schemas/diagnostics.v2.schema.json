@@ -1,0 +1,873 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "diagnostics.v2",
+  "title": "Equity Risk Engine evaluation diagnostics.v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "attempt_id",
+    "calculation_id",
+    "code_source_id",
+    "diagnostics_kind",
+    "evaluation_algorithm_id",
+    "evaluation_method",
+    "fit_algorithm_id",
+    "fitted_model_id",
+    "horizon",
+    "horizon_sessions",
+    "market_snapshot_id",
+    "model_family",
+    "model_id",
+    "model_semantic_version",
+    "numerical_execution_profile_id",
+    "payload",
+    "portfolio_snapshot_id",
+    "registered_model_slug",
+    "return_snapshot_id",
+    "schema_name",
+    "schema_version",
+    "valuation_origin_id"
+  ],
+  "properties": {
+    "attempt_id": {"$ref": "#/$defs/uuid4"},
+    "calculation_id": {"$ref": "#/$defs/sha256Id"},
+    "code_source_id": {"$ref": "#/$defs/identifier"},
+    "diagnostics_kind": {
+      "enum": [
+        "ANALYTICAL_DELTA_NORMAL_V1",
+        "NORMAL_MONTE_CARLO_VALIDATION_V1",
+        "EMPIRICAL_HISTORICAL_V1",
+        "DETERMINISTIC_FILTERED_HISTORICAL_V1",
+        "DIRECT_HISTORICAL_10D_CONTROL_V1",
+        "ANALYTICAL_DELTA_T_V1"
+      ]
+    },
+    "evaluation_algorithm_id": {"$ref": "#/$defs/identifier"},
+    "evaluation_method": {
+      "enum": [
+        "ANALYTICAL",
+        "NORMAL_MONTE_CARLO_VALIDATION",
+        "EMPIRICAL_HISTORICAL",
+        "DIRECT_HISTORICAL_10D_CONTROL",
+        "DETERMINISTIC_FILTERED_HISTORICAL_1D",
+        "DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D",
+        "ANALYTICAL_DELTA_T"
+      ]
+    },
+    "fit_algorithm_id": {"$ref": "#/$defs/identifier"},
+    "fitted_model_id": {"$ref": "#/$defs/fittedModelId"},
+    "horizon": {"enum": ["ONE_US_SESSION", "TEN_US_SESSIONS"]},
+    "horizon_sessions": {"enum": [1, 10]},
+    "market_snapshot_id": {
+      "oneOf": [{"$ref": "#/$defs/sha256Id"}, {"type": "null"}]
+    },
+    "model_family": {
+      "enum": [
+        "DELTA_NORMAL",
+        "HISTORICAL_SIMULATION",
+        "FILTERED_HISTORICAL_SIMULATION",
+        "STUDENT_T"
+      ]
+    },
+    "model_id": {"$ref": "#/$defs/modelId"},
+    "model_semantic_version": {"$ref": "#/$defs/identifier"},
+    "numerical_execution_profile_id": {"$ref": "#/$defs/identifier"},
+    "payload": {
+      "oneOf": [
+        {"$ref": "#/$defs/analyticalDeltaNormalPayload"},
+        {"$ref": "#/$defs/normalMonteCarloPayload"},
+        {"$ref": "#/$defs/empiricalHistoricalPayload"},
+        {"$ref": "#/$defs/filteredHistoricalOneSessionPayload"},
+        {"$ref": "#/$defs/filteredHistoricalTenSessionPayload"},
+        {"$ref": "#/$defs/directHistoricalTenSessionPayload"},
+        {"$ref": "#/$defs/analyticalDeltaTPayload"}
+      ]
+    },
+    "portfolio_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+    "registered_model_slug": {
+      "enum": [
+        "delta-normal",
+        "historical-simulation",
+        "filtered-historical-simulation",
+        "student-t"
+      ]
+    },
+    "return_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+    "schema_name": {"const": "diagnostics"},
+    "schema_version": {"const": "2.0"},
+    "valuation_origin_id": {
+      "oneOf": [{"$ref": "#/$defs/sha256Id"}, {"type": "null"}]
+    }
+  },
+  "$defs": {
+    "identifier": {"type": "string", "minLength": 1},
+    "uuid4": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "sha256Id": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "modelId": {"type": "string", "pattern": "^model-sha256-[0-9a-f]{64}$"},
+    "fittedModelId": {
+      "type": "string",
+      "pattern": "^fitted-model-sha256-[0-9a-f]{64}$"
+    },
+    "date": {"type": "string", "format": "date"},
+    "stringArray": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "identifierArray": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/identifier"}
+    },
+    "tablePaths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^models/[^/]+/model-sha256-[0-9a-f]{64}/evaluations/[^/]+/tables/(risk-summary|contribution|scenario-pnl|tail-scenario|tail-scenario-position|scenario-factor-state|tail-cluster)\\.v2/part-[0-9]{5}\\.parquet$"
+      },
+      "uniqueItems": true
+    },
+    "numberMatrix": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {"type": "number"}
+      }
+    },
+    "analyticalCovarianceInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "condition_number", "covariance", "covariance_state_hash", "estimator_id",
+        "matrix_health_policy_id", "maximum_eigenvalue", "minimum_eigenvalue"
+      ],
+      "properties": {
+        "condition_number": {"type": "number"},
+        "covariance": {"$ref": "#/$defs/numberMatrix"},
+        "covariance_state_hash": {"$ref": "#/$defs/sha256Id"},
+        "estimator_id": {"$ref": "#/$defs/identifier"},
+        "matrix_health_policy_id": {"$ref": "#/$defs/identifier"},
+        "maximum_eigenvalue": {"type": "number"},
+        "minimum_eigenvalue": {"type": "number"}
+      }
+    },
+    "analyticalExposureInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency", "current_value", "exposure_vector_hash", "gross_market_exposure",
+        "ordered_group_ids", "ordered_risk_factor_ids", "portfolio_snapshot_id",
+        "signed_dollar_exposures", "valuation_policy_id", "vector_policy_id"
+      ],
+      "properties": {
+        "currency": {"const": "USD"},
+        "current_value": {"type": "number"},
+        "exposure_vector_hash": {"$ref": "#/$defs/sha256Id"},
+        "gross_market_exposure": {"type": "number", "minimum": 0},
+        "ordered_group_ids": {"$ref": "#/$defs/identifierArray"},
+        "ordered_risk_factor_ids": {"$ref": "#/$defs/identifierArray"},
+        "portfolio_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+        "signed_dollar_exposures": {"type": "array", "items": {"type": "number"}},
+        "valuation_policy_id": {"$ref": "#/$defs/identifier"},
+        "vector_policy_id": {"const": "ANALYTICAL_EXPOSURE_VECTOR_V1"}
+      }
+    },
+    "portfolioVarianceClassification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["diagnostic_code", "effective_variance", "raw_variance", "tolerance"],
+      "properties": {
+        "diagnostic_code": {"type": ["string", "null"]},
+        "effective_variance": {"type": "number", "minimum": 0},
+        "raw_variance": {"type": "number"},
+        "tolerance": {"type": "number", "minimum": 0}
+      }
+    },
+    "percentageRisk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["public_percent", "raw_percent", "reason_code", "state"],
+      "properties": {
+        "public_percent": {"type": ["number", "null"]},
+        "raw_percent": {"type": ["number", "null"]},
+        "reason_code": {"type": ["string", "null"]},
+        "state": {"enum": ["AVAILABLE", "NOT_APPLICABLE"]}
+      }
+    },
+    "analyticalPositionContribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contribution", "group_id", "risk_factor_id", "signed_dollar_exposure"],
+      "properties": {
+        "contribution": {"type": "number"},
+        "group_id": {"$ref": "#/$defs/identifier"},
+        "risk_factor_id": {"$ref": "#/$defs/identifier"},
+        "signed_dollar_exposure": {"type": "number"}
+      }
+    },
+    "analyticalGroupContribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contribution", "group_id", "ordered_risk_factor_ids"],
+      "properties": {
+        "contribution": {"type": "number"},
+        "group_id": {"$ref": "#/$defs/identifier"},
+        "ordered_risk_factor_ids": {"$ref": "#/$defs/identifierArray"}
+      }
+    },
+    "analyticalDeltaNormalMeasure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cash_contribution", "confidence", "contribution_absolute_scale", "formula_id",
+        "group_contribution_total", "group_contributions", "measure_type", "normal_density",
+        "normal_quantile", "percentage", "position_contribution_total",
+        "position_contributions", "public_value", "raw_value", "reconciliation_tolerance",
+        "risk_multiplier", "units"
+      ],
+      "properties": {
+        "cash_contribution": {"type": "number"},
+        "confidence": {"enum": [0.95, 0.975, 0.99]},
+        "contribution_absolute_scale": {"type": "number", "minimum": 0},
+        "formula_id": {"enum": ["ANALYTICAL_DELTA_NORMAL_VAR_V1", "ANALYTICAL_DELTA_NORMAL_ES_V1"]},
+        "group_contribution_total": {"type": "number"},
+        "group_contributions": {"type": "array", "items": {"$ref": "#/$defs/analyticalGroupContribution"}},
+        "measure_type": {"enum": ["VAR", "ES"]},
+        "normal_density": {"type": "number"},
+        "normal_quantile": {"type": "number"},
+        "percentage": {"$ref": "#/$defs/percentageRisk"},
+        "position_contribution_total": {"type": "number"},
+        "position_contributions": {"type": "array", "items": {"$ref": "#/$defs/analyticalPositionContribution"}},
+        "public_value": {"type": "number", "minimum": 0},
+        "raw_value": {"type": "number"},
+        "reconciliation_tolerance": {"type": "number", "minimum": 0},
+        "risk_multiplier": {"type": "number"},
+        "units": {"const": "USD"}
+      }
+    },
+    "analyticalDeltaNormalResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contribution_algorithm_id", "covariance_state_hash", "current_value",
+        "diagnostic_codes", "evaluation_algorithm_id", "exposure_vector_hash",
+        "fitted_model_id", "formula_library", "forecast_mean", "gross_market_exposure",
+        "horizon", "measures", "model_id", "ordered_risk_factor_ids", "portfolio_sigma",
+        "portfolio_variance", "reconciliation_policy_id", "units"
+      ],
+      "properties": {
+        "contribution_algorithm_id": {"const": "ANALYTICAL_EULER_DELTA_NORMAL_CONTRIBUTION_V1"},
+        "covariance_state_hash": {"$ref": "#/$defs/sha256Id"},
+        "current_value": {"type": "number"},
+        "diagnostic_codes": {"$ref": "#/$defs/stringArray"},
+        "evaluation_algorithm_id": {"const": "ANALYTICAL_DELTA_NORMAL_V1"},
+        "exposure_vector_hash": {"$ref": "#/$defs/sha256Id"},
+        "fitted_model_id": {"$ref": "#/$defs/fittedModelId"},
+        "formula_library": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["numpy_version", "scipy_normal_distribution", "scipy_version"],
+          "properties": {
+            "numpy_version": {"const": "2.4.6"},
+            "scipy_normal_distribution": {"const": "scipy.stats.norm"},
+            "scipy_version": {"const": "1.17.1"}
+          }
+        },
+        "forecast_mean": {"const": 0.0},
+        "gross_market_exposure": {"type": "number", "minimum": 0},
+        "horizon": {"const": "ONE_US_SESSION"},
+        "measures": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/analyticalDeltaNormalMeasure"}},
+        "model_id": {"$ref": "#/$defs/modelId"},
+        "ordered_risk_factor_ids": {"$ref": "#/$defs/identifierArray"},
+        "portfolio_sigma": {"type": "number", "minimum": 0},
+        "portfolio_variance": {"$ref": "#/$defs/portfolioVarianceClassification"},
+        "reconciliation_policy_id": {"const": "BINARY64_RISK_RECONCILIATION_V1"},
+        "units": {"const": "USD"}
+      }
+    },
+    "analyticalDeltaNormalPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["covariance_lineage", "evaluation_diagnostics", "exposure_lineage", "finding_codes", "table_paths"],
+      "properties": {
+        "covariance_lineage": {"$ref": "#/$defs/analyticalCovarianceInput"},
+        "evaluation_diagnostics": {"$ref": "#/$defs/analyticalDeltaNormalResult"},
+        "exposure_lineage": {"$ref": "#/$defs/analyticalExposureInput"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"},
+        "table_paths": {"$ref": "#/$defs/tablePaths"}
+      }
+    },
+    "scenarioId": {
+      "type": "string",
+      "pattern": "^rep-(000[0-9]|001[0-9])/scenario-[0-9]{8}$"
+    },
+    "scenarioIdRange": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"$ref": "#/$defs/scenarioId"}
+    },
+    "twentyPositiveIntegers": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {"type": "integer", "minimum": 1}
+    },
+    "twentyNumbers": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {"type": "number"}
+    },
+    "semanticKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calculation_schema_version", "child_calculation_id", "evaluation_method",
+        "forecast_session", "model_family", "purpose", "replication_index",
+        "stream_schema_version", "target_session"
+      ],
+      "properties": {
+        "calculation_schema_version": {"const": "CALCULATION_IDENTITY_V1"},
+        "child_calculation_id": {"$ref": "#/$defs/sha256Id"},
+        "evaluation_method": {"const": "NORMAL_MONTE_CARLO_VALIDATION"},
+        "forecast_session": {"$ref": "#/$defs/date"},
+        "model_family": {"const": "DELTA_NORMAL"},
+        "purpose": {"const": "SCENARIO"},
+        "replication_index": {"type": "integer", "minimum": 0, "maximum": 19},
+        "stream_schema_version": {"const": "1.0"},
+        "target_session": {"$ref": "#/$defs/date"}
+      }
+    },
+    "semanticStreamEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bit_generator_algorithm_id", "bit_generator_identity", "digest_words",
+        "draw_order_algorithm_id", "generator_algorithm_id", "generator_identity",
+        "normal_transform_algorithm_id", "numpy_version", "replication_id",
+        "replication_index", "replication_scenario_count", "root_seed", "scenario_id_range",
+        "scenario_index_range", "seed_sequence_identity", "seed_sequence_version",
+        "semantic_key", "semantic_key_canonical_json", "semantic_key_sha256", "spawn_key",
+        "stream_derivation_algorithm_id"
+      ],
+      "properties": {
+        "bit_generator_algorithm_id": {"const": "NUMPY_GENERATOR_PCG64DXSM_V1"},
+        "bit_generator_identity": {"const": "numpy.random.PCG64DXSM"},
+        "digest_words": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"type": "integer", "minimum": 0, "maximum": 4294967295}},
+        "draw_order_algorithm_id": {"const": "NUMPY_STANDARD_NORMAL_FLOAT64_SCENARIO_MAJOR_V1"},
+        "generator_algorithm_id": {"const": "NUMPY_GENERATOR_PCG64DXSM_V1"},
+        "generator_identity": {"const": "numpy.random.Generator"},
+        "normal_transform_algorithm_id": {"const": "NUMPY_STANDARD_NORMAL_FLOAT64_SCENARIO_MAJOR_V1"},
+        "numpy_version": {"const": "2.4.6"},
+        "replication_id": {"type": "string", "pattern": "^rep-(000[0-9]|001[0-9])$"},
+        "replication_index": {"type": "integer", "minimum": 0, "maximum": 19},
+        "replication_scenario_count": {"type": "integer", "minimum": 1},
+        "root_seed": {"type": "integer", "minimum": 0, "maximum": 340282366920938463463374607431768211455},
+        "scenario_id_range": {"$ref": "#/$defs/scenarioIdRange"},
+        "scenario_index_range": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+        "seed_sequence_identity": {"const": "numpy.random.SeedSequence"},
+        "seed_sequence_version": {"const": "2.4.6"},
+        "semantic_key": {"$ref": "#/$defs/semanticKey"},
+        "semantic_key_canonical_json": {"type": "string", "minLength": 1},
+        "semantic_key_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "spawn_key": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "prefixItems": [
+            {"const": 1163019521},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            {"type": "integer", "minimum": 0, "maximum": 4294967295}
+          ],
+          "items": false
+        },
+        "stream_derivation_algorithm_id": {"const": "SEMANTIC_SEEDSEQUENCE_STREAMS_V1"}
+      }
+    },
+    "replicationGenerationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replication_index", "scenario_id_range", "stream"],
+      "properties": {
+        "replication_index": {"type": "integer", "minimum": 0, "maximum": 19},
+        "scenario_id_range": {"$ref": "#/$defs/scenarioIdRange"},
+        "stream": {"$ref": "#/$defs/semanticStreamEvidence"}
+      }
+    },
+    "weightEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pooled_weight", "pooled_weight_total", "replication_count",
+        "replication_scenario_counts", "replication_weight_totals", "replication_weights",
+        "scenario_id_ranges", "total_scenario_count"
+      ],
+      "properties": {
+        "pooled_weight": {"type": "number", "exclusiveMinimum": 0},
+        "pooled_weight_total": {"type": "number", "minimum": 0},
+        "replication_count": {"const": 20},
+        "replication_scenario_counts": {"$ref": "#/$defs/twentyPositiveIntegers"},
+        "replication_weight_totals": {"$ref": "#/$defs/twentyNumbers"},
+        "replication_weights": {"type": "array", "minItems": 20, "maxItems": 20, "items": {"type": "number", "exclusiveMinimum": 0}},
+        "scenario_id_ranges": {"type": "array", "minItems": 20, "maxItems": 20, "items": {"$ref": "#/$defs/scenarioIdRange"}},
+        "total_scenario_count": {"type": "integer", "minimum": 20}
+      }
+    },
+    "precisionTolerance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["final_tolerance", "gross_exposure_component", "one_usd_floor_component", "pooled_relative_component"],
+      "properties": {
+        "final_tolerance": {"type": "number", "minimum": 0},
+        "gross_exposure_component": {"type": "number", "minimum": 0},
+        "one_usd_floor_component": {"const": 1.0},
+        "pooled_relative_component": {"type": "number", "minimum": 0}
+      }
+    },
+    "precisionEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "absolute_pooled_mean_difference", "algorithm_id", "confidence_interval",
+        "confidence_level", "expected_tail_counts", "full_sample_standard_error",
+        "interval_half_width", "maximum_requested_confidence",
+        "minimum_required_expected_tail_count", "nonfinite_fields", "pooled_estimate",
+        "pooled_minus_replication_mean", "precision_status", "relative_standard_error",
+        "relative_standard_error_denominator", "replication_count", "replication_estimates",
+        "replication_mean", "replication_scenario_counts", "sample_standard_deviation",
+        "statistic_kind", "student_t_critical", "student_t_critical_policy_id", "tolerance"
+      ],
+      "properties": {
+        "absolute_pooled_mean_difference": {"type": "number", "minimum": 0},
+        "algorithm_id": {"const": "REPLICATED_NORMAL_MC_PRECISION_V1"},
+        "confidence_interval": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+        "confidence_level": {"enum": [0.95, 0.975, 0.99]},
+        "expected_tail_counts": {"$ref": "#/$defs/twentyNumbers"},
+        "full_sample_standard_error": {"type": "number", "minimum": 0},
+        "interval_half_width": {"type": "number", "minimum": 0},
+        "maximum_requested_confidence": {"const": 0.99},
+        "minimum_required_expected_tail_count": {"const": 20.0},
+        "nonfinite_fields": {"type": "array", "maxItems": 0, "items": {"type": "string"}},
+        "pooled_estimate": {"type": "number"},
+        "pooled_minus_replication_mean": {"type": "number"},
+        "precision_status": {"enum": ["INSUFFICIENT_REPLICATION_TAIL", "INTERVAL_TOO_WIDE", "POOLED_REPLICATION_MISMATCH", "PRECISION_PASS"]},
+        "relative_standard_error": {"type": ["number", "null"], "minimum": 0},
+        "relative_standard_error_denominator": {"type": ["number", "null"], "minimum": 0},
+        "replication_count": {"const": 20},
+        "replication_estimates": {"$ref": "#/$defs/twentyNumbers"},
+        "replication_mean": {"type": "number"},
+        "replication_scenario_counts": {"$ref": "#/$defs/twentyPositiveIntegers"},
+        "sample_standard_deviation": {"type": "number", "minimum": 0},
+        "statistic_kind": {"enum": ["VAR", "ES"]},
+        "student_t_critical": {"const": 2.0930240544083087},
+        "student_t_critical_policy_id": {"const": "STUDENT_T_0_975_DF19_V1"},
+        "tolerance": {"$ref": "#/$defs/precisionTolerance"}
+      }
+    },
+    "normalMonteCarloPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gross_market_exposure", "precision_evidence", "scenario_profile", "scenario_set_id",
+        "stream_evidence", "stream_plan_canonical_json", "stream_plan_id",
+        "total_scenario_count", "valued_scenario_set_id", "weight_evidence",
+        "finding_codes", "table_paths"
+      ],
+      "properties": {
+        "gross_market_exposure": {"type": "number", "minimum": 0},
+        "precision_evidence": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/precisionEvidence"}},
+        "scenario_profile": {"enum": ["DEVELOPMENT", "DAILY_FINAL", "CONVERGENCE_SLOW"]},
+        "scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+        "stream_evidence": {"type": "array", "minItems": 20, "maxItems": 20, "items": {"$ref": "#/$defs/replicationGenerationEvidence"}},
+        "stream_plan_canonical_json": {"type": "string", "minLength": 1},
+        "stream_plan_id": {"$ref": "#/$defs/sha256Id"},
+        "total_scenario_count": {"type": "integer", "minimum": 20},
+        "valued_scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+        "weight_evidence": {"$ref": "#/$defs/weightEvidence"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"},
+        "table_paths": {"$ref": "#/$defs/tablePaths"}
+      }
+    },
+    "empiricalHistoricalPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "historical_return_policy_id", "weight_policy_id", "enumeration_policy_id",
+        "observed_scenario_count", "scenario_weight", "scenario_set_id",
+        "valued_scenario_set_id", "source_start_session", "source_end_session",
+        "source_start_schedule_index", "source_end_schedule_index", "tail_source_policy_id",
+        "finding_codes", "table_paths"
+      ],
+      "properties": {
+        "historical_return_policy_id": {"$ref": "#/$defs/identifier"},
+        "weight_policy_id": {"$ref": "#/$defs/identifier"},
+        "enumeration_policy_id": {"const": "EMPIRICAL_HISTORICAL_ENUMERATION_V1"},
+        "observed_scenario_count": {"type": "integer", "minimum": 1},
+        "scenario_weight": {"type": "number", "exclusiveMinimum": 0},
+        "scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+        "valued_scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+        "source_start_session": {"$ref": "#/$defs/date"},
+        "source_end_session": {"$ref": "#/$defs/date"},
+        "source_start_schedule_index": {"type": "integer", "minimum": 0},
+        "source_end_schedule_index": {"type": "integer", "minimum": 0},
+        "tail_source_policy_id": {"$ref": "#/$defs/identifier"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"},
+        "table_paths": {"$ref": "#/$defs/tablePaths"}
+      }
+    },
+    "filteredHistoricalOneSessionPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conditional_volatility_policy_id", "fallback_policy_id",
+        "fallback_used_risk_factor_ids", "residual_normalization_policy_id",
+        "normalized_residual_matrix_id", "enumeration_policy_id", "weight_policy_id",
+        "source_row_count", "observed_scenario_count", "scenario_weight", "scenario_set_id",
+        "valued_scenario_set_id", "source_start_session", "source_end_session",
+        "source_start_schedule_index", "source_end_schedule_index", "tail_source_policy_id",
+        "finding_codes", "table_paths"
+      ],
+      "properties": {
+        "conditional_volatility_policy_id": {"$ref": "#/$defs/identifier"},
+        "fallback_policy_id": {"$ref": "#/$defs/identifier"},
+        "fallback_used_risk_factor_ids": {"$ref": "#/$defs/identifierArray"},
+        "residual_normalization_policy_id": {"$ref": "#/$defs/identifier"},
+        "normalized_residual_matrix_id": {"$ref": "#/$defs/sha256Id"},
+        "enumeration_policy_id": {"const": "DETERMINISTIC_FILTERED_HISTORICAL_ENUMERATION_1D_V1"},
+        "weight_policy_id": {"$ref": "#/$defs/identifier"},
+        "source_row_count": {"type": "integer", "minimum": 1},
+        "observed_scenario_count": {"type": "integer", "minimum": 1},
+        "scenario_weight": {"type": "number", "exclusiveMinimum": 0},
+        "scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+        "valued_scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+        "source_start_session": {"$ref": "#/$defs/date"},
+        "source_end_session": {"$ref": "#/$defs/date"},
+        "source_start_schedule_index": {"type": "integer", "minimum": 0},
+        "source_end_schedule_index": {"type": "integer", "minimum": 0},
+        "tail_source_policy_id": {"$ref": "#/$defs/identifier"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"},
+        "table_paths": {"$ref": "#/$defs/tablePaths"}
+      }
+    },
+    "filteredHistoricalTenSessionPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conditional_volatility_policy_id", "fallback_policy_id",
+        "fallback_used_risk_factor_ids", "residual_normalization_policy_id",
+        "normalized_residual_matrix_id", "enumeration_policy_id", "weight_policy_id",
+        "source_row_count", "observed_scenario_count", "scenario_weight", "scenario_set_id",
+        "valued_scenario_set_id", "source_start_session", "source_end_session",
+        "source_start_schedule_index", "source_end_schedule_index", "tail_source_policy_id",
+        "finding_codes", "table_paths", "ten_session_block_policy_id",
+        "ten_session_recursion_policy_id"
+      ],
+      "properties": {
+        "conditional_volatility_policy_id": {"$ref": "#/$defs/identifier"},
+        "fallback_policy_id": {"$ref": "#/$defs/identifier"},
+        "fallback_used_risk_factor_ids": {"$ref": "#/$defs/identifierArray"},
+        "residual_normalization_policy_id": {"$ref": "#/$defs/identifier"},
+        "normalized_residual_matrix_id": {"$ref": "#/$defs/sha256Id"},
+        "enumeration_policy_id": {"const": "DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_ENUMERATION_10D_V1"},
+        "weight_policy_id": {"$ref": "#/$defs/identifier"},
+        "source_row_count": {"const": 1250},
+        "observed_scenario_count": {"const": 1241},
+        "scenario_weight": {"type": "number", "exclusiveMinimum": 0},
+        "scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+        "valued_scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+        "source_start_session": {"$ref": "#/$defs/date"},
+        "source_end_session": {"$ref": "#/$defs/date"},
+        "source_start_schedule_index": {"type": "integer", "minimum": 0},
+        "source_end_schedule_index": {"type": "integer", "minimum": 0},
+        "tail_source_policy_id": {"$ref": "#/$defs/identifier"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"},
+        "table_paths": {"$ref": "#/$defs/tablePaths"},
+        "ten_session_block_policy_id": {"$ref": "#/$defs/identifier"},
+        "ten_session_recursion_policy_id": {"$ref": "#/$defs/identifier"}
+      }
+    },
+    "directHistoricalTenSessionPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "historical_return_policy_id", "ten_session_block_policy_id", "weight_policy_id",
+        "enumeration_policy_id", "source_row_count", "observed_scenario_count",
+        "scenario_weight", "scenario_set_id", "valued_scenario_set_id",
+        "source_start_session", "source_end_session", "source_start_schedule_index",
+        "source_end_schedule_index", "tail_source_policy_id", "finding_codes", "table_paths"
+      ],
+      "properties": {
+        "historical_return_policy_id": {"$ref": "#/$defs/identifier"},
+        "ten_session_block_policy_id": {"$ref": "#/$defs/identifier"},
+        "weight_policy_id": {"$ref": "#/$defs/identifier"},
+        "enumeration_policy_id": {"const": "DIRECT_HISTORICAL_10D_ENUMERATION_V1"},
+        "source_row_count": {"const": 1250},
+        "observed_scenario_count": {"const": 1241},
+        "scenario_weight": {"type": "number", "exclusiveMinimum": 0},
+        "scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+        "valued_scenario_set_id": {"$ref": "#/$defs/sha256Id"},
+        "source_start_session": {"$ref": "#/$defs/date"},
+        "source_end_session": {"$ref": "#/$defs/date"},
+        "source_start_schedule_index": {"type": "integer", "minimum": 0},
+        "source_end_schedule_index": {"type": "integer", "minimum": 0},
+        "tail_source_policy_id": {"$ref": "#/$defs/identifier"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"},
+        "table_paths": {"$ref": "#/$defs/tablePaths"}
+      }
+    },
+    "studentTProfileRootEvaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluation_index", "nu", "objective_per_observation", "g_value"],
+      "properties": {
+        "evaluation_index": {"type": "integer", "minimum": 0},
+        "nu": {"type": "number"},
+        "objective_per_observation": {"type": "number"},
+        "g_value": {"type": "number"}
+      }
+    },
+    "studentTProfileRootEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["side", "status", "bracket_lower", "bracket_upper", "endpoint", "iteration_count", "function_evaluation_count", "ordered_evaluations"],
+      "properties": {
+        "side": {"enum": ["LOWER", "UPPER"]},
+        "status": {"enum": ["ROOT_FOUND", "BOUND_TRUNCATED"]},
+        "bracket_lower": {"type": "number"},
+        "bracket_upper": {"type": "number"},
+        "endpoint": {"type": "number"},
+        "iteration_count": {"type": "integer", "minimum": 0},
+        "function_evaluation_count": {"type": "integer", "minimum": 1},
+        "ordered_evaluations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/studentTProfileRootEvaluation"}}
+      }
+    },
+    "studentTProfileLikelihoodEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["uncertainty_policy_id", "likelihood_ratio_constant", "likelihood_ratio_objective_cutoff", "lower_root", "upper_root", "lower_95", "upper_95", "lower_truncated", "upper_truncated", "relative_profile_width", "flat_profile_warning", "objective_profile_id"],
+      "properties": {
+        "uncertainty_policy_id": {"$ref": "#/$defs/identifier"},
+        "likelihood_ratio_constant": {"const": 3.841458820694124},
+        "likelihood_ratio_objective_cutoff": {"type": "number"},
+        "lower_root": {"$ref": "#/$defs/studentTProfileRootEvidence"},
+        "upper_root": {"$ref": "#/$defs/studentTProfileRootEvidence"},
+        "lower_95": {"type": "number"},
+        "upper_95": {"type": "number"},
+        "lower_truncated": {"type": "boolean"},
+        "upper_truncated": {"type": "boolean"},
+        "relative_profile_width": {"type": "number"},
+        "flat_profile_warning": {"type": "boolean"},
+        "objective_profile_id": {"$ref": "#/$defs/sha256Id"}
+      }
+    },
+    "scaleMatrixHealth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy_id", "original_relative_symmetry_residual", "symmetrized", "minimum_eigenvalue", "maximum_eigenvalue", "condition_number", "cholesky_status", "finding_codes"],
+      "properties": {
+        "policy_id": {"$ref": "#/$defs/identifier"},
+        "original_relative_symmetry_residual": {"type": "number"},
+        "symmetrized": {"type": "boolean"},
+        "minimum_eigenvalue": {"type": "number"},
+        "maximum_eigenvalue": {"type": "number"},
+        "condition_number": {"type": "number"},
+        "cholesky_status": {"const": "SUCCEEDED"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "analyticalDeltaTMeasure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cash_contribution", "confidence", "contribution_absolute_scale", "formula_id", "group_contribution_total", "group_contributions", "measure_type", "percentage", "position_contribution_total", "position_contributions", "public_value", "raw_value", "reconciliation_tolerance", "risk_multiplier", "student_t_density", "student_t_quantile", "units"],
+      "properties": {
+        "cash_contribution": {"type": "number"},
+        "confidence": {"enum": [0.95, 0.975, 0.99]},
+        "contribution_absolute_scale": {"type": "number", "minimum": 0},
+        "formula_id": {"enum": ["COVARIANCE_MATCHED_STUDENT_T_VAR_V1", "COVARIANCE_MATCHED_STUDENT_T_ES_V1"]},
+        "group_contribution_total": {"type": "number"},
+        "group_contributions": {"type": "array", "items": {"$ref": "#/$defs/analyticalGroupContribution"}},
+        "measure_type": {"enum": ["VAR", "ES"]},
+        "percentage": {"$ref": "#/$defs/percentageRisk"},
+        "position_contribution_total": {"type": "number"},
+        "position_contributions": {"type": "array", "items": {"$ref": "#/$defs/analyticalPositionContribution"}},
+        "public_value": {"type": "number", "minimum": 0},
+        "raw_value": {"type": "number"},
+        "reconciliation_tolerance": {"type": "number", "minimum": 0},
+        "risk_multiplier": {"type": "number"},
+        "student_t_density": {"type": "number"},
+        "student_t_quantile": {"type": "number"},
+        "units": {"const": "USD"}
+      }
+    },
+    "analyticalDeltaTResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contribution_algorithm_id", "covariance_state_hash", "covariance_to_scale_factor", "current_value", "degrees_of_freedom", "diagnostic_codes", "evaluation_algorithm_id", "exposure_vector_hash", "fitted_model_id", "formula_library", "forecast_mean", "gross_market_exposure", "horizon", "measures", "model_id", "ordered_risk_factor_ids", "portfolio_sigma", "portfolio_student_t_scale", "portfolio_variance", "reconciliation_policy_id", "units"],
+      "properties": {
+        "contribution_algorithm_id": {"const": "ANALYTICAL_EULER_STUDENT_T_CONTRIBUTION_V1"},
+        "covariance_state_hash": {"$ref": "#/$defs/sha256Id"},
+        "covariance_to_scale_factor": {"type": "number"},
+        "current_value": {"type": "number"},
+        "degrees_of_freedom": {"type": "number"},
+        "diagnostic_codes": {"$ref": "#/$defs/stringArray"},
+        "evaluation_algorithm_id": {"const": "ANALYTICAL_DELTA_T_V1"},
+        "exposure_vector_hash": {"$ref": "#/$defs/sha256Id"},
+        "fitted_model_id": {"$ref": "#/$defs/fittedModelId"},
+        "formula_library": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["numpy_version", "scipy_student_t_distribution", "scipy_version"],
+          "properties": {
+            "numpy_version": {"const": "2.4.6"},
+            "scipy_student_t_distribution": {"const": "scipy.stats.t"},
+            "scipy_version": {"const": "1.17.1"}
+          }
+        },
+        "forecast_mean": {"const": 0.0},
+        "gross_market_exposure": {"type": "number", "minimum": 0},
+        "horizon": {"const": "ONE_US_SESSION"},
+        "measures": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/analyticalDeltaTMeasure"}},
+        "model_id": {"$ref": "#/$defs/modelId"},
+        "ordered_risk_factor_ids": {"$ref": "#/$defs/identifierArray"},
+        "portfolio_sigma": {"type": "number", "minimum": 0},
+        "portfolio_student_t_scale": {"type": "number", "minimum": 0},
+        "portfolio_variance": {"$ref": "#/$defs/portfolioVarianceClassification"},
+        "reconciliation_policy_id": {"const": "BINARY64_RISK_RECONCILIATION_V1"},
+        "units": {"const": "USD"}
+      }
+    },
+    "analyticalDeltaTPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["covariance_lineage", "degrees_of_freedom", "objective_profile_id", "profile_likelihood_evidence", "covariance_to_scale_factor", "scale_matrix_health", "exposure_lineage", "evaluation_diagnostics", "finding_codes", "table_paths"],
+      "properties": {
+        "covariance_lineage": {"$ref": "#/$defs/analyticalCovarianceInput"},
+        "degrees_of_freedom": {"type": "number"},
+        "objective_profile_id": {"$ref": "#/$defs/sha256Id"},
+        "profile_likelihood_evidence": {"$ref": "#/$defs/studentTProfileLikelihoodEvidence"},
+        "covariance_to_scale_factor": {"type": "number"},
+        "scale_matrix_health": {"$ref": "#/$defs/scaleMatrixHealth"},
+        "exposure_lineage": {"$ref": "#/$defs/analyticalExposureInput"},
+        "evaluation_diagnostics": {"$ref": "#/$defs/analyticalDeltaTResult"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"},
+        "table_paths": {"$ref": "#/$defs/tablePaths"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"horizon": {"const": "ONE_US_SESSION"}}},
+      "then": {"properties": {"horizon_sessions": {"const": 1}}}
+    },
+    {
+      "if": {"properties": {"horizon": {"const": "TEN_US_SESSIONS"}}},
+      "then": {"properties": {"horizon_sessions": {"const": 10}}}
+    },
+    {
+      "if": {"properties": {"diagnostics_kind": {"const": "ANALYTICAL_DELTA_NORMAL_V1"}}},
+      "then": {
+        "properties": {
+          "evaluation_method": {"const": "ANALYTICAL"},
+          "horizon": {"const": "ONE_US_SESSION"},
+          "payload": {"$ref": "#/$defs/analyticalDeltaNormalPayload"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"diagnostics_kind": {"const": "NORMAL_MONTE_CARLO_VALIDATION_V1"}}},
+      "then": {
+        "properties": {
+          "evaluation_method": {"const": "NORMAL_MONTE_CARLO_VALIDATION"},
+          "horizon": {"const": "ONE_US_SESSION"},
+          "payload": {"$ref": "#/$defs/normalMonteCarloPayload"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"diagnostics_kind": {"const": "EMPIRICAL_HISTORICAL_V1"}}},
+      "then": {
+        "properties": {
+          "evaluation_method": {"const": "EMPIRICAL_HISTORICAL"},
+          "horizon": {"const": "ONE_US_SESSION"},
+          "payload": {"$ref": "#/$defs/empiricalHistoricalPayload"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "diagnostics_kind": {"const": "DETERMINISTIC_FILTERED_HISTORICAL_V1"},
+          "horizon": {"const": "ONE_US_SESSION"}
+        },
+        "required": ["diagnostics_kind", "horizon"]
+      },
+      "then": {
+        "properties": {
+          "evaluation_method": {"const": "DETERMINISTIC_FILTERED_HISTORICAL_1D"},
+          "payload": {"$ref": "#/$defs/filteredHistoricalOneSessionPayload"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "diagnostics_kind": {"const": "DETERMINISTIC_FILTERED_HISTORICAL_V1"},
+          "horizon": {"const": "TEN_US_SESSIONS"}
+        },
+        "required": ["diagnostics_kind", "horizon"]
+      },
+      "then": {
+        "properties": {
+          "evaluation_method": {"const": "DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D"},
+          "payload": {"$ref": "#/$defs/filteredHistoricalTenSessionPayload"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"diagnostics_kind": {"const": "DIRECT_HISTORICAL_10D_CONTROL_V1"}}},
+      "then": {
+        "properties": {
+          "evaluation_method": {"const": "DIRECT_HISTORICAL_10D_CONTROL"},
+          "horizon": {"const": "TEN_US_SESSIONS"},
+          "payload": {"$ref": "#/$defs/directHistoricalTenSessionPayload"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"diagnostics_kind": {"const": "ANALYTICAL_DELTA_T_V1"}}},
+      "then": {
+        "properties": {
+          "evaluation_method": {"const": "ANALYTICAL_DELTA_T"},
+          "horizon": {"const": "ONE_US_SESSION"},
+          "payload": {"$ref": "#/$defs/analyticalDeltaTPayload"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evaluation_method": {
+            "enum": ["ANALYTICAL", "ANALYTICAL_DELTA_T"]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "market_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+          "valuation_origin_id": {"$ref": "#/$defs/sha256Id"}
+        }
+      }
+    }
+  ]
+}

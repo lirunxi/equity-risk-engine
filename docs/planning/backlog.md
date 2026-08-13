@@ -15,8 +15,11 @@
   PASS WITH LIMITATIONS with no remaining findings after focused remedies, and the
   single milestone checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` pass
   under D110/D112**
-- Milestone 4 entry: **READY — M3 predecessor evidence passes; the owner accepted
-  D120–D122 and ADR-0012 on 2026-08-10 under D112; M4 execution is authorized**
+- Milestone 4: **COMPLETE — M4-001–M4-008, the exactly-once full suite, the formal
+  all-model performance campaign, and the independent milestone audit pass; the
+  audit's two findings were resolved by focused remedies and a focused re-audit that
+  returned PASS WITH LIMITATIONS with no findings; this milestone-closure commit is
+  the single M4 checkpoint and its exact hash is reported after Git creates it**
 - Standing decision authority: **D123 — Main Agent accepts every in-scope Release 1
   decision without individual owner approval; D122 is accepted exactly as recommended**
 
@@ -174,7 +177,7 @@ focused remedies/re-audit, and checkpoint
 
 | Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |
 |---|---|---|---|
-| `M4` | [M4 foundation](milestone-04-advanced-and-multi-horizon-models.md) | **READY** — M3 full suite/audit/checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` pass; owner accepted D120–D122 and ADR-0012 on 2026-08-10 | pending |
+| `M4` | [M4 foundation](milestone-04-advanced-and-multi-horizon-models.md) | **READY** — M3 full suite/audit/checkpoint `c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70` pass; accepted D120–D126 and ADR-0012 govern execution | **COMPLETE** — M4-001–M4-008 and the exactly-once full suite pass; formal warm-up plus three-cold-run performance campaign passes; final independent audit **PASS WITH LIMITATIONS**, no findings after focused remedies/re-audit; this closure commit is the single checkpoint and its exact hash is reported after creation |
 
 | Item | Outcome | Dependencies | Focused verification | Foundation |
 |---|---|---|---|---|
@@ -187,8 +190,10 @@ focused remedies/re-audit, and checkpoint
 | `M4-007` | Covariance-matched Student-t fit/profile and analytical delta-t VaR/ES/signed Euler with no stochastic capability | M4-001; M3 covariance/exposure/contributions | likelihood/bounds/profile/recovery; scale/formulas/Euler; N/A/rejected stochastic fields; no fallback | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
 | `M4-008` | Coherent v2 all-model seal/read validation and accepted three-run all-model time/RSS evidence | M4-001–M4-007; seal/persistence/performance contracts | all-method package/tamper/partial/network/no-recompute plus deterministic 300-second/4-GiB reference gate | [M4](milestone-04-advanced-and-multi-horizon-models.md) |
 
-M4-001 is the first authorized bounded item. Routine per-item status is not tracked in
-this compact index while the milestone remains open.
+M4 closed after one full suite, one independent milestone audit, focused remedies and
+the required focused re-audit, a passing formal performance campaign, and this single
+milestone checkpoint. The remaining limitation is wider pinned-runtime and installed-
+wheel evidence assigned to CI/M7; it is not missing M4 behavior.
 
 ## Milestones 5–7
 

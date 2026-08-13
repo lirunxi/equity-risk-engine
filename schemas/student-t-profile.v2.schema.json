@@ -1,0 +1,19 @@
+{
+  "schema_name": "student-t-profile",
+  "schema_version": "2.0",
+  "format": "PARQUET",
+  "path": "models/<registered-model-slug>/<model-id>/fits/<fitted-model-id>/tables/student-t-profile.v2/part-NNNNN.parquet",
+  "primary_key": ["model_id", "fitted_model_id", "profile_point_index"],
+  "fields": [
+    ["calculation_id", "UTF8", false], ["attempt_id", "UTF8", false],
+    ["model_id", "UTF8", false], ["fitted_model_id", "UTF8", false],
+    ["model_semantic_version", "UTF8", false], ["profile_point_index", "INT64", false],
+    ["nu", "FLOAT64", false], ["objective_per_observation", "FLOAT64", false],
+    ["point_kinds", "UTF8_LIST", false], ["likelihood_ratio_cutoff", "FLOAT64", false],
+    ["inside_likelihood_ratio_interval", "BOOLEAN", false]
+  ],
+  "closed_values": {
+    "point_kinds": ["FIXED_PROFILE_NODE", "OPTIMIZER_RESULT", "SELECTED_OPTIMUM", "LR_LOWER", "LR_UPPER"]
+  },
+  "capability": "STUDENT_T_FIT_PROFILE"
+}

@@ -3,6 +3,7 @@ from typing import Any
 
 import pytest
 
+import equity_risk_engine.domain.decimal_values as decimal_module
 from equity_risk_engine.domain.decimal_values import canonical_decimal, parse_exact_decimal
 
 
@@ -16,6 +17,15 @@ def test_exact_decimals_canonicalize_without_rounding(
     parsed = parse_exact_decimal(value)
     assert parsed.as_tuple() == value.as_tuple()
     assert canonical_decimal(parsed) == "1234567890.1234567890123456789"
+
+
+def test_canonical_decimal_cache_is_bounded_and_keys_equivalent_values() -> None:
+    decimal_module._cached_canonical_decimal.cache_clear()
+
+    assert canonical_decimal(Decimal("1.2300")) == canonical_decimal(Decimal("1.23"))
+    info = decimal_module._cached_canonical_decimal.cache_info()
+    assert info.maxsize == 4096
+    assert (info.misses, info.hits, info.currsize) == (1, 1, 1)
 
 
 def test_invalid_decimal_text_fails(m1_001_fixture: dict[str, Any]) -> None:

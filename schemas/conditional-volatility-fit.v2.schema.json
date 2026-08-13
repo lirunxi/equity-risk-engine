@@ -1,0 +1,31 @@
+{
+  "schema_name": "conditional-volatility-fit",
+  "schema_version": "2.0",
+  "format": "PARQUET",
+  "path": "models/<registered-model-slug>/<model-id>/fits/<fitted-model-id>/tables/conditional-volatility-fit.v2/part-NNNNN.parquet",
+  "primary_key": ["model_id", "fitted_model_id", "risk_factor_id"],
+  "fields": [
+    ["calculation_id", "UTF8", false], ["attempt_id", "UTF8", false],
+    ["model_id", "UTF8", false], ["fitted_model_id", "UTF8", false],
+    ["model_semantic_version", "UTF8", false], ["risk_factor_id", "UTF8", false],
+    ["selected_specification", "UTF8", false], ["conditional_volatility_policy_id", "UTF8", false],
+    ["fit_algorithm_id", "UTF8", false], ["likelihood_algorithm_id", "UTF8", false],
+    ["optimizer_policy_id", "UTF8", false], ["diagnostics_policy_id", "UTF8", false],
+    ["initialization_policy_id", "UTF8", false], ["parameter_constraint_policy_id", "UTF8", false],
+    ["fallback_policy_id", "UTF8", false], ["symmetric_fallback_enabled", "BOOLEAN", false],
+    ["fallback_used", "BOOLEAN", false], ["primary_failure_codes", "UTF8_LIST", false],
+    ["presample_variance", "FLOAT64", false], ["initialization_floor", "FLOAT64", false],
+    ["omega", "FLOAT64", false], ["alpha", "FLOAT64", false],
+    ["gamma", "FLOAT64", false], ["beta", "FLOAT64", false],
+    ["persistence", "FLOAT64", false], ["selected_start_number", "INT64", false],
+    ["objective_per_observation", "FLOAT64", false], ["iteration_count", "INT64", false],
+    ["termination_code", "UTF8", false], ["one_step_forecast_variance", "FLOAT64", false],
+    ["conditional_variance_series_id", "UTF8", false], ["raw_residual_series_id", "UTF8", false],
+    ["normalized_residual_series_id", "UTF8", false], ["finding_codes", "UTF8_LIST", false]
+  ],
+  "closed_values": {
+    "selected_specification": ["GJR_GARCH_1_1", "SYMMETRIC_GARCH_1_1"],
+    "termination_code": ["ACCEPTED"]
+  },
+  "capability": "FILTERED_HISTORICAL_FIT"
+}

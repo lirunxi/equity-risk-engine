@@ -1,0 +1,31 @@
+{
+  "schema_name": "scenario-pnl",
+  "schema_version": "2.0",
+  "format": "PARQUET",
+  "path": "models/<registered-model-slug>/<model-id>/evaluations/<evaluation-method>/tables/scenario-pnl.v2/part-NNNNN.parquet",
+  "primary_key": ["model_id", "evaluation_method", "horizon", "scenario_id"],
+  "fields": [
+    ["calculation_id", "UTF8", false], ["attempt_id", "UTF8", false],
+    ["model_id", "UTF8", false], ["evaluation_method", "UTF8", false],
+    ["scenario_id", "UTF8", false], ["source_date", "DATE32", true],
+    ["scenario_weight", "FLOAT64", false], ["current_portfolio_value", "FLOAT64", false],
+    ["scenario_portfolio_value", "FLOAT64", false], ["signed_portfolio_pnl", "FLOAT64", false],
+    ["loss", "FLOAT64", false], ["currency", "UTF8", false],
+    ["amount_unit", "UTF8", false], ["fitted_model_id", "UTF8", false],
+    ["portfolio_snapshot_id", "UTF8", false], ["market_snapshot_id", "UTF8", true],
+    ["valuation_origin_id", "UTF8", false], ["scenario_set_id", "UTF8", false],
+    ["valued_scenario_set_id", "UTF8", false], ["scenario_vector_id", "UTF8", false],
+    ["scenario_valuation_id", "UTF8", false],
+    ["model_semantic_version", "UTF8", false], ["horizon", "UTF8", false],
+    ["horizon_sessions", "INT64", false], ["fit_algorithm_id", "UTF8", false],
+    ["evaluation_algorithm_id", "UTF8", false], ["scenario_origin_kind", "UTF8", false],
+    ["enumeration_index", "INT64", false], ["source_start_session", "DATE32", true],
+    ["source_end_session", "DATE32", true], ["source_start_schedule_index", "INT64", true],
+    ["source_end_schedule_index", "INT64", true]
+  ],
+  "closed_values": {
+    "horizon": ["ONE_US_SESSION", "TEN_US_SESSIONS"],
+    "scenario_origin_kind": ["STOCHASTIC_DRAW", "OBSERVED_RETURN_ROW", "NORMALIZED_RESIDUAL_ROW", "OBSERVED_RETURN_BLOCK", "NORMALIZED_RESIDUAL_BLOCK"]
+  },
+  "capability": "SCENARIO_METHODS"
+}

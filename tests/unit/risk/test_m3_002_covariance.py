@@ -141,6 +141,26 @@ def test_shrinkage_is_explicitly_capped_and_all_diagnostics_are_retained() -> No
     assert payload["covariance"] == [list(row) for row in result.covariance]
 
 
+def test_bounded_workspace_preserves_the_original_vectorized_reduction_bitwise() -> None:
+    returns = np.asarray(
+        [[math.sin((row + 1) * (column + 2)) / 100.0 for column in range(7)] for row in range(17)],
+        dtype=np.float64,
+    )
+    original = returns.copy()
+    n = float(returns.shape[0])
+    means = np.sum(returns, axis=0, dtype=np.float64) / n
+    centered = returns - means
+    sample = (centered.T @ centered) / n
+    outer_products = centered[:, :, np.newaxis] * centered[:, np.newaxis, :]
+    deviations = outer_products - sample
+    expected_numerator = float(np.sum(deviations * deviations, dtype=np.float64) / (n * n))
+
+    result = estimate_ledoit_wolf_covariance(returns)
+
+    assert result.estimation.raw_shrinkage_numerator == expected_numerator
+    np.testing.assert_array_equal(returns, original)
+
+
 def test_d2_zero_uses_canonical_zero_shrinkage_without_changing_covariance() -> None:
     returns = ((-1.0,), (0.0,), (2.0,), (5.0,))
     expected, diagnostic = _direct_formula(returns)

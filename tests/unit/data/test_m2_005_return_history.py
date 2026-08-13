@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 
+import equity_risk_engine.data.returns as return_module
 from equity_risk_engine.data.returns import (
     ReturnExclusionReason,
     ReturnHistoryError,
@@ -166,6 +167,78 @@ def test_hand_adjusted_log_return_uses_binary64_and_preserves_source_lineage(
     assert first.end_source_revision_id.endswith("0001")
     assert first.data_snapshot_id == snapshot.market_snapshot_id
     assert math.isfinite(first.log_return)
+
+
+def test_snapshot_validation_occurs_once_per_public_return_or_history_build(
+    monkeypatch: pytest.MonkeyPatch,
+    m2_005_fixture: dict[str, Any],
+) -> None:
+    snapshot, _ = _synthetic_snapshot(750)
+    validation_calls: list[object] = []
+    grouping_calls: list[MarketSnapshot] = []
+    original_validate = return_module._validate_snapshot
+    original_group = return_module._group_prices
+
+    def counted_validate(value: object) -> MarketSnapshot:
+        validation_calls.append(value)
+        return original_validate(value)
+
+    def counted_group(value: MarketSnapshot):  # type: ignore[no-untyped-def]
+        grouping_calls.append(value)
+        return original_group(value)
+
+    monkeypatch.setattr(return_module, "_validate_snapshot", counted_validate)
+    monkeypatch.setattr(return_module, "_group_prices", counted_group)
+
+    observations = construct_security_returns(snapshot)
+    assert validation_calls == [snapshot]
+    assert grouping_calls == [snapshot]
+    assert canonical_sha256_id([row.canonical_payload() for row in observations]) == (
+        "sha256-c60f9aeaf5a540b597ec26368fc4676fe8c9703d0e47ce8087b08350ea34519d"
+    )
+
+    validation_calls.clear()
+    grouping_calls.clear()
+
+    def forbidden_disposition_pass(*_: object, **__: object) -> object:
+        raise AssertionError("clean selected history entered the extreme-disposition rebuild")
+
+    monkeypatch.setattr(
+        return_module,
+        "_apply_extreme_dispositions",
+        forbidden_disposition_pass,
+    )
+    history = build_aligned_return_history(snapshot)
+    assert validation_calls == [snapshot]
+    assert grouping_calls == [snapshot]
+    assert history.return_snapshot_id == m2_005_fixture["fixed_default_return_snapshot_id"]
+    observations_by_key = {(row.security_id, row.end_date): row.return_id for row in observations}
+    assert tuple(
+        tuple(
+            observations_by_key[(security_id, row.end_date)]
+            for security_id in history.ordered_security_ids
+        )
+        for row in history.aligned_rows
+    ) == tuple(row.return_ids for row in history.aligned_rows)
+
+
+def test_return_construction_resolves_each_distinct_previous_session_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    snapshot, dates = _synthetic_snapshot(10)
+    calls: list[date] = []
+    original = USEquitiesCalendar.previous_session
+
+    def counted(calendar: USEquitiesCalendar, session_date: date):  # type: ignore[no-untyped-def]
+        calls.append(session_date)
+        return original(calendar, session_date)
+
+    monkeypatch.setattr(USEquitiesCalendar, "previous_session", counted)
+
+    observations = construct_security_returns(snapshot)
+
+    assert len(observations) == 20
+    assert calls == list(dates)
 
 
 def test_minimum_target_order_and_fixed_identity_boundaries(

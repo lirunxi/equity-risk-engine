@@ -143,9 +143,15 @@ def test_compensated_total_and_explicit_within_tolerance_normalization() -> None
     assert exact.normalization.algorithm_id == EXPLICIT_WEIGHT_NORMALIZATION_ID
     assert exact.normalization.original_total == 1.0
     assert exact.normalization.normalized is False
+    assert exact.scenarios is decimal_tenths
+    assert exact._loss_ordered_scenarios == tuple(
+        sorted(decimal_tenths, key=lambda row: (row.loss, row.scenario_id))
+    )
 
-    within = WeightedLossDistribution(_rows(("A", 0.0, 0.5), ("B", 1.0, 0.5000000000005)))
+    within_rows = _rows(("A", 0.0, 0.5), ("B", 1.0, 0.5000000000005))
+    within = WeightedLossDistribution(within_rows)
     assert within.normalization.normalized is True
+    assert within.scenarios is not within_rows
     assert within.normalization.original_total > 1.0
     assert within.normalization.normalization_factor < 1.0
     assert math.isclose(

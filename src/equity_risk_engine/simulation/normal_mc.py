@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
 from typing import Final, cast
@@ -45,6 +46,7 @@ from equity_risk_engine.simulation.streams import (
     SemanticStreamError,
     SemanticStreamEvidence,
     SemanticStreamKey,
+    _draw_standard_normal_matrix,
     draw_standard_normals,
     replication_id,
     scenario_id,
@@ -419,6 +421,169 @@ class NormalMCMarketScenarioSet:
         }
 
 
+@dataclass(frozen=True, slots=True)
+class NormalMCMarketScenarioBatch:
+    """One complete replication emitted without retaining sibling replications."""
+
+    stream_plan_id: str
+    scenario_set_id: str
+    replication_evidence: NormalMCReplicationGenerationEvidence
+    scenarios: tuple[NormalMCMarketScenario, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class NormalMCMarketScenarioStream:
+    """Deterministic metadata for a bounded-memory normal-MC replication stream."""
+
+    stream_plan: NormalMCStreamPlan
+    ordered_risk_factor_ids: tuple[str, ...]
+    cholesky_factor: tuple[tuple[float, ...], ...]
+    cholesky_status: CholeskyStatus
+    transform_expression: str
+    transform_algorithm_id: str
+    scenario_set_id: str
+
+    def canonical_payload(self) -> dict[str, object]:
+        return {
+            "cholesky_factor": [list(row) for row in self.cholesky_factor],
+            "cholesky_status": self.cholesky_status.value,
+            "ordered_risk_factor_ids": list(self.ordered_risk_factor_ids),
+            "scenario_count": self.stream_plan.total_scenario_count,
+            "scenario_set_id": self.scenario_set_id,
+            "stream_plan": self.stream_plan.canonical_payload(),
+            "transform_algorithm_id": self.transform_algorithm_id,
+            "transform_expression": self.transform_expression,
+            "validation_only": True,
+        }
+
+
+def prepare_normal_mc_market_scenario_stream(
+    *,
+    plan: object,
+    covariance_state: object,
+) -> NormalMCMarketScenarioStream:
+    """Prepare exact shared transform/identity state without generating scenario rows."""
+
+    if type(plan) is not NormalMCStreamPlan:
+        raise _error("NORMAL_MC_STREAM_PLAN_INVALID", "plan")
+    if type(covariance_state) is not DeltaNormalCovarianceState:
+        raise _error("NORMAL_MC_COVARIANCE_INVALID", "covariance_state")
+    if (
+        covariance_state.factor_count != len(plan.ordered_risk_factor_ids)
+        or covariance_state.cholesky_status is not CholeskyStatus.SUCCEEDED
+    ):
+        raise _error("NORMAL_MC_COVARIANCE_MISMATCH", "covariance_state")
+    try:
+        covariance = np.array(covariance_state.covariance, dtype=np.float64, order="C", copy=True)
+        cholesky = np.linalg.cholesky(covariance)
+    except (TypeError, ValueError, OverflowError, np.linalg.LinAlgError):
+        raise _error("NORMAL_MC_CHOLESKY_FAILED", "covariance") from None
+    if cholesky.shape != (covariance_state.factor_count, covariance_state.factor_count) or not bool(
+        np.isfinite(cholesky).all()
+    ):
+        raise _error("NORMAL_MC_CHOLESKY_FAILED", "cholesky_factor")
+    immutable_cholesky = tuple(tuple(float(value) for value in row) for row in cholesky)
+    identity_payload = {
+        "cholesky_factor": [list(row) for row in immutable_cholesky],
+        "fitted_model_id": plan.fitted_model_id,
+        "ordered_risk_factor_ids": list(plan.ordered_risk_factor_ids),
+        "scenario_ids": [
+            scenario_id(replication.replication_index, within_index)
+            for replication in plan.replications
+            for within_index in range(replication.scenario_count)
+        ],
+        "stream_plan_id": plan.stream_plan_id,
+        "transform_algorithm_id": NORMAL_DRAW_TRANSFORM_ORDER_ID,
+    }
+    return NormalMCMarketScenarioStream(
+        stream_plan=plan,
+        ordered_risk_factor_ids=plan.ordered_risk_factor_ids,
+        cholesky_factor=immutable_cholesky,
+        cholesky_status=CholeskyStatus.SUCCEEDED,
+        transform_expression="R=Z@cholesky(C).T",
+        transform_algorithm_id=NORMAL_DRAW_TRANSFORM_ORDER_ID,
+        scenario_set_id=canonical_sha256_id(identity_payload),
+    )
+
+
+def iter_normal_mc_market_scenario_batches(
+    *,
+    stream: object,
+    batch_partitions: object = None,
+    replication_indices: object = None,
+) -> Iterator[NormalMCMarketScenarioBatch]:
+    """Emit one exact replication at a time in canonical pooled order."""
+
+    if type(stream) is not NormalMCMarketScenarioStream:
+        raise _error("NORMAL_MC_STREAM_PLAN_INVALID", "stream")
+    partitions = _batch_partitions(batch_partitions)
+    if replication_indices is None:
+        selected_indices = tuple(range(NORMAL_MC_REPLICATION_COUNT))
+    elif (
+        type(replication_indices) is not tuple
+        or not replication_indices
+        or any(type(value) is not int for value in replication_indices)
+    ):
+        raise _error("NORMAL_MC_REPLICATION_PARTITION_INVALID", "replication_indices")
+    else:
+        selected_indices = cast(tuple[int, ...], replication_indices)
+    if (
+        selected_indices != tuple(sorted(selected_indices))
+        or len(set(selected_indices)) != len(selected_indices)
+        or any(not 0 <= value < NORMAL_MC_REPLICATION_COUNT for value in selected_indices)
+    ):
+        raise _error("NORMAL_MC_REPLICATION_PARTITION_INVALID", "replication_indices")
+    cholesky = np.asarray(stream.cholesky_factor, dtype=np.float64)
+    for replication_index in selected_indices:
+        replication = stream.stream_plan.replications[replication_index]
+        partition = partitions[replication_index]
+        try:
+            stream_evidence, draw_matrix = _draw_standard_normal_matrix(
+                key=replication.semantic_key,
+                root_seed=stream.stream_plan.root_seed,
+                replication_scenario_count=replication.scenario_count,
+                factor_count=len(stream.ordered_risk_factor_ids),
+                batch_partition=partition,
+            )
+        except SemanticStreamError as exc:
+            raise _error(str(exc.code), exc.field) from None
+        standard_normals = np.array(draw_matrix, dtype=np.float64, order="C", copy=True)
+        with np.errstate(over="ignore", invalid="ignore"):
+            transformed = standard_normals @ cholesky.T
+        if transformed.shape != (
+            replication.scenario_count,
+            len(stream.ordered_risk_factor_ids),
+        ) or not bool(np.isfinite(transformed).all()):
+            raise _error("NORMAL_MC_TRANSFORM_NONFINITE", "joint_log_returns")
+        scenarios = tuple(
+            NormalMCMarketScenario(
+                scenario_id=scenario_id(replication.replication_index, within_index),
+                replication_index=replication.replication_index,
+                within_replication_index=within_index,
+                pooled_weight=replication.pooled_scenario_weight,
+                replication_weight=replication.replication_scenario_weight,
+                ordered_log_returns=tuple(float(value) for value in values),
+            )
+            for within_index, values in enumerate(transformed)
+        )
+        if tuple(row.scenario_id for row in scenarios) != tuple(
+            scenario_id(replication.replication_index, index)
+            for index in range(replication.scenario_count)
+        ):
+            raise _error("NORMAL_MC_SCENARIO_ORDER_INVALID", "scenarios")
+        evidence = NormalMCReplicationGenerationEvidence(
+            replication_index=replication.replication_index,
+            scenario_id_range=replication.scenario_id_range,
+            stream=stream_evidence,
+        )
+        yield NormalMCMarketScenarioBatch(
+            stream_plan_id=stream.stream_plan.stream_plan_id,
+            scenario_set_id=stream.scenario_set_id,
+            replication_evidence=evidence,
+            scenarios=scenarios,
+        )
+
+
 def _batch_partitions(
     value: object,
 ) -> tuple[tuple[int, ...] | None, ...]:
@@ -542,11 +707,15 @@ __all__ = [
     "NORMAL_MC_PRECISION_ALGORITHM_ID",
     "NormalMCError",
     "NormalMCMarketScenario",
+    "NormalMCMarketScenarioBatch",
     "NormalMCMarketScenarioSet",
+    "NormalMCMarketScenarioStream",
     "NormalMCReplicationGenerationEvidence",
     "NormalMCReplicationPlan",
     "NormalMCStreamPlan",
     "allocate_normal_mc_scenarios",
     "generate_normal_mc_market_scenarios",
+    "iter_normal_mc_market_scenario_batches",
+    "prepare_normal_mc_market_scenario_stream",
     "validate_normal_mc_stream_plan",
 ]

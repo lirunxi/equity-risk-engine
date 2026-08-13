@@ -18,13 +18,40 @@ _Item = TypeVar("_Item")
 _Key = TypeVar("_Key", bound=Hashable)
 
 
-def _canonical_value(value: object) -> JSONValue:
+def _validate_canonical_value(value: object) -> None:
+    """Validate the closed value graph without duplicating it in memory."""
+
     if value is None or isinstance(value, (bool, int, str)):
-        return value
+        return
     if isinstance(value, float):
         if not math.isfinite(value):
             raise ValueError("computed float must be finite")
-        return value
+        return
+    if isinstance(value, Decimal):
+        canonical_decimal(value)
+        return
+    if isinstance(value, datetime):
+        canonical_instant(value)
+        return
+    if isinstance(value, date):
+        value.isoformat()
+        return
+    if isinstance(value, Mapping):
+        for key, item in cast(Mapping[object, object], value).items():
+            if not isinstance(key, str):
+                raise ValueError("object keys must be strings")
+            _validate_canonical_value(item)
+        return
+    if isinstance(value, (list, tuple)):
+        for item in value:
+            _validate_canonical_value(item)
+        return
+    raise ValueError("value type is not supported")
+
+
+def _canonical_json_default(value: object) -> object:
+    """Convert only values the standard encoder cannot emit directly."""
+
     if isinstance(value, Decimal):
         return canonical_decimal(value)
     if isinstance(value, datetime):
@@ -32,30 +59,34 @@ def _canonical_value(value: object) -> JSONValue:
     if isinstance(value, date):
         return value.isoformat()
     if isinstance(value, Mapping):
-        output: dict[str, JSONValue] = {}
-        for key, item in cast(Mapping[object, object], value).items():
-            if not isinstance(key, str):
-                raise ValueError("object keys must be strings")
-            output[key] = _canonical_value(item)
-        return output
-    if isinstance(value, (list, tuple)):
-        return [_canonical_value(item) for item in value]
-    raise ValueError("value type is not supported")
+        return dict(cast(Mapping[str, object], value))
+    raise TypeError("value type is not supported")
+
+
+def _render_canonical_json(value: object) -> str:
+    """Render one validated canonical preimage before its boundary-specific encoding."""
+
+    try:
+        _validate_canonical_value(value)
+        return json.dumps(
+            value,
+            allow_nan=False,
+            default=_canonical_json_default,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+    except (TypeError, ValueError) as exc:
+        raise ValueError("canonical JSON value is invalid") from exc
 
 
 def canonical_json(value: object) -> str:
     """Return the accepted no-newline canonical JSON identity preimage."""
 
+    rendered = _render_canonical_json(value)
     try:
-        rendered = json.dumps(
-            _canonical_value(value),
-            allow_nan=False,
-            ensure_ascii=False,
-            separators=(",", ":"),
-            sort_keys=True,
-        )
         rendered.encode("utf-8")
-    except (TypeError, ValueError, UnicodeError) as exc:
+    except UnicodeError as exc:
         raise ValueError("canonical JSON value is invalid") from exc
     return rendered
 
@@ -63,7 +94,10 @@ def canonical_json(value: object) -> str:
 def canonical_json_bytes(value: object) -> bytes:
     """Return the canonical UTF-8 identity preimage without BOM or trailing newline."""
 
-    return canonical_json(value).encode("utf-8")
+    try:
+        return _render_canonical_json(value).encode("utf-8")
+    except UnicodeError as exc:
+        raise ValueError("canonical JSON value is invalid") from exc
 
 
 def canonical_sha256_id(value: object) -> str:

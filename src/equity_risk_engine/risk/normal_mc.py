@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Final
+from typing import Final, cast
 
 from equity_risk_engine.domain.vocabulary import FailureCode
 from equity_risk_engine.models.contracts import ScenarioProfile
@@ -26,6 +26,8 @@ from equity_risk_engine.risk.tails import (
 )
 from equity_risk_engine.simulation.streams import NORMAL_MC_REPLICATION_COUNT
 from equity_risk_engine.valuation.normal_mc import (
+    NormalMCCompactValuedScenario,
+    NormalMCCompactValuedScenarioSet,
     NormalMCValuedScenario,
     NormalMCValuedScenarioSet,
 )
@@ -152,9 +154,9 @@ def _expected_profile_count(profile: ScenarioProfile, total: int) -> bool:
 
 
 def _validated_replications(
-    valued: NormalMCValuedScenarioSet,
+    valued: NormalMCValuedScenarioSet | NormalMCCompactValuedScenarioSet,
     profile: ScenarioProfile,
-) -> tuple[tuple[NormalMCValuedScenario, ...], ...]:
+) -> tuple[tuple[NormalMCValuedScenario | NormalMCCompactValuedScenario, ...], ...]:
     total = len(valued.scenarios)
     if not _expected_profile_count(profile, total):
         raise _error("NORMAL_MC_SCENARIO_PROFILE_INVALID", "scenario_count")
@@ -165,22 +167,23 @@ def _validated_replications(
         base + (1 if index < remainder else 0) for index in range(NORMAL_MC_REPLICATION_COUNT)
     )
     expected_pooled_weight = 1.0 / total
-    output: list[tuple[NormalMCValuedScenario, ...]] = []
+    output: list[tuple[NormalMCValuedScenario | NormalMCCompactValuedScenario, ...]] = []
     offset = 0
-    seen_ids: set[str] = set()
     for replication_index, count in enumerate(expected_counts):
-        rows = valued.scenarios[offset : offset + count]
+        rows = cast(
+            tuple[NormalMCValuedScenario | NormalMCCompactValuedScenario, ...],
+            valued.scenarios[offset : offset + count],
+        )
         expected_replication_weight = 1.0 / count
         if len(rows) != count:
             raise _error("NORMAL_MC_ALLOCATION_INVALID", "replication_count")
         for within_index, row in enumerate(rows):
             expected_id = f"rep-{replication_index:04d}/scenario-{within_index:08d}"
             if (
-                type(row) is not NormalMCValuedScenario
+                type(row) not in {NormalMCValuedScenario, NormalMCCompactValuedScenario}
                 or row.replication_index != replication_index
                 or row.within_replication_index != within_index
                 or row.scenario_id != expected_id
-                or row.scenario_id in seen_ids
                 or row.pooled_weight != expected_pooled_weight
                 or row.replication_weight != expected_replication_weight
                 or not math.isfinite(row.portfolio_loss)
@@ -188,7 +191,6 @@ def _validated_replications(
                 or row.portfolio_loss != -row.signed_portfolio_pnl
             ):
                 raise _error("NORMAL_MC_VALUED_SCENARIO_INVALID", "scenarios")
-            seen_ids.add(row.scenario_id)
         output.append(rows)
         offset += count
     if offset != total:
@@ -197,7 +199,7 @@ def _validated_replications(
 
 
 def _weight_evidence(
-    replications: tuple[tuple[NormalMCValuedScenario, ...], ...],
+    replications: tuple[tuple[NormalMCValuedScenario | NormalMCCompactValuedScenario, ...], ...],
 ) -> NormalMCWeightEvidence:
     total = sum(len(rows) for rows in replications)
     pooled_weight = 1.0 / total
@@ -298,18 +300,10 @@ def _es_statistic(
     )
 
 
-def calculate_normal_mc_risk(
-    *,
-    valued_scenarios: object,
-    scenario_profile: object,
+def _calculate_normal_mc_risk(
+    valued: NormalMCValuedScenarioSet | NormalMCCompactValuedScenarioSet,
+    scenario_profile: ScenarioProfile,
 ) -> NormalMCRiskResult:
-    """Calculate the five fixed common finite-tail statistics and precision evidence."""
-
-    if type(valued_scenarios) is not NormalMCValuedScenarioSet:
-        raise _error("NORMAL_MC_RISK_INPUT_INVALID", "valued_scenarios")
-    if type(scenario_profile) is not ScenarioProfile:
-        raise _error("NORMAL_MC_SCENARIO_PROFILE_INVALID", "scenario_profile")
-    valued = valued_scenarios
     if not math.isfinite(valued.gross_market_exposure) or valued.gross_market_exposure < 0.0:
         raise _error("NORMAL_MC_RISK_INPUT_INVALID", "gross_market_exposure")
     replications = _validated_replications(valued, scenario_profile)
@@ -387,6 +381,34 @@ def calculate_normal_mc_risk(
     )
 
 
+def calculate_normal_mc_risk(
+    *,
+    valued_scenarios: object,
+    scenario_profile: object,
+) -> NormalMCRiskResult:
+    """Calculate the five fixed common finite-tail statistics and precision evidence."""
+
+    if type(valued_scenarios) is not NormalMCValuedScenarioSet:
+        raise _error("NORMAL_MC_RISK_INPUT_INVALID", "valued_scenarios")
+    if type(scenario_profile) is not ScenarioProfile:
+        raise _error("NORMAL_MC_SCENARIO_PROFILE_INVALID", "scenario_profile")
+    return _calculate_normal_mc_risk(valued_scenarios, scenario_profile)
+
+
+def calculate_normal_mc_compact_risk(
+    *,
+    valued_scenarios: object,
+    scenario_profile: object,
+) -> NormalMCRiskResult:
+    """Apply the unchanged tail/precision calculation to compact streamed valuations."""
+
+    if type(valued_scenarios) is not NormalMCCompactValuedScenarioSet:
+        raise _error("NORMAL_MC_RISK_INPUT_INVALID", "valued_scenarios")
+    if type(scenario_profile) is not ScenarioProfile:
+        raise _error("NORMAL_MC_SCENARIO_PROFILE_INVALID", "scenario_profile")
+    return _calculate_normal_mc_risk(valued_scenarios, scenario_profile)
+
+
 __all__ = [
     "NORMAL_MC_REQUIRED_ES_CONFIDENCES",
     "NORMAL_MC_REQUIRED_VAR_CONFIDENCES",
@@ -395,5 +417,6 @@ __all__ = [
     "NormalMCRiskResult",
     "NormalMCRiskStatistic",
     "NormalMCWeightEvidence",
+    "calculate_normal_mc_compact_risk",
     "calculate_normal_mc_risk",
 ]

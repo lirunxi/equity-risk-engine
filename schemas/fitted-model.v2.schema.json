@@ -1,0 +1,1160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fitted-model.v2",
+  "title": "Equity Risk Engine fitted-model.v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "attempt_id",
+    "calculation_id",
+    "code_source_id",
+    "configuration_schema_version",
+    "diagnostics_schema_version",
+    "finding_codes",
+    "fit_algorithm_id",
+    "fit_request_identity",
+    "fit_status",
+    "fitted_model_id",
+    "fitted_model_identity_schema_version",
+    "fitted_state",
+    "fitted_state_kind",
+    "model_configuration_id",
+    "model_definition_id",
+    "model_family",
+    "model_id",
+    "model_identity_schema_version",
+    "model_semantic_version",
+    "numerical_execution_profile_id",
+    "registered_model_slug",
+    "schema_name",
+    "schema_version",
+    "table_paths"
+  ],
+  "properties": {
+    "attempt_id": {"$ref": "#/$defs/uuid4"},
+    "calculation_id": {"$ref": "#/$defs/sha256Id"},
+    "code_source_id": {"$ref": "#/$defs/identifier"},
+    "configuration_schema_version": {"enum": ["1.0", "2.0"]},
+    "diagnostics_schema_version": {"enum": ["1.0", "2.0"]},
+    "finding_codes": {"$ref": "#/$defs/stringArray"},
+    "fit_algorithm_id": {"$ref": "#/$defs/identifier"},
+    "fit_request_identity": {"$ref": "#/$defs/fitRequestIdentity"},
+    "fit_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS"]},
+    "fitted_model_id": {"$ref": "#/$defs/fittedModelId"},
+    "fitted_model_identity_schema_version": {"const": "1.0"},
+    "fitted_state": {
+      "oneOf": [
+        {"$ref": "#/$defs/deltaNormalFittedState"},
+        {"$ref": "#/$defs/historicalMultiHorizonFittedState"},
+        {"$ref": "#/$defs/filteredHistoricalFittedState"},
+        {"$ref": "#/$defs/studentTFittedState"}
+      ]
+    },
+    "fitted_state_kind": {
+      "enum": [
+        "DELTA_NORMAL",
+        "HISTORICAL_MULTI_HORIZON",
+        "FILTERED_HISTORICAL",
+        "STUDENT_T"
+      ]
+    },
+    "model_configuration_id": {
+      "type": "string",
+      "pattern": "^config-sha256-[0-9a-f]{64}$"
+    },
+    "model_definition_id": {"$ref": "#/$defs/identifier"},
+    "model_family": {
+      "enum": [
+        "DELTA_NORMAL",
+        "HISTORICAL_SIMULATION",
+        "FILTERED_HISTORICAL_SIMULATION",
+        "STUDENT_T"
+      ]
+    },
+    "model_id": {"$ref": "#/$defs/modelId"},
+    "model_identity_schema_version": {"enum": ["1.0", "2.0"]},
+    "model_semantic_version": {"$ref": "#/$defs/identifier"},
+    "numerical_execution_profile_id": {"$ref": "#/$defs/identifier"},
+    "registered_model_slug": {
+      "enum": [
+        "delta-normal",
+        "historical-simulation",
+        "filtered-historical-simulation",
+        "student-t"
+      ]
+    },
+    "schema_name": {"const": "fitted-model"},
+    "schema_version": {"const": "2.0"},
+    "table_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^models/[^/]+/model-sha256-[0-9a-f]{64}/fits/fitted-model-sha256-[0-9a-f]{64}/tables/(conditional-volatility-fit|conditional-volatility-state|student-t-profile)\\.v2/part-[0-9]{5}\\.parquet$"
+      },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "identifier": {"type": "string", "minLength": 1},
+    "uuid4": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "sha256Id": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "modelId": {"type": "string", "pattern": "^model-sha256-[0-9a-f]{64}$"},
+    "fittedModelId": {
+      "type": "string",
+      "pattern": "^fitted-model-sha256-[0-9a-f]{64}$"
+    },
+    "date": {"type": "string", "format": "date"},
+    "instant": {"type": "string", "format": "date-time"},
+    "stringArray": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "identifierArray": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/identifier"}
+    },
+    "dateArray": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/date"}
+    },
+    "numberMatrix": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {"type": "number"}
+      }
+    },
+    "fitRequestIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "child_calculation_id",
+        "code_source_id",
+        "numerical_execution_profile_id",
+        "forecast_as_of",
+        "forecast_session",
+        "return_snapshot_id",
+        "source_market_snapshot_id",
+        "selected_return_dates",
+        "ordered_risk_factor_ids",
+        "historical_mode",
+        "source_hashes",
+        "estimation_window_policy_id",
+        "data_quality_policy_id",
+        "model_configuration_id"
+      ],
+      "properties": {
+        "child_calculation_id": {"$ref": "#/$defs/sha256Id"},
+        "code_source_id": {"$ref": "#/$defs/identifier"},
+        "numerical_execution_profile_id": {"$ref": "#/$defs/identifier"},
+        "forecast_as_of": {"$ref": "#/$defs/instant"},
+        "forecast_session": {"$ref": "#/$defs/date"},
+        "return_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+        "source_market_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+        "selected_return_dates": {"$ref": "#/$defs/dateArray"},
+        "ordered_risk_factor_ids": {"$ref": "#/$defs/identifierArray"},
+        "historical_mode": {"enum": ["RECONSTRUCTED_RESEARCH", "STRICT_POINT_IN_TIME"]},
+        "source_hashes": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/sha256Id"},
+          "uniqueItems": true
+        },
+        "estimation_window_policy_id": {"$ref": "#/$defs/identifier"},
+        "data_quality_policy_id": {"$ref": "#/$defs/identifier"},
+        "model_configuration_id": {
+          "type": "string",
+          "pattern": "^config-sha256-[0-9a-f]{64}$"
+        }
+      }
+    },
+    "deltaNormalFittedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "covariance",
+        "estimator_id",
+        "observation_count",
+        "factor_count",
+        "target_scale",
+        "raw_shrinkage_numerator",
+        "capped_shrinkage_numerator",
+        "target_distance",
+        "shrinkage_intensity",
+        "matrix_health_policy_id",
+        "original_relative_symmetry_residual",
+        "symmetrized",
+        "minimum_eigenvalue",
+        "maximum_eigenvalue",
+        "condition_number",
+        "cholesky_status"
+      ],
+      "properties": {
+        "covariance": {"$ref": "#/$defs/numberMatrix"},
+        "estimator_id": {"$ref": "#/$defs/identifier"},
+        "observation_count": {"type": "integer", "minimum": 1},
+        "factor_count": {"type": "integer", "minimum": 1},
+        "target_scale": {"type": "number"},
+        "raw_shrinkage_numerator": {"type": "number"},
+        "capped_shrinkage_numerator": {"type": "number"},
+        "target_distance": {"type": "number"},
+        "shrinkage_intensity": {"type": "number"},
+        "matrix_health_policy_id": {"$ref": "#/$defs/identifier"},
+        "original_relative_symmetry_residual": {"type": "number"},
+        "symmetrized": {"type": "boolean"},
+        "minimum_eigenvalue": {"type": "number"},
+        "maximum_eigenvalue": {"type": "number"},
+        "condition_number": {"type": "number"},
+        "cholesky_status": {"const": "SUCCEEDED"}
+      }
+    },
+    "historicalMultiHorizonFittedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "historical_return_policy_id",
+        "one_session_weight_policy_id",
+        "ten_session_block_policy_id",
+        "ten_session_weight_policy_id",
+        "tail_source_policy_id",
+        "return_snapshot_id",
+        "ordered_selected_end_session_dates",
+        "observed_one_session_scenario_count",
+        "ten_session_availability",
+        "ten_session_reason_code",
+        "ten_session_source_start_session",
+        "ten_session_source_end_session",
+        "ten_session_source_session_ids",
+        "ten_session_observed_block_count"
+      ],
+      "properties": {
+        "historical_return_policy_id": {"$ref": "#/$defs/identifier"},
+        "one_session_weight_policy_id": {"$ref": "#/$defs/identifier"},
+        "ten_session_block_policy_id": {"$ref": "#/$defs/identifier"},
+        "ten_session_weight_policy_id": {"$ref": "#/$defs/identifier"},
+        "tail_source_policy_id": {"$ref": "#/$defs/identifier"},
+        "return_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+        "ordered_selected_end_session_dates": {"$ref": "#/$defs/dateArray"},
+        "observed_one_session_scenario_count": {"type": "integer", "minimum": 1},
+        "ten_session_availability": {"enum": ["AVAILABLE", "FAILED"]},
+        "ten_session_reason_code": {
+          "type": ["string", "null"],
+          "enum": [null, "TEN_SESSION_HISTORY_REQUIRES_1250_ROWS", "TEN_SESSION_HISTORY_NOT_CONSECUTIVE"]
+        },
+        "ten_session_source_start_session": {
+          "oneOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]
+        },
+        "ten_session_source_end_session": {
+          "oneOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]
+        },
+        "ten_session_source_session_ids": {"$ref": "#/$defs/dateArray"},
+        "ten_session_observed_block_count": {"type": "integer", "minimum": 0}
+      },
+      "allOf": [{"$ref": "#/$defs/tenSessionAvailabilityRules"}]
+    },
+    "tenSessionAvailabilityRules": {
+      "if": {"properties": {"ten_session_availability": {"const": "AVAILABLE"}}},
+      "then": {
+        "properties": {
+          "ten_session_reason_code": {"type": "null"},
+          "ten_session_source_start_session": {"$ref": "#/$defs/date"},
+          "ten_session_source_end_session": {"$ref": "#/$defs/date"},
+          "ten_session_source_session_ids": {
+            "type": "array",
+            "minItems": 1250,
+            "maxItems": 1250,
+            "items": {"$ref": "#/$defs/date"}
+          },
+          "ten_session_observed_block_count": {"const": 1241}
+        }
+      },
+      "else": {
+        "properties": {
+          "ten_session_reason_code": {
+            "enum": ["TEN_SESSION_HISTORY_REQUIRES_1250_ROWS", "TEN_SESSION_HISTORY_NOT_CONSECUTIVE"]
+          },
+          "ten_session_source_start_session": {"type": "null"},
+          "ten_session_source_end_session": {"type": "null"},
+          "ten_session_source_session_ids": {"type": "array", "maxItems": 0},
+          "ten_session_observed_block_count": {"const": 0}
+        }
+      }
+    },
+    "volatilityObjectiveRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record_index", "record_kind", "objective_per_observation"],
+      "properties": {
+        "record_index": {"type": "integer", "minimum": 0},
+        "record_kind": {"enum": ["INITIAL", "CALLBACK", "RETURNED"]},
+        "objective_per_observation": {"type": "number"}
+      }
+    },
+    "volatilityTerminationCode": {
+      "enum": [
+        "INVALID_NUMERICAL_TRIAL",
+        "OPTIMIZER_EXCEPTION",
+        "SOLVER_DID_NOT_CONVERGE",
+        "RETURNED_POINT_NONFINITE",
+        "PARAMETER_CONSTRAINT_FAILED",
+        "CONDITIONAL_VARIANCE_POSTCHECK_FAILED",
+        "RELATIVE_OBJECTIVE_CHANGE_FAILED",
+        "OBJECTIVE_RECONCILIATION_FAILED",
+        "ACCEPTED"
+      ]
+    },
+    "returnedNonfiniteField": {
+      "enum": [
+        "returned_alpha",
+        "returned_beta",
+        "returned_gamma",
+        "returned_kappa",
+        "returned_objective",
+        "returned_omega"
+      ]
+    },
+    "returnedEvaluationPresent": {
+      "properties": {"solver_status_code": {"type": "integer"}}
+    },
+    "volatilityOptimizerAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt_index", "specification", "start_number", "initial_kappa",
+        "initial_omega", "initial_alpha", "initial_gamma", "initial_beta",
+        "initial_objective", "solver_success", "solver_status_code", "iteration_count",
+        "function_evaluation_count", "jacobian_evaluation_count", "ordered_objective_records",
+        "invalid_trial_evaluation_index", "returned_kappa", "returned_omega", "returned_alpha",
+        "returned_gamma", "returned_beta", "returned_objective", "returned_nonfinite_fields",
+        "relative_objective_change", "constraint_margin", "minimum_conditional_variance",
+        "one_step_forecast_variance",
+        "objective_reconciliation_residual", "termination_code", "selected"
+      ],
+      "properties": {
+        "attempt_index": {"type": "integer", "minimum": 0},
+        "specification": {"enum": ["GJR_GARCH_1_1", "SYMMETRIC_GARCH_1_1"]},
+        "start_number": {"type": "integer", "minimum": 1, "maximum": 4},
+        "initial_kappa": {"type": "number"},
+        "initial_omega": {"type": "number"},
+        "initial_alpha": {"type": "number"},
+        "initial_gamma": {"type": "number"},
+        "initial_beta": {"type": "number"},
+        "initial_objective": {"type": ["number", "null"]},
+        "solver_success": {"type": "boolean"},
+        "solver_status_code": {"type": ["integer", "null"], "minimum": -1, "maximum": 9},
+        "iteration_count": {"type": "integer", "minimum": 0},
+        "function_evaluation_count": {"type": "integer", "minimum": 0},
+        "jacobian_evaluation_count": {"type": "integer", "minimum": 0},
+        "ordered_objective_records": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/volatilityObjectiveRecord"}
+        },
+        "invalid_trial_evaluation_index": {"type": ["integer", "null"], "minimum": 0},
+        "returned_kappa": {"type": ["number", "null"]},
+        "returned_omega": {"type": ["number", "null"]},
+        "returned_alpha": {"type": ["number", "null"]},
+        "returned_gamma": {"type": ["number", "null"]},
+        "returned_beta": {"type": ["number", "null"]},
+        "returned_objective": {"type": ["number", "null"]},
+        "returned_nonfinite_fields": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/returnedNonfiniteField"},
+          "uniqueItems": true
+        },
+        "relative_objective_change": {"type": ["number", "null"]},
+        "constraint_margin": {"type": ["number", "null"]},
+        "minimum_conditional_variance": {"type": ["number", "null"]},
+        "one_step_forecast_variance": {"type": ["number", "null"]},
+        "objective_reconciliation_residual": {"type": ["number", "null"]},
+        "termination_code": {"$ref": "#/$defs/volatilityTerminationCode"},
+        "selected": {"type": "boolean"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"initial_objective": {"type": "null"}}},
+          "then": {
+            "properties": {
+              "ordered_objective_records": {"maxItems": 0},
+              "invalid_trial_evaluation_index": {"const": 0},
+              "solver_success": {"const": false},
+              "solver_status_code": {"type": "null"},
+              "returned_kappa": {"type": "null"},
+              "returned_omega": {"type": "null"},
+              "returned_alpha": {"type": "null"},
+              "returned_gamma": {"type": "null"},
+              "returned_beta": {"type": "null"},
+              "returned_objective": {"type": "null"},
+              "returned_nonfinite_fields": {"maxItems": 0},
+              "termination_code": {"const": "INVALID_NUMERICAL_TRIAL"}
+            }
+          },
+          "else": {
+            "properties": {
+              "ordered_objective_records": {
+                "minItems": 1,
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "record_index": {"const": 0},
+                      "record_kind": {"const": "INITIAL"}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {"$ref": "#/$defs/returnedEvaluationPresent"},
+          "then": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "returned_nonfinite_fields": {"contains": {"const": "returned_kappa"}}
+                  }
+                },
+                "then": {"properties": {"returned_kappa": {"type": "null"}}},
+                "else": {"properties": {"returned_kappa": {"type": "number"}}}
+              },
+              {
+                "if": {
+                  "properties": {
+                    "returned_nonfinite_fields": {"contains": {"const": "returned_omega"}}
+                  }
+                },
+                "then": {"properties": {"returned_omega": {"type": "null"}}},
+                "else": {"properties": {"returned_omega": {"type": "number"}}}
+              },
+              {
+                "if": {
+                  "properties": {
+                    "returned_nonfinite_fields": {"contains": {"const": "returned_alpha"}}
+                  }
+                },
+                "then": {"properties": {"returned_alpha": {"type": "null"}}},
+                "else": {"properties": {"returned_alpha": {"type": "number"}}}
+              },
+              {
+                "if": {
+                  "properties": {
+                    "returned_nonfinite_fields": {"contains": {"const": "returned_gamma"}}
+                  }
+                },
+                "then": {"properties": {"returned_gamma": {"type": "null"}}},
+                "else": {"properties": {"returned_gamma": {"type": "number"}}}
+              },
+              {
+                "if": {
+                  "properties": {
+                    "returned_nonfinite_fields": {"contains": {"const": "returned_beta"}}
+                  }
+                },
+                "then": {"properties": {"returned_beta": {"type": "null"}}},
+                "else": {"properties": {"returned_beta": {"type": "number"}}}
+              },
+              {
+                "if": {
+                  "properties": {
+                    "returned_nonfinite_fields": {
+                      "contains": {"const": "returned_objective"}
+                    }
+                  }
+                },
+                "then": {"properties": {"returned_objective": {"type": "null"}}},
+                "else": {
+                  "if": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "returned_nonfinite_fields": {
+                            "contains": {"const": "returned_alpha"}
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "returned_nonfinite_fields": {
+                            "contains": {"const": "returned_beta"}
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "returned_nonfinite_fields": {
+                            "contains": {"const": "returned_gamma"}
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "returned_nonfinite_fields": {
+                            "contains": {"const": "returned_kappa"}
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "returned_nonfinite_fields": {
+                            "contains": {"const": "returned_omega"}
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "termination_code": {"const": "INVALID_NUMERICAL_TRIAL"}
+                        }
+                      }
+                    ]
+                  },
+                  "then": {
+                    "properties": {"returned_objective": {"type": ["number", "null"]}}
+                  },
+                  "else": {"properties": {"returned_objective": {"type": "number"}}}
+                }
+              }
+            ]
+          },
+          "else": {
+            "properties": {
+              "returned_kappa": {"type": "null"},
+              "returned_omega": {"type": "null"},
+              "returned_alpha": {"type": "null"},
+              "returned_gamma": {"type": "null"},
+              "returned_beta": {"type": "null"},
+              "returned_objective": {"type": "null"},
+              "returned_nonfinite_fields": {"maxItems": 0},
+              "solver_success": {"const": false}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"returned_objective": {"type": "number"}}},
+          "then": {
+            "properties": {
+              "ordered_objective_records": {
+                "contains": {
+                  "properties": {"record_kind": {"const": "RETURNED"}},
+                  "required": ["record_kind"]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "ordered_objective_records": {
+                "not": {
+                  "contains": {
+                    "properties": {"record_kind": {"const": "RETURNED"}},
+                    "required": ["record_kind"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"termination_code": {"const": "INVALID_NUMERICAL_TRIAL"}}
+          },
+          "then": {
+            "properties": {"invalid_trial_evaluation_index": {"type": "integer"}}
+          },
+          "else": {"properties": {"invalid_trial_evaluation_index": {"type": "null"}}}
+        },
+        {
+          "if": {
+            "properties": {"termination_code": {"const": "RETURNED_POINT_NONFINITE"}}
+          },
+          "then": {"properties": {"returned_nonfinite_fields": {"minItems": 1}}}
+        },
+        {
+          "if": {
+            "properties": {
+              "solver_status_code": {"type": "null"},
+              "invalid_trial_evaluation_index": {"type": "null"}
+            }
+          },
+          "then": {"properties": {"termination_code": {"const": "OPTIMIZER_EXCEPTION"}}}
+        },
+        {
+          "if": {
+            "properties": {
+              "solver_status_code": {"type": "integer"},
+              "solver_success": {"const": false},
+              "invalid_trial_evaluation_index": {"type": "null"}
+            }
+          },
+          "then": {
+            "properties": {"termination_code": {"const": "SOLVER_DID_NOT_CONVERGE"}}
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "solver_status_code": {"type": "integer"},
+              "solver_success": {"const": true},
+              "returned_nonfinite_fields": {"minItems": 1},
+              "invalid_trial_evaluation_index": {"type": "null"}
+            }
+          },
+          "then": {
+            "properties": {"termination_code": {"const": "RETURNED_POINT_NONFINITE"}}
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "termination_code": {
+                "enum": [
+                  "INVALID_NUMERICAL_TRIAL",
+                  "OPTIMIZER_EXCEPTION",
+                  "SOLVER_DID_NOT_CONVERGE",
+                  "RETURNED_POINT_NONFINITE"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "constraint_margin": {"type": "null"},
+              "minimum_conditional_variance": {"type": "null"},
+              "one_step_forecast_variance": {"type": "null"},
+              "relative_objective_change": {"type": "null"},
+              "objective_reconciliation_residual": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "termination_code": {"const": "PARAMETER_CONSTRAINT_FAILED"}
+            }
+          },
+          "then": {
+            "properties": {
+              "constraint_margin": {"type": "number"},
+              "minimum_conditional_variance": {"type": "null"},
+              "one_step_forecast_variance": {"type": "null"},
+              "relative_objective_change": {"type": "null"},
+              "objective_reconciliation_residual": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "termination_code": {"const": "CONDITIONAL_VARIANCE_POSTCHECK_FAILED"}
+            }
+          },
+          "then": {
+            "properties": {
+              "constraint_margin": {"type": "number"},
+              "minimum_conditional_variance": {"type": "number"},
+              "one_step_forecast_variance": {"type": "number"},
+              "relative_objective_change": {"type": "null"},
+              "objective_reconciliation_residual": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "termination_code": {"const": "RELATIVE_OBJECTIVE_CHANGE_FAILED"}
+            }
+          },
+          "then": {
+            "properties": {
+              "constraint_margin": {"type": "number"},
+              "minimum_conditional_variance": {"type": "number"},
+              "one_step_forecast_variance": {"type": "number"},
+              "relative_objective_change": {"type": "number"},
+              "objective_reconciliation_residual": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "termination_code": {
+                "enum": ["OBJECTIVE_RECONCILIATION_FAILED", "ACCEPTED"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "constraint_margin": {"type": "number"},
+              "minimum_conditional_variance": {"type": "number"},
+              "one_step_forecast_variance": {"type": "number"},
+              "relative_objective_change": {"type": "number"},
+              "objective_reconciliation_residual": {"type": "number"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"selected": {"const": true}}},
+          "then": {"properties": {"termination_code": {"const": "ACCEPTED"}}}
+        }
+      ]
+    },
+    "volatilityResidualDiagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "diagnostics_policy_id", "residual_observation_count", "residual_mean",
+        "residual_sample_variance", "residual_skewness", "residual_excess_kurtosis",
+        "residual_minimum", "residual_maximum", "residual_autocorrelation_lag_10",
+        "residual_autocorrelation_lag_20", "squared_residual_autocorrelation_lag_10",
+        "squared_residual_autocorrelation_lag_20", "residual_ljung_box_q_10",
+        "residual_ljung_box_p_10", "residual_ljung_box_q_20", "residual_ljung_box_p_20",
+        "squared_residual_ljung_box_q_10", "squared_residual_ljung_box_p_10",
+        "squared_residual_ljung_box_q_20", "squared_residual_ljung_box_p_20",
+        "arch_lm_statistic_10", "arch_lm_p_10", "arch_lm_statistic_20", "arch_lm_p_20",
+        "nonnegativity_boundary_distance", "persistence", "finding_codes"
+      ],
+      "properties": {
+        "diagnostics_policy_id": {"$ref": "#/$defs/identifier"},
+        "residual_observation_count": {"type": "integer", "minimum": 1},
+        "residual_mean": {"type": "number"},
+        "residual_sample_variance": {"type": "number"},
+        "residual_skewness": {"type": "number"},
+        "residual_excess_kurtosis": {"type": "number"},
+        "residual_minimum": {"type": "number"},
+        "residual_maximum": {"type": "number"},
+        "residual_autocorrelation_lag_10": {"type": "number"},
+        "residual_autocorrelation_lag_20": {"type": "number"},
+        "squared_residual_autocorrelation_lag_10": {"type": "number"},
+        "squared_residual_autocorrelation_lag_20": {"type": "number"},
+        "residual_ljung_box_q_10": {"type": "number"},
+        "residual_ljung_box_p_10": {"type": "number"},
+        "residual_ljung_box_q_20": {"type": "number"},
+        "residual_ljung_box_p_20": {"type": "number"},
+        "squared_residual_ljung_box_q_10": {"type": "number"},
+        "squared_residual_ljung_box_p_10": {"type": "number"},
+        "squared_residual_ljung_box_q_20": {"type": "number"},
+        "squared_residual_ljung_box_p_20": {"type": "number"},
+        "arch_lm_statistic_10": {"type": "number"},
+        "arch_lm_p_10": {"type": "number"},
+        "arch_lm_statistic_20": {"type": "number"},
+        "arch_lm_p_20": {"type": "number"},
+        "nonnegativity_boundary_distance": {"type": "number"},
+        "persistence": {"type": "number"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "volatilityFactorFitState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_factor_id", "selected_specification", "conditional_volatility_policy_id",
+        "fit_algorithm_id", "likelihood_algorithm_id", "optimizer_policy_id",
+        "diagnostics_policy_id", "fallback_policy_id", "symmetric_fallback_enabled",
+        "fallback_used", "primary_failure_codes", "initialization_policy_id",
+        "parameter_constraint_policy_id", "presample_variance_policy_id", "presample_variance",
+        "initialization_floor", "omega", "alpha", "gamma", "beta", "persistence",
+        "ordered_optimizer_attempts", "selected_attempt_index", "selected_start_number",
+        "objective_per_observation", "conditional_variance_series_id", "raw_residual_series_id",
+        "normalized_residual_series_id", "one_step_forecast_variance", "residual_diagnostics",
+        "finding_codes"
+      ],
+      "properties": {
+        "risk_factor_id": {"$ref": "#/$defs/identifier"},
+        "selected_specification": {"enum": ["GJR_GARCH_1_1", "SYMMETRIC_GARCH_1_1"]},
+        "conditional_volatility_policy_id": {"$ref": "#/$defs/identifier"},
+        "fit_algorithm_id": {"$ref": "#/$defs/identifier"},
+        "likelihood_algorithm_id": {"$ref": "#/$defs/identifier"},
+        "optimizer_policy_id": {"$ref": "#/$defs/identifier"},
+        "diagnostics_policy_id": {"$ref": "#/$defs/identifier"},
+        "fallback_policy_id": {"$ref": "#/$defs/identifier"},
+        "symmetric_fallback_enabled": {"type": "boolean"},
+        "fallback_used": {"type": "boolean"},
+        "primary_failure_codes": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/volatilityTerminationCode"}
+        },
+        "initialization_policy_id": {"$ref": "#/$defs/identifier"},
+        "parameter_constraint_policy_id": {"$ref": "#/$defs/identifier"},
+        "presample_variance_policy_id": {"$ref": "#/$defs/identifier"},
+        "presample_variance": {"type": "number"},
+        "initialization_floor": {"type": "number"},
+        "omega": {"type": "number"},
+        "alpha": {"type": "number"},
+        "gamma": {"type": "number"},
+        "beta": {"type": "number"},
+        "persistence": {"type": "number"},
+        "ordered_optimizer_attempts": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 8,
+          "items": {"$ref": "#/$defs/volatilityOptimizerAttempt"},
+          "contains": {
+            "properties": {"selected": {"const": true}},
+            "required": ["selected"]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        "selected_attempt_index": {"type": "integer", "minimum": 0, "maximum": 7},
+        "selected_start_number": {"type": "integer", "minimum": 1, "maximum": 4},
+        "objective_per_observation": {"type": "number"},
+        "conditional_variance_series_id": {"$ref": "#/$defs/sha256Id"},
+        "raw_residual_series_id": {"$ref": "#/$defs/sha256Id"},
+        "normalized_residual_series_id": {"$ref": "#/$defs/sha256Id"},
+        "one_step_forecast_variance": {"type": "number"},
+        "residual_diagnostics": {"$ref": "#/$defs/volatilityResidualDiagnostics"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "alignedResidualColumnState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_factor_id", "raw_residual_series_id", "normalized_residual_series_id",
+        "normalization_mean", "normalization_sample_sd", "post_normalization_mean",
+        "post_normalization_sample_variance", "mean_reconciliation_residual",
+        "variance_reconciliation_residual"
+      ],
+      "properties": {
+        "risk_factor_id": {"$ref": "#/$defs/identifier"},
+        "raw_residual_series_id": {"$ref": "#/$defs/sha256Id"},
+        "normalized_residual_series_id": {"$ref": "#/$defs/sha256Id"},
+        "normalization_mean": {"type": "number"},
+        "normalization_sample_sd": {"type": "number"},
+        "post_normalization_mean": {"type": "number"},
+        "post_normalization_sample_variance": {"type": "number"},
+        "mean_reconciliation_residual": {"type": "number"},
+        "variance_reconciliation_residual": {"type": "number"}
+      }
+    },
+    "alignedResidualState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "residual_normalization_policy_id", "return_snapshot_id", "ordered_risk_factor_ids",
+        "pre_filter_observation_count", "post_filter_observation_count",
+        "ordered_source_sessions", "ordered_source_schedule_indices", "ordered_exclusions",
+        "ordered_column_states", "raw_residual_matrix_id", "normalized_residual_matrix_id"
+      ],
+      "properties": {
+        "residual_normalization_policy_id": {"$ref": "#/$defs/identifier"},
+        "return_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+        "ordered_risk_factor_ids": {"$ref": "#/$defs/identifierArray"},
+        "pre_filter_observation_count": {"type": "integer", "minimum": 1},
+        "post_filter_observation_count": {"type": "integer", "minimum": 1},
+        "ordered_source_sessions": {"$ref": "#/$defs/dateArray"},
+        "ordered_source_schedule_indices": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "ordered_exclusions": {"type": "array", "maxItems": 0},
+        "ordered_column_states": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/alignedResidualColumnState"}
+        },
+        "raw_residual_matrix_id": {"$ref": "#/$defs/sha256Id"},
+        "normalized_residual_matrix_id": {"$ref": "#/$defs/sha256Id"}
+      }
+    },
+    "filteredHistoricalFittedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conditional_volatility_policy_id", "diagnostics_policy_id", "fallback_policy_id",
+        "symmetric_fallback_enabled", "initialization_policy_id", "likelihood_algorithm_id",
+        "optimizer_policy_id", "parameter_constraint_policy_id", "presample_variance_policy_id",
+        "residual_normalization_policy_id", "tail_source_policy_id", "ten_session_block_policy_id",
+        "ten_session_recursion_policy_id", "weight_policy_id", "return_snapshot_id",
+        "ordered_factor_fit_states", "aligned_residual_state", "ten_session_availability",
+        "ten_session_reason_code", "ten_session_source_start_session",
+        "ten_session_source_end_session", "ten_session_source_session_ids",
+        "ten_session_observed_block_count"
+      ],
+      "properties": {
+        "conditional_volatility_policy_id": {"$ref": "#/$defs/identifier"},
+        "diagnostics_policy_id": {"$ref": "#/$defs/identifier"},
+        "fallback_policy_id": {"$ref": "#/$defs/identifier"},
+        "symmetric_fallback_enabled": {"type": "boolean"},
+        "initialization_policy_id": {"$ref": "#/$defs/identifier"},
+        "likelihood_algorithm_id": {"$ref": "#/$defs/identifier"},
+        "optimizer_policy_id": {"$ref": "#/$defs/identifier"},
+        "parameter_constraint_policy_id": {"$ref": "#/$defs/identifier"},
+        "presample_variance_policy_id": {"$ref": "#/$defs/identifier"},
+        "residual_normalization_policy_id": {"$ref": "#/$defs/identifier"},
+        "tail_source_policy_id": {"$ref": "#/$defs/identifier"},
+        "ten_session_block_policy_id": {"$ref": "#/$defs/identifier"},
+        "ten_session_recursion_policy_id": {"$ref": "#/$defs/identifier"},
+        "weight_policy_id": {"$ref": "#/$defs/identifier"},
+        "return_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+        "ordered_factor_fit_states": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/volatilityFactorFitState"}
+        },
+        "aligned_residual_state": {"$ref": "#/$defs/alignedResidualState"},
+        "ten_session_availability": {"enum": ["AVAILABLE", "FAILED"]},
+        "ten_session_reason_code": {
+          "type": ["string", "null"],
+          "enum": [null, "TEN_SESSION_HISTORY_REQUIRES_1250_ROWS", "TEN_SESSION_HISTORY_NOT_CONSECUTIVE"]
+        },
+        "ten_session_source_start_session": {
+          "oneOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]
+        },
+        "ten_session_source_end_session": {
+          "oneOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]
+        },
+        "ten_session_source_session_ids": {"$ref": "#/$defs/dateArray"},
+        "ten_session_observed_block_count": {"type": "integer", "minimum": 0}
+      },
+      "allOf": [{"$ref": "#/$defs/tenSessionAvailabilityRules"}]
+    },
+    "covarianceEstimation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "estimator_id", "observation_count", "factor_count", "target_scale",
+        "target_distance", "raw_shrinkage_numerator", "capped_shrinkage_numerator",
+        "shrinkage_intensity"
+      ],
+      "properties": {
+        "estimator_id": {"$ref": "#/$defs/identifier"},
+        "observation_count": {"type": "integer", "minimum": 1},
+        "factor_count": {"type": "integer", "minimum": 1},
+        "target_scale": {"type": "number"},
+        "target_distance": {"type": "number"},
+        "raw_shrinkage_numerator": {"type": "number"},
+        "capped_shrinkage_numerator": {"type": "number"},
+        "shrinkage_intensity": {"type": "number"}
+      }
+    },
+    "scaleMatrixHealth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_id", "original_relative_symmetry_residual", "symmetrized",
+        "minimum_eigenvalue", "maximum_eigenvalue", "condition_number",
+        "cholesky_status", "finding_codes"
+      ],
+      "properties": {
+        "policy_id": {"$ref": "#/$defs/identifier"},
+        "original_relative_symmetry_residual": {"type": "number"},
+        "symmetrized": {"type": "boolean"},
+        "minimum_eigenvalue": {"type": "number"},
+        "maximum_eigenvalue": {"type": "number"},
+        "condition_number": {"type": "number"},
+        "cholesky_status": {"const": "SUCCEEDED"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "covarianceEstimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["covariance", "estimation", "matrix_health"],
+      "properties": {
+        "covariance": {"$ref": "#/$defs/numberMatrix"},
+        "estimation": {"$ref": "#/$defs/covarianceEstimation"},
+        "matrix_health": {"$ref": "#/$defs/scaleMatrixHealth"}
+      }
+    },
+    "studentTObjectiveEvaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluation_index", "phase", "nu", "objective_per_observation"],
+      "properties": {
+        "evaluation_index": {"type": "integer", "minimum": 0},
+        "phase": {"enum": ["BOUNDED_OPTIMIZER", "LOWER_ENDPOINT", "UPPER_ENDPOINT", "SELECTED_RECOMPUTATION"]},
+        "nu": {"type": "number"},
+        "objective_per_observation": {"type": "number"}
+      }
+    },
+    "studentTOptimizerEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "optimizer_policy_id", "lower_bound", "upper_bound", "xatol", "maxiter",
+        "optimizer_success", "iteration_count", "function_evaluation_count",
+        "ordered_objective_evaluations", "interior_candidate_nu", "interior_candidate_objective",
+        "lower_endpoint_objective", "upper_endpoint_objective", "selected_candidate_source",
+        "selected_degrees_of_freedom", "selected_objective_per_observation",
+        "lower_bound_distance", "upper_bound_distance", "objective_reconciliation_residual",
+        "termination_code"
+      ],
+      "properties": {
+        "optimizer_policy_id": {"$ref": "#/$defs/identifier"},
+        "lower_bound": {"type": "number"},
+        "upper_bound": {"type": "number"},
+        "xatol": {"type": "number"},
+        "maxiter": {"type": "integer", "minimum": 1},
+        "optimizer_success": {"type": "boolean"},
+        "iteration_count": {"type": "integer", "minimum": 0},
+        "function_evaluation_count": {"type": "integer", "minimum": 1},
+        "ordered_objective_evaluations": {
+          "type": "array",
+          "minItems": 4,
+          "items": {"$ref": "#/$defs/studentTObjectiveEvaluation"}
+        },
+        "interior_candidate_nu": {"type": "number"},
+        "interior_candidate_objective": {"type": "number"},
+        "lower_endpoint_objective": {"type": "number"},
+        "upper_endpoint_objective": {"type": "number"},
+        "selected_candidate_source": {"enum": ["INTERIOR", "LOWER_ENDPOINT", "UPPER_ENDPOINT"]},
+        "selected_degrees_of_freedom": {"type": "number"},
+        "selected_objective_per_observation": {"type": "number"},
+        "lower_bound_distance": {"type": "number"},
+        "upper_bound_distance": {"type": "number"},
+        "objective_reconciliation_residual": {"type": "number"},
+        "termination_code": {"const": "ACCEPTED"}
+      }
+    },
+    "studentTProfileRootEvaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluation_index", "nu", "objective_per_observation", "g_value"],
+      "properties": {
+        "evaluation_index": {"type": "integer", "minimum": 0},
+        "nu": {"type": "number"},
+        "objective_per_observation": {"type": "number"},
+        "g_value": {"type": "number"}
+      }
+    },
+    "studentTProfileRootEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side", "status", "bracket_lower", "bracket_upper", "endpoint",
+        "iteration_count", "function_evaluation_count", "ordered_evaluations"
+      ],
+      "properties": {
+        "side": {"enum": ["LOWER", "UPPER"]},
+        "status": {"enum": ["ROOT_FOUND", "BOUND_TRUNCATED"]},
+        "bracket_lower": {"type": "number"},
+        "bracket_upper": {"type": "number"},
+        "endpoint": {"type": "number"},
+        "iteration_count": {"type": "integer", "minimum": 0},
+        "function_evaluation_count": {"type": "integer", "minimum": 1},
+        "ordered_evaluations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/studentTProfileRootEvaluation"}
+        }
+      }
+    },
+    "studentTProfileLikelihoodEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uncertainty_policy_id", "likelihood_ratio_constant",
+        "likelihood_ratio_objective_cutoff", "lower_root", "upper_root",
+        "lower_95", "upper_95", "lower_truncated", "upper_truncated",
+        "relative_profile_width", "flat_profile_warning", "objective_profile_id"
+      ],
+      "properties": {
+        "uncertainty_policy_id": {"$ref": "#/$defs/identifier"},
+        "likelihood_ratio_constant": {"const": 3.841458820694124},
+        "likelihood_ratio_objective_cutoff": {"type": "number"},
+        "lower_root": {"$ref": "#/$defs/studentTProfileRootEvidence"},
+        "upper_root": {"$ref": "#/$defs/studentTProfileRootEvidence"},
+        "lower_95": {"type": "number"},
+        "upper_95": {"type": "number"},
+        "lower_truncated": {"type": "boolean"},
+        "upper_truncated": {"type": "boolean"},
+        "relative_profile_width": {"type": "number"},
+        "flat_profile_warning": {"type": "boolean"},
+        "objective_profile_id": {"$ref": "#/$defs/sha256Id"}
+      }
+    },
+    "studentTFittedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "covariance_estimate", "matrix_health_policy_id", "likelihood_policy_id",
+        "optimizer_policy_id", "uncertainty_policy_id", "return_snapshot_id",
+        "ordered_risk_factor_ids", "degrees_of_freedom_bounds", "degrees_of_freedom",
+        "objective_per_observation", "optimizer_evidence", "profile_likelihood_evidence",
+        "objective_profile_id", "covariance_to_scale_factor", "scale_matrix",
+        "scale_matrix_health", "finding_codes"
+      ],
+      "properties": {
+        "covariance_estimate": {"$ref": "#/$defs/covarianceEstimate"},
+        "matrix_health_policy_id": {"$ref": "#/$defs/identifier"},
+        "likelihood_policy_id": {"$ref": "#/$defs/identifier"},
+        "optimizer_policy_id": {"$ref": "#/$defs/identifier"},
+        "uncertainty_policy_id": {"$ref": "#/$defs/identifier"},
+        "return_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+        "ordered_risk_factor_ids": {"$ref": "#/$defs/identifierArray"},
+        "degrees_of_freedom_bounds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lower", "upper"],
+          "properties": {
+            "lower": {"const": 2.05},
+            "upper": {"const": 200.0}
+          }
+        },
+        "degrees_of_freedom": {"type": "number"},
+        "objective_per_observation": {"type": "number"},
+        "optimizer_evidence": {"$ref": "#/$defs/studentTOptimizerEvidence"},
+        "profile_likelihood_evidence": {"$ref": "#/$defs/studentTProfileLikelihoodEvidence"},
+        "objective_profile_id": {"$ref": "#/$defs/sha256Id"},
+        "covariance_to_scale_factor": {"type": "number"},
+        "scale_matrix": {"$ref": "#/$defs/numberMatrix"},
+        "scale_matrix_health": {"$ref": "#/$defs/scaleMatrixHealth"},
+        "finding_codes": {"$ref": "#/$defs/stringArray"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"fitted_state_kind": {"const": "DELTA_NORMAL"}}},
+      "then": {
+        "properties": {
+          "fitted_state": {"$ref": "#/$defs/deltaNormalFittedState"},
+          "table_paths": {"maxItems": 0}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"fitted_state_kind": {"const": "HISTORICAL_MULTI_HORIZON"}}},
+      "then": {
+        "properties": {
+          "fitted_state": {"$ref": "#/$defs/historicalMultiHorizonFittedState"},
+          "table_paths": {"maxItems": 0}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"fitted_state_kind": {"const": "FILTERED_HISTORICAL"}}},
+      "then": {
+        "properties": {
+          "fitted_state": {"$ref": "#/$defs/filteredHistoricalFittedState"},
+          "table_paths": {
+            "items": {
+              "type": "string",
+              "pattern": "^models/[^/]+/model-sha256-[0-9a-f]{64}/fits/fitted-model-sha256-[0-9a-f]{64}/tables/conditional-volatility-(fit|state)\\.v2/part-[0-9]{5}\\.parquet$"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"fitted_state_kind": {"const": "STUDENT_T"}}},
+      "then": {
+        "properties": {
+          "fitted_state": {"$ref": "#/$defs/studentTFittedState"},
+          "table_paths": {
+            "items": {
+              "type": "string",
+              "pattern": "^models/[^/]+/model-sha256-[0-9a-f]{64}/fits/fitted-model-sha256-[0-9a-f]{64}/tables/student-t-profile\\.v2/part-[0-9]{5}\\.parquet$"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

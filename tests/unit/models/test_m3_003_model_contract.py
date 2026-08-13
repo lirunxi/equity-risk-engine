@@ -120,6 +120,12 @@ def _fitted_historical() -> FittedModel:
     return FittedModel(descriptor=descriptor, fit_request=request, fitted_state=state)
 
 
+def test_golden_v1_historical_fitted_id_remains_immutable() -> None:
+    assert _fitted_historical().fitted_model_id == (
+        "fitted-model-sha256-e7c75bf196b8e9bc47a320a32a8ab56fbf7486a0aeb9aee68fd54fe62c128cc3"
+    )
+
+
 def _analytical_exposure() -> AnalyticalExposureInput:
     return AnalyticalExposureInput(
         portfolio_snapshot_id=SHA_4,
@@ -262,7 +268,7 @@ def test_golden_historical_configuration_registry_and_ids() -> None:
     }
 
 
-def test_identity_mutations_change_digests_without_collisions_and_m4_is_not_executable() -> None:
+def test_identity_mutations_change_digests_and_unsupported_versions_fail() -> None:
     first = _descriptor()
     changed_source = ModelDescriptor(
         model_family=ModelFamily.DELTA_NORMAL,
@@ -272,10 +278,19 @@ def test_identity_mutations_change_digests_without_collisions_and_m4_is_not_exec
 
     assert len({first.model_id, changed_source.model_id, historical.model_id}) == 3
     assert first.model_configuration_id == changed_source.model_configuration_id
+    advanced = {
+        ModelDescriptor(model_family=family, code_source_id="code-source-v1").model_id
+        for family in (ModelFamily.FILTERED_HISTORICAL_SIMULATION, ModelFamily.STUDENT_T)
+    }
+    assert len(advanced | {first.model_id, historical.model_id}) == 4
     for family in (ModelFamily.FILTERED_HISTORICAL_SIMULATION, ModelFamily.STUDENT_T):
         with pytest.raises(ModelContractError) as captured:
-            ModelDescriptor(model_family=family, code_source_id="code-source-v1")
-        assert captured.value.code == FailureCode("MODEL_CAPABILITY_NOT_EXECUTABLE_IN_M3")
+            ModelDescriptor(
+                model_family=family,
+                code_source_id="code-source-v1",
+                model_semantic_version="1.0.0",
+            )
+        assert captured.value.code == FailureCode("MODEL_VERSION_INVALID")
 
     with pytest.raises(ModelContractError):
         EvaluationCapability(

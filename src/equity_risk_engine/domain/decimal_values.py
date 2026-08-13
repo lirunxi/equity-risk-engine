@@ -2,6 +2,7 @@
 
 import re
 from decimal import Decimal, InvalidOperation
+from functools import lru_cache
 from typing import Final
 
 _DECIMAL_TEXT: Final[re.Pattern[str]] = re.compile(
@@ -31,10 +32,10 @@ def parse_exact_decimal(value: object) -> Decimal:
     return parsed
 
 
-def canonical_decimal(value: object) -> str:
-    """Serialize a finite decimal in minimal non-exponent base-10 form."""
+@lru_cache(maxsize=4096)
+def _cached_canonical_decimal(parsed: Decimal) -> str:
+    """Serialize one validated immutable Decimal with bounded exact reuse."""
 
-    parsed = parse_exact_decimal(value)
     if parsed.is_zero():
         return "0"
 
@@ -42,3 +43,9 @@ def canonical_decimal(value: object) -> str:
     if "." in rendered:
         rendered = rendered.rstrip("0").rstrip(".")
     return rendered
+
+
+def canonical_decimal(value: object) -> str:
+    """Serialize a finite decimal in minimal non-exponent base-10 form."""
+
+    return _cached_canonical_decimal(parse_exact_decimal(value))

@@ -9,6 +9,7 @@ from datetime import UTC, date, datetime
 import numpy as np
 import pytest
 
+import equity_risk_engine.simulation.streams as streams_module
 from equity_risk_engine.domain.vocabulary import FailureCode, HistoricalMode
 from equity_risk_engine.models.contracts import (
     DeltaNormalCovarianceState,
@@ -29,6 +30,8 @@ from equity_risk_engine.simulation.normal_mc import (
     NormalMCStreamPlan,
     allocate_normal_mc_scenarios,
     generate_normal_mc_market_scenarios,
+    iter_normal_mc_market_scenario_batches,
+    prepare_normal_mc_market_scenario_stream,
     validate_normal_mc_stream_plan,
 )
 from equity_risk_engine.simulation.streams import draw_standard_normals
@@ -214,6 +217,38 @@ def test_legal_batches_preserve_bitwise_logical_rows_and_ids() -> None:
     assert batched.replication_evidence == unbatched.replication_evidence
 
 
+def test_internal_matrix_iterator_exactly_matches_public_draw_oracle() -> None:
+    fitted = _fitted()
+    plan = NormalMCStreamPlan(
+        fitted_model=fitted,
+        child_calculation_id=SHA_1,
+        storage_profile=StorageProfile.FULL_DAILY_RISK,
+        scenario_profile=ScenarioProfile.DEVELOPMENT,
+        total_scenario_count=10_000,
+        root_seed=991,
+    )
+    state = fitted.fitted_state
+    assert type(state) is DeltaNormalCovarianceState
+    partitions = tuple((1, 99, 400) for _ in range(20))
+    expected = generate_normal_mc_market_scenarios(
+        plan=plan,
+        covariance_state=state,
+        batch_partitions=partitions,
+    )
+    stream = prepare_normal_mc_market_scenario_stream(plan=plan, covariance_state=state)
+    batches = tuple(
+        iter_normal_mc_market_scenario_batches(
+            stream=stream,
+            batch_partitions=partitions,
+        )
+    )
+
+    assert tuple(row for batch in batches for row in batch.scenarios) == expected.scenarios
+    assert tuple(batch.replication_evidence for batch in batches) == (expected.replication_evidence)
+    assert all(batch.stream_plan_id == plan.stream_plan_id for batch in batches)
+    assert all(batch.scenario_set_id == expected.scenario_set_id for batch in batches)
+
+
 def test_plan_profile_root_batch_covariance_and_nonfinite_transform_fail_typed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -270,6 +305,26 @@ def test_plan_profile_root_batch_covariance_and_nonfinite_transform_fail_typed(
     )
     with pytest.raises(NormalMCError, match="NORMAL_MC_TRANSFORM_NONFINITE"):
         generate_normal_mc_market_scenarios(plan=plan, covariance_state=state)
+
+    stream = prepare_normal_mc_market_scenario_stream(plan=plan, covariance_state=state)
+    original_matrix = streams_module._draw_standard_normal_matrix
+
+    def nonfinite_matrix(**kwargs: object) -> object:
+        evidence, matrix = original_matrix(**kwargs)
+        matrix[0, 0] = np.inf
+        return evidence, matrix
+
+    monkeypatch.setattr(
+        "equity_risk_engine.simulation.normal_mc._draw_standard_normal_matrix",
+        nonfinite_matrix,
+    )
+    with pytest.raises(NormalMCError, match="NORMAL_MC_TRANSFORM_NONFINITE"):
+        tuple(
+            iter_normal_mc_market_scenario_batches(
+                stream=stream,
+                replication_indices=(0,),
+            )
+        )
 
 
 def test_semantic_identity_mutation_fails_closed() -> None:

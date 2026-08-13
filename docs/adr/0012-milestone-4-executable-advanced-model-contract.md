@@ -1,12 +1,12 @@
 # ADR-0012: Freeze the Milestone 4 executable advanced-model contract
 
-- Status: **Accepted as amended by D121 and D122**
+- Status: **Accepted as amended by D121, D122, D124, D125, and D126**
 - Proposed: 2026-08-10
 - Accepted: 2026-08-10 by explicit project-owner approval under D112
 - Owners: Project owner and Codex
-- Decision: D120, amended by D121 and D122
+- Decision: D120, amended by D121, D122, D124, D125, and D126
 - Related decisions: D013–D018, D030, D045–D057, D074–D075, D095–D101,
-  D109–D112, D117–D122
+  D109–D112, D117–D126
 - Activation: active with the synchronized M4 foundation marked `READY` in the
   gate-closure commit
 
@@ -1980,7 +1980,186 @@ this ADR. Because generation 2 is still uncommitted and unreleased, the amendmen
 retains public schema version `2.0` and model semantic version `2.0.0`, creates no
 migration or backfill, and preserves every v1 schema and reader byte-for-byte.
 
+## D124 Amendment — Authoritative Fit-Source Lineage
+
+M4-003 exposed a distinct lineage gap. `ModelFitRequest` carried selected dates,
+factor order, return values, and the content-addressed return-snapshot ID, but not the
+per-cell `DerivedReturnObservation.return_id` or an absolute gap-preserving source
+session index. D120 nevertheless requires both values in conditional-variance,
+residual, observed-row, scenario, cluster, and persistence identities. They cannot be
+reconstructed safely: equal values may belong to different revisions, the snapshot
+digest is one-way, and window-relative enumeration erases missing-session gaps.
+
+Under D123, the Main Agent accepts D124 as the smallest conservative resolution.
+Semantic-major-v2 `ModelFitRequest` adds the following paired source-lineage fields in
+this exact local order:
+
+```text
+selected_return_dates [DATE]
+ordered_source_schedule_indices [INT64]
+ordered_risk_factor_ids [ID]
+return_matrix [[FLOAT64]]
+source_return_id_matrix [[ID]]
+```
+
+The two added fields are present or absent together. They are mandatory for every
+descriptor with `model_identity_schema_version="2.0"`. Semantic-major-v1 requests may
+retain both absent; if supplied, both are fully validated. With `n` selected dates and
+`p` factors, the schedule vector is exactly `n` and the ID matrix exactly `n × p`.
+Dates and indices are strictly increasing and unique; every cell ID is exact
+`sha256-<64-lowercase-hex>` and unique across the selected matrix.
+
+For selected row `i`, `source_schedule_index` is the absolute zero-based ordinal of
+its date in the complete D108-qualified `US_EQUITIES`/XNYS sequence:
+
+```text
+len(USEquitiesCalendar.sessions_in_range(1970-01-01,
+                                         selected_return_dates[i])) - 1
+```
+
+The first supported session, 1970-01-02, is index zero. The ordinal is
+window-independent, model-independent, and uncompressed. A missing source session
+leaves an integer gap; this value is not M6's protocol-relative
+`expected_schedule_index`.
+
+`source_return_id_matrix[i][j]` copies
+`AlignedReturnHistory.aligned_rows[i].return_ids[j]` exactly. A pure models-boundary
+assembler consumes one validated aligned history and constructs the request atomically,
+copying its dates, ordered securities/factors, values, cell IDs, snapshot IDs,
+historical mode, cutoff/as-of provenance, and schedule ordinals. It recomputes the
+history identity and requires exact agreement with supplied forecast, code,
+configuration, and policy inputs. No model, persistence adapter, or later join may
+hash a replacement ID, compress indices, query mutable history, or substitute lineage.
+
+Before numerical fitting, the request applies these exact failures:
+
+```text
+MODEL_FIT_SOURCE_LINEAGE_INVALID
+    missing v2 fields; only one paired field; invalid type, dimensions, order,
+    duplicate/malformed cell ID, or non-INT64 index
+MODEL_FIT_SOURCE_SCHEDULE_MISMATCH
+    a date/index pair differs from its D108 calendar ordinal
+MODEL_FIT_SOURCE_LINEAGE_MISMATCH
+    the request differs from its aligned history, or a component differs from its
+    request cell
+MODEL_FIT_SOURCE_LOOKAHEAD_DETECTED
+    a source session, cutoff, availability, or forecast provenance exceeds the
+    request boundary
+```
+
+Each produces no fitted model, permits no symmetric fallback, and precedes
+optimization. The existing `MODEL_FITTED_STATE_MISMATCH` remains the final aggregate
+state guard.
+
+For cell `(i,j)`, M4-003 constructs a conditional-variance point by copying
+`selected_return_dates[i]`, `ordered_source_schedule_indices[i]`,
+`source_return_id_matrix[i][j]`, and `return_matrix[i][j]`. The matching raw residual
+copies its source date/index/ID from that conditional point. Series, matrices, aligned
+state, normalized/observed rows, scenarios, and public tables reconcile transitively
+to the same mapping. Ten-session eligibility additionally requires the latest 1,250
+absolute indices to advance by exactly one; a gap preserves valid 1D lineage but yields
+`TEN_SESSION_HISTORY_NOT_CONSECUTIVE` for 10D.
+
+The two fields do not enter the top-level `fitted_model_id` preimage and are not added
+to public v2 `fit_request_identity`; the exact `return_snapshot_id` already commits the
+complete dates, values, IDs, policies, calendar version, vintages, and exclusions.
+D120 component and observed-row preimages are unchanged and now receive authoritative
+values, making FHS fitted identity transitively source-sensitive. Retain public schema
+`2.0`, model semantic version `2.0.0`, immutable v1 schemas/readers/goldens, and no
+migration or backfill. Because M4 v2 remains uncommitted and unreleased, affected v2
+component and fitted golden IDs may be corrected in place.
+
 D123 subsequently supersedes D112's individual-owner-approval restriction for every
 in-scope Release 1 decision. The D120–D122 acceptance history above remains evidence;
 future clarification or remedy follows D123 standing delegated authority without a
 separate approval pause.
+
+## D125 Amendment — Deterministic Source-Tail and Valuation Identity Closure
+
+M4-004 exposed two unreleased-v2 identity details that D120 described structurally but
+did not spell exactly: the cluster-index origin and the tail-set token. It also exposed
+an older retail-valuation vector digest whose meaning must not replace D120's model-
+owned scenario-vector identity. Under D123, the Main Agent accepts the following
+smallest deterministic closure before one-session FHS output is created.
+
+For every empirical source-tail record, `cluster_index` is zero-based in earliest-
+source order and its identifier is exactly:
+
+```text
+tail-cluster-{cluster_index:05d}
+```
+
+Thus the first cluster is `tail-cluster-00000`. Tail-set identifiers are method-
+independent lowercase ASCII tokens determined only by risk measure and the closed
+confidence grid:
+
+```text
+tail-set-var-09500
+tail-set-var-09750
+tail-set-var-09900
+tail-set-es-09750
+tail-set-es-09900
+```
+
+Only the D120-required source-cluster cells are emitted: VaR 0.99 and ES 0.975/0.99.
+Within a cluster, `member_scenario_ids` remain ordered by
+`(source_start_schedule_index, source_end_schedule_index, scenario_id)`.
+`boundary_member_count` counts every positive-selected-mass member whose loss equals
+the complete equal-loss boundary loss, including fractionally consumed members.
+`source_concentration` is the common maximum cluster-mass fraction and is repeated
+unchanged on every cluster row for that tail set. Effective full-equivalent tail count
+is the binary64 ratio `(1-confidence)/equal_scenario_weight`; its full count is the
+integer floor and its fractional remainder is retained without snapping or display
+rounding. Accepted D118 mass tolerances validate these values but never alter them.
+
+The `scenario_vector_id` carried by v2 scenario, valuation, risk, tail, and persistence
+records is always D120's `ScenarioVectorIdentity.scenario_vector_id`. The existing
+`RetailScenarioVector` digest remains an internal valuation-adapter input committed by
+the separate `scenario_valuation_id`; it cannot replace or alias the model-owned ID.
+The market scenario-set identity already commits every model scenario-vector ID, while
+the valued-scenario-set identity commits that market set plus the existing valuation
+IDs, so no new public field or top-level preimage is required.
+
+The executable contracts must fail closed unless each FHS step's generated return
+reconciles to its normalized residual and pre-step variance, step-factor returns sum
+to the terminal joint return, all factor rows for a step share the same source index,
+and equal deterministic scenario weights sum to one within the accepted binary64
+weight tolerance. These are validations of D120's existing equations and identities,
+not new calculations.
+
+D125 changes no financial estimator, confidence grid, public field list, primary key,
+schema version, semantic version, v1 artifact, migration policy, or valuation formula.
+It fixes the initial unreleased v2 tokens and meanings in place.
+
+## D126 Amendment — Zero-Artifact Terminal Seal
+
+M4-008 exposed one generic seal invariant that could not represent D120's required
+failed/cancelled publication behavior. The M1 package constructor required at least
+one schema-catalog row, while a failed or cancelled M4 calculation may legitimately
+have no fitted model, evaluation, table, diagnostic, or other non-manifest result
+artifact. Advertising an unused schema or manufacturing an empty financial artifact
+would make the catalog disagree with the physical package and would violate the
+fail-closed result boundary.
+
+Under D123, the Main Agent accepts D126 as the narrow terminal representation. The
+canonical `schema_catalog` may be the exact empty list only when both conditions hold:
+
+1. the sealed attempt status is `FAILED` or `CANCELLED`; and
+2. the package contains zero non-manifest result artifacts.
+
+The four seal-control files—`calculation-manifest.v1.json`,
+`attempt-manifest.v1.json`, `checksums.sha256`, and `seal.v1.json`—remain mandatory.
+The empty catalog is serialized canonically in `seal.v1.json`; that seal retains the
+existing calculation-manifest, attempt-manifest, and checksum-manifest hashes. A
+`COMPLETED`, `COMPLETED_WITH_WARNINGS`, or `PARTIAL` attempt with an empty catalog
+fails closed. A failed/cancelled package with any
+non-manifest result artifact and an empty catalog also fails closed; such a package
+must use the ordinary complete non-empty catalog that exactly describes its physical
+artifacts.
+
+Every non-empty catalog rule remains unchanged. The immutable v1 risk-artifact reader
+is not widened and no v1 artifact, schema version, alias, migration, or backfill is
+created. The compatibility dispatcher recognizes only this exact failed/cancelled,
+zero-result-artifact representation as an advanced generation-2 terminal package and
+returns no fit or evaluation. Persistence never creates or recomputes financial
+content to avoid the empty catalog.

@@ -10,7 +10,7 @@ import tomllib
 from pathlib import Path
 from typing import cast
 
-EXPECTED_SCHEMAS = {
+EXPECTED_V1_SCHEMAS = {
     "contribution.v1.schema.json",
     "diagnostics.v1.schema.json",
     "model-result.v1.schema.json",
@@ -19,6 +19,24 @@ EXPECTED_SCHEMAS = {
     "tail-scenario-position.v1.schema.json",
     "tail-scenario.v1.schema.json",
 }
+
+EXPECTED_V2_SCHEMAS = {
+    "conditional-volatility-fit.v2.schema.json",
+    "conditional-volatility-state.v2.schema.json",
+    "contribution.v2.schema.json",
+    "diagnostics.v2.schema.json",
+    "fitted-model.v2.schema.json",
+    "model-result.v2.schema.json",
+    "risk-summary.v2.schema.json",
+    "scenario-factor-state.v2.schema.json",
+    "scenario-pnl.v2.schema.json",
+    "student-t-profile.v2.schema.json",
+    "tail-cluster.v2.schema.json",
+    "tail-scenario-position.v2.schema.json",
+    "tail-scenario.v2.schema.json",
+}
+
+EXPECTED_SCHEMAS = EXPECTED_V1_SCHEMAS | EXPECTED_V2_SCHEMAS
 
 
 def test_force_included_schemas_are_discoverable_from_a_staged_package(tmp_path: Path) -> None:

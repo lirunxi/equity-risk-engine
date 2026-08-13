@@ -140,8 +140,8 @@ diagnostics(FittedModel) -> ModelDiagnostics
 
 - child calculation ID and code-source/numerical-execution-profile IDs;
 - forecast as-of timestamp and session;
-- return-snapshot ID/hash, exact selected dates, ordered risk-factor IDs, and validated
-  finite return matrix;
+- return-snapshot ID/hash, exact selected dates, ordered risk-factor IDs, validated
+  finite return matrix, and the D124 paired row-major source schedule/return-ID lineage;
 - point-in-time/data-vintage mode and source hashes;
 - estimation-window and data-quality policy IDs;
 - normalized model and optimizer configuration ID/hash.
@@ -149,6 +149,73 @@ diagnostics(FittedModel) -> ModelDiagnostics
 It contains no portfolio positions, marks, scenario prices, report settings, or mutable
 runtime services. Every Release 1 method prohibits an optional prior state; a future
 state-reuse capability requires a separately accepted exact cache identity.
+
+D124 makes semantic-major-v2 source lineage executable without changing the five
+operations. In exact field order around the existing matrix boundary, the request is:
+
+```text
+selected_return_dates [DATE]
+ordered_source_schedule_indices [INT64]?
+ordered_risk_factor_ids [ID]
+return_matrix [[FLOAT64]]
+source_return_id_matrix [[ID]]?
+```
+
+The two nullable fields are present or absent together. They are mandatory whenever
+`model_identity_schema_version="2.0"`; semantic-major-v1 descriptors may retain both
+absent for compatibility, and fully validate both when supplied. For `n` dates and `p`
+factors, the schedule vector is exactly `n` and the return-ID matrix exactly `n × p`.
+Dates and indices are strictly increasing and unique, every cell ID is an exact
+existing `sha256-<64-lowercase-hex>` aligned-return ID and unique across the selected
+matrix, and no value is reconstructed or substituted.
+
+`source_schedule_index(d)` is the absolute, zero-based ordinal of session `d` in the
+complete qualified D108 `US_EQUITIES`/XNYS sequence:
+
+```text
+len(USEquitiesCalendar.sessions_in_range(1970-01-01, d)) - 1
+```
+
+The first supported session, 1970-01-02, is index zero. The index is independent of
+window/model and never compressed; a missing source session therefore leaves an
+integer gap. It is distinct from the protocol-relative M6 `expected_schedule_index`.
+
+A pure models-boundary assembler consumes one validated `AlignedReturnHistory` and
+copies dates, factor order, values, per-cell return IDs, snapshot/provenance fields,
+and absolute schedule indices atomically. It recomputes the return-history identity and
+checks the supplied forecast/configuration/code inputs before returning a request.
+M4-003 consumes only that completed request plus M4-002 numeric outputs. Simulation and
+risk consume immutable component/row identities; persistence validates and encodes
+them and never looks them up, derives them, or joins them later.
+
+The exact fit-stage failures are:
+
+```text
+MODEL_FIT_SOURCE_LINEAGE_INVALID
+MODEL_FIT_SOURCE_SCHEDULE_MISMATCH
+MODEL_FIT_SOURCE_LINEAGE_MISMATCH
+MODEL_FIT_SOURCE_LOOKAHEAD_DETECTED
+```
+
+They respectively cover missing/partial/malformed/dimension/order/duplicate lineage;
+calendar-ordinal mismatch; history/request or component/request mismatch; and a source
+session, cutoff, availability, or forecast-provenance breach. They precede numerical
+optimization, produce no fitted model, and permit no fallback. Existing final aggregate
+state mismatches retain `MODEL_FITTED_STATE_MISMATCH`.
+
+For cell `(i,j)`, conditional variance copies the request date, schedule index, return
+ID, and value exactly; the raw-residual point copies the first three fields from that
+conditional point. Series, matrices, normalized/observed rows, scenario rows, and
+persistence tables reconcile transitively to this mapping. Ten-session eligibility
+additionally requires the latest 1,250 absolute indices to advance by exactly one;
+one-session lineage remains valid when a gap makes ten-session history unavailable.
+
+Neither lineage field enters the top-level `fitted_model_id` preimage or the public v2
+`fit_request_identity` object: `return_snapshot_id` already commits the exact dates,
+values, return IDs, policies, calendar, vintages, and exclusions. D120 component and
+row IDs retain their existing preimages and now receive authoritative source values,
+so FHS fitted identity remains transitively source-sensitive. Public schema `2.0`,
+semantic version `2.0.0`, v1 artifacts, and migration policy remain unchanged.
 
 `ModelFitOutcome` is exhaustive:
 
@@ -639,6 +706,24 @@ scenario_weight[t] = 1 / n
 Each row appears exactly once. Scenario identity and lineage contain its exact source
 session and residual-row identity. Sampling, replacement, bootstrapping, drift,
 replication, random ordering, and scenario-budget truncation are prohibited.
+
+D125 fixes the remaining unreleased-v2 source-tail tokens and identity reconciliation.
+Empirical tail sets use exact lowercase IDs `tail-set-var-NNNNN` or
+`tail-set-es-NNNNN`, where the five digits are the supported confidence multiplied by
+10,000 (`09500`, `09750`, or `09900`). Source clusters are zero-based in earliest-
+source order and use `tail-cluster-{index:05d}`, beginning at
+`tail-cluster-00000`. Boundary-member counts include every positive-mass member at the
+complete equal-loss boundary, including fractional members; effective counts and
+fractional remainders retain their unrounded binary64 values. Every cluster row repeats
+the common maximum mass fraction as source concentration.
+
+The v2 `scenario_vector_id` remains the model-owned D120 scenario-vector identity
+through valuation, risk, tail, and persistence. The older retail valuation adapter's
+vector digest is separate and remains committed only through `scenario_valuation_id`.
+Scenario construction fails unless generated step returns reconcile to the normalized
+residual/variance inputs, terminal factor returns reconcile to the ordered step path,
+factor rows share each step's exact source index, and equal scenario weights reconcile
+to total probability one within the accepted binary64 tolerance.
 
 ### Accepted exact ten-session recursive enumeration
 

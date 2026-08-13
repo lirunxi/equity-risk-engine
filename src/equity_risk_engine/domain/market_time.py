@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from functools import lru_cache
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any, ClassVar, Final
 
@@ -54,11 +55,17 @@ def parse_aware_instant(value: object) -> datetime:
         raise ValueError("aware instant must be valid ISO/RFC-3339 text") from exc
 
 
+@lru_cache(maxsize=4096)
+def _cached_canonical_utc_instant(utc_value: datetime) -> str:
+    """Serialize one already-normalized immutable UTC instant."""
+
+    return utc_value.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
 def canonical_instant(value: object) -> str:
     """Serialize an aware instant in canonical UTC form with microsecond precision."""
 
-    utc_value = to_utc_instant(value)
-    return utc_value.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    return _cached_canonical_utc_instant(to_utc_instant(value))
 
 
 def _require_session_date(value: object) -> date:

@@ -2770,6 +2770,38 @@ def _diagnostics_from_bytes(content: bytes) -> NormalMCDiagnosticsArtifact:
     return artifact
 
 
+def _validate_normal_mc_diagnostics_projection(
+    payload: Mapping[str, object],
+    *,
+    calculation_id: str,
+    attempt_id: str,
+    model_id: str,
+    fitted_model_id: str,
+) -> NormalMCDiagnosticsArtifact:
+    """Validate the exact v1 nested normal-MC evidence carried by a v2 envelope."""
+
+    projected = {
+        "attempt_id": attempt_id,
+        "calculation_id": calculation_id,
+        "evaluation_method": EvaluationMethod.NORMAL_MONTE_CARLO_VALIDATION.value,
+        "fitted_model_id": fitted_model_id,
+        "gross_market_exposure": payload.get("gross_market_exposure"),
+        "model_id": model_id,
+        "precision_evidence": payload.get("precision_evidence"),
+        "scenario_profile": payload.get("scenario_profile"),
+        "scenario_set_id": payload.get("scenario_set_id"),
+        "schema_name": DIAGNOSTICS_SCHEMA_NAME,
+        "schema_version": RISK_ARTIFACT_SCHEMA_VERSION,
+        "stream_evidence": payload.get("stream_evidence"),
+        "stream_plan_canonical_json": payload.get("stream_plan_canonical_json"),
+        "stream_plan_id": payload.get("stream_plan_id"),
+        "total_scenario_count": payload.get("total_scenario_count"),
+        "valued_scenario_set_id": payload.get("valued_scenario_set_id"),
+        "weight_evidence": payload.get("weight_evidence"),
+    }
+    return _diagnostics_from_bytes(canonical_json_bytes(projected))
+
+
 def _read_table(
     *,
     files: Mapping[str, bytes],

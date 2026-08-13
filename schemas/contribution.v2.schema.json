@@ -1,0 +1,28 @@
+{
+  "schema_name": "contribution",
+  "schema_version": "2.0",
+  "format": "PARQUET",
+  "path": "models/<registered-model-slug>/<model-id>/evaluations/<evaluation-method>/tables/contribution.v2/part-NNNNN.parquet",
+  "primary_key": ["model_id", "evaluation_method", "horizon", "confidence_level", "risk_measure", "aggregation_dimension", "member_id"],
+  "fields": [
+    ["calculation_id", "UTF8", false], ["attempt_id", "UTF8", false],
+    ["model_id", "UTF8", false], ["evaluation_method", "UTF8", false],
+    ["confidence_level", "FLOAT64", false], ["risk_measure", "UTF8", false],
+    ["aggregation_dimension", "UTF8", false], ["member_id", "UTF8", false],
+    ["group_id", "UTF8", false], ["contribution_method", "UTF8", false],
+    ["contribution_algorithm_id", "UTF8", false], ["signed_loss_contribution", "FLOAT64", false],
+    ["raw_portfolio_risk", "FLOAT64", false], ["reconciliation_tolerance", "FLOAT64", false],
+    ["currency", "UTF8", false], ["amount_unit", "UTF8", false],
+    ["fitted_model_id", "UTF8", false], ["portfolio_snapshot_id", "UTF8", false],
+    ["valuation_origin_id", "UTF8", true],
+    ["model_semantic_version", "UTF8", false], ["horizon", "UTF8", false],
+    ["horizon_sessions", "INT64", false], ["fit_algorithm_id", "UTF8", false],
+    ["evaluation_algorithm_id", "UTF8", false]
+  ],
+  "closed_values": {
+    "aggregation_dimension": ["POSITION", "CASH", "SECTOR"],
+    "horizon": ["ONE_US_SESSION", "TEN_US_SESSIONS"],
+    "risk_measure": ["VAR", "ES"]
+  },
+  "capability": "ANALYTICAL_OR_HISTORICAL_ES"
+}

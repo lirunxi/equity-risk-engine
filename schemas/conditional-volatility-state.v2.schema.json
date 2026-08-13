@@ -1,0 +1,20 @@
+{
+  "schema_name": "conditional-volatility-state",
+  "schema_version": "2.0",
+  "format": "PARQUET",
+  "path": "models/<registered-model-slug>/<model-id>/fits/<fitted-model-id>/tables/conditional-volatility-state.v2/part-NNNNN.parquet",
+  "primary_key": ["model_id", "fitted_model_id", "risk_factor_id", "source_session"],
+  "fields": [
+    ["calculation_id", "UTF8", false], ["attempt_id", "UTF8", false],
+    ["model_id", "UTF8", false], ["fitted_model_id", "UTF8", false],
+    ["model_semantic_version", "UTF8", false], ["risk_factor_id", "UTF8", false],
+    ["source_session", "DATE32", false], ["source_schedule_index", "INT64", false],
+    ["source_return_id", "UTF8", false], ["return_value", "FLOAT64", false],
+    ["conditional_variance", "FLOAT64", false], ["raw_standardized_residual", "FLOAT64", false],
+    ["normalization_mean", "FLOAT64", false], ["normalization_sample_sd", "FLOAT64", false],
+    ["normalized_residual", "FLOAT64", false], ["normalized_residual_row_id", "UTF8", false],
+    ["conditional_variance_series_id", "UTF8", false], ["raw_residual_series_id", "UTF8", false],
+    ["normalized_residual_series_id", "UTF8", false]
+  ],
+  "capability": "FILTERED_HISTORICAL_FIT_STATE"
+}

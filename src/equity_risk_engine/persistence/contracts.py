@@ -228,7 +228,7 @@ def _schema_catalog(value: object) -> tuple[tuple[str, str], ...]:
         name = _identifier(raw_name, code="SCHEMA_CATALOG_INVALID", field="schema_name")
         _parse_schema_version(raw_version)
         rows.append((name, cast(str, raw_version)))
-    if not rows or len({name for name, _ in rows}) != len(rows):
+    if len({name for name, _ in rows}) != len(rows):
         raise _error("SCHEMA_CATALOG_INVALID", "schema_catalog")
     return tuple(sorted(rows))
 
@@ -292,6 +292,10 @@ def build_sealed_package(
     ):
         raise _error("SEALED_PACKAGE_RESULT_INVALID", "result_artifacts")
     catalog = _schema_catalog(schema_catalog)
+    if not catalog and (
+        attempt.status not in {AttemptStatus.FAILED, AttemptStatus.CANCELLED} or artifacts
+    ):
+        raise _error("SCHEMA_CATALOG_INVALID", "schema_catalog")
     calculation_manifest = _calculation_manifest(calculation)
     attempt_manifest = _attempt_manifest(attempt, result_envelope)
     hashed_files = tuple(
@@ -540,6 +544,12 @@ def validate_sealed_package(package: object) -> SealedPackage:
     )
     if attempt.calculation_id != package.calculation_id:
         raise _error("SEALED_PACKAGE_IDENTITY_MISMATCH", "manifests")
+    result_artifact_paths = set(files).difference(required)
+    if not catalog and (
+        attempt.status not in {AttemptStatus.FAILED, AttemptStatus.CANCELLED}
+        or result_artifact_paths
+    ):
+        raise _error("SCHEMA_CATALOG_INVALID", "schema_catalog")
     expected_catalog = [
         {"schema_name": name, "schema_version": version} for name, version in catalog
     ]

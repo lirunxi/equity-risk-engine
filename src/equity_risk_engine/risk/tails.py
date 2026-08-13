@@ -3,7 +3,7 @@
 import math
 import sys
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Final, cast
 
 from equity_risk_engine.domain.identifiers import normalize_identifier
@@ -138,12 +138,25 @@ class WeightedLossDistribution:
 
     scenarios: tuple[WeightedLossScenario, ...]
     normalization: WeightNormalizationEvidence
+    _loss_ordered_scenarios: tuple[WeightedLossScenario, ...] = field(
+        compare=False,
+        repr=False,
+    )
 
     def __init__(self, scenarios: object) -> None:
-        rows = tuple(sorted(_scenario_rows(scenarios), key=lambda row: row.scenario_id))
-        scenario_ids = tuple(row.scenario_id for row in rows)
-        if len(set(scenario_ids)) != len(scenario_ids):
-            raise _error("RISK_SCENARIO_ID_DUPLICATE", "scenario_id")
+        source_rows = _scenario_rows(scenarios)
+        if all(
+            left.scenario_id < right.scenario_id
+            for left, right in zip(source_rows, source_rows[1:], strict=False)
+        ):
+            rows = source_rows
+        else:
+            rows = tuple(sorted(source_rows, key=lambda row: row.scenario_id))
+            if any(
+                left.scenario_id == right.scenario_id
+                for left, right in zip(rows, rows[1:], strict=False)
+            ):
+                raise _error("RISK_SCENARIO_ID_DUPLICATE", "scenario_id")
 
         original_total = _safe_fsum((row.weight for row in rows), field="weight_total")
         if original_total <= 0.0 or abs(original_total - 1.0) > WEIGHT_TOTAL_TOLERANCE:
@@ -152,20 +165,24 @@ class WeightedLossDistribution:
         if not math.isfinite(normalization_factor) or normalization_factor <= 0.0:
             raise _error("RISK_NUMERICAL_INVALID", "normalization_factor")
 
-        normalized_rows: list[WeightedLossScenario] = []
-        for row in rows:
-            normalized_weight = row.weight * normalization_factor
-            if not math.isfinite(normalized_weight) or normalized_weight < 0.0:
-                raise _error("RISK_NUMERICAL_INVALID", "normalized_weight")
-            if row.weight > 0.0 and normalized_weight == 0.0:
-                raise _error("RISK_NUMERICAL_INVALID", "normalized_weight")
-            normalized_rows.append(
-                WeightedLossScenario(
-                    scenario_id=row.scenario_id,
-                    loss=row.loss,
-                    weight=normalized_weight,
+        if normalization_factor == 1.0:
+            normalized_rows = rows
+        else:
+            normalized_output: list[WeightedLossScenario] = []
+            for row in rows:
+                normalized_weight = row.weight * normalization_factor
+                if not math.isfinite(normalized_weight) or normalized_weight < 0.0:
+                    raise _error("RISK_NUMERICAL_INVALID", "normalized_weight")
+                if row.weight > 0.0 and normalized_weight == 0.0:
+                    raise _error("RISK_NUMERICAL_INVALID", "normalized_weight")
+                normalized_output.append(
+                    WeightedLossScenario(
+                        scenario_id=row.scenario_id,
+                        loss=row.loss,
+                        weight=normalized_weight,
+                    )
                 )
-            )
+            normalized_rows = tuple(normalized_output)
 
         normalized_total = _safe_fsum(
             (row.weight for row in normalized_rows),
@@ -174,7 +191,17 @@ class WeightedLossDistribution:
         if abs(normalized_total - 1.0) > WEIGHT_TOTAL_TOLERANCE:
             raise _error("RISK_WEIGHT_TOTAL_INVALID", "normalized_weight_total")
 
-        object.__setattr__(self, "scenarios", tuple(normalized_rows))
+        object.__setattr__(self, "scenarios", normalized_rows)
+        object.__setattr__(
+            self,
+            "_loss_ordered_scenarios",
+            tuple(
+                sorted(
+                    (row for row in normalized_rows if row.weight > 0.0),
+                    key=lambda row: (row.loss, row.scenario_id),
+                )
+            ),
+        )
         object.__setattr__(
             self,
             "normalization",
@@ -202,14 +229,10 @@ class _LossGroup:
 
 
 def _loss_groups(distribution: WeightedLossDistribution) -> tuple[_LossGroup, ...]:
-    positive = sorted(
-        (row for row in distribution.scenarios if row.weight > 0.0),
-        key=lambda row: (row.loss, row.scenario_id),
-    )
     groups: list[_LossGroup] = []
     current: list[WeightedLossScenario] = []
     current_loss: float | None = None
-    for row in positive:
+    for row in distribution._loss_ordered_scenarios:
         if current and row.loss != current_loss:
             groups.append(
                 _LossGroup(

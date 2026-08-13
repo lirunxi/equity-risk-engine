@@ -263,12 +263,14 @@ def estimate_ledoit_wolf_covariance(
             target_difference * target_difference,
             dtype=np.float64,
         )
-        outer_products = centered[:, :, np.newaxis] * centered[:, np.newaxis, :]
-        deviations = outer_products - sample_covariance
+        squared_deviations = centered[:, :, np.newaxis] * centered[:, np.newaxis, :]
+        np.subtract(squared_deviations, sample_covariance, out=squared_deviations)
+        np.square(squared_deviations, out=squared_deviations)
         raw_shrinkage_numerator_raw = np.sum(
-            deviations * deviations,
+            squared_deviations,
             dtype=np.float64,
         ) / (n * n)
+        del squared_deviations
 
     for value, field in (
         (column_means, "column_means"),

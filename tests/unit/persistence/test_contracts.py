@@ -458,3 +458,90 @@ def test_cancelled_attempt_cannot_publish_financial_results(
             {"risk-result": "1.0"},
         ),
     )
+
+
+def test_empty_catalog_is_sealed_only_for_zero_artifact_failed_or_cancelled_attempts(
+    m1_007_fixture: dict[str, Any],
+) -> None:
+    calculation = _calculation(m1_007_fixture)
+    for status, code in (
+        (AttemptStatus.FAILED, "CORE_DATA_FAILED"),
+        (AttemptStatus.CANCELLED, "USER_CANCELLED"),
+    ):
+        attempt = _terminal_attempt(m1_007_fixture, status)
+        envelope = FinancialResultEnvelope(attempt, {}, failure_code=FailureCode(code))
+        package = build_sealed_package(calculation, attempt, envelope, {}, {})
+        assert package.schema_catalog == ()
+        assert (
+            json.loads(
+                next(row.content for row in package.files if row.relative_path == SEAL_PATH)
+            )["schema_catalog"]
+            == []
+        )
+        assert validate_sealed_package(package) is package
+
+
+def test_empty_catalog_rejects_success_partial_artifacts_and_resigned_artifact_tamper(
+    m1_007_fixture: dict[str, Any],
+) -> None:
+    calculation = _calculation(m1_007_fixture)
+    completed = _terminal_attempt(m1_007_fixture)
+    _assert_persistence_code(
+        "SCHEMA_CATALOG_INVALID",
+        lambda: build_sealed_package(
+            calculation,
+            completed,
+            FinancialResultEnvelope(completed, {"portfolio_var": 125.5}),
+            {},
+            {},
+        ),
+    )
+    partial = _terminal_attempt(m1_007_fixture, AttemptStatus.PARTIAL)
+    _assert_persistence_code(
+        "SCHEMA_CATALOG_INVALID",
+        lambda: build_sealed_package(
+            calculation,
+            partial,
+            FinancialResultEnvelope(
+                partial,
+                {"successful_model": {"portfolio_var": 125.5}},
+                failure_code=FailureCode("ONE_MODEL_FAILED"),
+            ),
+            {},
+            {},
+        ),
+    )
+    failed = _terminal_attempt(m1_007_fixture, AttemptStatus.FAILED)
+    failed_envelope = FinancialResultEnvelope(
+        failed,
+        {},
+        failure_code=FailureCode("CORE_DATA_FAILED"),
+    )
+    _assert_persistence_code(
+        "SCHEMA_CATALOG_INVALID",
+        lambda: build_sealed_package(
+            calculation,
+            failed,
+            failed_envelope,
+            {"models/forged.v2.json": b"{}"},
+            {},
+        ),
+    )
+    empty = build_sealed_package(calculation, failed, failed_envelope, {}, {})
+    resigned_with_artifact = _resign_package(empty, {"models/forged.v2.json": b"{}"})
+    _assert_persistence_code(
+        "SCHEMA_CATALOG_INVALID",
+        lambda: validate_sealed_package(resigned_with_artifact),
+    )
+    _assert_persistence_code(
+        "SEALED_PACKAGE_SEAL_MISMATCH",
+        lambda: validate_sealed_package(replace(empty, schema_catalog=(("fitted-model", "2.0"),))),
+    )
+
+
+def test_nonempty_v1_catalog_build_and_read_behavior_is_unchanged(
+    m1_007_fixture: dict[str, Any],
+) -> None:
+    package = _sealed_package(m1_007_fixture)
+    assert package.schema_catalog
+    assert validate_sealed_package(package) is package

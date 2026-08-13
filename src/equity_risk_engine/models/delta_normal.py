@@ -125,6 +125,16 @@ class DeltaNormalModel:
         )
 
     def fit(self, request: ModelFitRequest) -> ModelFitOutcome:
+        # Preserve the released v1 model-local failure vocabulary even though the
+        # shared semantic-v2 fit contract now detects the same condition earlier.
+        if any(
+            selected_date > request.forecast_session
+            for selected_date in request.selected_return_dates
+        ):
+            return self._fit_failure(
+                FindingCode("DELTA_NORMAL_RETURN_LOOKAHEAD_DETECTED"),
+                field="selected_return_dates",
+            )
         try:
             validate_fit_request(self._descriptor, request)
         except ModelContractError as exc:
@@ -143,14 +153,6 @@ class DeltaNormalModel:
         if observation_count > TARGET_OBSERVATIONS:
             return self._fit_failure(
                 FindingCode("DELTA_NORMAL_HISTORY_EXCEEDS_WINDOW"),
-                field="selected_return_dates",
-            )
-        if any(
-            selected_date > request.forecast_session
-            for selected_date in request.selected_return_dates
-        ):
-            return self._fit_failure(
-                FindingCode("DELTA_NORMAL_RETURN_LOOKAHEAD_DETECTED"),
                 field="selected_return_dates",
             )
         try:

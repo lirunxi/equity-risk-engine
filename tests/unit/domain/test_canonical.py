@@ -2,6 +2,7 @@ from collections.abc import Hashable
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
+from types import MappingProxyType
 from typing import Any, cast
 
 import pytest
@@ -78,6 +79,17 @@ def test_array_order_is_semantic_and_preserved() -> None:
     assert canonical_json(["second", "first"]) == '["second","first"]'
 
 
+def test_canonical_json_encodes_generic_mappings_without_changing_canonical_bytes() -> None:
+    payload = MappingProxyType(
+        {
+            "z": (Decimal("1.2300"), date(2026, 1, 2)),
+            "a": {"finite": -0.0},
+        }
+    )
+
+    assert canonical_json(payload) == ('{"a":{"finite":-0.0},"z":["1.23","2026-01-02"]}')
+
+
 def test_duplicate_canonical_order_key_fails() -> None:
     positions = (
         FixturePosition("SEC-A", Decimal("0.4")),
@@ -127,3 +139,11 @@ def test_invalid_canonical_order_keys_fail_deterministically() -> None:
 def test_invalid_canonical_values_fail(value: object) -> None:
     with pytest.raises(ValueError, match="canonical JSON"):
         canonical_json(value)
+
+
+@pytest.mark.parametrize("operation", [canonical_json_bytes, canonical_sha256_id])
+def test_byte_and_hash_boundaries_reject_invalid_utf8(
+    operation: object,
+) -> None:
+    with pytest.raises(ValueError, match="canonical JSON"):
+        cast(Any, operation)({"value": "\ud800"})

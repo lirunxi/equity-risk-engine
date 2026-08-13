@@ -1,0 +1,27 @@
+{
+  "schema_name": "scenario-factor-state",
+  "schema_version": "2.0",
+  "format": "PARQUET",
+  "path": "models/<registered-model-slug>/<model-id>/evaluations/<evaluation-method>/tables/scenario-factor-state.v2/part-NNNNN.parquet",
+  "primary_key": ["model_id", "evaluation_method", "horizon", "scenario_id", "step_index", "risk_factor_id"],
+  "fields": [
+    ["calculation_id", "UTF8", false], ["attempt_id", "UTF8", false],
+    ["model_id", "UTF8", false], ["fitted_model_id", "UTF8", false],
+    ["model_semantic_version", "UTF8", false], ["evaluation_method", "UTF8", false],
+    ["evaluation_algorithm_id", "UTF8", false], ["horizon", "UTF8", false],
+    ["horizon_sessions", "INT64", false], ["scenario_id", "UTF8", false],
+    ["scenario_set_id", "UTF8", false], ["scenario_vector_id", "UTF8", false],
+    ["enumeration_index", "INT64", false], ["scenario_weight", "FLOAT64", false],
+    ["step_index", "INT64", false], ["risk_factor_id", "UTF8", false],
+    ["source_session", "DATE32", false], ["source_schedule_index", "INT64", false],
+    ["source_row_id", "UTF8", false], ["source_value_kind", "UTF8", false],
+    ["source_value", "FLOAT64", false], ["conditional_variance_before", "FLOAT64", true],
+    ["generated_step_log_return", "FLOAT64", false], ["conditional_variance_after", "FLOAT64", true],
+    ["terminal_factor_log_return", "FLOAT64", false], ["recursion_policy_id", "UTF8", true]
+  ],
+  "closed_values": {
+    "horizon": ["ONE_US_SESSION", "TEN_US_SESSIONS"],
+    "source_value_kind": ["OBSERVED_LOG_RETURN", "NORMALIZED_RESIDUAL"]
+  },
+  "capability": "EXACT_ENUMERATION_FACTOR_STATE"
+}

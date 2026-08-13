@@ -315,33 +315,15 @@ def _validate_batch_partition(value: object, *, scenario_count: int) -> tuple[in
     return cast(tuple[int, ...], value)
 
 
-@dataclass(frozen=True, slots=True)
-class StandardNormalDraws:
-    """Immutable Python-owned scenario-major standard-normal rows."""
-
-    evidence: SemanticStreamEvidence
-    factor_count: int
-    scenario_ids: tuple[str, ...]
-    rows: tuple[tuple[float, ...], ...]
-
-    def canonical_payload(self) -> dict[str, object]:
-        return {
-            "evidence": self.evidence.canonical_payload(),
-            "factor_count": self.factor_count,
-            "rows": [list(row) for row in self.rows],
-            "scenario_ids": list(self.scenario_ids),
-        }
-
-
-def draw_standard_normals(
+def _draw_standard_normal_matrix(
     *,
     key: object,
     root_seed: object,
     replication_scenario_count: object,
     factor_count: object,
     batch_partition: object = None,
-) -> StandardNormalDraws:
-    """Reconstruct and consume one exact normal-MC replication stream."""
+) -> tuple[SemanticStreamEvidence, npt.NDArray[np.float64]]:
+    """Return one validated internal float64 draw matrix and its exact evidence."""
 
     evidence = derive_stream_evidence(
         key=key,
@@ -377,9 +359,49 @@ def draw_standard_normals(
     if (
         matrix.dtype != np.dtype(np.float64)
         or matrix.shape != (evidence.replication_scenario_count, checked_factor_count)
+        or not matrix.flags.c_contiguous
         or not bool(np.isfinite(matrix).all())
     ):
         raise _error("SEMANTIC_STREAM_DRAW_NONFINITE", "standard_normal_rows")
+    return evidence, matrix
+
+
+@dataclass(frozen=True, slots=True)
+class StandardNormalDraws:
+    """Immutable Python-owned scenario-major standard-normal rows."""
+
+    evidence: SemanticStreamEvidence
+    factor_count: int
+    scenario_ids: tuple[str, ...]
+    rows: tuple[tuple[float, ...], ...]
+
+    def canonical_payload(self) -> dict[str, object]:
+        return {
+            "evidence": self.evidence.canonical_payload(),
+            "factor_count": self.factor_count,
+            "rows": [list(row) for row in self.rows],
+            "scenario_ids": list(self.scenario_ids),
+        }
+
+
+def draw_standard_normals(
+    *,
+    key: object,
+    root_seed: object,
+    replication_scenario_count: object,
+    factor_count: object,
+    batch_partition: object = None,
+) -> StandardNormalDraws:
+    """Reconstruct and consume one exact normal-MC replication stream."""
+
+    evidence, matrix = _draw_standard_normal_matrix(
+        key=key,
+        root_seed=root_seed,
+        replication_scenario_count=replication_scenario_count,
+        factor_count=factor_count,
+        batch_partition=batch_partition,
+    )
+    checked_factor_count = cast(int, factor_count)
     rows = tuple(tuple(float(value) for value in row) for row in matrix)
     if any(not math.isfinite(value) for row in rows for value in row):
         raise _error("SEMANTIC_STREAM_DRAW_NONFINITE", "standard_normal_rows")

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import sys
 from dataclasses import dataclass
-from typing import Final
+from typing import Final, cast
 
 from equity_risk_engine.domain.vocabulary import FailureCode
 from equity_risk_engine.risk.tails import (
@@ -17,7 +17,11 @@ from equity_risk_engine.risk.tails import (
     WeightedExpectedShortfallResult,
     WeightNormalizationEvidence,
 )
-from equity_risk_engine.valuation.historical import HistoricalValuedScenarioSet
+from equity_risk_engine.valuation.filtered_historical import FhsValuedScenarioSet
+from equity_risk_engine.valuation.historical import (
+    HistoricalV2ValuedScenarioSet,
+    HistoricalValuedScenarioSet,
+)
 
 SCENARIO_ES_CONTRIBUTION_ALGORITHM_ID: Final = "SCENARIO_EXACT_TAIL_MASS_ES_CONTRIBUTION_V1"
 SCENARIO_VAR_CONTRIBUTION_REASON: Final = "SCENARIO_VAR_CONTRIBUTIONS_NOT_APPLICABLE"
@@ -152,8 +156,16 @@ def calculate_scenario_es_contributions(
 ) -> ScenarioESContributionResult:
     """Attribute raw ES solely with the primitive's exact consumed tail masses."""
 
-    if type(valued_scenarios) is not HistoricalValuedScenarioSet:
+    if type(valued_scenarios) not in {
+        HistoricalValuedScenarioSet,
+        HistoricalV2ValuedScenarioSet,
+        FhsValuedScenarioSet,
+    }:
         raise _error("SCENARIO_CONTRIBUTION_INPUT_INVALID", "valued_scenarios")
+    valued = cast(
+        HistoricalValuedScenarioSet | HistoricalV2ValuedScenarioSet | FhsValuedScenarioSet,
+        valued_scenarios,
+    )
     if type(expected_shortfall) is not WeightedExpectedShortfallResult:
         raise _error("SCENARIO_CONTRIBUTION_INPUT_INVALID", "expected_shortfall")
     if (
@@ -172,11 +184,11 @@ def calculate_scenario_es_contributions(
     mass_tolerance = _tau_mass(expected_shortfall.alpha)
     if abs(expected_shortfall.alpha - (1.0 - expected_shortfall.confidence_level)) > mass_tolerance:
         raise _error("SCENARIO_CONTRIBUTION_TAIL_MISMATCH", "alpha")
-    valued_by_id = {row.scenario_id: row for row in valued_scenarios.scenarios}
-    if len(valued_by_id) != len(valued_scenarios.scenarios):
+    valued_by_id = {row.scenario_id: row for row in valued.scenarios}
+    if len(valued_by_id) != len(valued.scenarios):
         raise _error("SCENARIO_CONTRIBUTION_INPUT_INVALID", "scenario_id")
     source_weight_total = _finite_sum(
-        (row.scenario_weight for row in valued_scenarios.scenarios),
+        (row.scenario_weight for row in valued.scenarios),
         field="source_weight_total",
     )
     if source_weight_total <= 0.0 or abs(source_weight_total - 1.0) > WEIGHT_TOTAL_TOLERANCE:
@@ -271,8 +283,8 @@ def calculate_scenario_es_contributions(
     ):
         raise _error("SCENARIO_CONTRIBUTION_RECONCILIATION_FAILED", "tail_raw_es")
 
-    factors = valued_scenarios.ordered_risk_factor_ids
-    groups = valued_scenarios.ordered_group_ids
+    factors = valued.ordered_risk_factor_ids
+    groups = valued.ordered_group_ids
     if len(factors) != len(groups):
         raise _error("SCENARIO_CONTRIBUTION_INPUT_INVALID", "group_alignment")
     position_rows: list[ScenarioPositionContribution] = []
@@ -357,7 +369,7 @@ def calculate_scenario_es_contributions(
         alpha=expected_shortfall.alpha,
         contribution_algorithm_id=SCENARIO_ES_CONTRIBUTION_ALGORITHM_ID,
         reconciliation_algorithm_id=BINARY64_RISK_RECONCILIATION_ID,
-        valued_scenario_set_id=valued_scenarios.valued_scenario_set_id,
+        valued_scenario_set_id=valued.valued_scenario_set_id,
         raw_es=expected_shortfall.raw_es,
         public_es=expected_shortfall.public_es,
         tail_allocations=allocations,

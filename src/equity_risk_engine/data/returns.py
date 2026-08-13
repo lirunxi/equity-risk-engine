@@ -625,8 +625,8 @@ def _group_prices(
 
 def _stale_run_lengths(
     prices: dict[date, MarketPriceObservation],
+    previous_session_dates: Mapping[date, date | None],
 ) -> dict[date, int]:
-    calendar = USEquitiesCalendar()
     output: dict[date, int] = {}
     previous: MarketPriceObservation | None = None
     run_length = 1
@@ -634,35 +634,40 @@ def _stale_run_lengths(
         if previous is None:
             run_length = 1
         else:
-            try:
-                adjacent = (
-                    calendar.previous_session(row.trading_date).session_date
-                    == previous.trading_date
-                )
-            except ValueError:
-                adjacent = False
+            adjacent = previous_session_dates[row.trading_date] == previous.trading_date
             run_length = run_length + 1 if adjacent and row.close == previous.close else 1
         output[row.trading_date] = run_length
         previous = row
     return output
 
 
-def construct_security_returns(snapshot: object) -> tuple[DerivedReturnObservation, ...]:
-    """Construct every available adjacent-session return before alignment/minimum gates."""
+def _construct_security_returns_from_grouped_snapshot(
+    snapshot: MarketSnapshot,
+    security_ids: tuple[str, ...],
+    grouped: dict[str, dict[date, MarketPriceObservation]],
+) -> tuple[DerivedReturnObservation, ...]:
+    """Construct returns from one already-validated and grouped snapshot."""
 
-    checked = _validate_snapshot(snapshot)
-    security_ids, grouped = _group_prices(checked)
     calendar = USEquitiesCalendar()
+    previous_session_dates: dict[date, date | None] = {}
+    for trading_date in sorted(
+        {trading_date for price_map in grouped.values() for trading_date in price_map}
+    ):
+        try:
+            previous_session_dates[trading_date] = calendar.previous_session(
+                trading_date
+            ).session_date
+        except ValueError:
+            previous_session_dates[trading_date] = None
     output: list[DerivedReturnObservation] = []
     for security_id in security_ids:
         price_map = grouped[security_id]
-        stale_runs = _stale_run_lengths(price_map)
-        if stale_runs[checked.market_data_cutoff.date()] >= STALE_CURRENT_MARK_ERROR_SESSIONS:
+        stale_runs = _stale_run_lengths(price_map, previous_session_dates)
+        if stale_runs[snapshot.market_data_cutoff.date()] >= STALE_CURRENT_MARK_ERROR_SESSIONS:
             raise _error("STALE_PRICE_ERROR", "current_mark")
         for end_date, current in sorted(price_map.items()):
-            try:
-                start_date = calendar.previous_session(end_date).session_date
-            except ValueError:
+            start_date = previous_session_dates[end_date]
+            if start_date is None:
                 continue
             previous = price_map.get(start_date)
             if previous is None:
@@ -677,7 +682,7 @@ def construct_security_returns(snapshot: object) -> tuple[DerivedReturnObservati
                     start_date=start_date,
                     end_date=end_date,
                     log_return=log_return,
-                    data_snapshot_id=checked.market_snapshot_id,
+                    data_snapshot_id=snapshot.market_snapshot_id,
                     start_data_vintage_id=previous.data_vintage_id,
                     end_data_vintage_id=current.data_vintage_id,
                     start_source_revision_id=previous.source_revision_id,
@@ -691,6 +696,21 @@ def construct_security_returns(snapshot: object) -> tuple[DerivedReturnObservati
                 )
             )
     return tuple(sorted(output, key=lambda row: (row.security_id, row.end_date)))
+
+
+def _construct_security_returns_from_checked_snapshot(
+    snapshot: MarketSnapshot,
+) -> tuple[DerivedReturnObservation, ...]:
+    """Construct returns from a snapshot already accepted by ``_validate_snapshot``."""
+
+    security_ids, grouped = _group_prices(snapshot)
+    return _construct_security_returns_from_grouped_snapshot(snapshot, security_ids, grouped)
+
+
+def construct_security_returns(snapshot: object) -> tuple[DerivedReturnObservation, ...]:
+    """Construct every available adjacent-session return before alignment/minimum gates."""
+
+    return _construct_security_returns_from_checked_snapshot(_validate_snapshot(snapshot))
 
 
 def _checked_dispositions(
@@ -796,7 +816,11 @@ def build_aligned_return_history(
 
     checked = _validate_snapshot(snapshot)
     security_ids, grouped = _group_prices(checked)
-    observations = construct_security_returns(checked)
+    observations = _construct_security_returns_from_grouped_snapshot(
+        checked,
+        security_ids,
+        grouped,
+    )
     by_key = {(row.security_id, row.end_date): row for row in observations}
     candidate_dates = _candidate_dates(grouped, checked.market_data_cutoff.date())
     exclusions: list[ReturnExclusion] = []
@@ -864,23 +888,34 @@ def build_aligned_return_history(
             key=lambda row: (row.end_date, row.security_id, row.reason.value),
         )
     )
-    selected_observations = tuple(
-        by_key[(security_id, row.end_date)]
-        for row in selected_without_dispositions
-        for security_id in security_ids
+    supplied_dispositions = _checked_dispositions(extreme_return_dispositions)
+    selected_has_extreme = any(
+        _EXTREME_FLAG in row.quality_flags for row in selected_without_dispositions
     )
-    disposition_rows = _apply_extreme_dispositions(
-        selected_observations,
-        _checked_dispositions(extreme_return_dispositions),
-    )
-    dispositions_by_key = {(row.security_id, row.end_date): row for row in disposition_rows}
-    selected = tuple(
-        AlignedReturnRow(
-            tuple(dispositions_by_key[(security_id, row.end_date)] for security_id in security_ids),
-            security_ids,
+    if not supplied_dispositions and not selected_has_extreme:
+        selected = selected_without_dispositions
+    else:
+        selected_observations = tuple(
+            by_key[(security_id, row.end_date)]
+            for row in selected_without_dispositions
+            for security_id in security_ids
         )
-        for row in selected_without_dispositions
-    )
+        disposition_rows = _apply_extreme_dispositions(
+            selected_observations,
+            supplied_dispositions,
+        )
+        dispositions_by_key = {(row.security_id, row.end_date): row for row in disposition_rows}
+        selected = tuple(
+            AlignedReturnRow(
+                tuple(
+                    dispositions_by_key[(security_id, row.end_date)] for security_id in security_ids
+                ),
+                security_ids,
+            )
+            for row in selected_without_dispositions
+        )
+    del observations
+    del by_key
     gaps, longest = _gap_diagnostics(selected)
     return AlignedReturnHistory(
         snapshot=checked,

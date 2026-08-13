@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Final
 
 from equity_risk_engine.domain.findings import CanonicalObject, ControlFinding
@@ -16,12 +17,18 @@ from equity_risk_engine.domain.vocabulary import (
 )
 from equity_risk_engine.models.contracts import (
     EMPIRICAL_HISTORICAL_ENUMERATION_ID,
+    EQUAL_WEIGHT_POLICY_ID,
+    TAIL_SOURCE_POLICY_ID,
+    TEN_SESSION_BLOCK_POLICY_ID,
+    TEN_SESSION_WEIGHT_POLICY_ID,
+    UNCHANGED_ROW_POLICY_ID,
     AvailabilityEnvelope,
     EvaluationCapability,
     EvaluationMethod,
     EvaluationOutcomeStatus,
     FitOutcomeStatus,
     FittedModel,
+    HistoricalMultiHorizonState,
     HistoricalWindowState,
     Horizon,
     ModelContractError,
@@ -33,6 +40,7 @@ from equity_risk_engine.models.contracts import (
     ModelFitOutcome,
     ModelFitRequest,
     ScenarioModelOutput,
+    TenSessionAvailability,
     validate_evaluation_request,
     validate_fit_request,
 )
@@ -114,6 +122,16 @@ class HistoricalSimulationModel:
         )
 
     def fit(self, request: ModelFitRequest) -> ModelFitOutcome:
+        # Preserve the released v1 model-local failure vocabulary even though the
+        # shared semantic-v2 fit contract now detects the same condition earlier.
+        if any(
+            selected_date > request.forecast_session
+            for selected_date in request.selected_return_dates
+        ):
+            return self._fit_failure(
+                FindingCode("HISTORICAL_RETURN_LOOKAHEAD_DETECTED"),
+                field="selected_return_dates",
+            )
         try:
             validate_fit_request(self._descriptor, request)
         except ModelContractError as exc:
@@ -132,14 +150,6 @@ class HistoricalSimulationModel:
         if observation_count > TARGET_OBSERVATIONS:
             return self._fit_failure(
                 FindingCode("HISTORICAL_HISTORY_EXCEEDS_WINDOW"),
-                field="selected_return_dates",
-            )
-        if any(
-            selected_date > request.forecast_session
-            for selected_date in request.selected_return_dates
-        ):
-            return self._fit_failure(
-                FindingCode("HISTORICAL_RETURN_LOOKAHEAD_DETECTED"),
                 field="selected_return_dates",
             )
         try:
@@ -298,6 +308,96 @@ class HistoricalSimulationModel:
         )
 
 
+def construct_historical_multi_horizon_model(
+    descriptor: object,
+    request: object,
+) -> FittedModel:
+    """Construct the immutable semantic-v2 Historical Simulation fitted state."""
+
+    if type(descriptor) is not ModelDescriptor or type(request) is not ModelFitRequest:
+        raise ModelContractError(
+            code=FailureCode("MODEL_FIT_REQUEST_INVALID"),
+            field="request",
+        )
+    if (
+        descriptor.model_family is not ModelFamily.HISTORICAL_SIMULATION
+        or descriptor.model_semantic_version != "2.0.0"
+    ):
+        raise ModelContractError(
+            code=FailureCode("MODEL_FIT_REQUEST_INVALID"),
+            field="model_family",
+        )
+    validate_fit_request(descriptor, request)
+    count = len(request.selected_return_dates)
+    if request.estimation_window_policy_id != ESTIMATION_WINDOW_POLICY_ID:
+        raise ModelContractError(
+            code=FailureCode("HISTORICAL_ESTIMATION_WINDOW_POLICY_INVALID"),
+            field="estimation_window_policy_id",
+        )
+    if not MINIMUM_OBSERVATIONS <= count <= TARGET_OBSERVATIONS:
+        raise ModelContractError(
+            code=FailureCode(
+                "HISTORICAL_HISTORY_INSUFFICIENT"
+                if count < MINIMUM_OBSERVATIONS
+                else "HISTORICAL_HISTORY_EXCEEDS_WINDOW"
+            ),
+            field="selected_return_dates",
+        )
+    indices = request.ordered_source_schedule_indices
+    source_ids = request.source_return_id_matrix
+    if (
+        indices is None
+        or source_ids is None
+        or len(indices) != count
+        or len(source_ids) != count
+        or any(len(row) != len(request.ordered_risk_factor_ids) for row in source_ids)
+    ):
+        raise ModelContractError(
+            code=FailureCode("MODEL_FIT_SOURCE_LINEAGE_INVALID"),
+            field="source_lineage",
+        )
+    consecutive = count == TARGET_OBSERVATIONS and all(
+        right == left + 1 for left, right in zip(indices, indices[1:], strict=False)
+    )
+    if count < TARGET_OBSERVATIONS:
+        availability = TenSessionAvailability.FAILED
+        reason = "TEN_SESSION_HISTORY_REQUIRES_1250_ROWS"
+        source_sessions: tuple[date, ...] = ()
+    elif consecutive:
+        availability = TenSessionAvailability.AVAILABLE
+        reason = None
+        source_sessions = request.selected_return_dates
+    else:
+        availability = TenSessionAvailability.FAILED
+        reason = "TEN_SESSION_HISTORY_NOT_CONSECUTIVE"
+        source_sessions = ()
+    state = HistoricalMultiHorizonState(
+        historical_return_policy_id=UNCHANGED_ROW_POLICY_ID,
+        one_session_weight_policy_id=EQUAL_WEIGHT_POLICY_ID,
+        ten_session_block_policy_id=TEN_SESSION_BLOCK_POLICY_ID,
+        ten_session_weight_policy_id=TEN_SESSION_WEIGHT_POLICY_ID,
+        tail_source_policy_id=TAIL_SOURCE_POLICY_ID,
+        return_snapshot_id=request.return_snapshot_id,
+        ordered_selected_end_session_dates=request.selected_return_dates,
+        observed_one_session_scenario_count=count,
+        ten_session_availability=availability,
+        ten_session_reason_code=reason,
+        ten_session_source_start_session=(
+            request.selected_return_dates[0]
+            if availability is TenSessionAvailability.AVAILABLE
+            else None
+        ),
+        ten_session_source_end_session=(
+            request.selected_return_dates[-1]
+            if availability is TenSessionAvailability.AVAILABLE
+            else None
+        ),
+        ten_session_source_session_ids=source_sessions,
+        ten_session_observed_block_count=(1241 if consecutive else 0),
+    )
+    return FittedModel(descriptor=descriptor, fit_request=request, fitted_state=state)
+
+
 __all__ = [
     "ESTIMATION_WINDOW_POLICY_ID",
     "MINIMUM_OBSERVATIONS",
@@ -306,4 +406,5 @@ __all__ = [
     "SHORT_HISTORY_WARNING",
     "TARGET_OBSERVATIONS",
     "HistoricalSimulationModel",
+    "construct_historical_multi_horizon_model",
 ]

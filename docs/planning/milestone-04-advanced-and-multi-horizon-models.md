@@ -2,8 +2,8 @@
 
 ## Status and Foundation Entry Gate
 
-- Foundation status: **READY — accepted D120–D122 govern execution; D123 standing
-  delegated authority is active**
+- Milestone status: **COMPLETE — accepted D120–D126 govern the verified package;
+  D123 standing delegated authority is active**
 - Prepared: 2026-08-10 under D112
 - Owner acceptance: 2026-08-10 under D112
 - Predecessor checkpoint:
@@ -15,7 +15,7 @@
   returned **PASS WITH LIMITATIONS** with no findings; the single M3 checkpoint is
   clean.
 - Required executable decision:
-  [accepted D120–D122 / ADR-0012](../adr/0012-milestone-4-executable-advanced-model-contract.md)
+  [accepted D120–D122 and D124–D126 / ADR-0012](../adr/0012-milestone-4-executable-advanced-model-contract.md)
 - Entry snapshot: at gate closure, no GJR/GARCH, symmetric fallback, deterministic
   FHS, direct-HS 10D, Student-t v2, M4 public schema, or multi-horizon result code/test
   existed.
@@ -26,7 +26,7 @@ identity, public schema/storage, tail-source concentration, applicability/failur
 tokens, and one Student-t release threshold. D120 consolidates the recommended
 resolution. The owner explicitly accepted D120 as recommended on 2026-08-10, and the
 decision-complete contract's focused independent re-audit returned PASS with no
-findings. This synchronized foundation is `READY`.
+findings. This synchronized foundation became the accepted M4 execution baseline.
 During M4-001, executable schema construction exposed D120's sole internal §6
 contradiction. The owner accepted D121 on 2026-08-10: both v2 tail tables append
 non-null `fitted_model_id` first after their immutable v1 prefix, their primary keys
@@ -241,8 +241,8 @@ freezes the protected details before any M4 executable artifact exists.
 
 ## Ordered Bounded Work
 
-D120 and its D121/D122 amendments are owner-accepted and synchronized, and this
-foundation is `READY`. Execute exactly this order.
+D120 and its D121/D122 amendments plus the D124–D126 implementation resolutions are
+accepted and synchronized. The completed milestone executed exactly this order.
 
 ### M4-001 — M4 contract, registry, identity, and schema generation
 
@@ -290,7 +290,8 @@ standardized and centered/unit-sample-variance complete-row residual matrices, r
 exact factor/series/matrix lineage and ten-session eligibility, and instantiate the
 immutable FHS fitted state.
 
-**Dependencies.** M4-002; M3 fitted identity and return-history contracts.
+**Dependencies.** M4-002; M3 fitted identity and return-history contracts; D124's exact
+fit-source lineage amendment.
 
 **Focused verification.** Hand residuals; denominator `n-1`; exact mean/variance
 `1e-12` reconciliation; row/factor order; missing/non-finite/zero-scale/exclusion;
@@ -411,18 +412,18 @@ No arrow points from persistence/UI back into financial calculation.
 
 Milestone 4 is complete only when:
 
-1. D120 and the implementation-discovered D121/D122 amendments are owner-accepted and
-   synchronized before the affected M4-001 public schemas are finalized;
+1. D120 and the implementation-discovered D121/D122 and D124–D126 amendments are
+   accepted and synchronized before the affected contracts are finalized;
 2. all eight bounded items and their focused discriminating tests pass in order;
 3. exact optimization, identity, horizon, source, tail, capability, failure, and v2
-   storage behavior matches D120–D122 and the accepted design;
+   storage behavior matches D120–D126 and the accepted design;
 4. no M5/M6/M7 behavior, promotion decision, live provider/credential, licensed raw
    fixture, new dependency, or lock change enters the package;
 5. the full project suite runs exactly once after all items and passes, including the
    declared statistical, schema/seal, browser-regression, and performance evidence
    applicable at this milestone;
 6. one mandatory independent read-only milestone audit reviews the request, accepted
-   foundation/D120–D122, final diff, focused/full-suite output, numerical/statistical,
+   foundation/D120–D126, final diff, focused/full-suite output, numerical/statistical,
    identity/schema/seal, performance, and limitation evidence;
 7. material audit findings receive the smallest compliant remedy and affected focused
    tests; a focused re-audit occurs only if the higher-level audit rule requires it;
@@ -444,6 +445,27 @@ Milestone 4 is complete only when:
   lineage contradiction. D122 closes invalid optimizer-state representation, finding
   vocabulary, evaluator indexing, termination precedence, and ARCH-LM numerical
   semantics before M4-001 closure and M4-002 execution.
+- **B-M4-03 — resolved by D124 under D123.** The original fit request committed a
+  return-snapshot digest but did not carry the per-cell return IDs or absolute,
+  gap-preserving calendar indices required by D120 component identities. D124 adds
+  paired row-major source lineage at the internal semantic-major-v2 fit boundary,
+  requires atomic construction from one validated aligned history, and preserves the
+  existing top-level fitted preimage and public schema because the snapshot and
+  component identities already commit those values.
+- **B-M4-04 — resolved by D125 under D123.** D120 fixed source-tail fields and
+  arithmetic but left the cluster-index origin and exact tail-set token unstated, while
+  the older retail valuation adapter carries a distinct internal vector digest. D125
+  fixes zero-based cluster IDs, exact measure/confidence tail-set IDs and boundary/count
+  meanings, preserves the model-owned scenario-vector ID across downstream records,
+  and requires existing D120 step/terminal/source/weight equations to reconcile. It
+  changes no estimator, field list, schema version, semantic version, or v1 artifact.
+- **B-M4-05 — resolved by D126 under D123.** The generic seal required a non-empty
+  schema catalog even when a failed/cancelled M4 attempt correctly emitted no result
+  artifact. D126 permits the exact empty catalog only for terminal `FAILED` or
+  `CANCELLED` attempts with zero non-manifest result artifacts, binds that empty list
+  into the existing seal, and rejects it for successful/partial attempts or any
+  package containing result artifacts. Non-empty catalogs and the v1 reader remain
+  unchanged; no dummy artifact, migration, or financial recomputation is permitted.
 
 ### Material risks with accepted/proposed controls
 
@@ -496,9 +518,17 @@ Milestone 4 is complete only when:
 - Exact Linux/wider-version performance and installed-wheel release claims remain
   assigned to pinned CI/M7 where the local host cannot supply them.
 
-## Activated First Action
+## Milestone Outcome
 
-D120–D122 are accepted exactly as recommended. Under D123 this `Accepted` / `READY`
-package activates **M4-001 contract, registry, identity, and schema generation** with
-golden preimage and closed-schema tests. No additional milestone or decision approval
-is required.
+M4-001–M4-008 and their focused verification are complete. The exactly-once full
+project suite passed 754 Python tests with one intentional opt-in benchmark skip and
+82% coverage, every frontend gate, and Playwright 9/9 after the sandbox-only loopback
+permission retry. The formal all-model campaign then passed one functional warm-up and
+three cold repetitions below 300 seconds and 4 GiB, with identical reference checksum,
+no swap growth, and no critical memory pressure. The independent milestone audit's
+High benchmark-evidence finding and Low decision-wording finding were resolved with
+the formal campaign and focused documentation/memory remedies; the required focused
+re-audit returned **PASS WITH LIMITATIONS** with no findings. The sole limitation is
+wider pinned-runtime and installed-wheel evidence assigned to CI/M7. This milestone-
+closure commit is the single M4 checkpoint; its exact Git hash is reported after
+creation, and the M5 Foundation Entry Gate begins immediately afterward.

@@ -58,6 +58,7 @@ from equity_risk_engine.persistence.risk_artifacts import (
     ScenarioPnlRow,
     TailScenarioPositionRow,
     TailScenarioRow,
+    _validate_normal_mc_diagnostics_projection,
     build_model_result_artifact,
     build_normal_mc_diagnostics_artifact,
     build_risk_sealed_package,
@@ -768,6 +769,34 @@ def _rebind_stream_plan(payload: dict[str, Any], plan: dict[str, Any]) -> None:
     plan["stream_plan_id"] = stream_plan_id
     payload["stream_plan_id"] = stream_plan_id
     payload["stream_plan_canonical_json"] = canonical_json(plan)
+
+
+def test_v2_projection_reuses_exact_v1_stream_weight_and_precision_validation(
+    dual_method_context: _DualMethodContext,
+) -> None:
+    _, source = _diagnostics_payload(dual_method_context)
+    common = {
+        "calculation_id": cast(str, source["calculation_id"]),
+        "attempt_id": cast(str, source["attempt_id"]),
+        "model_id": cast(str, source["model_id"]),
+        "fitted_model_id": cast(str, source["fitted_model_id"]),
+    }
+    assert (
+        _validate_normal_mc_diagnostics_projection(source, **common).stream_plan_id
+        == (source["stream_plan_id"])
+    )
+
+    precision_tamper = cast(dict[str, Any], json.loads(canonical_json_bytes(source)))
+    cast(list[dict[str, Any]], precision_tamper["precision_evidence"])[0]["replication_mean"] += 1.0
+    with pytest.raises(RiskArtifactError):
+        _validate_normal_mc_diagnostics_projection(precision_tamper, **common)
+
+    stream_tamper = cast(dict[str, Any], json.loads(canonical_json_bytes(source)))
+    plan = cast(dict[str, Any], json.loads(stream_tamper["stream_plan_canonical_json"]))
+    plan["root_seed"] = cast(int, plan["root_seed"]) + 1
+    _rebind_stream_plan(stream_tamper, plan)
+    with pytest.raises(RiskArtifactError):
+        _validate_normal_mc_diagnostics_projection(stream_tamper, **common)
 
 
 def test_d119_evaluation_namespaces_allow_same_model_methods_and_roundtrip_full_evidence(

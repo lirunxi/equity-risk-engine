@@ -179,6 +179,36 @@ def test_legal_batch_partitions_are_bitwise_identical(partition: tuple[int, ...]
     assert batched.evidence == unbatched.evidence
 
 
+@pytest.mark.parametrize(
+    "partition",
+    [None, (12,), (1, 11), (4, 4, 4), (2, 3, 1, 6), tuple([1] * 12)],
+)
+def test_internal_matrix_is_exact_public_draw_oracle(
+    partition: tuple[int, ...] | None,
+) -> None:
+    evidence, matrix = streams_module._draw_standard_normal_matrix(
+        key=_key(),
+        root_seed=991,
+        replication_scenario_count=12,
+        factor_count=5,
+        batch_partition=partition,
+    )
+    public = draw_standard_normals(
+        key=_key(),
+        root_seed=991,
+        replication_scenario_count=12,
+        factor_count=5,
+        batch_partition=partition,
+    )
+    oracle = np.asarray(public.rows, dtype=np.float64)
+
+    assert evidence == public.evidence
+    assert matrix.shape == (12, 5)
+    assert matrix.dtype == np.dtype(np.float64)
+    assert matrix.flags.c_contiguous
+    assert matrix.tobytes(order="C") == oracle.tobytes(order="C")
+
+
 def test_factor_fastest_scenario_major_order_and_stable_formatters() -> None:
     draws = draw_standard_normals(
         key=_key(), root_seed=0, replication_scenario_count=3, factor_count=2

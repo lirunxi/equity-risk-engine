@@ -1,0 +1,31 @@
+{
+  "schema_name": "tail-scenario-position",
+  "schema_version": "2.0",
+  "format": "PARQUET",
+  "path": "models/<registered-model-slug>/<model-id>/evaluations/<evaluation-method>/tables/tail-scenario-position.v2/part-NNNNN.parquet",
+  "primary_key": ["model_id", "evaluation_method", "horizon", "confidence_level", "tail_set_id", "scenario_id", "component_type", "component_id"],
+  "fields": [
+    ["calculation_id", "UTF8", false], ["attempt_id", "UTF8", false],
+    ["model_id", "UTF8", false], ["evaluation_method", "UTF8", false],
+    ["confidence_level", "FLOAT64", false], ["tail_set_id", "UTF8", false],
+    ["scenario_id", "UTF8", false], ["component_type", "UTF8", false],
+    ["component_id", "UTF8", false], ["group_id", "UTF8", false],
+    ["source_date", "DATE32", true], ["signed_pnl", "FLOAT64", false],
+    ["loss", "FLOAT64", false], ["original_scenario_weight", "FLOAT64", false],
+    ["es_consumed_weight", "FLOAT64", false], ["es_consumed_fraction", "FLOAT64", false],
+    ["scenario_set_id", "UTF8", false], ["valued_scenario_set_id", "UTF8", false],
+    ["scenario_valuation_id", "UTF8", false],
+    ["fitted_model_id", "UTF8", false], ["model_semantic_version", "UTF8", false],
+    ["horizon", "UTF8", false],
+    ["horizon_sessions", "INT64", false], ["fit_algorithm_id", "UTF8", false],
+    ["evaluation_algorithm_id", "UTF8", false], ["scenario_origin_kind", "UTF8", false],
+    ["enumeration_index", "INT64", false], ["source_start_session", "DATE32", true],
+    ["source_end_session", "DATE32", true], ["source_start_schedule_index", "INT64", true],
+    ["source_end_schedule_index", "INT64", true], ["source_tail_cluster_id", "UTF8", true]
+  ],
+  "closed_values": {
+    "horizon": ["ONE_US_SESSION", "TEN_US_SESSIONS"],
+    "scenario_origin_kind": ["STOCHASTIC_DRAW", "OBSERVED_RETURN_ROW", "NORMALIZED_RESIDUAL_ROW", "OBSERVED_RETURN_BLOCK", "NORMALIZED_RESIDUAL_BLOCK"]
+  },
+  "capability": "EMPIRICAL_TAIL_POSITION_DETAIL"
+}
