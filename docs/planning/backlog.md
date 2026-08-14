@@ -195,11 +195,27 @@ the required focused re-audit, a passing formal performance campaign, and this s
 milestone checkpoint. The remaining limitation is wider pinned-runtime and installed-
 wheel evidence assigned to CI/M7; it is not missing M4 behavior.
 
-## Milestones 5–7
+## Milestone 5 — Complete retail dashboard
 
-- **M5 Retail dashboard:** complete six-section sealed-result experience, sector
-  concentration `NOT_AVAILABLE` under Tiingo EOD V1, and full accessibility/claim/
-  reconciliation evidence.
+| Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |
+|---|---|---|---|
+| `M5` | [M5 foundation](milestone-05-complete-retail-dashboard.md) | **READY** — M4 suite/audit/formal campaign and checkpoint `560b46c61ef409a0a08f0c62f242fee5d21960b1` pass; D127–D134/ADR-0013 accepted under D123 | **COMPLETE** — exactly-once full suite PASS; mandatory audit remedies and focused re-audits complete; final audit recommendation **PASS WITH LIMITATIONS** with no findings; one milestone-close checkpoint records this package and its exact hash is reported after Git creates it |
+
+| Item | Outcome | Dependencies | Focused verification | Foundation |
+|---|---|---|---|---|
+| `M5-001` | Closed append-only retail schemas/89-row registry, exact lineage/source cells, compact bounded dashboard/report API models and resource inventory | D127–D129; M1/M2 contracts; M4 v2 reader | registry/keys/lineage/independent 524,288-code-point and UTF-8-byte bounds; JSON/Parquet exact reads; legacy compatibility; API inventory; no math | [M5](milestone-05-complete-retail-dashboard.md) |
+| `M5-002` | Sealed `RETAIL_ANALYTICS_V1`, holdings/correlation/context and all stored display-derived cells | M5-001; M2 snapshots/returns; M4 results | hand windows/formulas/failures; no-fill/look-ahead; availability; deterministic bytes | [M5](milestone-05-complete-retail-dashboard.md) |
+| `M5-003` | Exact reconciled six-section `DASHBOARD_RESPONSE_V1` projection | M5-001–002; M1-009 | full/partial/warning goldens; every cell; claims/order/accessibility; no math/network | [M5](milestone-05-complete-retail-dashboard.md) |
+| `M5-004` | Exact-attempt dashboard and safe report-render/content loopback resources | M5-003; D115 | success/failure/tamper/multi-attempt; report identity/download; security/no-provider/no-path | [M5](milestone-05-complete-retail-dashboard.md) |
+| `M5-005` | Complete responsive accessible browser results experience | M5-003–004; D116 | state/reload/report Vitest; three-engine keyboard/axe/contrast/reflow/motion/chart alternatives | [M5](milestone-05-complete-retail-dashboard.md) |
+| `M5-006` | Deterministic self-contained reconciled sealed retail report | M5-003–005; generic seal; Jinja2 | deterministic/escaped/script-free HTML; anchors/cells/source isolation/network/performance | [M5](milestone-05-complete-retail-dashboard.md) |
+
+M5 is accepted automatically under D123. Its only retained limitations are managed-
+macOS descendant-process observation and the wider pinned-runtime/installed-wheel
+boundary assigned to CI/M7; neither is missing M5 behavior.
+
+## Milestones 6–7
+
 - **M6 Professional backtesting:** retained one-session protocol plus separate
   deterministic-FHS/direct-HS ten-session overlap-aware ledger, segmented stationary
   bootstrap without gap bridging, ten immutable-schedule-index sensitivity cohorts,

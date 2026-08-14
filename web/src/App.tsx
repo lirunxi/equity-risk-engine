@@ -11,6 +11,7 @@ import {
   cancelWorkflow,
   deleteCredential,
   putCredential,
+  readDashboard,
   readCredentialStatus,
   readWorkflow,
   resolvePortfolio,
@@ -22,8 +23,10 @@ import {
   fieldElementId,
 } from "./errorPresentation";
 import { buildPortfolioRequest, formatMoney, percentageTotal } from "./exactPercent";
+import { ResultsDashboard } from "./ResultsDashboard";
 import type {
   CredentialStatus,
+  DashboardResponse,
   FieldIssue,
   HoldingDraft,
   ResolvedPortfolioIntent,
@@ -48,6 +51,29 @@ const WORKFLOW_LABELS: Readonly<Record<WorkflowResponse["state"], string>> = {
   SEALING_RESULTS: "Sealing results",
   RENDERING: "Preparing the dashboard",
 };
+
+const RESULT_FRAGMENT_PREFIX = "#attempt=";
+
+function attemptFromFragment(): string | null {
+  if (!window.location.hash.startsWith(RESULT_FRAGMENT_PREFIX)) {
+    return null;
+  }
+  const encoded = window.location.hash.slice(RESULT_FRAGMENT_PREFIX.length);
+  if (encoded.length === 0 || encoded.length > 600) {
+    return null;
+  }
+  try {
+    const value = decodeURIComponent(encoded);
+    return value.length >= 1 && value.length <= 200 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function setAttemptFragment(attemptId: string | null) {
+  const next = attemptId === null ? window.location.pathname : `${RESULT_FRAGMENT_PREFIX}${encodeURIComponent(attemptId)}`;
+  window.history.replaceState(null, "", next);
+}
 
 function issueFor(issues: readonly FieldIssue[], field: string): FieldIssue | undefined {
   const canonicalField = canonicalFieldPath(field);
@@ -565,17 +591,19 @@ function WorkflowPanel({
         </dl>
       </div>
 
-      <div className="not-available-card">
-        <span className="not-available-icon" aria-hidden="true">i</span>
-        <div>
-          <h3>Risk analytics are not available at this milestone</h3>
-          <p>
-            Market models, VaR, Expected Shortfall, and backtests will appear only from
-            compatible sealed result cells. This input workflow does not calculate or
-            estimate them in the browser.
-          </p>
+      {workflow.result_attempt_ids.length === 0 ? (
+        <div className="not-available-card">
+          <span className="not-available-icon" aria-hidden="true">i</span>
+          <div>
+            <h3>No compatible sealed result is attached yet</h3>
+            <p>
+              VaR, Expected Shortfall, and related analytics appear only after this workflow
+              names a compatible sealed result attempt. Backtesting remains explicitly
+              unavailable until Milestone 6 evidence exists. The browser calculates none of it.
+            </p>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="button-row workflow-actions">
         <button className="button button-quiet" type="button" onClick={onRefresh} disabled={busy}>
@@ -604,8 +632,11 @@ export function App() {
   const [resolved, setResolved] = useState<ResolvedPortfolioIntent | null>(null);
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
   const [workflow, setWorkflow] = useState<WorkflowResponse | null>(null);
+  const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
   const [issues, setIssues] = useState<FieldIssue[]>([]);
-  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [busyAction, setBusyAction] = useState<string | null>(
+    () => attemptFromFragment() === null ? null : "dashboard",
+  );
 
   useEffect(() => {
     let active = true;
@@ -625,10 +656,44 @@ export function App() {
     };
   }, []);
 
+
+  useEffect(() => {
+    const attemptId = attemptFromFragment();
+    if (attemptId === null) {
+      return;
+    }
+    let active = true;
+    void readDashboard(attemptId)
+      .then((result) => {
+        if (result.source_attempt_id !== attemptId) {
+          throw new Error("The local dashboard returned a different result attempt.");
+        }
+        if (active) {
+          setDashboard(result);
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setIssues([failureIssue(error)]);
+          setAttemptFragment(null);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setBusyAction(null);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   function invalidateResolution() {
     setResolved(null);
     setReviewConfirmed(false);
     setWorkflow(null);
+    setDashboard(null);
+    setAttemptFragment(null);
     setIssues([]);
   }
 
@@ -654,6 +719,31 @@ export function App() {
       current.map((holding, currentIndex) =>
         currentIndex === index ? { ...holding, [field]: value } : holding,
       ),
+    );
+  }
+
+  async function loadExactDashboard(attemptId: string) {
+    const result = await readDashboard(attemptId);
+    if (result.source_attempt_id !== attemptId) {
+      throw new Error("The local dashboard returned a different result attempt.");
+    }
+    setDashboard(result);
+    setAttemptFragment(attemptId);
+  }
+
+  if (dashboard !== null) {
+    return (
+      <ResultsDashboard
+        dashboard={dashboard}
+        onExit={() => {
+          setDashboard(null);
+          setWorkflow(null);
+          setResolved(null);
+          setReviewConfirmed(false);
+          setIssues([]);
+          setAttemptFragment(null);
+        }}
+      />
     );
   }
 
@@ -697,6 +787,12 @@ export function App() {
         </section>
 
         <ErrorSummary issues={issues} />
+        {busyAction === "dashboard" ? (
+          <div className="surface result-loading" role="status">
+            <strong>Loading exact sealed result…</strong>
+            <span>No financial value is recalculated in the browser.</span>
+          </div>
+        ) : null}
         <ProviderConnection
           status={credentialStatus}
           busy={busyAction === "credential"}
@@ -797,6 +893,32 @@ export function App() {
               });
             }}
           />
+        )}
+        {workflow === null || workflow.result_attempt_ids.length === 0 ? null : (
+          <section className="surface result-ready-card" aria-labelledby="sealed-results-title">
+            <div>
+              <p className="eyebrow">Sealed results</p>
+              <h2 id="sealed-results-title">Open an exact result attempt</h2>
+              <p className="supporting-copy">
+                Choose the sealed attempt explicitly. The dashboard never selects a newer or different result for you.
+              </p>
+            </div>
+            <div className="result-attempt-list">
+              {workflow.result_attempt_ids.map((attemptId) => (
+                <button
+                  className="button button-primary"
+                  type="button"
+                  key={attemptId}
+                  disabled={busyAction === "dashboard"}
+                  onClick={() => {
+                    void runAction("dashboard", () => loadExactDashboard(attemptId));
+                  }}
+                >
+                  View sealed result <code>{attemptId}</code>
+                </button>
+              ))}
+            </div>
+          </section>
         )}
         <aside className="limitations" aria-labelledby="limitations-title">
           <h2 id="limitations-title">What this research does not include</h2>

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "retail-analytics.v1",
+  "schema_name": "retail-analytics",
+  "schema_version": "1.0",
+  "format": "CANONICAL_JSON_ROW_ARRAY",
+  "path": "results/retail-analytics.v1.json",
+  "primary_key": ["metric_id"],
+  "title": "Equity Risk Engine retail-analytics.v1",
+  "type": "array",
+  "minItems": 89,
+  "maxItems": 89,
+  "items": {"$ref": "#/$defs/row"},
+  "$defs": {
+    "identifier": {"type": "string", "minLength": 1},
+    "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"},
+    "sha256Id": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "uuid4": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "date": {"type": "string", "format": "date"},
+    "sourceInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "source_role"],
+      "properties": {
+        "source_id": {"$ref": "#/$defs/sha256Id"},
+        "source_role": {"enum": ["BENCHMARK_RETURN_SNAPSHOT", "M4_RISK_CELL", "PORTFOLIO_AMOUNT", "PORTFOLIO_SNAPSHOT", "RETURN_SNAPSHOT"]}
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm_id", "attempt_id", "availability", "calculation_id", "metric_id", "observation_count", "raw_value", "reason_code", "section_id", "source_inputs", "unit", "window_end_session", "window_start_session"],
+      "properties": {
+        "algorithm_id": {"$ref": "#/$defs/identifier"},
+        "attempt_id": {"$ref": "#/$defs/uuid4"},
+        "availability": {"enum": ["AVAILABLE", "NOT_AVAILABLE", "NOT_APPLICABLE", "FAILED"]},
+        "calculation_id": {"$ref": "#/$defs/sha256Id"},
+        "metric_id": {"enum": [
+          "annualized_portfolio_volatility", "diversification_benefit_absolute", "diversification_benefit_relative", "effective_holdings", "hhi", "maximum_drawdown", "scenario_var_contribution", "sector_concentration", "spy_beta", "spy_correlation",
+          "risk_fraction.analytical.one_session.es_975", "risk_fraction.analytical.one_session.es_99", "risk_fraction.analytical.one_session.var_95", "risk_fraction.analytical.one_session.var_975", "risk_fraction.analytical.one_session.var_99",
+          "risk_fraction.analytical_delta_t.one_session.es_975", "risk_fraction.analytical_delta_t.one_session.es_99", "risk_fraction.analytical_delta_t.one_session.var_95", "risk_fraction.analytical_delta_t.one_session.var_975", "risk_fraction.analytical_delta_t.one_session.var_99",
+          "risk_fraction.deterministic_filtered_historical_1d.one_session.es_975", "risk_fraction.deterministic_filtered_historical_1d.one_session.es_99", "risk_fraction.deterministic_filtered_historical_1d.one_session.var_95", "risk_fraction.deterministic_filtered_historical_1d.one_session.var_975", "risk_fraction.deterministic_filtered_historical_1d.one_session.var_99",
+          "risk_fraction.deterministic_recursive_filtered_historical_10d.ten_sessions.es_975", "risk_fraction.deterministic_recursive_filtered_historical_10d.ten_sessions.var_975", "risk_fraction.deterministic_recursive_filtered_historical_10d.ten_sessions.var_99",
+          "risk_fraction.direct_historical_10d_control.ten_sessions.es_975", "risk_fraction.direct_historical_10d_control.ten_sessions.var_975", "risk_fraction.direct_historical_10d_control.ten_sessions.var_99",
+          "risk_fraction.empirical_historical.one_session.es_975", "risk_fraction.empirical_historical.one_session.es_99", "risk_fraction.empirical_historical.one_session.var_95", "risk_fraction.empirical_historical.one_session.var_975", "risk_fraction.empirical_historical.one_session.var_99",
+          "risk_fraction.normal_monte_carlo_validation.one_session.es_975", "risk_fraction.normal_monte_carlo_validation.one_session.es_99", "risk_fraction.normal_monte_carlo_validation.one_session.var_95", "risk_fraction.normal_monte_carlo_validation.one_session.var_975", "risk_fraction.normal_monte_carlo_validation.one_session.var_99",
+          "model_range.one_session.es_975.dispersion.portfolio_fraction", "model_range.one_session.es_975.dispersion.usd", "model_range.one_session.es_975.maximum.portfolio_fraction", "model_range.one_session.es_975.maximum.usd", "model_range.one_session.es_975.minimum.portfolio_fraction", "model_range.one_session.es_975.minimum.usd",
+          "model_range.one_session.es_99.dispersion.portfolio_fraction", "model_range.one_session.es_99.dispersion.usd", "model_range.one_session.es_99.maximum.portfolio_fraction", "model_range.one_session.es_99.maximum.usd", "model_range.one_session.es_99.minimum.portfolio_fraction", "model_range.one_session.es_99.minimum.usd",
+          "model_range.one_session.var_95.dispersion.portfolio_fraction", "model_range.one_session.var_95.dispersion.usd", "model_range.one_session.var_95.maximum.portfolio_fraction", "model_range.one_session.var_95.maximum.usd", "model_range.one_session.var_95.minimum.portfolio_fraction", "model_range.one_session.var_95.minimum.usd",
+          "model_range.one_session.var_975.dispersion.portfolio_fraction", "model_range.one_session.var_975.dispersion.usd", "model_range.one_session.var_975.maximum.portfolio_fraction", "model_range.one_session.var_975.maximum.usd", "model_range.one_session.var_975.minimum.portfolio_fraction", "model_range.one_session.var_975.minimum.usd",
+          "model_range.one_session.var_99.dispersion.portfolio_fraction", "model_range.one_session.var_99.dispersion.usd", "model_range.one_session.var_99.maximum.portfolio_fraction", "model_range.one_session.var_99.maximum.usd", "model_range.one_session.var_99.minimum.portfolio_fraction", "model_range.one_session.var_99.minimum.usd",
+          "model_range.ten_sessions.es_975.dispersion.portfolio_fraction", "model_range.ten_sessions.es_975.dispersion.usd", "model_range.ten_sessions.es_975.maximum.portfolio_fraction", "model_range.ten_sessions.es_975.maximum.usd", "model_range.ten_sessions.es_975.minimum.portfolio_fraction", "model_range.ten_sessions.es_975.minimum.usd",
+          "model_range.ten_sessions.var_975.dispersion.portfolio_fraction", "model_range.ten_sessions.var_975.dispersion.usd", "model_range.ten_sessions.var_975.maximum.portfolio_fraction", "model_range.ten_sessions.var_975.maximum.usd", "model_range.ten_sessions.var_975.minimum.portfolio_fraction", "model_range.ten_sessions.var_975.minimum.usd",
+          "model_range.ten_sessions.var_99.dispersion.portfolio_fraction", "model_range.ten_sessions.var_99.dispersion.usd", "model_range.ten_sessions.var_99.maximum.portfolio_fraction", "model_range.ten_sessions.var_99.maximum.usd", "model_range.ten_sessions.var_99.minimum.portfolio_fraction", "model_range.ten_sessions.var_99.minimum.usd"
+        ]},
+        "observation_count": {"type": ["integer", "null"], "minimum": 1},
+        "raw_value": {"type": ["number", "null"]},
+        "reason_code": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/code"}]},
+        "section_id": {"enum": ["ANALYSIS_OVERVIEW", "RISK_AND_MODEL_COMPARISON", "RISK_DRIVERS"]},
+        "source_inputs": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/sourceInput"}, "uniqueItems": true},
+        "unit": {"enum": ["USD", "PORTFOLIO_FRACTION", "ANNUALIZED_FRACTION", "CORRELATION", "BETA", "RATIO", "COUNT", "INDEX", "NOT_APPLICABLE"]},
+        "window_end_session": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/date"}]},
+        "window_start_session": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/date"}]}
+      },
+      "allOf": [{"if": {"properties": {"availability": {"const": "AVAILABLE"}}}, "then": {"properties": {"raw_value": {"type": "number"}, "reason_code": {"type": "null"}}}, "else": {"properties": {"raw_value": {"type": "null"}, "reason_code": {"$ref": "#/$defs/code"}}}}]
+    }
+  }
+}

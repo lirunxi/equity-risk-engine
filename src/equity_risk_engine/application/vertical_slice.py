@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from hashlib import sha256
 from threading import RLock
 from typing import Protocol
 from uuid import uuid4
@@ -26,12 +28,39 @@ from equity_risk_engine.application.workflow import (
     WorkflowContractError,
     WorkflowEvent,
 )
+from equity_risk_engine.domain.calculation import RunType
 from equity_risk_engine.domain.canonical import canonical_sha256_id
 from equity_risk_engine.domain.market_time import to_utc_instant
 from equity_risk_engine.domain.portfolio_intent import RetailPortfolioIntent
 from equity_risk_engine.domain.quantity_portfolio import QuantityInstrumentType
 from equity_risk_engine.domain.vocabulary import AttemptStatus, FailureCode
-from equity_risk_engine.persistence.contracts import SealedPackage
+from equity_risk_engine.persistence.contracts import (
+    SEAL_PATH,
+    PersistenceContractError,
+    SealedPackage,
+    read_sealed_artifact,
+    read_sealed_calculation,
+    validate_sealed_package,
+)
+
+_REPORT_HTML_PATH = "report/report.v1.html"
+_REPORT_TEMPLATE_ID = "RETAIL_RISK_REPORT_V1"
+_REPORT_DISPLAY_POLICY_ID = "RETAIL_DISPLAY_POLICY_V1"
+_PUBLIC_SOURCE_STATUSES = frozenset(
+    {
+        AttemptStatus.COMPLETED,
+        AttemptStatus.COMPLETED_WITH_WARNINGS,
+        AttemptStatus.PARTIAL,
+    }
+)
+_REPORT_TERMINAL_STATUSES = frozenset(
+    {
+        AttemptStatus.COMPLETED,
+        AttemptStatus.COMPLETED_WITH_WARNINGS,
+        AttemptStatus.FAILED,
+        AttemptStatus.CANCELLED,
+    }
+)
 
 
 class VerticalSliceError(ValueError):
@@ -248,6 +277,43 @@ class ExactAttemptReadPort(Protocol):
     def read(self, attempt_id: object) -> SealedPackage: ...
 
 
+class DashboardProjectionPort(Protocol):
+    """Presentation-owned exact sealed-attempt projection boundary."""
+
+    def project(self, package: SealedPackage) -> object: ...
+
+
+class ReportRenderPort(Protocol):
+    """Reporting-owned synchronous derivation boundary."""
+
+    def render(self, source_package: SealedPackage) -> SealedPackage: ...
+
+
+@dataclass(frozen=True, slots=True)
+class ReportRuntimeRecord:
+    """One process-registered report attempt with no exposed filesystem path."""
+
+    source_attempt_id: str
+    report_package: SealedPackage
+    content: bytes | None
+
+    @property
+    def report_calculation_id(self) -> str:
+        return self.report_package.calculation_id
+
+    @property
+    def report_attempt_id(self) -> str:
+        return self.report_package.attempt_id
+
+    @property
+    def status(self) -> AttemptStatus:
+        return self.report_package.attempt_status
+
+    @property
+    def failure_code(self) -> FailureCode | None:
+        return self.report_package.result_envelope.failure_code
+
+
 @dataclass(frozen=True, slots=True)
 class WorkflowRuntimeRecord:
     """Process-local non-financial workflow metadata and immutable trace."""
@@ -284,8 +350,12 @@ class LocalApplicationService:
         "_attempt_reader",
         "_clock",
         "_credential_custody",
+        "_dashboard_projector",
         "_id_factory",
         "_lock",
+        "_report_calculation_by_source",
+        "_report_renderer",
+        "_reports",
         "_resolved",
         "_resolver",
         "_starter",
@@ -299,6 +369,8 @@ class LocalApplicationService:
         resolver: PortfolioResolutionPort,
         attempt_reader: ExactAttemptReadPort,
         workflow_starter: WorkflowStartPort | None = None,
+        dashboard_projector: DashboardProjectionPort | None = None,
+        report_renderer: ReportRenderPort | None = None,
         clock: Callable[[], datetime] = _utc_now,
         workflow_id_factory: Callable[[], str] = _workflow_id,
     ) -> None:
@@ -315,14 +387,26 @@ class LocalApplicationService:
             )
         ):
             raise TypeError("local application service ports are invalid")
+        if dashboard_projector is not None and not callable(
+            getattr(dashboard_projector, "project", None)
+        ):
+            raise TypeError("dashboard projection port is invalid")
+        if report_renderer is not None and (
+            dashboard_projector is None or not callable(getattr(report_renderer, "render", None))
+        ):
+            raise TypeError("report render port is invalid")
         self._credential_custody = credential_custody
         self._resolver = resolver
         self._attempt_reader = attempt_reader
         self._starter = workflow_starter or PendingWorkflowStarter()
+        self._dashboard_projector = dashboard_projector
+        self._report_renderer = report_renderer
         self._clock = clock
         self._id_factory = workflow_id_factory
         self._resolved: dict[str, ResolvedPortfolioIntent] = {}
         self._workflows: dict[str, WorkflowRuntimeRecord] = {}
+        self._reports: dict[str, ReportRuntimeRecord] = {}
+        self._report_calculation_by_source: dict[str, str] = {}
         self._lock = RLock()
 
     def credential_status(self) -> CredentialConnectionStatus:
@@ -584,30 +668,176 @@ class LocalApplicationService:
     def read_attempt(self, attempt_id: object) -> SealedPackage:
         return self._attempt_reader.read(attempt_id)
 
-    def read_dashboard(self, attempt_id: object) -> None:
-        self.read_attempt(attempt_id)
-        raise _error(
-            "DASHBOARD_PROJECTION_NOT_AVAILABLE",
-            "WAIT_FOR_DASHBOARD_CAPABILITY",
-            "attempt_id",
-        )
+    def read_dashboard(self, attempt_id: object) -> object:
+        package = self.read_attempt(attempt_id)
+        if self._dashboard_projector is None:
+            raise _error(
+                "DASHBOARD_PROJECTION_NOT_AVAILABLE",
+                "WAIT_FOR_DASHBOARD_CAPABILITY",
+                "attempt_id",
+            )
+        try:
+            return self._dashboard_projector.project(package)
+        except (PersistenceContractError, ValueError):
+            raise _error(
+                "DASHBOARD_PROJECTION_NOT_AVAILABLE",
+                "SELECT_VALID_SEALED_ATTEMPT",
+                "attempt_id",
+            ) from None
 
-    def render_report(self, attempt_id: object) -> None:
-        self.read_attempt(attempt_id)
-        raise _error(
-            "REPORT_RENDER_NOT_AVAILABLE",
-            "WAIT_FOR_REPORT_CAPABILITY",
-            "attempt_id",
-        )
+    @staticmethod
+    def _report_record(
+        source_package: SealedPackage,
+        report_package: object,
+    ) -> ReportRuntimeRecord:
+        try:
+            source = validate_sealed_package(source_package)
+            report = validate_sealed_package(report_package)
+            source_calculation = read_sealed_calculation(source)
+            report_calculation = read_sealed_calculation(report)
+            parameters = json.loads(report_calculation.calculation_parameters_json)
+            source_seal_hash = (
+                f"sha256-{sha256(read_sealed_artifact(source, SEAL_PATH)).hexdigest()}"
+            )
+            if (
+                source.attempt_status not in _PUBLIC_SOURCE_STATUSES
+                or report.attempt_status not in _REPORT_TERMINAL_STATUSES
+                or report.calculation_id == source.calculation_id
+                or report.attempt_id == source.attempt_id
+                or report_calculation.run_type is not RunType.REPORT_RENDER
+                or report_calculation.as_of_timestamp != source_calculation.as_of_timestamp
+                or parameters.get("source_calculation_id") != source.calculation_id
+                or parameters.get("source_attempt_id") != source.attempt_id
+                or parameters.get("source_checksum_manifest_hash") != source.checksum_manifest_hash
+                or parameters.get("source_seal_hash") != source_seal_hash
+                or parameters.get("template_id") != _REPORT_TEMPLATE_ID
+                or parameters.get("display_policy_id") != _REPORT_DISPLAY_POLICY_ID
+                or type(parameters.get("dependency_lock_id")) is not str
+                or not parameters["dependency_lock_id"]
+                or type(parameters.get("numerical_execution_profile_id")) is not str
+                or not parameters["numerical_execution_profile_id"]
+            ):
+                raise ValueError("report identity mismatch")
+            downloadable = report.attempt_status in {
+                AttemptStatus.COMPLETED,
+                AttemptStatus.COMPLETED_WITH_WARNINGS,
+            }
+            if downloadable:
+                from equity_risk_engine.reporting.retail_report import (
+                    validate_retail_report_package,
+                )
+
+                content = validate_retail_report_package(report, source).html
+            else:
+                content = None
+                if any(file.relative_path == _REPORT_HTML_PATH for file in report.files):
+                    raise ValueError("failed report contains content")
+            return ReportRuntimeRecord(
+                source_attempt_id=source.attempt_id,
+                report_package=report,
+                content=content,
+            )
+        except (PersistenceContractError, UnicodeDecodeError, ValueError):
+            raise _error(
+                "REPORT_RENDER_OUTPUT_INVALID",
+                "RETRY_REPORT_RENDER",
+                "report_attempt_id",
+                retryable=True,
+            ) from None
+
+    def render_report(self, attempt_id: object) -> ReportRuntimeRecord:
+        source = self.read_attempt(attempt_id)
+        if self._report_renderer is None:
+            raise _error(
+                "REPORT_RENDER_NOT_AVAILABLE",
+                "WAIT_FOR_REPORT_CAPABILITY",
+                "attempt_id",
+            )
+        self.read_dashboard(attempt_id)
+        try:
+            rendered = self._report_renderer.render(source)
+        except VerticalSliceError:
+            raise
+        except (PersistenceContractError, ValueError):
+            raise _error(
+                "REPORT_RENDER_FAILED",
+                "RETRY_REPORT_RENDER",
+                "attempt_id",
+                retryable=True,
+            ) from None
+        record = self._report_record(source, rendered)
+        with self._lock:
+            prior_calculation = self._report_calculation_by_source.get(source.attempt_id)
+            if record.report_attempt_id in self._reports or (
+                prior_calculation is not None and prior_calculation != record.report_calculation_id
+            ):
+                raise _error(
+                    "REPORT_RENDER_IDENTITY_MISMATCH",
+                    "RETRY_REPORT_RENDER",
+                    "report_attempt_id",
+                    retryable=True,
+                )
+            self._reports[record.report_attempt_id] = record
+            self._report_calculation_by_source[source.attempt_id] = record.report_calculation_id
+        return record
+
+    def read_report_content(self, report_attempt_id: object) -> bytes:
+        if self._report_renderer is None:
+            raise _error(
+                "REPORT_RENDER_NOT_AVAILABLE",
+                "WAIT_FOR_REPORT_CAPABILITY",
+                "report_attempt_id",
+            )
+        if type(report_attempt_id) is not str:
+            raise _error(
+                "REPORT_ATTEMPT_NOT_FOUND",
+                "RENDER_REPORT",
+                "report_attempt_id",
+            )
+        with self._lock:
+            record = self._reports.get(report_attempt_id)
+        if record is None:
+            raise _error(
+                "REPORT_ATTEMPT_NOT_FOUND",
+                "RENDER_REPORT",
+                "report_attempt_id",
+            )
+        if record.content is None:
+            raise _error(
+                "REPORT_CONTENT_NOT_AVAILABLE",
+                "RETRY_REPORT_RENDER",
+                "report_attempt_id",
+                retryable=True,
+            )
+        try:
+            observed = read_sealed_artifact(record.report_package, _REPORT_HTML_PATH)
+        except PersistenceContractError:
+            raise _error(
+                "REPORT_CONTENT_NOT_AVAILABLE",
+                "RETRY_REPORT_RENDER",
+                "report_attempt_id",
+                retryable=True,
+            ) from None
+        if observed != record.content:
+            raise _error(
+                "REPORT_CONTENT_NOT_AVAILABLE",
+                "RETRY_REPORT_RENDER",
+                "report_attempt_id",
+                retryable=True,
+            )
+        return observed
 
 
 __all__ = [
     "CredentialCustodyPort",
+    "DashboardProjectionPort",
     "ExactAttemptReadPort",
     "LocalApplicationService",
     "PendingWorkflowStarter",
     "PortfolioResolutionPort",
     "ProviderNeutralPortfolioResolver",
+    "ReportRenderPort",
+    "ReportRuntimeRecord",
     "ResolvedPortfolioIntent",
     "VerticalSliceError",
     "WorkflowRuntimeRecord",

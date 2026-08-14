@@ -684,7 +684,7 @@
         <span>Design &amp; engineering reference</span>
       </div>
     </div>
-    <div class="sidebar-status"><span class="status-dot"></span> M3 COMPLETE · M4 READY · D120–D122 ACCEPTED</div>
+    <div class="sidebar-status"><span class="status-dot"></span> M4 COMPLETE · M5 D127–D134 SYNCHRONIZED</div>
     <input class="search" id="navSearch" type="search" placeholder="Filter sections…" aria-label="Filter navigation">
 
     <nav aria-label="Document sections">
@@ -737,6 +737,7 @@
         <a href="#cli">Secondary CLI adapter</a>
         <a href="#configuration">Configuration surface</a>
         <a href="#python-api">Python API target</a>
+        <a href="#retail-results-contract">M5 retail results &amp; report</a>
         <a href="#outputs">Artifacts &amp; reports</a>
         <a href="#failure-strategy">Failure behavior</a>
       </div>
@@ -756,6 +757,7 @@
         <a href="#roadmap">Product roadmap</a>
         <a href="#milestone-3">Milestone 3 foundation</a>
         <a href="#milestone-4">Milestone 4 foundation</a>
+        <a href="#milestone-5">Milestone 5 contract</a>
         <a href="#milestone-1">Milestone 1</a>
         <a href="#m1-001-primitives">M1-001 domain primitives</a>
         <a href="#m1-002-vocabulary">M1-002 typed vocabulary</a>
@@ -773,7 +775,7 @@
     </div>
   </aside>
 
-  <div class="proposal-banner">Milestone 3 checkpoint c2babf9 complete · D120–D122 + ADR-0012 accepted 2026-08-10 · M4 Foundation Entry Gate READY</div>
+  <div class="proposal-banner">Milestone 4 checkpoint 560b46c complete · D127–D134 + ADR-0013 define the executable M5 retail-results boundary</div>
 
   <main>
     <section class="hero" id="overview" data-search="overview objective product release">
@@ -801,7 +803,8 @@
         <span class="badge accepted">Milestone 1 complete · audit + checkpoint pass</span>
         <span class="badge accepted">Milestone 2 complete · checkpoint 744a07d</span>
         <span class="badge accepted">Milestone 3 complete · checkpoint c2babf9</span>
-        <span class="badge accepted">M4 ready · D120–D122 + ADR-0012 accepted</span>
+        <span class="badge accepted">Milestone 4 complete · checkpoint 560b46c</span>
+        <span class="badge accepted">M5 executable contract · D127–D134 + ADR-0013</span>
         <span class="badge warning">Educational · non-advisory · non-regulatory</span>
       </div>
       <div class="stat-grid">
@@ -819,7 +822,10 @@
         D120/ADR-0012's exact Milestone 4 executable contract, D121's narrow
         tail-table fitted-model amendment, and D122's optimizer-evidence and
         diagnostics amendment were owner-accepted on
-        2026-08-10. Markdown and ADR sources are normative;
+        2026-08-10. D123 delegates bounded in-scope project decisions to the Main Agent.
+        D127–D134/ADR-0013 close the executable retail-result, six-section dashboard,
+        exact-attempt API, deterministic report, transport, failure-lineage, and
+        maximum-scale evidence contracts for M5. Markdown and ADR sources are normative;
         this self-contained file is their synchronized teaching reference.<br>
         Sources:
         <a href="../README.md">README.md</a> ·
@@ -828,7 +834,8 @@
         <a href="adr/0009-analytical-delta-t.md">ADR-0009</a> ·
         <a href="adr/0010-milestone-3-executable-risk-contract.md">accepted ADR-0010</a> ·
         <a href="adr/0011-evaluation-scoped-risk-artifact-layout.md">accepted ADR-0011</a> ·
-        <a href="adr/0012-milestone-4-executable-advanced-model-contract.md">accepted ADR-0012</a>
+        <a href="adr/0012-milestone-4-executable-advanced-model-contract.md">accepted ADR-0012</a> ·
+        <a href="adr/0013-milestone-5-retail-results-contract.md">accepted ADR-0013</a>
       </div>
     </section>
 
@@ -2263,6 +2270,62 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
       </div>
     </section>
 
+    <section id="retail-results-contract" data-search="milestone 5 retail results dashboard report api six sections analytics source cell reconciliation utf8 performance d127 d128 d129 d130 d131 d132 d133 d134">
+      <div class="section-head">
+        <div><div class="kicker">Accepted D127–D134 / ADR-0013</div><h2>One sealed result becomes one explainable retail experience</h2></div>
+        <p>M5 adds an append-only retail explanation layer around immutable M4 evidence. Financial production stays in <code>risk</code>; persistence validates and seals; presentation copies and formats exact source cells; the browser renders; reporting derives a separate reconciled calculation.</p>
+      </div>
+      <div class="diagram">
+        <div class="diagram-title">M5 module and truth flow</div>
+        <div class="flow compact">
+          <div class="flow-node">M4 sealed attempt<small>immutable v2 model evidence</small></div><div class="arrow">+</div>
+          <div class="flow-node cyan">risk<small><code>calculate_retail_analytics</code><br>89-row registry · holdings · correlation</small></div><div class="arrow">→</div>
+          <div class="flow-node violet">persistence<small>append four v1 retail artifacts<br>validate · seal · exact-cell reader</small></div><div class="arrow">→</div>
+          <div class="flow-node amber">presentation<small><code>project_retail_dashboard</code><br>six fixed sections · no financial math</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">browser + report<small>same exact attempt<br>accessible UI · deterministic export</small></div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <article class="card"><span class="stat-value">89</span><h3>Closed analytics rows</h3><p>Descriptive risk, stored model fractions, and model-range min/max/dispersion rows have fixed IDs, units, availability, reason codes, and exact source roles. No adapter may add an ad hoc metric.</p></article>
+        <article class="card"><span class="stat-value">6</span><h3>Fixed result sections</h3><p>Portfolio, overview, risk/model comparison, risk drivers, Backtesting, and data/methodology/lineage appear in that order. M5 Backtesting is explicitly unavailable until compatible M6 evidence exists.</p></article>
+        <article class="card"><span class="stat-value">100×100</span><h3>Maximum correlation grid</h3><p>The sealed correlation evidence permits 10,000 rows. The public response carries one typed 100-row square matrix with compact source indexing, an accessible table identity, and text alternative.</p></article>
+      </div>
+
+      <h3>Append-only retail artifacts</h3>
+      <div class="table-wrap"><table><thead><tr><th>Artifact</th><th>Owner and content</th><th>Key control</th></tr></thead><tbody>
+        <tr><td><code>results/retail-result-context.v1.json</code></td><td>Calculation, portfolio, provider, benchmark, cutoff, target, model/evaluation inventory, warnings, and four validator-derived header scalars.</td><td>Every identity and header value reconciles to the exact M4/calculation/input lineage.</td></tr>
+        <tr><td><code>results/retail-analytics.v1.json</code></td><td>Risk-owned closed 89-row metric registry, including explicit unavailable values.</td><td>Persistence may repeat equality predicates to reject tampering; it never produces or repairs financial values.</td></tr>
+        <tr><td><code>results/retail-holding.v1.json</code></td><td>Resolved holdings, target weights, allocations, marks, and ten-session 97.5% deterministic-FHS ES driver cells.</td><td>Risk-factor mapping, ranks, signed contributions, fractions, and source cells reconcile exactly.</td></tr>
+        <tr><td><code>results/retail-correlation.v1.json</code></td><td>Latest-252-session complete holding-return correlation square.</td><td>Exact no-fill return lineage; any zero-variance holding fails the indivisible matrix rather than inventing a cell.</td></tr>
+      </tbody></table></div>
+
+      <div class="grid-2">
+        <article class="card dark"><h3>Descriptive calculations</h3><div class="formula">annualized volatility = sample SD(latest 252) × sqrt(252)<br>beta = sample covariance(portfolio, SPY) / sample variance(SPY)<br>HHI = Σ weight²<br>effective holdings = 1 / HHI<br>drawdown = max(1 − wealth / running peak)</div><p>Holding/SPY returns join only on exact adjacent-session keys; nothing is filled or bridged. Insufficient common history, zero denominators, and zero variance are typed unavailable or hard failures according to D131.</p></article>
+        <article class="card dark"><h3>Public transport bounds</h3><div class="formula">max Unicode scalar values = 524,288<br>max UTF-8 encoded bytes = 524,288<br>ordinary collection rows/columns ≤ 100<br>correlation grid = one bounded 100 × 100 matrix</div><p>The server checks canonical response code points and encoded bytes independently. The browser repeats both checks before JSON parsing with code-point iteration and <code>TextEncoder</code>.</p></article>
+      </div>
+
+      <h3>Exact loopback interfaces</h3>
+      <div class="table-wrap"><table><thead><tr><th>Resource</th><th>Contract</th><th>Failure/security behavior</th></tr></thead><tbody>
+        <tr><td><code>GET /api/v1/attempts/{attempt_id}/dashboard</code></td><td>Returns only <code>DASHBOARD_RESPONSE_V1</code> for that exact compatible sealed source attempt.</td><td>No “latest” selection, query override, provider call, path exposure, recalculation, or incompatible/failed/corrupt read.</td></tr>
+        <tr><td><code>POST /api/v1/report-renders</code></td><td>Accepts <code>REPORT_RENDER_REQUEST_V1</code>; returns source, report calculation/attempt IDs, terminal status, failure code, and exact content path.</td><td>Same-origin CSRF-protected synchronous render. Retry creates a new operational attempt under the same deterministic calculation identity.</td></tr>
+        <tr><td><code>GET /api/v1/report-renders/{report_attempt_id}/content</code></td><td>Downloads completed UTF-8 HTML with attachment, <code>nosniff</code>, no-store, and loopback security headers.</td><td>Accepts no filesystem path. Failed/incomplete/unknown attempts have no downloadable content.</td></tr>
+      </tbody></table></div>
+
+      <div class="diagram">
+        <div class="diagram-title">Deterministic report calculation and failure lineage</div>
+        <div class="flow compact">
+          <div class="flow-node">Validate source seal<small>before report identity exists</small></div><div class="arrow">→</div>
+          <div class="flow-node cyan">Create calculation + attempt<small><code>REPORT_RENDER</code> · CREATED → RUNNING</small></div><div class="arrow">→</div>
+          <div class="flow-node violet">Render + reread<small>every available cell · escape · parse anchors</small></div><div class="arrow">→</div>
+          <div class="branch-path"><strong>SUCCESS</strong><p>Seal exactly HTML, reconciliation JSON, and context JSON; retries have byte-identical artifacts.</p></div><div class="arrow">or</div>
+          <div class="branch-path"><strong>FAILURE</strong><p>Register a sealed terminal failed attempt with exact code, empty catalog, and zero report artifacts.</p></div>
+        </div>
+      </div>
+      <div class="callout"><strong>D133/D134 report identity</strong><p>The configuration digest commits the fixed template, inline style, display policy, and exactly the reconciliation/context JSON-schema versions. The HTML catalog schema version remains visible lineage but is excluded from that preimage. Report attempt IDs and timestamps never enter report artifact bytes.</p></div>
+      <div class="callout warn"><strong>Maximum-scale evidence</strong><p>A valid sealed 100-position/750-return reference with all 10,000 correlation cells runs one warmup plus three measured response, projection, and report repetitions. Budgets are 30 seconds/2 GiB, 2 seconds/512 MiB, and 60 seconds/1 GiB. Chromium, Firefox, and WebKit must render the complete maximum grid within 2 seconds after response receipt and complete an ordinary interaction within 100 ms.</p></div>
+      <div class="source">Normative sources: <a href="adr/0013-milestone-5-retail-results-contract.md">ADR-0013 / D127–D134</a> · <a href="planning/milestone-05-complete-retail-dashboard.md">M5 foundation</a> · <a href="architecture/result-contract.md">result contract</a> · <a href="architecture/system-architecture.md">system architecture</a></div>
+    </section>
+
     <section id="outputs" data-search="outputs json parquet html artifact lineage reports storage">
       <div class="section-head">
         <div><div class="kicker">Result surfaces</div><h2>Immutable artifacts and reconciled reports</h2></div>
@@ -2307,7 +2370,8 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
             <tr><td>Portfolio reconciliation error</td><td>Fail the attempt before model work.</td></tr>
             <tr><td>Model calibration failure</td><td>Under <code>REQUIRE_ALL_MODELS</code>, fail the attempt. Explicit research-only <code>ALLOW_PARTIAL_MODELS</code> may retain a prominent <code>PARTIAL</code> result; stale state is never reused.</td></tr>
             <tr><td>Invalid covariance/dependence matrix</td><td>Fail after accepted health checks; no hidden clipping, jitter, substitution, stale state, or asset dropping.</td></tr>
-            <tr><td>Report generation failure</td><td>Fail only the separate report attempt; preserve the sealed source unchanged.</td></tr>
+            <tr><td>Report source invalid before identity</td><td>Fail the operation without manufacturing report lineage; preserve the source unchanged.</td></tr>
+            <tr><td>Report rendering/material failure after valid source</td><td>Seal and register only the separate terminal <code>FAILED</code> report calculation/attempt with exact failure code, empty catalog, and zero artifacts; preserve the source unchanged and expose no download.</td></tr>
             <tr><td>Required 10D history, FHS, or direct-HS control unavailable</td><td>Preserve valid 1D detail only in a sealed <code>PARTIAL</code> result; show reason and persistent partial banner; suppress successful headline/completion badge. Never drop a holding to manufacture eligibility.</td></tr>
             <tr><td>Non-material warning</td><td>Continue only if interpretable; retain visible warning and lineage.</td></tr>
           </tbody>
@@ -2580,8 +2644,8 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <article class="roadmap-item"><span>MILESTONE 1 · COMPLETE</span><h3>Contract spine</h3><p>All ten bounded contract items, full-suite evidence, independent audit, and checkpoint <code>21af7d994e0389d474bd21df0adaeb8d6b586901</code> are complete.</p></article>
         <article class="roadmap-item"><span>MILESTONE 2 · COMPLETE</span><h3>Acquisition + valuation slice</h3><p>All eight items, the one full suite, focused audit remedies, PASS WITH LIMITATIONS independent re-audit with no remaining findings, and checkpoint <code>744a07da5a9cd517a829c8a125eaf734d70e842d</code> pass: provider wire, credentials, freshness/cache, canonical market data, adjusted returns, retail valuation/realizations, D115's strict loopback workflow/API, and D116's minimal accessible dashboard.</p></article>
         <article class="roadmap-item"><span>MILESTONE 3 · COMPLETE</span><h3>Risk primitives + baselines</h3><p>All eight items, the exactly-once full suite, independent audit remedies and focused re-audit, and checkpoint <code>c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70</code> pass. D118 governs risk/covariance/RNG identity and D119 gives every model evaluation a collision-free method namespace.</p></article>
-        <article class="roadmap-item"><span>MILESTONE 4 · READY</span><h3>Advanced + 10D</h3><p>Owner-accepted D120–D122 and ADR-0012 plus the synchronized D112 foundation freeze exact GJR/GARCH, deterministic 1D/10D FHS, direct-HS 10D, analytical delta-t, identities, v2 artifacts, source clusters, failure codes, and retained performance evidence. M4 begins with the exact contract/schema boundary before model math.</p></article>
-        <article class="roadmap-item"><span>MILESTONE 5</span><h3>Complete retail dashboard</h3><p>Overview, comparisons, drivers, episodes, methodology/lineage, sector-unavailable state, accessibility, local export.</p></article>
+        <article class="roadmap-item"><span>MILESTONE 4 · COMPLETE</span><h3>Advanced + 10D</h3><p>D120–D126/ADR-0012 govern the implemented GJR/GARCH, deterministic 1D/10D FHS, direct-HS 10D, analytical delta-t, identities, v2 artifacts, source clusters, failure behavior, and reference evidence. Suite, audit, formal performance campaign, and checkpoint <code>560b46c61ef409a0a08f0c62f242fee5d21960b1</code> pass.</p></article>
+        <article class="roadmap-item"><span>MILESTONE 5 · D127–D134</span><h3>Complete retail dashboard</h3><p>Append-only retail analytics/results, exact source-cell reconciliation, six fixed sections, responsive accessible browser views, exact-attempt resources, deterministic report export, dual response bounds, failure lineage, and maximum-scale evidence.</p></article>
         <article class="roadmap-item"><span>MILESTONE 6</span><h3>Professional backtesting</h3><p>Separated 1D/10D realization ledgers, proper scores, gap-safe segmented bootstrap, immutable schedule-index cohorts, complete/inferential counts, diagnostic tiers, holdout.</p></article>
         <article class="roadmap-item"><span>MILESTONE 7</span><h3>Harden + release</h3><p>Security, privacy, license, accessibility, exact retail performance budgets, compatibility, clean evidence, audit, owner acceptance.</p></article>
         <article class="roadmap-item"><span>POST-R1 · NARROWED DR-08</span><h3>Canadian regulatory research only</h3><p>D076/D080–D083 are withdrawn/superseded; only D077–D079/D084–D086 remain as separate proposed and unimplemented questions.</p></article>
@@ -2635,10 +2699,10 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
 
     <section id="milestone-4" data-search="milestone 4 foundation ready d120 d121 d122 adr 0012 ordered bounded work m4 001 002 003 004 005 006 007 008">
       <div class="section-head">
-        <div><div class="kicker">D112 Foundation Entry Gate · D120–D122 accepted 2026-08-10</div><h2>Milestone 4: advanced and multi-horizon models are ready to build</h2></div>
-        <p>The foundation turns the accepted financial methods into eight dependency-ordered, testable work packages. It reuses M3 tails, covariance, valuation, identity, and sealing rather than allowing each advanced method to redefine them.</p>
+        <div><div class="kicker">D120–D126 / ADR-0012 · checkpoint 560b46c</div><h2>Milestone 4: advanced and multi-horizon models are complete</h2></div>
+        <p>Eight dependency-ordered work packages reuse M3 tails, covariance, valuation, identity, and sealing rather than allowing each advanced method to redefine them. The exactly-once suite, formal reference campaign, audit remedies, and checkpoint pass.</p>
       </div>
-      <div class="callout"><strong>Foundation status: READY</strong><p>The predecessor checkpoint, suite, audit, D119 persistence remedy, dependencies, code, and tests were verified. D120, with D121's exact two-table lineage amendment and D122's optimizer-evidence/diagnostics amendment, resolves the protected numerical, identity, public-schema/storage, tail-source, applicability/failure, and Student-t release-threshold gaps. No additional milestone approval is required.</p></div>
+      <div class="callout"><strong>Current status: COMPLETE</strong><p>D120–D126 resolve the protected numerical, identity, public-schema/storage, tail-source, applicability/failure, and Student-t evidence gaps. The single M4 checkpoint is <code>560b46c61ef409a0a08f0c62f242fee5d21960b1</code>; its residual wider-runtime and installed-wheel limitation remains assigned to CI/M7.</p></div>
       <div class="diagram">
         <div class="diagram-title">Why advanced models come after the baseline contract</div>
         <div class="flow compact">
@@ -2670,11 +2734,38 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <tr><td><code>backtest</code></td><td>No M4 implementation; consumes sealed forecasts later in M6</td><td>Fit/evaluation, promotion, or M4 scoring</td></tr>
       </tbody></table></div>
       <div class="grid-2">
-        <article class="card"><h3>Focused evidence while open</h3><p>Each item adds deterministic tests for only its accepted behavior: golden IDs/schemas, independent numerical formulas, adversarial failures, future-data exclusion, exact order/count/weights, no RNG, worker/batch/retry invariance, source-cluster arithmetic, lineage/seal tamper rejection, and performance where applicable.</p></article>
-        <article class="card"><h3>Milestone closure</h3><p>After all eight items: run the full project suite exactly once, obtain one independent read-only milestone audit, apply the smallest compliant remedies with affected focused tests, remove accidental generated artifacts, and create exactly one M4 checkpoint before automatically entering the M5 foundation gate.</p></article>
+        <article class="card"><h3>Focused item evidence</h3><p>Each item added deterministic tests for its accepted behavior: golden IDs/schemas, independent numerical formulas, adversarial failures, future-data exclusion, exact order/count/weights, no RNG, worker/batch/retry invariance, source-cluster arithmetic, lineage/seal tamper rejection, and performance where applicable.</p></article>
+        <article class="card"><h3>Milestone closure</h3><p>The full project suite ran exactly once, one independent read-only milestone audit completed, material findings received focused remedies/re-audit, accidental generated artifacts were excluded, and exactly one M4 checkpoint preceded the M5 Foundation Entry Gate.</p></article>
       </div>
       <div class="callout warn"><strong>Deliberate M4 non-goals</strong><p>No completed six-section retail result dashboard, public risk-result HTTP projection, walk-forward backtest ledger, exception test, bootstrap, holdout, primary-model selection, live provider call, credential, new dependency, instrument/currency expansion, trading/advice/regulatory behavior, v1 rewrite, or automatic migration enters this milestone.</p></div>
       <div class="source">Normative plan: <a href="planning/milestone-04-advanced-and-multi-horizon-models.md">Milestone 4 foundation</a> · exact contract: <a href="adr/0012-milestone-4-executable-advanced-model-contract.md">accepted D120–D122 / ADR-0012</a> · compact index: <a href="planning/backlog.md">backlog</a></div>
+    </section>
+
+    <section id="milestone-5" data-search="milestone 5 foundation d127 d128 d129 d130 d131 d132 d133 d134 retail dashboard report bounded work m5 001 002 003 004 005 006">
+      <div class="section-head">
+        <div><div class="kicker">D112 gate · D123 authority · D127–D134 / ADR-0013</div><h2>Milestone 5: six bounded steps from sealed evidence to retail explanation</h2></div>
+        <p>The M5 foundation protects the model/valuation truth established in M4 while completing the result experience. Each later layer may consume and explain exact stored cells but may not recalculate risk.</p>
+      </div>
+      <div class="diagram">
+        <div class="flow compact">
+          <div class="flow-node lime">M5-001<small>schemas · registry · exact reads</small></div><div class="arrow">→</div>
+          <div class="flow-node cyan">M5-002<small>retail analytics · sealed extension</small></div><div class="arrow">→</div>
+          <div class="flow-node violet">M5-003<small>six-section projection</small></div><div class="arrow">→</div>
+          <div class="flow-node amber">M5-004<small>exact-attempt API resources</small></div><div class="arrow">→</div>
+          <div class="flow-node rose">M5-005<small>accessible browser results</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">M5-006<small>deterministic reconciled report</small></div>
+        </div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Item</th><th>Outcome</th><th>Why it must stay separate</th></tr></thead><tbody>
+        <tr><td>M5-001</td><td>Four append-only schemas, closed registry, format-aware source-cell reads, bounded response/report interfaces.</td><td>Freezes identity/storage/public meaning before producing a new financial cell.</td></tr>
+        <tr><td>M5-002</td><td>Risk-owned descriptive analytics, holding drivers, correlations, context, and sealed M4-preserving extension.</td><td>Keeps formulas outside persistence, API, presentation, and UI.</td></tr>
+        <tr><td>M5-003</td><td>Exact six-section projection with closed block/column order and source reconciliation.</td><td>Makes presentation a deterministic read model rather than another engine.</td></tr>
+        <tr><td>M5-004</td><td>Exact-attempt dashboard and safe report-render/content loopback resources.</td><td>Prevents latest-result races, filesystem exposure, remote calls, or public-boundary math.</td></tr>
+        <tr><td>M5-005</td><td>Responsive accessible browser output with equivalent chart/table/text views and persistent partial/warning states.</td><td>Usability cannot weaken truth, claims, privacy, or reconciliation.</td></tr>
+        <tr><td>M5-006</td><td>Retry-stable self-contained report with exact reconciliation/context and terminal failure lineage.</td><td>Reports remain separate calculations and can fail without mutating the financial source.</td></tr>
+      </tbody></table></div>
+      <div class="callout warn"><strong>M5/M6 boundary</strong><p>The Backtesting section exists in M5 only as <code>NOT_AVAILABLE/BACKTEST_EVIDENCE_NOT_YET_AVAILABLE</code>. No exception count, score, test, evidence tier, calibration interpretation, or promotion outcome may appear until M6 produces compatible immutable evidence.</p></div>
+      <div class="source">Sources: <a href="planning/milestone-05-complete-retail-dashboard.md">M5 foundation</a> · <a href="adr/0013-milestone-5-retail-results-contract.md">ADR-0013</a> · <a href="planning/backlog.md">backlog index</a></div>
     </section>
 
     <section id="milestone-1" data-search="milestone 1 deterministic foundation objective acceptance sequence">
@@ -2855,7 +2946,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     <section id="decisions" data-search="decision log accepted d001 d075 d108 proposed d076 d086 evidence deferred d022 osfi">
       <div class="section-head">
         <div><div class="kicker">Decision governance</div><h2>Accepted Release 1 contracts and narrowed post-R1 proposal</h2></div>
-        <p>D087–D107 were owner-approved on 2026-08-08 and supersede or refine identified conflicts in D001–D075 while preserving unaffected controls. D108 and D111–D117 govern the deterministic calendar, exact provider/security boundary, M2 controls, and analytical delta-t. On 2026-08-10 the owner accepted D118's M3 executable risk contract, D119's evaluation-scoped artifact layout, D120's M4 executable advanced-model contract, D121's exact two-tail-table lineage amendment, and D122's optimizer-evidence and residual-diagnostic amendment. M3 is complete and M4 is <code>READY</code>. D022 remains evidence-deferred; D106 withdraws D076/D080–D083 and leaves only D077–D079/D084–D086 proposed post-R1.</p>
+        <p>D087–D107 were owner-approved on 2026-08-08 and supersede or refine identified conflicts in D001–D075 while preserving unaffected controls. D108 and D111–D117 govern the deterministic calendar, exact provider/security boundary, M2 controls, and analytical delta-t. D118–D126 close M3/M4 executable contracts; M4 is complete. D123 permanently delegates bounded in-scope decisions to the Main Agent. D127–D134/ADR-0013 govern M5 retail result, dashboard, report, transport, failure-lineage, and performance evidence. D022 remains evidence-deferred; D106 withdraws D076/D080–D083 and leaves only D077–D079/D084–D086 proposed post-R1.</p>
       </div>
       <h3>Historical baseline and retained controls</h3>
       <div class="table-wrap">
@@ -2896,6 +2987,11 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <tr><td>D120</td><td>Freeze the exact M4 registry/configuration/fitted/scenario/component identities; GJR/GARCH and Student-t numerical policies; residual/recursion state; public artifact generation 2.0 and capability envelopes; historical tail-cluster arithmetic; stable availability/failure tokens; and retained dependency/performance boundary.</td><td><strong>Owner accepted 2026-08-10 under D112; M4 foundation READY</strong> · ADR-0012</td></tr>
         <tr><td>D121</td><td>Amend only <code>tail-scenario.v2</code> and <code>tail-scenario-position.v2</code>: append non-null <code>fitted_model_id</code> as the first v2-only field after each complete v1 prefix and before <code>model_semantic_version</code>. Keep both primary keys unchanged, preserve v1 schemas/readers byte-for-byte, add no alias/migration/backfill, and retain unreleased schema version <code>2.0</code>.</td><td><strong>Owner accepted 2026-08-10 under D112; amends D120</strong> · ADR-0012</td></tr>
         <tr><td>D122</td><td>Make invalid volatility optimizer states JSON-safe with nullable initial/returned evidence and a closed non-finite-field list; define the separate zero-based evaluator index and exact termination precedence; close every volatility warning/hard-fit finding; and freeze rank-aware SciPy <code>gelsd</code> ARCH-LM orientation, cutoff, finite/range gates, and no-clipping behavior. Retain unreleased schema <code>2.0</code>, semantic version <code>2.0.0</code>, and immutable v1.</td><td><strong>Owner accepted 2026-08-10 under D112; amends D120</strong> · ADR-0012</td></tr>
+        <tr><td>D123</td><td>Delegate every bounded in-scope design clarification, audit remedy, milestone decision, and transition to the Main Agent, while preserving change control, tests, audit, release gates, human-governance model promotion, and all pause conditions for secrets, destructive work, publication, spending, law, platform permission, or Release 1 expansion.</td><td><strong>Owner accepted 2026-08-10; permanent standing authority</strong></td></tr>
+        <tr><td>D124–D126</td><td>Close the remaining M4 component/configuration and empirical-tail identity details, and permit an empty schema catalog only for an exact terminal failed/cancelled zero-artifact generation-2 attempt.</td><td><strong>Main Agent accepted under D123; implemented in M4</strong> · ADR-0012</td></tr>
+        <tr><td>D127–D130</td><td>Freeze the append-only retail artifact/API/report boundary, internal 10,000-row correlation evidence with bounded public square projection, exact 89-row registry/source roles/lineage, and capability-derived M4 availability plus equality-only tamper checks.</td><td><strong>Main Agent accepted 2026-08-12 under D123</strong> · ADR-0013</td></tr>
+        <tr><td>D131–D133</td><td>Freeze exact no-fill benchmark alignment and unavailable states; the six-section block/table registry plus scalar header sources; and the retry-stable three-artifact report manifest, element traversal, context, configuration identity, status mapping, and reparse-before-seal rules.</td><td><strong>Main Agent accepted 2026-08-12 under D123</strong> · ADR-0013</td></tr>
+        <tr><td>D134</td><td>Independently enforce 524,288 Unicode-scalar and UTF-8-byte response bounds before browser parsing; exclude HTML schema version from the report-configuration preimage; retain sealed failed-render attempt lineage; and prove valid 100-position/750-return response, projection, report, and three-browser performance budgets.</td><td><strong>Main Agent accepted 2026-08-13 under D123 as M5 audit remedy</strong> · ADR-0013</td></tr>
       </tbody></table></div>
       <h3>Proposed post-Release-1 decisions</h3>
       <div class="table-wrap">
@@ -2965,38 +3061,43 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <p>D119 preserves model identity and financial meaning while placing every evaluation under its exact closed method namespace. Same-model analytical, normal-MC, empirical, deterministic-FHS, and direct-HS outputs can therefore coexist without path or seal collision.</p>
       </div>
       <div class="card">
-        <span class="badge accepted">D120–D122 accepted 2026-08-10 under D112 · M4 READY</span>
+        <span class="badge accepted">D120–D126 · M4 COMPLETE at checkpoint 560b46c</span>
         <h3>ADR-0012 · M4 executable advanced-model contract</h3>
         <p>D120 freezes the exact volatility and Student-t numerical profiles, model/configuration/fitted/scenario/component identities, multi-horizon public schema generation 2.0, historical source-cluster evidence, applicability/failure meanings, and retained qualified dependency/performance boundary. D121 repairs its two tail-table fitted-model lineage lists. D122 makes invalid optimizer evidence JSON-safe and fixes evaluator indexing, termination precedence, finding vocabulary, and rank-aware ARCH-LM semantics without changing v1, migration policy, or the unreleased v2 version.</p>
+      </div>
+      <div class="card">
+        <span class="badge accepted">D127–D134 accepted under D123 · M5 executable contract</span>
+        <h3>ADR-0013 · M5 retail-results contract</h3>
+        <p>Defines the append-only retail result artifacts, exact analytics/source-cell rules, bounded six-section projection, exact-attempt dashboard and report resources, accessible browser boundary, retry-stable self-contained report, sealed failed-render lineage, dual code-point/UTF-8 transport caps, and maximum 100-position performance evidence without changing M4 financial truth.</p>
       </div>
       <div class="card">
         <span class="badge open">Proposed</span>
         <h3>ADR-0004 · regulatory and management profiles</h3>
         <p>For the still-proposed D077–D079/D084–D086 scope, share immutable data, valuation, lineage, and persistence foundations while keeping supervisor, entity, prudential perimeter, coverage, approval, and claim status explicit. D076/D080–D083 and their management-HS proposal are withdrawn/superseded.</p>
       </div>
-      <div class="source">Sources: <a href="adr/0001-common-model-contract.md">ADR-0001</a> · <a href="adr/0002-calculation-attempt-and-artifact-contract.md">ADR-0002</a> · <a href="adr/0003-numerical-runtime-and-dependencies.md">ADR-0003</a> · <a href="adr/0004-separate-regulatory-and-management-risk-profiles.md">proposed ADR-0004</a> · <a href="adr/0005-local-retail-dashboard-and-api-boundary.md">accepted ADR-0005</a> · <a href="adr/0006-governed-online-eod-market-data.md">accepted ADR-0006</a> · <a href="adr/0007-deterministic-fhs-and-ten-session-backtesting.md">accepted ADR-0007</a> · <a href="adr/0008-openfigi-common-stock-resolution.md">accepted ADR-0008</a> · <a href="adr/0009-analytical-delta-t.md">accepted ADR-0009</a> · <a href="adr/0010-milestone-3-executable-risk-contract.md">accepted ADR-0010</a> · <a href="adr/0011-evaluation-scoped-risk-artifact-layout.md">accepted ADR-0011</a> · <a href="adr/0012-milestone-4-executable-advanced-model-contract.md">accepted ADR-0012</a></div>
+      <div class="source">Sources: <a href="adr/0001-common-model-contract.md">ADR-0001</a> · <a href="adr/0002-calculation-attempt-and-artifact-contract.md">ADR-0002</a> · <a href="adr/0003-numerical-runtime-and-dependencies.md">ADR-0003</a> · <a href="adr/0004-separate-regulatory-and-management-risk-profiles.md">proposed ADR-0004</a> · <a href="adr/0005-local-retail-dashboard-and-api-boundary.md">accepted ADR-0005</a> · <a href="adr/0006-governed-online-eod-market-data.md">accepted ADR-0006</a> · <a href="adr/0007-deterministic-fhs-and-ten-session-backtesting.md">accepted ADR-0007</a> · <a href="adr/0008-openfigi-common-stock-resolution.md">accepted ADR-0008</a> · <a href="adr/0009-analytical-delta-t.md">accepted ADR-0009</a> · <a href="adr/0010-milestone-3-executable-risk-contract.md">accepted ADR-0010</a> · <a href="adr/0011-evaluation-scoped-risk-artifact-layout.md">accepted ADR-0011</a> · <a href="adr/0012-milestone-4-executable-advanced-model-contract.md">accepted ADR-0012</a> · <a href="adr/0013-milestone-5-retail-results-contract.md">accepted ADR-0013</a></div>
     </section>
 
     <section id="synchronization" data-search="synchronization policy documents html change consistency accepted proposed anchors links">
       <div class="section-head">
-        <div><div class="kicker">Permanent project rule</div><h2>One change, every affected document</h2></div>
-        <p>Owner-approved requirement changes and accepted design, contract, behavior, interface, convention, milestone, or policy changes are incomplete until every affected artifact agrees.</p>
+        <div><div class="kicker">Permanent D123 project rule</div><h2>One material change, one authoritative record, one milestone snapshot</h2></div>
+        <p>Material in-scope choices are accepted under delegated authority and recorded in the directly affected authoritative source. Routine implementation progress is not copied across the repository; this derived HTML refreshes at milestone close only when accepted design materially changed.</p>
       </div>
       <div class="diagram">
         <div class="diagram-title">Cross-document synchronization path</div>
         <div class="flow">
-          <div class="flow-node">Owner-approved change<small>or accepted design decision</small></div><div class="arrow">→</div>
-          <div class="flow-node cyan">Impact scan<small>definitions · architecture · ADRs</small></div><div class="arrow">→</div>
-          <div class="flow-node violet">Plan + engineering sync<small>roadmap · gates · config · risks</small></div><div class="arrow">→</div>
-          <div class="flow-node amber">Offline HTML sync<small>status · terms · diagrams · nav</small></div><div class="arrow">→</div>
+          <div class="flow-node">Material accepted change<small>or audited contract correction</small></div><div class="arrow">→</div>
+          <div class="flow-node cyan">Impact scan<small>protected boundary · normative owner</small></div><div class="arrow">→</div>
+          <div class="flow-node violet">Authoritative update<small>ADR · decision · architecture · foundation</small></div><div class="arrow">→</div>
+          <div class="flow-node amber">Milestone-close HTML<small>only when design materially changed</small></div><div class="arrow">→</div>
           <div class="flow-node lime">Verify agreement<small>IDs · links · anchors · render</small></div>
         </div>
       </div>
       <div class="grid-2">
-        <article class="card"><h3>Artifacts in the impact scan</h3><p><code>README.md</code>, <code>AGENTS.md</code>, definitions, architecture, ADRs and decision log, planning, engineering workflow/testing/quality/release guidance, configuration examples, repository maps, acceptance criteria, risks, index, and this file—whichever the change affects.</p></article>
-        <article class="card"><h3>Completion rule</h3><p>Proposals stay proposed everywhere. Once accepted, authoritative and derived references change together. Mixed states, mismatched terms/interfaces, broken links/anchors, or stale diagrams block completion.</p></article>
+        <article class="card"><h3>Artifacts in the impact scan</h3><p>Definitions, architecture contracts, ADRs/decision log, milestone foundation, engineering policy, schemas, code, and tests are assessed. Edit only the direct normative owner plus artifacts whose behavior truly changed; keep the backlog as the compact milestone index.</p></article>
+        <article class="card"><h3>Completion rule</h3><p>Normative sources, executable contracts, and evidence must agree. A material design change also updates this offline snapshot at milestone close. Routine item status, test counts, audit prose, and checkpoint hashes are not duplicated merely for synchronization.</p></article>
       </div>
-      <div class="callout critical"><strong>Normative boundary</strong><p>Markdown documents and accepted ADR/decision records remain normative. This HTML is a mandatory self-contained synchronized teaching and navigation artifact, not a second source of truth or hosted application.</p></div>
+      <div class="callout critical"><strong>Normative boundary</strong><p>Markdown documents and accepted ADR/decision records remain normative. This HTML is a self-contained milestone snapshot and teaching/navigation artifact, not a second source of truth or hosted application.</p></div>
       <div class="source">Sources: <a href="../AGENTS.md">AGENTS.md</a> · <a href="engineering/development-workflow.md">development-workflow.md</a> · <a href="engineering/quality-gates.md">quality-gates.md</a></div>
     </section>
 
@@ -3022,43 +3123,19 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
 
   <footer class="footer">
     <strong>Equity Risk Engine · Offline Design &amp; Engineering Reference</strong><br>
-    Synchronized to the owner-accepted DR-09/D087–D107 Release 1 replacement package and
-    ADR-0005–0007, approved in full on 2026-08-08, plus owner-accepted D111/ADR-0008
-    exact OpenFIGI/Tiingo common-stock resolution, D113–D116 active-M2 controls, and
-    D117/ADR-0009 analytical delta-t on 2026-08-09; D118/ADR-0010's M3 executable
-    risk contract, D119/ADR-0011's evaluation-scoped artifact layout, D120/ADR-0012's
-    M4 executable advanced-model contract, D121's exact tail-table amendment, and
-    D122's optimizer-evidence/diagnostics amendment were
-    owner-accepted on 2026-08-10. M3 is complete
-    at checkpoint <code>c2babf913db8cc3ec05ef9f3f5b5e0b5538a4b70</code>; the synchronized M4
-    Foundation Entry Gate is <code>READY</code>.
-    D076/D080–D083 are withdrawn/superseded;
-    only D077–D079/D084–D086 remain proposed post-R1.
-    Derived from the repository definition, architecture, engineering, planning, and ADR documents;
-    those Markdown records remain normative. The owner confirmed candidate baseline
-    <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code>; commit
-    <code>4c5e47693f6482d781bb1bbb23886044d5606b65</code> closed the design-finalization gate
-    on 2026-08-08. Pre-M1 dependency qualification passes and commit
-    <code>15c96cc4388564868fe15abee900616dc870b490</code> records the package. M1-001
-    internal domain primitives are complete. M1-002 internal vocabulary/status policy and
-    deterministic tests pass after the first-audit fixes; focused re-audit returned PASS
-    WITH LIMITATIONS with no findings, and M1-002 is complete.
-    Owner-accepted D108 fixes the qualified calendar support domain and identity; its
-    correction passed focused re-audit with no findings; pinned CI owns the wider runtime matrix.
-    D111 keeps Tiingo as the sole price/action provider, rejects user ETFs/ETPs and user
-    SPY, and retains SPY only as the separately pinned system benchmark.
-    D117 replaces Student-t Monte Carlo with semantic-major-v2 analytical delta-t;
-    v1 artifacts remain readable under their original identities and are never pooled
-    with or reinterpreted as v2.
-    M1 is checkpointed; all eight M2 provider, credential, freshness, canonical-data,
-    return, valuation, D115 strict loopback workflow/API, and D116 accessible bundled
-    browser-input boundaries, the one M2 full suite, independent audit, and checkpoint
-    <code>744a07da5a9cd517a829c8a125eaf734d70e842d</code> pass. M3's weighted-risk,
-    covariance, model-contract, analytical delta-normal, normal-MC validation, Historical
-    Simulation, and D119 persistence work passes its exactly-once suite and audit. D120 as
-    amended by D121 and D122 authorizes the M4 bounded sequence; this synchronization itself does not claim that
-    GJR/GARCH, deterministic FHS, direct-HS 10D, Student-t v2, M4 public artifacts, backtesting,
-    advisory behavior, or regulatory behavior is implemented.
+    Synchronized through D134/ADR-0013 on 2026-08-13. The owner-confirmed design
+    baseline is <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code>; the design gate,
+    dependency qualification, M1, M2, M3, and M4 checkpoints pass. M4 is complete at
+    <code>560b46c61ef409a0a08f0c62f242fee5d21960b1</code>. D123 supplies permanent
+    bounded in-scope delegated decision authority. D127–D134 define the append-only
+    retail-results extension, exact six-section projection, loopback resources,
+    accessible browser output, deterministic report, independent code-point/UTF-8
+    bounds, failed-render lineage, and maximum-scale M5 evidence. Backtesting evidence
+    remains an M6 concern and regulatory/advisory behavior remains outside Release 1.
+    D076/D080–D083 are withdrawn/superseded; only D077–D079/D084–D086 remain proposed
+    post-R1. This file is a self-contained derived teaching reference; linked Markdown
+    definitions, architecture contracts, decisions, engineering rules, and milestone
+    foundations remain normative.
   </footer>
 
   <script>

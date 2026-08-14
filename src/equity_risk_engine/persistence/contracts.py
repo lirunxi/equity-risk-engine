@@ -583,6 +583,28 @@ def validate_sealed_package(package: object) -> SealedPackage:
     return package
 
 
+def read_sealed_calculation(package: object) -> CalculationIdentity:
+    """Return the exact calculation identity after revalidating the complete seal."""
+
+    checked_package = validate_sealed_package(package)
+    files = _file_map(checked_package)
+    return _validated_calculation_manifest(
+        files[CALCULATION_MANIFEST_PATH],
+        package_calculation_id=checked_package.calculation_id,
+    )
+
+
+def read_sealed_artifact(package: object, relative_path: object) -> bytes:
+    """Read one fixed internal artifact path only after complete seal validation."""
+
+    checked_package = validate_sealed_package(package)
+    checked_path = _safe_path(relative_path)
+    content = _file_map(checked_package).get(checked_path)
+    if content is None:
+        raise _error("ARTIFACT_NOT_FOUND", "relative_path")
+    return content
+
+
 def read_source_cell(
     package: object,
     locator: object,
@@ -592,9 +614,26 @@ def read_source_cell(
 ) -> object:
     """Resolve one exact cell only after seal, attempt, and schema validation."""
 
-    checked_package = validate_sealed_package(package)
     if type(locator) is not SourceCellLocator:
         raise _error("SOURCE_CELL_LOCATOR_INVALID", "locator")
+    if locator.source_relative_path.endswith(".parquet") or locator.source_schema_name.startswith(
+        "retail-"
+    ):
+        from equity_risk_engine.persistence.retail_results import (
+            RetailResultArtifactError,
+            read_format_aware_source_cell,
+        )
+
+        try:
+            return read_format_aware_source_cell(
+                package,
+                locator,
+                expected_attempt_id=expected_attempt_id,
+                consumed_fields_understood=consumed_fields_understood,
+            )
+        except RetailResultArtifactError as exc:
+            raise PersistenceContractError(exc.code, field=exc.field) from None
+    checked_package = validate_sealed_package(package)
     if type(expected_attempt_id) is not str or expected_attempt_id != checked_package.attempt_id:
         raise _error("SEALED_PACKAGE_ATTEMPT_MISMATCH", "attempt_id")
     catalog = dict(checked_package.schema_catalog)

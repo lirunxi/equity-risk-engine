@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "retail-correlation.v1",
+  "schema_name": "retail-correlation",
+  "schema_version": "1.0",
+  "format": "CANONICAL_JSON_ROW_ARRAY",
+  "path": "results/retail-correlation.v1.json",
+  "primary_key": ["row_security_id", "column_security_id"],
+  "title": "Equity Risk Engine retail-correlation.v1",
+  "type": "array",
+  "minItems": 1,
+  "maxItems": 10000,
+  "items": {"$ref": "#/$defs/row"},
+  "$defs": {
+    "identifier": {"type": "string", "minLength": 1},
+    "sha256Id": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "uuid4": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "date": {"type": "string", "format": "date"},
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm_id",
+        "attempt_id",
+        "calculation_id",
+        "column_security_id",
+        "correlation",
+        "observation_count",
+        "row_security_id",
+        "return_snapshot_id",
+        "window_end_session",
+        "window_start_session"
+      ],
+      "properties": {
+        "algorithm_id": {"const": "RETAIL_HOLDING_CORRELATION_V1"},
+        "attempt_id": {"$ref": "#/$defs/uuid4"},
+        "calculation_id": {"$ref": "#/$defs/sha256Id"},
+        "column_security_id": {"$ref": "#/$defs/identifier"},
+        "correlation": {"type": "number", "minimum": -1, "maximum": 1},
+        "observation_count": {"const": 252},
+        "row_security_id": {"$ref": "#/$defs/identifier"},
+        "return_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+        "window_end_session": {"$ref": "#/$defs/date"},
+        "window_start_session": {"$ref": "#/$defs/date"}
+      }
+    }
+  }
+}

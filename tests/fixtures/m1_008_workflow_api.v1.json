@@ -37,6 +37,7 @@
     ["POST", "/api/v1/analysis-workflows/{workflow_id}:cancel", "ORCHESTRATION_ONLY"],
     ["GET", "/api/v1/attempts/{attempt_id}/dashboard", "SEALED_READ_NO_RECALCULATION"],
     ["POST", "/api/v1/report-renders", "RENDER_ONLY"],
+    ["GET", "/api/v1/report-renders/{report_attempt_id}/content", "SEALED_READ_NO_RECALCULATION"],
     ["GET", "/api/v1/attempts/{attempt_id}", "NONE"]
   ],
   "stale_candidates": [

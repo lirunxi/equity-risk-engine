@@ -251,6 +251,17 @@ def test_exact_sealed_attempt_read_and_capability_unavailable_are_typed(
     )
     assert report.status_code == 409
     assert report.json()["error_code"] == "REPORT_RENDER_NOT_AVAILABLE"
+    report_content = client.get(
+        "/api/v1/report-renders/123e4567-e89b-42d3-a456-426614174098/content"
+    )
+    assert report_content.status_code == 409
+    assert report_content.json() == {
+        "schema_version": "LOCAL_API_ERROR_V1",
+        "error_code": "REPORT_RENDER_NOT_AVAILABLE",
+        "remediation_code": "WAIT_FOR_REPORT_CAPABILITY",
+        "field": "report_attempt_id",
+        "retryable": False,
+    }
     assert SyntheticPortfolioResolver.network_call_count == 0
     assert StaleWorkflowStarter.network_call_count == 0
     unknown = client.get("/api/v1/attempts/123e4567-e89b-42d3-a456-426614174099")
@@ -477,9 +488,11 @@ def test_every_public_json_contract_is_versioned_and_finitely_bounded(
         "AttemptResponse",
         "CredentialConnectionResponse",
         "CredentialSetupRequest",
+        "DashboardResponse",
         "PortfolioIntentRequest",
         "PortfolioIntentValidationResponse",
         "ReportRenderRequest",
+        "ReportRenderResponse",
         "ResolvedPortfolioIntentResponse",
         "StaleCacheConsentRequest",
         "WorkflowCancelRequest",
@@ -518,13 +531,13 @@ def test_every_public_json_contract_is_versioned_and_finitely_bounded(
                     f"unbounded public string in {name}: {node}"
                 )
             if node.get("type") == "array":
-                assert node.get("maxItems") == api_schemas.MAX_PUBLIC_COLLECTION_ITEMS, (
+                assert 1 <= node.get("maxItems", 0) <= api_schemas.MAX_PUBLIC_COLLECTION_ITEMS, (
                     f"incorrect public list cap in {name}: {node}"
                 )
             if node.get("type") == "object" and isinstance(node.get("additionalProperties"), dict):
-                assert node.get("maxProperties") == (api_schemas.MAX_PUBLIC_COLLECTION_ITEMS), (
-                    f"incorrect public dict cap in {name}: {node}"
-                )
+                assert (
+                    1 <= node.get("maxProperties", 0) <= api_schemas.MAX_PUBLIC_COLLECTION_ITEMS
+                ), f"incorrect public dict cap in {name}: {node}"
 
     for path, operations in app.openapi()["paths"].items():
         for operation in operations.values():

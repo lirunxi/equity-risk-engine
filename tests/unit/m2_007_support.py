@@ -13,8 +13,10 @@ from equity_risk_engine.acquisition.contracts import (
 from equity_risk_engine.acquisition.credentials import TiingoCredentialCustody
 from equity_risk_engine.api.contracts import ExactAttemptReader
 from equity_risk_engine.application.vertical_slice import (
+    DashboardProjectionPort,
     LocalApplicationService,
     PortfolioResolutionPort,
+    ReportRenderPort,
     ResolvedPortfolioIntent,
 )
 from equity_risk_engine.application.workflow import (
@@ -284,6 +286,8 @@ def application_service(
     *,
     packages: Mapping[str, SealedPackage] | None = None,
     resolver: PortfolioResolutionPort | None = None,
+    dashboard_projector: DashboardProjectionPort | None = None,
+    report_renderer: ReportRenderPort | None = None,
 ) -> LocalApplicationService:
     backend = SyntheticCredentialBackend()
     custody = TiingoCredentialCustody(
@@ -298,6 +302,8 @@ def application_service(
         resolver=resolver or SyntheticPortfolioResolver(),
         attempt_reader=ExactAttemptReader(package_map),
         workflow_starter=StaleWorkflowStarter(),
+        dashboard_projector=dashboard_projector,
+        report_renderer=report_renderer,
         clock=SequenceClock(),
         workflow_id_factory=SequenceWorkflowIds(),
     )

@@ -34,11 +34,13 @@ from equity_risk_engine.api.schemas import (
     CredentialConnectionResponse,
     CredentialSetupRequest,
     CredentialStateToken,
+    DashboardResponse,
     IdentifierString,
     PendingStaleCacheResponse,
     PortfolioIntentRequest,
     PortfolioIntentValidationResponse,
     ReportRenderRequest,
+    ReportRenderResponse,
     ResolvedHoldingResponse,
     ResolvedPortfolioIntentResponse,
     StaleCacheConsentRequest,
@@ -51,6 +53,7 @@ from equity_risk_engine.api.schemas import (
 )
 from equity_risk_engine.application.vertical_slice import (
     LocalApplicationService,
+    ReportRuntimeRecord,
     ResolvedPortfolioIntent,
     VerticalSliceError,
     WorkflowRuntimeRecord,
@@ -508,6 +511,21 @@ def _attempt_response(package: SealedPackage) -> AttemptResponse:
     )
 
 
+def _report_response(record: ReportRuntimeRecord) -> ReportRenderResponse:
+    downloadable = record.status.value in {"COMPLETED", "COMPLETED_WITH_WARNINGS"}
+    return ReportRenderResponse(
+        schema_version="REPORT_RENDER_RESPONSE_V1",
+        source_attempt_id=record.source_attempt_id,
+        report_calculation_id=record.report_calculation_id,
+        report_attempt_id=record.report_attempt_id,
+        status=cast(Any, record.status.value),
+        failure_code=None if record.failure_code is None else str(record.failure_code),
+        download_path=(
+            f"/api/v1/report-renders/{record.report_attempt_id}/content" if downloadable else None
+        ),
+    )
+
+
 def _validation_field(exc: RequestValidationError) -> str:
     errors = exc.errors()
     if not errors:
@@ -537,7 +555,11 @@ def _status_for_code(code: str) -> int:
         return 404
     if code in {
         "DASHBOARD_PROJECTION_NOT_AVAILABLE",
+        "REPORT_CONTENT_NOT_AVAILABLE",
+        "REPORT_RENDER_FAILED",
+        "REPORT_RENDER_IDENTITY_MISMATCH",
         "REPORT_RENDER_NOT_AVAILABLE",
+        "REPORT_RENDER_OUTPUT_INVALID",
         "WORKFLOW_TERMINAL",
         "WORKFLOW_RETRY_INVALID",
         "STALE_CACHE_CONSENT_EXPIRED",
@@ -896,17 +918,33 @@ def create_loopback_app(
 
     @app.get(
         "/api/v1/attempts/{attempt_id}/dashboard",
+        response_model=DashboardResponse,
         responses=_ERROR_RESPONSES,
     )
-    def read_attempt_dashboard(attempt_id: IdentifierString) -> None:
-        service.read_dashboard(attempt_id)
+    def read_attempt_dashboard(attempt_id: IdentifierString) -> DashboardResponse:
+        return DashboardResponse.model_validate(service.read_dashboard(attempt_id))
 
     @app.post(
         "/api/v1/report-renders",
+        response_model=ReportRenderResponse,
         responses=_ERROR_RESPONSES,
     )
-    def render_report(request: ReportRenderRequest) -> None:
-        service.render_report(request.attempt_id)
+    def render_report(request: ReportRenderRequest) -> ReportRenderResponse:
+        return _report_response(service.render_report(request.attempt_id))
+
+    @app.get(
+        "/api/v1/report-renders/{report_attempt_id}/content",
+        response_class=Response,
+        responses=_ERROR_RESPONSES,
+    )
+    def read_report_content(report_attempt_id: IdentifierString) -> Response:
+        return Response(
+            content=service.read_report_content(report_attempt_id),
+            media_type="text/html",
+            headers={
+                "Content-Disposition": 'attachment; filename="equity-risk-report.html"',
+            },
+        )
 
     @app.get(
         "/api/v1/attempts/{attempt_id}",

@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "retail-result-context.v1",
+  "schema_name": "retail-result-context",
+  "schema_version": "1.0",
+  "format": "CANONICAL_JSON_OBJECT",
+  "path": "results/retail-result-context.v1.json",
+  "primary_key": ["calculation_id", "attempt_id"],
+  "title": "Equity Risk Engine retail-result-context.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "algorithm_versions",
+    "as_of_session",
+    "attempt_id",
+    "benchmark",
+    "block_count",
+    "calculation_id",
+    "calculation_parameters_id",
+    "calendar_id",
+    "calendar_version",
+    "capability_states",
+    "exclusion_codes",
+    "fallback_codes",
+    "forecast_issue_time",
+    "freshness_state",
+    "headline_horizon_sessions",
+    "headline_method_model_version",
+    "headline_scenario_block_count",
+    "headline_target_session",
+    "historical_mode",
+    "history_origin",
+    "horizon_sessions",
+    "limitation_codes",
+    "market_data_cutoff",
+    "market_snapshot_id",
+    "model_inventory",
+    "ordered_security_ids",
+    "portfolio_amount",
+    "portfolio_mode",
+    "portfolio_snapshot_id",
+    "provider_id",
+    "provider_policy_id",
+    "provider_vintage_id",
+    "return_snapshot_id",
+    "ordered_risk_factor_ids",
+    "retail_analytics_policy_id",
+    "retail_display_policy_id",
+    "scenario_count",
+    "schema_name",
+    "schema_version",
+    "status",
+    "target_sessions",
+    "target_session_policy_id",
+    "warning_codes"
+  ],
+  "properties": {
+    "algorithm_versions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/algorithmVersion"}
+    },
+    "as_of_session": {"$ref": "#/$defs/date"},
+    "attempt_id": {"$ref": "#/$defs/uuid4"},
+    "benchmark": {"$ref": "#/$defs/benchmark"},
+    "block_count": {"type": "integer", "minimum": 0},
+    "calculation_id": {"$ref": "#/$defs/sha256Id"},
+    "calculation_parameters_id": {"$ref": "#/$defs/sha256Id"},
+    "calendar_id": {"const": "US_EQUITIES"},
+    "calendar_version": {"const": "US_EQUITIES:XNYS:1970-01-01:2100-12-31:exchange-calendars:4.13.2"},
+    "capability_states": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/capabilityState"}
+    },
+    "exclusion_codes": {"$ref": "#/$defs/codeArray"},
+    "fallback_codes": {"$ref": "#/$defs/codeArray"},
+    "forecast_issue_time": {"$ref": "#/$defs/instant"},
+    "freshness_state": {"enum": ["FRESH_PROVIDER", "STALE_CACHE_WITH_CONSENT"]},
+    "headline_horizon_sessions": {"const": 10},
+    "headline_method_model_version": {
+      "oneOf": [{"type": "null"}, {"$ref": "#/$defs/identifier"}]
+    },
+    "headline_scenario_block_count": {"$ref": "#/$defs/identifier"},
+    "headline_target_session": {"$ref": "#/$defs/date"},
+    "historical_mode": {"enum": ["STRICT_POINT_IN_TIME", "RECONSTRUCTED_RESEARCH"]},
+    "history_origin": {
+      "enum": [
+        "PROVIDER_CURRENT_RECONSTRUCTION",
+        "ENGINE_ARCHIVED_VINTAGE",
+        "EXTERNAL_ARCHIVED_VINTAGE"
+      ]
+    },
+    "horizon_sessions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {"enum": [1, 10]},
+      "uniqueItems": true
+    },
+    "limitation_codes": {"$ref": "#/$defs/codeArray"},
+    "market_data_cutoff": {"$ref": "#/$defs/instant"},
+    "market_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+    "model_inventory": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/modelInventory"}
+    },
+    "ordered_security_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/identifier"},
+      "uniqueItems": true
+    },
+    "ordered_risk_factor_ids": {
+      "type": "array", "minItems": 1, "maxItems": 100,
+      "items": {"$ref": "#/$defs/identifier"}, "uniqueItems": true
+    },
+    "portfolio_amount": {"type": "number", "exclusiveMinimum": 0},
+    "portfolio_mode": {"const": "STATIC_TARGET_WEIGHT_RESEARCH"},
+    "portfolio_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+    "provider_id": {"const": "TIINGO_EOD_V1"},
+    "provider_policy_id": {"const": "TIINGO_EOD_V1"},
+    "provider_vintage_id": {"$ref": "#/$defs/identifier"},
+    "return_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+    "retail_analytics_policy_id": {"const": "RETAIL_ANALYTICS_V1"},
+    "retail_display_policy_id": {"const": "RETAIL_DISPLAY_POLICY_V1"},
+    "scenario_count": {"type": "integer", "minimum": 0},
+    "schema_name": {"const": "retail-result-context"},
+    "schema_version": {"const": "1.0"},
+    "status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL"]},
+    "target_sessions": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"$ref": "#/$defs/targetSession"}
+    },
+    "target_session_policy_id": {"const": "XNYS_NEXT_SESSION_HORIZONS_V1"},
+    "warning_codes": {"$ref": "#/$defs/codeArray"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "minLength": 1},
+    "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"},
+    "codeArray": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/code"},
+      "uniqueItems": true
+    },
+    "sha256Id": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "uuid4": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "date": {"type": "string", "format": "date"},
+    "instant": {"type": "string", "format": "date-time"},
+    "algorithmVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm_id", "version"],
+      "properties": {
+        "algorithm_id": {"$ref": "#/$defs/identifier"},
+        "version": {"$ref": "#/$defs/identifier"}
+      }
+    },
+    "capabilityState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["availability", "capability_id", "reason_code"],
+      "properties": {
+        "availability": {
+          "enum": ["AVAILABLE", "NOT_AVAILABLE", "NOT_APPLICABLE", "FAILED"]
+        },
+        "capability_id": {"$ref": "#/$defs/identifier"},
+        "reason_code": {"type": ["string", "null"], "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"}
+      }
+    },
+    "modelInventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluation_algorithm_id", "evaluation_method", "fit_algorithm_id", "fitted_model_id", "horizon", "model_configuration_id", "model_id", "model_semantic_version", "registered_model_slug"],
+      "properties": {
+        "evaluation_algorithm_id": {"$ref": "#/$defs/identifier"},
+        "evaluation_method": {"$ref": "#/$defs/identifier"},
+        "fit_algorithm_id": {"$ref": "#/$defs/identifier"},
+        "fitted_model_id": {"type": "string", "pattern": "^fitted-model-sha256-[0-9a-f]{64}$"},
+        "horizon": {"enum": ["ONE_US_SESSION", "TEN_US_SESSIONS"]},
+        "model_configuration_id": {"type": "string", "pattern": "^config-sha256-[0-9a-f]{64}$"},
+        "model_id": {"type": "string", "pattern": "^model-sha256-[0-9a-f]{64}$"},
+        "model_semantic_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "registered_model_slug": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"}
+      }
+    },
+    "targetSession": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["horizon_sessions", "target_session"],
+      "properties": {
+        "horizon_sessions": {"enum": [1, 10]},
+        "target_session": {"$ref": "#/$defs/date"}
+      }
+    },
+    "benchmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["composite_figi", "market_snapshot_id", "policy_id", "provider_symbol", "provider_vintage_id", "resolution_id", "return_snapshot_id", "security_id"],
+      "properties": {
+        "composite_figi": {"const": "BBG000BDTBL9"},
+        "market_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+        "policy_id": {"const": "BROAD_US_EQUITY_BENCHMARK_V1"},
+        "provider_symbol": {"const": "SPY"},
+        "provider_vintage_id": {"$ref": "#/$defs/identifier"},
+        "resolution_id": {"$ref": "#/$defs/identifier"},
+        "return_snapshot_id": {"$ref": "#/$defs/sha256Id"},
+        "security_id": {"const": "OPENFIGI:BBG000BDTBL9"}
+      }
+    }
+  }
+}

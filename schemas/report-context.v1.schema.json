@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "report-context.v1",
+  "schema_name": "report-context",
+  "schema_version": "1.0",
+  "format": "CANONICAL_JSON_OBJECT",
+  "path": "report/report-context.v1.json",
+  "primary_key": ["report_calculation_id"],
+  "title": "Equity Risk Engine report-context.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dashboard_projection_digest",
+    "dashboard_schema_version",
+    "dependency_lock_id",
+    "display_policy_id",
+    "numerical_execution_profile_id",
+    "persistent_warning_codes",
+    "reconciliation_count",
+    "report_calculation_id",
+    "report_configuration_id",
+    "report_context_schema_version",
+    "report_html_schema_version",
+    "report_reconciliation_schema_version",
+    "report_status",
+    "reporting_code_source_id",
+    "schema_name",
+    "schema_version",
+    "section_states",
+    "source_attempt_id",
+    "source_calculation_id",
+    "source_checksum_manifest_hash",
+    "source_schema_catalog",
+    "source_seal_hash",
+    "source_status",
+    "style_digest",
+    "success_headline_allowed",
+    "template_digest",
+    "template_id"
+  ],
+  "properties": {
+    "dashboard_projection_digest": {"$ref": "#/$defs/sha256Id"},
+    "dashboard_schema_version": {"const": "DASHBOARD_RESPONSE_V1"},
+    "dependency_lock_id": {"$ref": "#/$defs/identifier"},
+    "display_policy_id": {"const": "RETAIL_DISPLAY_POLICY_V1"},
+    "numerical_execution_profile_id": {"$ref": "#/$defs/identifier"},
+    "persistent_warning_codes": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/code"},
+      "uniqueItems": true
+    },
+    "reconciliation_count": {"type": "integer", "minimum": 1, "maximum": 12000},
+    "report_calculation_id": {"$ref": "#/$defs/sha256Id"},
+    "report_configuration_id": {"$ref": "#/$defs/sha256Id"},
+    "report_context_schema_version": {"const": "1.0"},
+    "report_html_schema_version": {"const": "1.0"},
+    "report_reconciliation_schema_version": {"const": "1.0"},
+    "report_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS"]},
+    "reporting_code_source_id": {"$ref": "#/$defs/identifier"},
+    "schema_name": {"const": "report-context"},
+    "schema_version": {"const": "1.0"},
+    "section_states": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"$ref": "#/$defs/sectionState"}
+    },
+    "source_attempt_id": {"$ref": "#/$defs/uuid4"},
+    "source_calculation_id": {"$ref": "#/$defs/sha256Id"},
+    "source_checksum_manifest_hash": {"$ref": "#/$defs/sha256Id"},
+    "source_schema_catalog": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 100,
+      "additionalProperties": {"$ref": "#/$defs/schemaVersion"}
+    },
+    "source_seal_hash": {"$ref": "#/$defs/sha256Id"},
+    "source_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL"]},
+    "style_digest": {"$ref": "#/$defs/sha256Id"},
+    "success_headline_allowed": {"type": "boolean"},
+    "template_digest": {"$ref": "#/$defs/sha256Id"},
+    "template_id": {"const": "RETAIL_RISK_REPORT_V1"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "minLength": 1, "maxLength": 500},
+    "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"},
+    "sha256Id": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "uuid4": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "schemaVersion": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)$"},
+    "sectionState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["availability", "reason_code", "section_id"],
+      "properties": {
+        "availability": {"enum": ["AVAILABLE", "NOT_AVAILABLE", "NOT_APPLICABLE", "FAILED"]},
+        "reason_code": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/code"}]},
+        "section_id": {
+          "enum": [
+            "PORTFOLIO_BUILDER",
+            "ANALYSIS_OVERVIEW",
+            "RISK_AND_MODEL_COMPARISON",
+            "RISK_DRIVERS",
+            "BACKTESTING",
+            "DATA_METHODOLOGY_AND_LINEAGE"
+          ]
+        }
+      }
+    }
+  }
+}

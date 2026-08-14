@@ -130,3 +130,155 @@ export interface FieldIssue {
   message: string;
   code?: string;
 }
+
+export type DisplayAvailability = "AVAILABLE" | "NOT_AVAILABLE" | "NOT_APPLICABLE";
+
+export interface SourceCellLocator {
+  source_relative_path: string;
+  source_schema_name: string;
+  source_schema_version: string;
+  source_primary_key: Record<string, unknown>;
+  source_field: string;
+}
+
+export interface DashboardValue {
+  availability: DisplayAvailability;
+  raw_value: string | number | boolean | null;
+  display_value: string | null;
+  format_policy_id:
+    | "USD_AMOUNT_2DP_V1"
+    | "PORTFOLIO_PERCENT_2DP_V1"
+    | "DECIMAL_4DP_V1"
+    | "INTEGER_V1"
+    | "SESSION_DATE_V1"
+    | "IDENTIFIER_V1"
+    | null;
+  source: SourceCellLocator | null;
+  reason_code: string | null;
+}
+
+export interface DashboardMetric {
+  metric_id: string;
+  label: string;
+  unit: string;
+  value: DashboardValue;
+  explanation: string;
+  limitation: string;
+  warning_codes: string[];
+}
+
+export interface DashboardTableCell {
+  column_id: string;
+  value: DashboardValue;
+}
+
+export interface DashboardTableRow {
+  row_id: string;
+  label: string;
+  cells: DashboardTableCell[];
+}
+
+export interface DashboardTable {
+  table_id: string;
+  caption: string;
+  column_ids: string[];
+  rows: DashboardTableRow[];
+}
+
+export interface DashboardChartPoint {
+  point_id: string;
+  label: string;
+  x: DashboardValue;
+  y: DashboardValue;
+}
+
+export interface DashboardChartSeries {
+  series_id: string;
+  label: string;
+  points: DashboardChartPoint[];
+}
+
+export interface DashboardChart {
+  chart_id: string;
+  title: string;
+  accessible_label: string;
+  text_alternative: string;
+  table_id: string;
+  series: DashboardChartSeries[];
+}
+
+export interface DashboardCorrelationMatrix {
+  matrix_id: "HOLDING_CORRELATION_252D";
+  title: string;
+  accessible_label: string;
+  text_alternative: string;
+  table_id: "HOLDING_CORRELATION_ACCESSIBLE_TABLE";
+  ordered_security_ids: string[];
+  values: number[][];
+  source: {
+    source_relative_path: "results/retail-correlation.v1.json";
+    source_schema_name: "retail-correlation";
+    source_schema_version: "1.0";
+    source_field: "correlation";
+    row_primary_key_field: "row_security_id";
+    column_primary_key_field: "column_security_id";
+  };
+}
+
+export type DashboardSectionId =
+  | "PORTFOLIO_BUILDER"
+  | "ANALYSIS_OVERVIEW"
+  | "RISK_AND_MODEL_COMPARISON"
+  | "RISK_DRIVERS"
+  | "BACKTESTING"
+  | "DATA_METHODOLOGY_AND_LINEAGE";
+
+export interface DashboardSection {
+  section_id: DashboardSectionId;
+  title: string;
+  availability: DisplayAvailability;
+  reason_code: string | null;
+  disclosure_layers: ["PLAIN_LANGUAGE", "REVIEWER_DETAIL"];
+  metrics: DashboardMetric[];
+  tables: DashboardTable[];
+  charts: DashboardChart[];
+  correlation_matrices: DashboardCorrelationMatrix[];
+  explanations: string[];
+  limitations: string[];
+}
+
+export interface DashboardHeader {
+  portfolio_amount: DashboardValue;
+  market_session: DashboardValue;
+  market_cutoff: DashboardValue;
+  forecast_issue_time: DashboardValue;
+  target_horizon: DashboardValue;
+  target_session: DashboardValue;
+  method_model_version: DashboardValue;
+  provider_vintage: DashboardValue;
+  scenario_block_count: DashboardValue;
+  portfolio_mode: DashboardValue;
+  history_mode: DashboardValue;
+  source_attempt: DashboardValue;
+}
+
+export interface DashboardResponse {
+  schema_version: "DASHBOARD_RESPONSE_V1";
+  source_calculation_id: string;
+  source_attempt_id: string;
+  status: "COMPLETED" | "COMPLETED_WITH_WARNINGS" | "PARTIAL";
+  success_headline_allowed: boolean;
+  persistent_warning_codes: string[];
+  header: DashboardHeader;
+  sections: DashboardSection[];
+}
+
+export interface ReportRenderResponse {
+  schema_version: "REPORT_RENDER_RESPONSE_V1";
+  source_attempt_id: string;
+  report_calculation_id: string;
+  report_attempt_id: string;
+  status: "COMPLETED" | "COMPLETED_WITH_WARNINGS" | "FAILED" | "CANCELLED";
+  failure_code: string | null;
+  download_path: string | null;
+}

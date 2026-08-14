@@ -131,6 +131,19 @@ afterEach(() => {
 });
 
 describe("dashboard input flow", () => {
+  it("rejects a multibyte response that is under the code-point limit but over the UTF-8 limit", async () => {
+    const text = JSON.stringify({ padding: "😀".repeat(131_100) });
+    expect([...text].length).toBeLessThan(512 * 1024);
+    expect(new TextEncoder().encode(text).byteLength).toBeGreaterThan(512 * 1024);
+    installFetch(() => new Response(text, { status: 200 }));
+
+    render(<App />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The local dashboard could not complete this request. Reload and try again.",
+    );
+  });
+
   it("presents the accepted provider, portfolio, and combined review stages", async () => {
     installFetch(() => jsonResponse(NOT_CONFIGURED));
     render(<App />);
@@ -287,6 +300,7 @@ describe("dashboard input flow", () => {
   it("binds stale consent, cancellation, and retry to exact workflow identities", async () => {
     const user = userEvent.setup();
     const unsafeCalls: Array<{ path: string; body: unknown }> = [];
+    const refreshPaths: string[] = [];
     let startCount = 0;
     const stale = workflow({
       state: "AWAITING_STALE_CACHE_CONSENT",
@@ -313,6 +327,10 @@ describe("dashboard input flow", () => {
         unsafeCalls.push({ path, body: JSON.parse(String(init?.body)) });
         return jsonResponse(startCount === 1 ? stale : workflow({ workflow_id: "workflow-2", retry_of_workflow_id: "workflow-1" }));
       }
+      if (path === "/api/v1/analysis-workflows/workflow-1") {
+        refreshPaths.push(path);
+        return jsonResponse(stale);
+      }
       if (path.endsWith(":use-stale-cache")) {
         unsafeCalls.push({ path, body: JSON.parse(String(init?.body)) });
         return jsonResponse(workflow({ stale_cache_consent_snapshot_id: SNAPSHOT_ID }));
@@ -338,6 +356,10 @@ describe("dashboard input flow", () => {
     await user.click(screen.getByRole("button", { name: "Analyze portfolio" }));
 
     await screen.findByText(/one cached snapshot is eligible/);
+    await user.click(screen.getByRole("button", { name: "Refresh status" }));
+    await waitFor(() =>
+      expect(refreshPaths).toEqual(["/api/v1/analysis-workflows/workflow-1"]),
+    );
     expect(screen.getByText(SNAPSHOT_ID)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Use this exact cached snapshot" }));
     await screen.findByText("Acquiring market data");
@@ -372,6 +394,6 @@ describe("dashboard input flow", () => {
         },
       },
     ]);
-    expect(screen.getByText(/Risk analytics are not available/)).toBeInTheDocument();
+    expect(screen.getByText(/No compatible sealed result is attached yet/)).toBeInTheDocument();
   });
 });

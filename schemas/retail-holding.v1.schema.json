@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "retail-holding.v1",
+  "schema_name": "retail-holding", "schema_version": "1.0", "format": "CANONICAL_JSON_ROW_ARRAY",
+  "path": "results/retail-holdings.v1.json", "primary_key": ["security_id"],
+  "title": "Equity Risk Engine retail-holding.v1", "type": "array", "minItems": 1, "maxItems": 100,
+  "items": {"$ref": "#/$defs/row"},
+  "$defs": {
+    "identifier": {"type": "string", "minLength": 1}, "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"},
+    "sha256Id": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"}, "uuid4": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "sourceInput": {"type": "object", "additionalProperties": false, "required": ["source_id", "source_role"], "properties": {"source_id": {"$ref": "#/$defs/sha256Id"}, "source_role": {"enum": ["M4_CONTRIBUTION_CELL", "M4_RISK_CELL"]}}},
+    "row": {
+      "type": "object", "additionalProperties": false,
+      "required": ["allocation_amount", "approved_current_mark", "attempt_id", "calculation_id", "currency", "exchange", "headline_driver_algorithm_id", "headline_driver_availability", "headline_driver_rank", "headline_driver_reason_code", "headline_es_contribution_fraction", "headline_es_contribution_usd", "provider_resolution_id", "risk_factor_id", "security_id", "security_name", "source_inputs", "ticker", "weight"],
+      "properties": {
+        "allocation_amount": {"type": "number", "exclusiveMinimum": 0}, "approved_current_mark": {"type": "number", "exclusiveMinimum": 0},
+        "attempt_id": {"$ref": "#/$defs/uuid4"}, "calculation_id": {"$ref": "#/$defs/sha256Id"}, "currency": {"const": "USD"}, "exchange": {"$ref": "#/$defs/identifier"},
+        "headline_driver_algorithm_id": {"const": "DETERMINISTIC_FHS_10D_ES_DRIVER_V1"},
+        "headline_driver_availability": {"enum": ["AVAILABLE", "NOT_AVAILABLE"]},
+        "headline_driver_rank": {"type": ["integer", "null"], "minimum": 1, "maximum": 100},
+        "headline_driver_reason_code": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/code"}]},
+        "headline_es_contribution_fraction": {"type": ["number", "null"]}, "headline_es_contribution_usd": {"type": ["number", "null"]},
+        "provider_resolution_id": {"$ref": "#/$defs/identifier"}, "risk_factor_id": {"$ref": "#/$defs/identifier"}, "security_id": {"$ref": "#/$defs/identifier"}, "security_name": {"$ref": "#/$defs/identifier"},
+        "source_inputs": {"type": "array", "maxItems": 2, "items": {"$ref": "#/$defs/sourceInput"}, "uniqueItems": true},
+        "ticker": {"type": "string", "pattern": "^[A-Z0-9.-]{1,20}$"}, "weight": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+      },
+      "allOf": [{"if": {"properties": {"headline_driver_availability": {"const": "AVAILABLE"}}}, "then": {"properties": {"headline_driver_rank": {"type": "integer"}, "headline_driver_reason_code": {"type": "null"}, "headline_es_contribution_fraction": {"type": "number"}, "headline_es_contribution_usd": {"type": "number"}, "source_inputs": {"minItems": 2, "maxItems": 2}}}, "else": {"properties": {"headline_driver_rank": {"type": "null"}, "headline_driver_reason_code": {"enum": ["HEADLINE_DRIVER_SOURCE_UNAVAILABLE", "HEADLINE_DRIVER_ZERO_PORTFOLIO_ES"]}, "headline_es_contribution_fraction": {"type": "null"}, "headline_es_contribution_usd": {"type": "null"}, "source_inputs": {"maxItems": 0}}}}]
+    }
+  }
+}

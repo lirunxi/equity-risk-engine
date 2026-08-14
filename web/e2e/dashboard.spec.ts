@@ -1,10 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Request } from "@playwright/test";
 
+import {
+  dashboardFixture,
+  dashboardFixture100Positions,
+  RESULT_ATTEMPT_ID,
+} from "../src/resultsTestFixture";
+
 const SOURCE_ID = `sha256-${"a".repeat(64)}`;
 const RESOLVED_ID = `sha256-${"b".repeat(64)}`;
 const SNAPSHOT_ID = `sha256-${"c".repeat(64)}`;
 const CSRF_TOKEN = "browser-test-csrf-token-0000000000000001";
+const REPORT_ATTEMPT_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
 const credentialStatus = {
   schema_version: "TIINGO_CONNECTION_STATUS_RESPONSE_V1",
@@ -130,6 +137,43 @@ async function installCoreApi(page: Page, calls: CapturedCall[]) {
   });
 }
 
+async function installResultApi(
+  page: Page,
+  calls: CapturedCall[],
+  dashboard = dashboardFixture(),
+) {
+  await page.route("**/api/v1/**", async (route) => {
+    const call = await capture(route.request());
+    calls.push(call);
+    if (
+      call.path === `/api/v1/attempts/${RESULT_ATTEMPT_ID}/dashboard` &&
+      call.method === "GET"
+    ) {
+      await route.fulfill({ json: dashboard });
+      return;
+    }
+    if (call.path === "/api/v1/provider-connections/tiingo" && call.method === "GET") {
+      await route.fulfill({ json: credentialStatus });
+      return;
+    }
+    if (call.path === "/api/v1/report-renders" && call.method === "POST") {
+      await route.fulfill({
+        json: {
+          schema_version: "REPORT_RENDER_RESPONSE_V1",
+          source_attempt_id: RESULT_ATTEMPT_ID,
+          report_calculation_id: `sha256-${"d".repeat(64)}`,
+          report_attempt_id: REPORT_ATTEMPT_ID,
+          status: "COMPLETED_WITH_WARNINGS",
+          failure_code: null,
+          download_path: `/api/v1/report-renders/${REPORT_ATTEMPT_ID}/content`,
+        },
+      });
+      return;
+    }
+    await route.fulfill({ status: 404, json: {} });
+  });
+}
+
 async function enterResolvedPortfolio(page: Page) {
   await page.getByLabel("Portfolio amount (USD)").fill("100000");
   await page.getByLabel("Ticker 1").fill("AAPL");
@@ -159,7 +203,7 @@ test("completes the protected portfolio setup without browser persistence", asyn
   await page.getByLabel(/I reviewed each company/).check();
   await page.getByRole("button", { name: "Analyze portfolio" }).click();
   await expect(page.getByRole("heading", { name: "Analysis workflow" })).toBeVisible();
-  await expect(page.getByText("Risk analytics are not available at this milestone")).toBeVisible();
+  await expect(page.getByText("No compatible sealed result is attached yet")).toBeVisible();
 
   const credentialCall = calls.find((call) => call.path.endsWith("/credential"));
   const resolutionCall = calls.find(
@@ -368,4 +412,172 @@ test("requires exact stale-cache consent and preserves cancel/retry lineage", as
       },
     },
   ]);
+});
+
+test("renders one exact sealed result with accessible equivalent views and report identity", async ({
+  page,
+}) => {
+  const calls: CapturedCall[] = [];
+  const origins = new Set<string>();
+  page.on("request", (request) => origins.add(new URL(request.url()).origin));
+  await installResultApi(page, calls);
+  await page.goto(`/#attempt=${encodeURIComponent(RESULT_ATTEMPT_ID)}`);
+
+  const heading = page.getByRole("heading", { name: "Your sealed risk snapshot" });
+  await expect(heading).toBeVisible();
+  await expect(heading).toBeFocused();
+  await expect(page.getByText("Completed with warnings")).toBeVisible();
+  await expect(page.getByText("STALE_CACHE_WITH_CONSENT")).toBeVisible();
+  await expect(page.getByRole("img", { name: /Model comparison of sealed 99% VaR/ })).toBeVisible();
+  await expect(
+    page.locator(".comparison-figure figcaption span").getByText(
+      "The comparison table contains the same sealed values.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: /Model and horizon risk estimates/ })).toBeVisible();
+  await expect(page.getByText("BACKTEST_EVIDENCE_NOT_YET_AVAILABLE")).toBeVisible();
+
+  await page.getByRole("link", { name: "Risk drivers" }).click();
+  await expect(page).toHaveURL(/#result-risk-drivers$/);
+  await expect(page.getByRole("heading", { name: "Risk drivers" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Prepare offline report" }).click();
+  await expect(page.getByRole("link", { name: "Download HTML report" })).toHaveAttribute(
+    "href",
+    `/api/v1/report-renders/${REPORT_ATTEMPT_ID}/content`,
+  );
+  expect(calls.find((call) => call.path === "/api/v1/report-renders")).toEqual({
+    path: "/api/v1/report-renders",
+    method: "POST",
+    body: {
+      schema_version: "REPORT_RENDER_REQUEST_V1",
+      attempt_id: RESULT_ATTEMPT_ID,
+    },
+    csrf: CSRF_TOKEN,
+  });
+
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  expect(
+    await page.evaluate(async () => ({
+      localStorageEntries: localStorage.length,
+      sessionStorageEntries: sessionStorage.length,
+      indexedDatabases: (await indexedDB.databases()).map((database) => database.name),
+      cacheNames: await caches.keys(),
+    })),
+  ).toEqual({
+    localStorageEntries: 0,
+    sessionStorageEntries: 0,
+    indexedDatabases: [],
+    cacheNames: [],
+  });
+  expect([...origins]).toEqual(["http://127.0.0.1:4173"]);
+
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  expect(accessibility.violations).toEqual([]);
+});
+
+test("meets the 100-position browser rendering and interaction budgets", async ({ page }) => {
+  const calls: CapturedCall[] = [];
+  await installResultApi(page, calls, dashboardFixture100Positions());
+
+  await page.goto(`/#attempt=${encodeURIComponent(RESULT_ATTEMPT_ID)}`);
+  await expect(page.getByRole("heading", { name: "Your sealed risk snapshot" })).toBeVisible();
+  const renderEvidence = await page.evaluate((attemptId) => {
+    const dashboardResource = (performance
+      .getEntriesByType("resource") as PerformanceResourceTiming[])
+      .find((entry) => entry.name.includes(`/api/v1/attempts/${attemptId}/dashboard`));
+    return {
+      elapsed_after_response_milliseconds:
+        dashboardResource === undefined ? null : performance.now() - dashboardResource.responseEnd,
+      holding_row_count: document.querySelectorAll(
+        "#result-portfolio-builder .result-table tbody tr",
+      ).length,
+      correlation_row_count: document.querySelectorAll(".correlation-table tbody tr").length,
+      correlation_cell_count: document.querySelectorAll(".correlation-table tbody td").length,
+    };
+  }, RESULT_ATTEMPT_ID);
+
+  expect(renderEvidence.holding_row_count).toBe(100);
+  expect(renderEvidence.correlation_row_count).toBe(100);
+  expect(renderEvidence.correlation_cell_count).toBe(10_000);
+  expect(renderEvidence.elapsed_after_response_milliseconds).not.toBeNull();
+  expect(renderEvidence.elapsed_after_response_milliseconds as number).toBeLessThan(2_000);
+
+  const interactionMilliseconds = await page.getByRole("link", { name: "Risk drivers" }).evaluate(
+    (link) => new Promise<number>((resolve) => {
+      const started = performance.now();
+      (link as HTMLAnchorElement).click();
+      requestAnimationFrame(() => resolve(performance.now() - started));
+    }),
+  );
+  expect(interactionMilliseconds).toBeLessThan(100);
+  await expect(page).toHaveURL(/#result-risk-drivers$/);
+});
+
+test("keeps a partial result truthful at 320 pixels with reduced motion", async ({ page }) => {
+  const calls: CapturedCall[] = [];
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await installResultApi(page, calls, dashboardFixture({
+    status: "PARTIAL",
+    success_headline_allowed: false,
+    persistent_warning_codes: ["TEN_SESSION_REQUIRED_PAIR_INCOMPLETE"],
+  }));
+  await page.goto(`/#attempt=${encodeURIComponent(RESULT_ATTEMPT_ID)}`);
+
+  await expect(page.getByText("Partial sealed result")).toBeVisible();
+  await expect(page.getByText(/No completion headline is shown/)).toBeVisible();
+  await expect(page.getByText("TEN_SESSION_REQUIRED_PAIR_INCOMPLETE")).toBeVisible();
+  await expect(page.getByRole("img", { name: /Model comparison of sealed 99% VaR/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: /Model and horizon risk estimates/ })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  expect(
+    await page.locator(".result-section").first().evaluate((element) => {
+      const duration = getComputedStyle(element).transitionDuration;
+      const milliseconds = duration.endsWith("ms")
+        ? Number.parseFloat(duration)
+        : Number.parseFloat(duration) * 1_000;
+      return milliseconds <= 0.01;
+    }),
+  ).toBe(true);
+
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  expect(accessibility.violations).toEqual([]);
+});
+
+test("fails closed when a reload target is not a compatible sealed result", async ({ page }) => {
+  await page.route("**/api/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/dashboard")) {
+      await route.fulfill({
+        status: 409,
+        json: {
+          schema_version: "LOCAL_API_ERROR_V1",
+          error_code: "DASHBOARD_PROJECTION_NOT_AVAILABLE",
+          remediation_code: "SELECT_VALID_SEALED_ATTEMPT",
+          field: "attempt_id",
+          retryable: false,
+        },
+      });
+      return;
+    }
+    await route.fulfill({ json: credentialStatus });
+  });
+  await page.goto(`/#attempt=${encodeURIComponent(RESULT_ATTEMPT_ID)}`);
+  await expect(page.getByRole("alert")).toContainText(
+    "DASHBOARD_PROJECTION_NOT_AVAILABLE · SELECT_VALID_SEALED_ATTEMPT",
+  );
+  await expect(page).toHaveURL(/\/$/);
 });

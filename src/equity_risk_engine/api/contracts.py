@@ -163,6 +163,12 @@ API_RESOURCES: Final = (
     ),
     _resource(
         ApiMethod.GET,
+        "/api/v1/report-renders/{report_attempt_id}/content",
+        ApiFinancialRole.SEALED_READ_NO_RECALCULATION,
+        "Download one exact completed sealed report attempt",
+    ),
+    _resource(
+        ApiMethod.GET,
         "/api/v1/attempts/{attempt_id}",
         ApiFinancialRole.NONE,
         "Read one exact attempt record",

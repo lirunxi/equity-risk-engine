@@ -1,12 +1,15 @@
 import type {
   ApiErrorBody,
   CredentialStatus,
+  DashboardResponse,
   PortfolioIntentRequest,
+  ReportRenderResponse,
   ResolvedPortfolioIntent,
   WorkflowResponse,
 } from "./types";
 
 const MAX_RESPONSE_CHARACTERS = 512 * 1024;
+const MAX_RESPONSE_UTF8_BYTES = 512 * 1024;
 const CSRF_META_NAME = "equity-risk-csrf";
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 let csrfTokenInMemory: string | null = null;
@@ -84,8 +87,11 @@ async function apiRequest<T>(
     referrerPolicy: "no-referrer",
   });
   const text = await response.text();
-  if (text.length > MAX_RESPONSE_CHARACTERS) {
+  if ([...text].length > MAX_RESPONSE_CHARACTERS) {
     throw new Error("The local API response exceeded its browser limit.");
+  }
+  if (new TextEncoder().encode(text).byteLength > MAX_RESPONSE_UTF8_BYTES) {
+    throw new Error("The local API response exceeded its UTF-8 transport limit.");
   }
   let payload: unknown;
   try {
@@ -169,4 +175,18 @@ export function cancelWorkflow(workflowId: string): Promise<WorkflowResponse> {
     "POST",
     { schema_version: "WORKFLOW_CANCEL_REQUEST_V1" },
   );
+}
+
+export function readDashboard(attemptId: string): Promise<DashboardResponse> {
+  return apiRequest(
+    `/api/v1/attempts/${resourceId(attemptId)}/dashboard`,
+    "GET",
+  );
+}
+
+export function renderReport(attemptId: string): Promise<ReportRenderResponse> {
+  return apiRequest("/api/v1/report-renders", "POST", {
+    schema_version: "REPORT_RENDER_REQUEST_V1",
+    attempt_id: attemptId,
+  });
 }
