@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "backtest-evidence.v2",
+  "schema_name": "backtest-evidence",
+  "schema_version": "2.0",
+  "format": "CANONICAL_JSON_OBJECT",
+  "path": "backtest/backtest-evidence.v2.json",
+  "primary_key": ["evidence_calculation_id", "evidence_attempt_id"],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_name", "schema_version", "protocol_calculation_id",
+    "evaluation_reference", "evidence_calculation_id", "evidence_attempt_id",
+    "created_at", "evaluation_status", "status", "terminal_disposition_complete",
+    "pending_row_count", "one_session_common_schedule", "one_session_evidence_class",
+    "ten_session_evidence", "ten_session_evidence_tier", "complete_origin_count",
+    "inferential_origin_count", "short_segment_exclusion_count",
+    "material_concern_codes", "material_limitation_codes",
+    "aggregate_interpretation", "presentation_blocks", "promotion_sample_eligible",
+    "evaluation_input_logical_digest", "evaluation_output_logical_digest",
+    "stream_contract_id", "multiplicity_policy_id",
+    "terminal_evidence_policy_id", "dashboard_source_join_path", "table_digests"
+  ],
+  "properties": {
+    "schema_name": {"const": "backtest-evidence"},
+    "schema_version": {"const": "2.0"},
+    "protocol_calculation_id": {"$ref": "#/$defs/sha256"},
+    "evaluation_reference": {
+      "allOf": [
+        {"$ref": "#/$defs/packageReference"},
+        {
+          "properties": {
+            "run_type": {"const": "BACKTEST_EVALUATION_SNAPSHOT"},
+            "attempt_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL"]}
+          }
+        }
+      ]
+    },
+    "evidence_calculation_id": {"$ref": "#/$defs/sha256"},
+    "evidence_attempt_id": {"$ref": "#/$defs/uuid4"},
+    "created_at": {"$ref": "#/$defs/instant"},
+    "evaluation_status": {"enum": ["COMPLETE", "PARTIAL"]},
+    "status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL"]},
+    "terminal_disposition_complete": {"const": true},
+    "pending_row_count": {"const": 0},
+    "one_session_common_schedule": {
+      "allOf": [
+        {"$ref": "#/$defs/commonSchedule"},
+        {"properties": {"horizon_sessions": {"const": 1}}}
+      ]
+    },
+    "one_session_evidence_class": {
+      "enum": ["DESCRIPTIVE_ONLY", "RESEARCH_INFERENCE_LIMITED_POWER", "PROMOTION_SAMPLE_ELIGIBLE"]
+    },
+    "ten_session_evidence": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "allOf": [
+            {"$ref": "#/$defs/tenSessionSlice"},
+            {"properties": {"confidence_level": {"const": 0.975}}}
+          ]
+        },
+        {
+          "allOf": [
+            {"$ref": "#/$defs/tenSessionSlice"},
+            {"properties": {"confidence_level": {"const": 0.99}}}
+          ]
+        }
+      ],
+      "items": false
+    },
+    "ten_session_evidence_tier": {"$ref": "#/$defs/tenSessionTier"},
+    "complete_origin_count": {"type": "integer", "minimum": 0},
+    "inferential_origin_count": {"type": "integer", "minimum": 0},
+    "short_segment_exclusion_count": {"type": "integer", "minimum": 0},
+    "material_concern_codes": {"$ref": "#/$defs/codeArray"},
+    "material_limitation_codes": {"$ref": "#/$defs/codeArray"},
+    "aggregate_interpretation": {"$ref": "#/$defs/interpretation"},
+    "presentation_blocks": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "uniqueItems": true,
+      "prefixItems": [
+        {"$ref": "#/$defs/summaryBlock"},
+        {"$ref": "#/$defs/completenessBlock"},
+        {"$ref": "#/$defs/primaryScreensBlock"},
+        {"$ref": "#/$defs/scoreComparisonsBlock"},
+        {"$ref": "#/$defs/rollingBlock"},
+        {"$ref": "#/$defs/regimesBlock"},
+        {"$ref": "#/$defs/tenSessionCohortsBlock"},
+        {"$ref": "#/$defs/failureCountsBlock"},
+        {"$ref": "#/$defs/lineageBlock"}
+      ],
+      "items": false
+    },
+    "promotion_sample_eligible": {"type": "boolean"},
+    "evaluation_input_logical_digest": {"$ref": "#/$defs/sha256"},
+    "evaluation_output_logical_digest": {"$ref": "#/$defs/sha256"},
+    "stream_contract_id": {"const": "BACKTEST_SEMANTIC_STREAMS_V1"},
+    "multiplicity_policy_id": {"const": "HOLM_FWER_5_PERCENT_BACKTEST_SCORE_FAMILY_V1"},
+    "terminal_evidence_policy_id": {"const": "D141_TERMINAL_EVIDENCE_V1"},
+    "dashboard_source_join_path": {"const": "presentation/dashboard-source-join.v2.json"},
+    "table_digests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observation", "summary", "rolling", "regime", "score-comparison", "bootstrap-evidence", "cohort", "failure-count"],
+      "properties": {
+        "observation": {"$ref": "#/$defs/sha256"},
+        "summary": {"$ref": "#/$defs/sha256"},
+        "rolling": {"$ref": "#/$defs/sha256"},
+        "regime": {"$ref": "#/$defs/sha256"},
+        "score-comparison": {"$ref": "#/$defs/sha256"},
+        "bootstrap-evidence": {"$ref": "#/$defs/sha256"},
+        "cohort": {"$ref": "#/$defs/sha256"},
+        "failure-count": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "sha256": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "uuid4": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "instant": {"type": "string", "format": "date-time"},
+    "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"},
+    "codeArray": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {"$ref": "#/$defs/code"},
+      "uniqueItems": true
+    },
+    "schemaIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_name", "schema_version"],
+      "properties": {
+        "schema_name": {"$ref": "#/$defs/id"},
+        "schema_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"}
+      }
+    },
+    "packageReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_type", "calculation_id", "attempt_id", "attempt_status",
+        "calculation_manifest_hash", "attempt_manifest_hash", "checksum_manifest_hash",
+        "seal_hash", "package_logical_digest", "schema_catalog"
+      ],
+      "properties": {
+        "run_type": {"enum": ["DAILY_RISK", "BACKTEST_PROTOCOL", "BACKTEST_FORECAST", "HPL_REALIZATION", "TOTAL_RETURN_REALIZATION", "BACKTEST_EVALUATION_SNAPSHOT", "BACKTEST_EVIDENCE"]},
+        "calculation_id": {"$ref": "#/$defs/sha256"},
+        "attempt_id": {"$ref": "#/$defs/uuid4"},
+        "attempt_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL", "FAILED", "CANCELLED"]},
+        "calculation_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "attempt_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "checksum_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "seal_hash": {"$ref": "#/$defs/sha256"},
+        "package_logical_digest": {"$ref": "#/$defs/sha256"},
+        "schema_catalog": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {"$ref": "#/$defs/schemaIdentity"},
+          "uniqueItems": true
+        }
+      }
+    },
+    "commonSchedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["horizon_sessions", "scheduled_indices", "complete_indices", "gap_count", "gap_run_lengths", "longest_contiguous_segment"],
+      "properties": {
+        "horizon_sessions": {"enum": [1, 10]},
+        "scheduled_indices": {"type": "array", "minItems": 1, "maxItems": 1000000, "items": {"type": "integer", "minimum": 0}, "uniqueItems": true},
+        "complete_indices": {"type": "array", "maxItems": 1000000, "items": {"type": "integer", "minimum": 0}, "uniqueItems": true},
+        "gap_count": {"type": "integer", "minimum": 0},
+        "gap_run_lengths": {"type": "array", "maxItems": 1000000, "items": {"type": "integer", "minimum": 1}},
+        "longest_contiguous_segment": {"type": "integer", "minimum": 0}
+      }
+    },
+    "tenSessionTier": {
+      "enum": ["NOT_ENOUGH_EVIDENCE", "LIMITED_EVIDENCE", "DIAGNOSTIC_EVIDENCE", "DEEP_DIAGNOSTIC_EVIDENCE", "TARGET_DIAGNOSTIC_DEPTH"]
+    },
+    "tenSessionSlice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["confidence_level", "protocol_calculation_id", "paired_scope_id", "fhs_model_id", "direct_hs_model_id", "complete_origin_count", "inferential_origin_count", "short_segment_exclusion_count", "segment_manifest_id", "evidence_tier", "complete_indices"],
+      "properties": {
+        "confidence_level": {"enum": [0.975, 0.99]},
+        "protocol_calculation_id": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+        "paired_scope_id": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+        "fhs_model_id": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^model-sha256-[0-9a-f]{64}$"}]},
+        "direct_hs_model_id": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^model-sha256-[0-9a-f]{64}$"}]},
+        "complete_origin_count": {"type": "integer", "minimum": 0},
+        "inferential_origin_count": {"type": "integer", "minimum": 0},
+        "short_segment_exclusion_count": {"type": "integer", "minimum": 0},
+        "segment_manifest_id": {"$ref": "#/$defs/sha256"},
+        "evidence_tier": {"$ref": "#/$defs/tenSessionTier"},
+        "complete_indices": {"type": "array", "maxItems": 1000000, "items": {"type": "integer", "minimum": 0}, "uniqueItems": true}
+      }
+    },
+    "availability": {"enum": ["AVAILABLE", "NOT_AVAILABLE", "NOT_APPLICABLE", "FAILED"]},
+    "interpretation": {"enum": ["NOT_ENOUGH_EVIDENCE", "NO_EVIDENCE_OF_MISCALIBRATION", "WATCH", "CONCERN"]},
+    "nullableInterpretation": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/interpretation"}]},
+    "blockBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["block_id", "availability", "reason_codes", "interpretation"],
+      "properties": {
+        "block_id": {"$ref": "#/$defs/id"},
+        "availability": {"$ref": "#/$defs/availability"},
+        "reason_codes": {"$ref": "#/$defs/codeArray"},
+        "interpretation": {"$ref": "#/$defs/nullableInterpretation"}
+      }
+    },
+    "summaryBlock": {"allOf": [{"$ref": "#/$defs/blockBase"}, {"properties": {"block_id": {"const": "BACKTEST_EVIDENCE_SUMMARY"}, "interpretation": {"$ref": "#/$defs/interpretation"}}}]},
+    "completenessBlock": {"allOf": [{"$ref": "#/$defs/blockBase"}, {"properties": {"block_id": {"const": "BACKTEST_COMPLETENESS"}}}]},
+    "primaryScreensBlock": {"allOf": [{"$ref": "#/$defs/blockBase"}, {"properties": {"block_id": {"const": "BACKTEST_PRIMARY_SCREENS"}, "interpretation": {"$ref": "#/$defs/interpretation"}}}]},
+    "scoreComparisonsBlock": {"allOf": [{"$ref": "#/$defs/blockBase"}, {"properties": {"block_id": {"const": "BACKTEST_SCORE_COMPARISONS"}}}]},
+    "rollingBlock": {"allOf": [{"$ref": "#/$defs/blockBase"}, {"properties": {"block_id": {"const": "BACKTEST_ROLLING_TIMELINES_60_250"}}}]},
+    "regimesBlock": {"allOf": [{"$ref": "#/$defs/blockBase"}, {"properties": {"block_id": {"const": "BACKTEST_REGIMES"}}}]},
+    "tenSessionCohortsBlock": {"allOf": [{"$ref": "#/$defs/blockBase"}, {"properties": {"block_id": {"const": "BACKTEST_TEN_SESSION_COHORTS"}}}]},
+    "failureCountsBlock": {"allOf": [{"$ref": "#/$defs/blockBase"}, {"properties": {"block_id": {"const": "BACKTEST_FAILURE_COUNTS"}}}]},
+    "lineageBlock": {"allOf": [{"$ref": "#/$defs/blockBase"}, {"properties": {"block_id": {"const": "BACKTEST_LINEAGE"}}}]}
+  }
+}

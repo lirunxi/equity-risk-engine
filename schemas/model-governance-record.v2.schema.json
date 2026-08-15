@@ -1,0 +1,402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "model-governance-record.v2",
+  "schema_name": "model-governance-record",
+  "schema_version": "2.0",
+  "format": "CANONICAL_JSON_OBJECT",
+  "path": "governance/model-governance-record.v2.json",
+  "primary_key": ["governance_record_id"],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_name",
+    "schema_version",
+    "governance_record_id",
+    "recorded_at",
+    "decision_authority",
+    "decision_outcome",
+    "selected_primary",
+    "rollback_challenger",
+    "evidence_reference",
+    "assessment_reference",
+    "independent_audit_reference",
+    "challenger_comparison_reference",
+    "holdout_reference",
+    "complete_gate_table",
+    "accepted_limitations",
+    "rationale",
+    "review_expiry_trigger",
+    "supersedes_record_id"
+  ],
+  "properties": {
+    "schema_name": {"const": "model-governance-record"},
+    "schema_version": {"const": "2.0"},
+    "governance_record_id": {"$ref": "#/$defs/governanceRecordId"},
+    "recorded_at": {"$ref": "#/$defs/instant"},
+    "decision_authority": {"const": "D123_MAIN_AGENT_DELEGATED_OWNER_AUTHORITY"},
+    "decision_outcome": {"enum": ["PRIMARY_SELECTED", "RESEARCH_PREVIEW_ONLY"]},
+    "selected_primary": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/selectedPrimary"}
+      ]
+    },
+    "rollback_challenger": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/rollbackChallenger"}
+      ]
+    },
+    "evidence_reference": {"$ref": "#/$defs/sealedArtifactReference"},
+    "assessment_reference": {"$ref": "#/$defs/assessmentArtifactReference"},
+    "independent_audit_reference": {"$ref": "#/$defs/exactReference"},
+    "challenger_comparison_reference": {"$ref": "#/$defs/exactReference"},
+    "holdout_reference": {"$ref": "#/$defs/holdoutReference"},
+    "complete_gate_table": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"$ref": "#/$defs/gateTableRow"}
+    },
+    "accepted_limitations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/acceptedLimitation"}
+    },
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 10000},
+    "review_expiry_trigger": {"$ref": "#/$defs/reviewExpiryTrigger"},
+    "supersedes_record_id": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/governanceRecordId"}
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"decision_outcome": {"const": "PRIMARY_SELECTED"}}},
+      "then": {
+        "properties": {
+          "selected_primary": {"$ref": "#/$defs/selectedPrimary"},
+          "rollback_challenger": {"$ref": "#/$defs/rollbackChallenger"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"decision_outcome": {"const": "RESEARCH_PREVIEW_ONLY"}}},
+      "then": {
+        "properties": {
+          "selected_primary": {"type": "null"},
+          "rollback_challenger": {"type": "null"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"},
+    "sha256": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "modelId": {"type": "string", "pattern": "^model-sha256-[0-9a-f]{64}$"},
+    "configId": {"type": "string", "pattern": "^config-sha256-[0-9a-f]{64}$"},
+    "uuid4": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "governanceRecordId": {"type": "string", "pattern": "^governance-record-sha256-[0-9a-f]{64}$"},
+    "instant": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "evaluationMethod": {
+      "enum": [
+        "ANALYTICAL",
+        "EMPIRICAL_HISTORICAL",
+        "DETERMINISTIC_FILTERED_HISTORICAL_1D",
+        "ANALYTICAL_DELTA_T",
+        "DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D",
+        "DIRECT_HISTORICAL_10D_CONTROL"
+      ]
+    },
+    "candidateState": {
+      "enum": [
+        "NOT_EVALUATED",
+        "INELIGIBLE_CONTROL_FAILURE",
+        "INELIGIBLE_EVIDENCE_MODE",
+        "INSUFFICIENT_EVIDENCE",
+        "EVIDENCE_ELIGIBLE_WITH_MATERIAL_CONCERNS",
+        "ELIGIBLE_FOR_OWNER_REVIEW"
+      ]
+    },
+    "selectedPrimary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["horizon_sessions", "model_id", "model_configuration_id", "fitted_configuration_identity", "model_semantic_version", "evaluation_method", "governance_disposition"],
+      "properties": {
+        "horizon_sessions": {"const": 1},
+        "model_id": {"$ref": "#/$defs/modelId"},
+        "model_configuration_id": {"$ref": "#/$defs/configId"},
+        "fitted_configuration_identity": {"$ref": "#/$defs/sha256"},
+        "model_semantic_version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+        "evaluation_method": {"$ref": "#/$defs/evaluationMethod"},
+        "governance_disposition": {"const": "PROMOTED_BY_OWNER"}
+      }
+    },
+    "rollbackChallenger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["horizon_sessions", "model_id", "model_configuration_id", "fitted_configuration_identity", "model_semantic_version", "evaluation_method", "governance_disposition"],
+      "properties": {
+        "horizon_sessions": {"const": 1},
+        "model_id": {"$ref": "#/$defs/modelId"},
+        "model_configuration_id": {"$ref": "#/$defs/configId"},
+        "fitted_configuration_identity": {"$ref": "#/$defs/sha256"},
+        "model_semantic_version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+        "evaluation_method": {"$ref": "#/$defs/evaluationMethod"},
+        "governance_disposition": {"const": "RETAINED_CHALLENGER"}
+      }
+    },
+    "sealedArtifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_type",
+        "calculation_id",
+        "attempt_id",
+        "attempt_status",
+        "calculation_manifest_hash",
+        "attempt_manifest_hash",
+        "checksum_manifest_hash",
+        "seal_hash",
+        "package_logical_digest",
+        "schema_catalog",
+        "artifact_path",
+        "artifact_schema_name",
+        "artifact_schema_version",
+        "artifact_digest"
+      ],
+      "properties": {
+        "run_type": {"const": "BACKTEST_EVIDENCE"},
+        "calculation_id": {"$ref": "#/$defs/sha256"},
+        "attempt_id": {"$ref": "#/$defs/uuid4"},
+        "attempt_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL"]},
+        "calculation_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "attempt_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "checksum_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "seal_hash": {"$ref": "#/$defs/sha256"},
+        "package_logical_digest": {"$ref": "#/$defs/sha256"},
+        "schema_catalog": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {"$ref": "#/$defs/schemaIdentity"},
+          "uniqueItems": true
+        },
+        "artifact_path": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,299}$"},
+        "artifact_schema_name": {"$ref": "#/$defs/id"},
+        "artifact_schema_version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+        "artifact_digest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "assessmentArtifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_type",
+        "calculation_id",
+        "attempt_id",
+        "attempt_status",
+        "calculation_manifest_hash",
+        "attempt_manifest_hash",
+        "checksum_manifest_hash",
+        "seal_hash",
+        "package_logical_digest",
+        "schema_catalog",
+        "artifact_path",
+        "artifact_schema_name",
+        "artifact_schema_version",
+        "artifact_digest",
+        "source_evidence_calculation_id",
+        "source_evidence_attempt_id",
+        "source_evidence_calculation_manifest_hash",
+        "source_evidence_attempt_manifest_hash",
+        "source_evidence_checksum_manifest_hash",
+        "source_evidence_seal_hash",
+        "source_evidence_package_logical_digest"
+      ],
+      "properties": {
+        "run_type": {"const": "BACKTEST_PROMOTION_ASSESSMENT"},
+        "calculation_id": {"$ref": "#/$defs/sha256"},
+        "attempt_id": {"$ref": "#/$defs/uuid4"},
+        "attempt_status": {"const": "COMPLETED"},
+        "calculation_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "attempt_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "checksum_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "seal_hash": {"$ref": "#/$defs/sha256"},
+        "package_logical_digest": {"$ref": "#/$defs/sha256"},
+        "schema_catalog": {
+          "const": [{"schema_name": "promotion-assessment", "schema_version": "2.0"}]
+        },
+        "artifact_path": {"const": "backtest/promotion-assessment.v2.json"},
+        "artifact_schema_name": {"const": "promotion-assessment"},
+        "artifact_schema_version": {"const": "2.0"},
+        "artifact_digest": {"$ref": "#/$defs/sha256"},
+        "source_evidence_calculation_id": {"$ref": "#/$defs/sha256"},
+        "source_evidence_attempt_id": {"$ref": "#/$defs/uuid4"},
+        "source_evidence_calculation_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "source_evidence_attempt_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "source_evidence_checksum_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "source_evidence_seal_hash": {"$ref": "#/$defs/sha256"},
+        "source_evidence_package_logical_digest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "schemaIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_name", "schema_version"],
+      "properties": {
+        "schema_name": {"$ref": "#/$defs/id"},
+        "schema_version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"}
+      }
+    },
+    "exactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference_type", "reference_id", "content_digest", "locator"],
+      "properties": {
+        "reference_type": {"$ref": "#/$defs/code"},
+        "reference_id": {"$ref": "#/$defs/id"},
+        "content_digest": {"$ref": "#/$defs/sha256"},
+        "locator": {"type": "string", "minLength": 1, "maxLength": 300}
+      }
+    },
+    "holdoutReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol_calculation_id", "protocol_attempt_id", "protocol_lock_digest", "holdout_event_log_digest", "holdout_state", "opened_at", "spent_at"],
+      "properties": {
+        "protocol_calculation_id": {"$ref": "#/$defs/sha256"},
+        "protocol_attempt_id": {"$ref": "#/$defs/uuid4"},
+        "protocol_lock_digest": {"$ref": "#/$defs/sha256"},
+        "holdout_event_log_digest": {"$ref": "#/$defs/sha256"},
+        "holdout_state": {"const": "SPENT"},
+        "opened_at": {"$ref": "#/$defs/instant"},
+        "spent_at": {"$ref": "#/$defs/instant"}
+      }
+    },
+    "gateOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate_id", "status", "evidence_reference_ids", "reason_codes"],
+      "properties": {
+        "gate_id": {"$ref": "#/$defs/code"},
+        "status": {"enum": ["SATISFIED", "UNSATISFIED", "NOT_APPLICABLE", "NOT_EVALUATED"]},
+        "evidence_reference_ids": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {"$ref": "#/$defs/sha256"},
+          "uniqueItems": true
+        },
+        "reason_codes": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {"$ref": "#/$defs/code"},
+          "uniqueItems": true
+        }
+      }
+    },
+    "controlAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonical_digest", "control_kind", "evaluation_instant", "evaluation_method", "evidence_or_attestation_id", "fitted_configuration_identity", "horizon_sessions", "issuer", "model_configuration_id", "model_id", "model_semantic_version", "outcome", "reason_codes"],
+      "properties": {
+        "canonical_digest": {"$ref": "#/$defs/sha256"},
+        "control_kind": {"enum": ["CLEAN_ACCEPTED_SOURCE", "NO_UNRESOLVED_CORE_FAILURE", "NO_INELIGIBLE_FALLBACK_OR_STALE_FIT", "REQUIRED_OUTPUTS_AND_CONTRIBUTIONS", "NUMERICAL_UNCERTAINTY_AND_CONVERGENCE", "NO_PREVENTABLE_REQUIRED_TEST_GAP", "INDEPENDENT_AUDIT_NO_HIGH_OR_CRITICAL", "MATERIAL_STATISTICAL_CONCERN"]},
+        "evaluation_instant": {"$ref": "#/$defs/instant"},
+        "evaluation_method": {"$ref": "#/$defs/evaluationMethod"},
+        "evidence_or_attestation_id": {"$ref": "#/$defs/sha256"},
+        "fitted_configuration_identity": {"$ref": "#/$defs/sha256"},
+        "horizon_sessions": {"enum": [1, 10]},
+        "issuer": {"enum": ["SOURCE_BASELINE", "SEALED_EVIDENCE_EVALUATOR", "NUMERICAL_VALIDATOR", "TEST_QUALIFICATION_AUDITOR", "INDEPENDENT_AUDITOR"]},
+        "model_configuration_id": {"$ref": "#/$defs/configId"},
+        "model_id": {"$ref": "#/$defs/modelId"},
+        "model_semantic_version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+        "outcome": {"enum": ["SATISFIED", "UNSATISFIED"]},
+        "reason_codes": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/code"}, "uniqueItems": true}
+      }
+    },
+    "gateTableRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["horizon_sessions", "model_id", "model_configuration_id", "fitted_configuration_identity", "model_semantic_version", "evaluation_method", "candidate_state", "control_attestations", "gate_results", "blocking_reason_codes", "material_concern_codes", "complete_common_observation_count", "longest_consecutive_common_observation_count", "full_common_schedule", "runtime_promotion_permitted"],
+      "properties": {
+        "horizon_sessions": {"enum": [1, 10]},
+        "model_id": {"$ref": "#/$defs/modelId"},
+        "model_configuration_id": {"$ref": "#/$defs/configId"},
+        "fitted_configuration_identity": {"$ref": "#/$defs/sha256"},
+        "model_semantic_version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+        "evaluation_method": {"$ref": "#/$defs/evaluationMethod"},
+        "candidate_state": {"$ref": "#/$defs/candidateState"},
+        "control_attestations": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {"$ref": "#/$defs/controlAttestation"}
+        },
+        "gate_results": {
+          "type": "array",
+          "minItems": 11,
+          "maxItems": 11,
+          "items": {"$ref": "#/$defs/gateOutcome"}
+        },
+        "blocking_reason_codes": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {"$ref": "#/$defs/code"},
+          "uniqueItems": true
+        },
+        "material_concern_codes": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {"$ref": "#/$defs/code"},
+          "uniqueItems": true
+        },
+        "complete_common_observation_count": {"type": "integer", "minimum": 0},
+        "longest_consecutive_common_observation_count": {"type": "integer", "minimum": 0},
+        "full_common_schedule": {"type": "boolean"},
+        "runtime_promotion_permitted": {"const": false}
+      }
+    },
+    "acceptedLimitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["limitation_code", "statement", "covers_concern_codes", "source_reference"],
+      "properties": {
+        "limitation_code": {"$ref": "#/$defs/code"},
+        "statement": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "covers_concern_codes": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {"$ref": "#/$defs/code"},
+          "uniqueItems": true
+        },
+        "source_reference": {"$ref": "#/$defs/exactReference"}
+      }
+    },
+    "reviewExpiryTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["review_trigger_codes", "expiry_trigger_codes", "review_not_after"],
+      "properties": {
+        "review_trigger_codes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {"$ref": "#/$defs/code"},
+          "uniqueItems": true
+        },
+        "expiry_trigger_codes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {"$ref": "#/$defs/code"},
+          "uniqueItems": true
+        },
+        "review_not_after": {"$ref": "#/$defs/instant"}
+      }
+    }
+  }
+}

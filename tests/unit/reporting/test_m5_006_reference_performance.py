@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from typing import Any, TypeVar, cast
 
 import psutil  # type: ignore[import-untyped]
+from coverage import Coverage
 
 from equity_risk_engine.acquisition.contracts import ProviderResolutionRecord
 from equity_risk_engine.application.retail_results import (
@@ -421,35 +422,45 @@ def _aggregate_rss_bytes() -> tuple[int, bool]:
 
 
 def _measure(operation: Callable[[], T]) -> tuple[T, dict[str, object]]:
-    stopped = threading.Event()
-    samples: list[tuple[int, int, bool]] = []
-    started_ns = time.monotonic_ns()
-
-    def sample() -> None:
-        while not stopped.is_set():
-            rss_bytes, observable = _aggregate_rss_bytes()
-            samples.append((time.monotonic_ns() - started_ns, rss_bytes, observable))
-            stopped.wait(0.025)
-
-    monitor = threading.Thread(target=sample, name="m5-reference-rss", daemon=True)
-    cpu_started = time.process_time_ns()
-    monitor.start()
+    # D148: coverage remains a separate full-suite gate, but its tracing overhead is
+    # not product latency. Warm-up and assertions stay instrumented; only this exact
+    # timed/RSS-sampled operation is measured without the qualified coverage observer.
+    active_coverage = Coverage.current()
+    if active_coverage is not None:
+        active_coverage.stop()
     try:
-        result = operation()
+        stopped = threading.Event()
+        samples: list[tuple[int, int, bool]] = []
+        started_ns = time.monotonic_ns()
+
+        def sample() -> None:
+            while not stopped.is_set():
+                rss_bytes, observable = _aggregate_rss_bytes()
+                samples.append((time.monotonic_ns() - started_ns, rss_bytes, observable))
+                stopped.wait(0.025)
+
+        monitor = threading.Thread(target=sample, name="m5-reference-rss", daemon=True)
+        cpu_started = time.process_time_ns()
+        monitor.start()
+        try:
+            result = operation()
+        finally:
+            stopped.set()
+            monitor.join()
+        elapsed_ns = time.monotonic_ns() - started_ns
+        rss_bytes, observable = _aggregate_rss_bytes()
+        samples.append((elapsed_ns, rss_bytes, observable))
+        return result, {
+            "cpu_seconds": (time.process_time_ns() - cpu_started) / 1e9,
+            "elapsed_seconds": elapsed_ns / 1e9,
+            "peak_process_tree_rss_bytes": max(value for _elapsed, value, _observed in samples),
+            "process_tree_observable": all(row[2] for row in samples),
+            "rss_sample_count": len(samples),
+            "rss_sample_interval_seconds": 0.025,
+        }
     finally:
-        stopped.set()
-        monitor.join()
-    elapsed_ns = time.monotonic_ns() - started_ns
-    rss_bytes, observable = _aggregate_rss_bytes()
-    samples.append((elapsed_ns, rss_bytes, observable))
-    return result, {
-        "cpu_seconds": (time.process_time_ns() - cpu_started) / 1e9,
-        "elapsed_seconds": elapsed_ns / 1e9,
-        "peak_process_tree_rss_bytes": max(value for _elapsed, value, _observed in samples),
-        "process_tree_observable": all(row[2] for row in samples),
-        "rss_sample_count": len(samples),
-        "rss_sample_interval_seconds": 0.025,
-    }
+        if active_coverage is not None:
+            active_coverage.start()
 
 
 def test_reference_100_position_response_dashboard_and_report_budgets() -> None:
@@ -531,10 +542,21 @@ def test_reference_100_position_response_dashboard_and_report_budgets() -> None:
     assert report_payloads[0] == report_payloads[1] == report_payloads[2]
     for phase, measurements in evidence.items():
         assert len(measurements) == 3
-        assert all(cast(float, row["elapsed_seconds"]) < WALL_LIMITS[phase] for row in measurements)
-        assert all(
-            cast(int, row["peak_process_tree_rss_bytes"]) < RSS_LIMITS[phase]
+        wall_failures = [
+            row for row in measurements if cast(float, row["elapsed_seconds"]) >= WALL_LIMITS[phase]
+        ]
+        rss_failures = [
+            row
             for row in measurements
+            if cast(int, row["peak_process_tree_rss_bytes"]) >= RSS_LIMITS[phase]
+        ]
+        assert not wall_failures, (
+            f"{phase} exceeded its {WALL_LIMITS[phase]} second wall limit: "
+            f"{json.dumps(wall_failures, sort_keys=True)}"
+        )
+        assert not rss_failures, (
+            f"{phase} exceeded its {RSS_LIMITS[phase]} byte RSS limit: "
+            f"{json.dumps(rss_failures, sort_keys=True)}"
         )
         assert all(cast(int, row["rss_sample_count"]) >= 2 for row in measurements)
 

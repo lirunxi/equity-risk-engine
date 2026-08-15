@@ -214,22 +214,37 @@ M5 is accepted automatically under D123. Its only retained limitations are manag
 macOS descendant-process observation and the wider pinned-runtime/installed-wheel
 boundary assigned to CI/M7; neither is missing M5 behavior.
 
-## Milestones 6–7
+## Milestone 6 — Professional backtesting
 
-- **M6 Professional backtesting:** retained one-session protocol plus separate
-  deterministic-FHS/direct-HS ten-session overlap-aware ledger, segmented stationary
-  bootstrap without gap bridging, ten immutable-schedule-index sensitivity cohorts,
-  complete/inferential denominators, evidence tiers keyed only to inferential count,
-  scores, horizon-specific realization isolation, immutable evidence, `PARTIAL`/no-success-headline behavior for missing
-  required ten-session capability, and human-governed promotion recorded by the Main
-  Agent under D123 delegated owner authority.
-- **M7 Hardening and Release 1:** compatibility, qualified dependencies/locks,
+| Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |
+|---|---|---|---|
+| `M6` | [M6 foundation](milestone-06-professional-backtesting.md) | **COMPLETE** — M5 suite/audit and checkpoint `dee891bb292d1436e635e23221dd0c1452ebce7c` passed; D135–D153 accepted under D123 | **ACCEPTED under D123** — M6-001–M6-008 complete; the one full suite plus D148 focused performance evidence, final affected 205-test set, and final independent **PASS WITH LIMITATIONS** re-audit close with no findings; the closure commit containing this row is the single checkpoint and its exact hash becomes the M7 predecessor |
+
+| Item | Outcome | Dependencies | Focused verification | Foundation |
+|---|---|---|---|---|
+| `M6-001` | Generation-2 executable types, identities, schemas, paths/keys, compatibility catalog, and backtest semantic-stream identity with no runtime behavior | D135; shared domain/model/seal contracts | canonical goldens; enum/applicability; exact schema/path/key/metadata; v1 prohibition; stream-domain isolation; M4/M5 invariance | [M6](milestone-06-professional-backtesting.md) |
+| `M6-002` | Inclusive protocol/origin schedule, one-/ten-session targets, exact candidates, forward/replay timing, every-session fits, cache/resume/retry graph | M6-001; calendar/provenance/M4 model API | calendar edges; cutoff/no-look-ahead; child IDs; exact cache only; no latest/stale; resume/retry; unsupported pairs | [M6](milestone-06-professional-backtesting.md) |
+| `M6-003` | Separate snapshot-bound 1D action-aware HPL and 10D adjusted-return realization children plus immutable pending/failure ledgers | M6-001–002; M2 valuation | hand actions/returns; distinct RunTypes/values; tenth-session delay; counts/gaps; no pool/relabel/mutate/future data | [M6](milestone-06-professional-backtesting.md) |
+| `M6-004` | One-session exceptions, boundary evidence, CP/LR finite-sample references, proper scores, stationary bootstrap, Holm comparisons, rolling/regimes/classes | M6-003; D061–D064 | independent math/edge fixtures; deterministic adaptive streams; gaps; synthetic properties; regime no-look-ahead; thresholds/claims | [M6](milestone-06-professional-backtesting.md) |
+| `M6-005` | Ten-session overlap-aware segments/bootstrap, complete same-origin pairs, ten immutable-index cohorts, origin counts, and tiers | M6-003–004; D101 | no gap crossing; segment/block rules; cohort non-renumbering; tier edges/empty cap; no pooled iid/ES pass/promotion | [M6](milestone-06-professional-backtesting.md) |
+| `M6-006` | Immutable evaluation/evidence snapshots, terminal reconciliation, one-way holdout, eligibility assessment, and separate D123 governance record | M6-004–005; attempts/seals | predecessor immutability; pending block; all gates/transitions; runtime promotion prohibition; static/replay/10D ineligibility | [M6](milestone-06-professional-backtesting.md) |
+| `M6-007` | Exact v2 JSON/Parquet write/read/seal, partitions, cross-package validation, source cells, and compatibility dispatch | M6-001–006; generic persistence | deterministic round trips; schema/key/lineage/digest tamper; partial/failure; no v1 manufacture; M4/M5 compatibility | [M6](milestone-06-professional-backtesting.md) |
+| `M6-008` | Exact joined V2 dashboard/API/browser/reviewer report from independently sealed M5 current-risk and M6 backtest sources | M6-007; M5 presentation/API/browser/report | scope/digest join; every source cell; V1 compatibility; partial/claims/security; deterministic report; Vitest/three-engine accessibility | [M6](milestone-06-professional-backtesting.md) |
+
+M6 is accepted automatically under D123. Its retained limitations are the wider pinned
+runtime/OS/wheel matrix assigned to M7/CI and the local offline-reference visual
+timeout; neither represents missing M6 behavior.
+
+## Milestone 7 — Hardening and Release 1
+
+- compatibility, qualified dependencies/locks,
   provider/license/API/security/privacy/accessibility and exact
   `RETAIL_PERFORMANCE_BUDGET_V1` validation, release evidence, independent audit,
   automatic D123 release-milestone acceptance, rollback, and release readiness.
 
-Detailed items are decomposed only after the predecessor milestone and public contracts
-are accepted, so implementation cannot invent interface or financial decisions.
+Detailed M7 items are decomposed only after the M6 checkpoint and Foundation Entry
+Gate, so release implementation cannot invent interface, evidence, or threshold
+decisions.
 
 ## Priority rule
 

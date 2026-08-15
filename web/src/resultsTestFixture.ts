@@ -1,12 +1,20 @@
 import type {
+  DashboardBacktestBlockV2,
+  DashboardChartV2,
+  DashboardMetricV2,
   DashboardMetric,
+  JoinedDashboardResponse,
   DashboardResponse,
   DashboardSection,
+  DashboardSectionV2,
   DashboardTable,
+  DashboardTableV2,
   DashboardValue,
+  DashboardValueV2,
 } from "./types";
 
 export const RESULT_ATTEMPT_ID = "123e4567-e89b-42d3-a456-426614174000";
+export const BACKTEST_ATTEMPT_ID = "123e4567-e89b-42d3-a456-426614174001";
 
 function value(
   displayValue: string,
@@ -338,6 +346,251 @@ export function dashboardFixture100Positions(): DashboardResponse {
         };
       }
       return section;
+    }),
+  };
+}
+
+function joinedValue(valueV1: DashboardValue): DashboardValueV2 {
+  return {
+    ...valueV1,
+    source: valueV1.source === null
+      ? null
+      : { ...valueV1.source, source_alias: "CURRENT_RISK" },
+  };
+}
+
+function backtestValue(
+  displayValue: string,
+  rawValue: string | number,
+  policy: DashboardValueV2["format_policy_id"] = "IDENTIFIER_V1",
+): DashboardValueV2 {
+  return {
+    availability: "AVAILABLE",
+    raw_value: rawValue,
+    display_value: displayValue,
+    format_policy_id: policy,
+    source: {
+      source_alias: "BACKTEST",
+      source_relative_path: "backtesting/backtest-evidence.v2.json",
+      source_schema_name: "backtest-evidence",
+      source_schema_version: "2.0",
+      source_primary_key: { evidence_id: "EVIDENCE-1" },
+      source_field: "stored_value",
+    },
+    reason_code: null,
+  };
+}
+
+function joinedMetric(metricV1: DashboardMetric): DashboardMetricV2 {
+  return { ...metricV1, value: joinedValue(metricV1.value) };
+}
+
+function joinedTable(tableV1: DashboardTable): DashboardTableV2 {
+  return {
+    ...tableV1,
+    rows: tableV1.rows.map((row) => ({
+      ...row,
+      cells: row.cells.map((cell) => ({ ...cell, value: joinedValue(cell.value) })),
+    })),
+  };
+}
+
+function joinedChart(chartV1: DashboardSection["charts"][number]): DashboardChartV2 {
+  return {
+    ...chartV1,
+    series: chartV1.series.map((series) => ({
+      ...series,
+      points: series.points.map((point) => ({
+        ...point,
+        x: joinedValue(point.x),
+        y: joinedValue(point.y),
+      })),
+    })),
+  };
+}
+
+function joinedCurrentSection(sectionV1: DashboardSection): DashboardSectionV2 {
+  return {
+    ...sectionV1,
+    metrics: sectionV1.metrics.map(joinedMetric),
+    tables: sectionV1.tables.map(joinedTable),
+    charts: sectionV1.charts.map(joinedChart),
+    correlation_matrices: sectionV1.correlation_matrices.map((matrix) => ({
+      ...matrix,
+      source: { ...matrix.source, source_alias: "CURRENT_RISK" },
+    })),
+    backtest_blocks: [],
+  };
+}
+
+function backtestMetric(metricId: string, label: string, displayValue: string, rawValue: number): DashboardMetricV2 {
+  return {
+    metric_id: metricId,
+    label,
+    unit: "STORED_EVIDENCE",
+    value: backtestValue(displayValue, rawValue, "DECIMAL_4DP_V1"),
+    explanation: "This is stored evidence from the exact sealed backtest source.",
+    limitation: "The result is diagnostic and does not prove future model accuracy.",
+    warning_codes: [],
+  };
+}
+
+function simpleBacktestTable(tableId: string, caption: string): DashboardTableV2 {
+  return {
+    table_id: tableId,
+    caption,
+    column_ids: ["value"],
+    rows: [{
+      row_id: `${tableId}.ROW`,
+      label: "Stored evidence",
+      cells: [{ column_id: "value", value: backtestValue("Available", "AVAILABLE") }],
+    }],
+  };
+}
+
+function backtestBlocks(): DashboardBacktestBlockV2[] {
+  const ids: DashboardBacktestBlockV2["block_id"][] = [
+    "BACKTEST_EVIDENCE_SUMMARY",
+    "BACKTEST_COMPLETENESS",
+    "BACKTEST_PRIMARY_SCREENS",
+    "BACKTEST_SCORE_COMPARISONS",
+    "BACKTEST_ROLLING_TIMELINES_60_250",
+    "BACKTEST_REGIMES",
+    "BACKTEST_TEN_SESSION_COHORTS",
+    "BACKTEST_FAILURE_COUNTS",
+    "BACKTEST_LINEAGE",
+  ];
+  return ids.map((blockId) => {
+    const base: DashboardBacktestBlockV2 = {
+      block_id: blockId,
+      availability: "AVAILABLE",
+      reason_code: null,
+      interpretation: "NO_EVIDENCE_OF_MISCALIBRATION",
+      metrics: [backtestMetric(`${blockId}.COUNT`, "Stored diagnostic count", "24", 24)],
+      tables: [simpleBacktestTable(`${blockId}.TABLE`, "Stored diagnostic evidence.")],
+      rolling_traces: [],
+      explanations: ["This block presents stored evidence without recalculating or repairing it."],
+      limitations: ["Absence of detected miscalibration is not proof of model accuracy or safety."],
+    };
+    if (blockId === "BACKTEST_ROLLING_TIMELINES_60_250") {
+      return {
+        ...base,
+        tables: [],
+        rolling_traces: ["60", "250"].map((window) => ({
+          trace_id: `ROLLING_${window}`,
+          title: `${window}-session rolling evidence`,
+          accessible_label: `${window}-session stored rolling evidence table`,
+          text_alternative: "The table lists the exact stored points in session order.",
+          total_point_count: 140,
+          returned_point_count: 3,
+          truncated: true,
+          points: [1, 2, 3].map((pointIndex) => ({
+            point_id: `${window}.${String(pointIndex)}`,
+            label: `Observation ${String(pointIndex)}`,
+            x: backtestValue(`2026-08-${String(10 + pointIndex).padStart(2, "0")}`, `2026-08-${String(10 + pointIndex).padStart(2, "0")}`, "SESSION_DATE_V1"),
+            y: backtestValue(`${String(pointIndex)}.0000`, pointIndex, "DECIMAL_4DP_V1"),
+          })),
+        })),
+      };
+    }
+    if (blockId === "BACKTEST_TEN_SESSION_COHORTS") {
+      return {
+        ...base,
+        metrics: [],
+        tables: [{
+          table_id: "TEN_SESSION_COHORTS",
+          caption: "All ten immutable schedule-index cohorts.",
+          column_ids: ["cohort", "count"],
+          rows: Array.from({ length: 10 }, (_, cohort) => ({
+            row_id: `COHORT_${String(cohort)}`,
+            label: `Cohort ${String(cohort)}`,
+            cells: [
+              { column_id: "cohort", value: backtestValue(String(cohort), cohort, "INTEGER_V1") },
+              { column_id: "count", value: backtestValue("12", 12, "INTEGER_V1") },
+            ],
+          })),
+        }],
+      };
+    }
+    return base;
+  });
+}
+
+export function joinedDashboardFixture(
+  overrides: Partial<JoinedDashboardResponse> = {},
+): JoinedDashboardResponse {
+  const v1 = dashboardFixture({ status: "COMPLETED" });
+  const sections = v1.sections.map(joinedCurrentSection);
+  const backtestingIndex = sections.findIndex((section) => section.section_id === "BACKTESTING");
+  sections[backtestingIndex] = {
+    section_id: "BACKTESTING",
+    title: "Backtesting",
+    availability: "AVAILABLE",
+    reason_code: null,
+    disclosure_layers: ["PLAIN_LANGUAGE", "REVIEWER_DETAIL"],
+    metrics: [],
+    tables: [],
+    charts: [],
+    correlation_matrices: [],
+    backtest_blocks: backtestBlocks(),
+    explanations: ["Stored walk-forward evidence is joined to this exact current-risk result."],
+    limitations: ["Backtesting is diagnostic evidence, not a guarantee of future performance."],
+  };
+  return {
+    schema_version: "DASHBOARD_RESPONSE_V2",
+    scope_id: `sha256-${"e".repeat(64)}`,
+    current_risk_calculation_id: v1.source_calculation_id,
+    current_risk_attempt_id: v1.source_attempt_id,
+    backtest_calculation_id: `sha256-${"f".repeat(64)}`,
+    backtest_attempt_id: BACKTEST_ATTEMPT_ID,
+    status: "COMPLETED",
+    success_headline_allowed: true,
+    interpretation: "NO_EVIDENCE_OF_MISCALIBRATION",
+    persistent_warning_codes: [],
+    header: {
+      portfolio_amount: joinedValue(v1.header.portfolio_amount),
+      market_session: joinedValue(v1.header.market_session),
+      market_cutoff: joinedValue(v1.header.market_cutoff),
+      forecast_issue_time: joinedValue(v1.header.forecast_issue_time),
+      target_horizon: joinedValue(v1.header.target_horizon),
+      target_session: joinedValue(v1.header.target_session),
+      method_model_version: joinedValue(v1.header.method_model_version),
+      provider_vintage: joinedValue(v1.header.provider_vintage),
+      scenario_block_count: joinedValue(v1.header.scenario_block_count),
+      portfolio_mode: joinedValue(v1.header.portfolio_mode),
+      history_mode: joinedValue(v1.header.history_mode),
+      source_attempt: joinedValue(v1.header.source_attempt),
+    },
+    sections,
+    ...overrides,
+  };
+}
+
+export function partialJoinedDashboardFixture(): JoinedDashboardResponse {
+  const dashboard = joinedDashboardFixture({
+    status: "PARTIAL",
+    success_headline_allowed: false,
+    interpretation: "NOT_ENOUGH_EVIDENCE",
+    persistent_warning_codes: ["TEN_SESSION_REQUIRED_PAIR_INCOMPLETE"],
+  });
+  return {
+    ...dashboard,
+    sections: dashboard.sections.map((section) => {
+      if (section.section_id !== "BACKTESTING") return section;
+      return {
+        ...section,
+        backtest_blocks: section.backtest_blocks.map((block) => block.block_id === "BACKTEST_SCORE_COMPARISONS"
+          ? {
+              ...block,
+              availability: "NOT_AVAILABLE",
+              reason_code: "PAIRED_SCORE_EVIDENCE_INCOMPLETE",
+              interpretation: "NOT_ENOUGH_EVIDENCE",
+              metrics: [],
+              tables: [],
+              rolling_traces: [],
+            }
+          : block),
+      };
     }),
   };
 }

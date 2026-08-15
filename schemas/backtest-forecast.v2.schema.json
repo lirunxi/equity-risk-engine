@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "backtest-forecast.v2",
+  "schema_name": "backtest-forecast",
+  "schema_version": "2.0",
+  "format": "CANONICAL_JSON_OBJECT",
+  "path": "backtest/backtest-forecast.v2.json",
+  "primary_key": ["forecast_calculation_id", "forecast_attempt_id"],
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_name", "schema_version", "protocol_calculation_id", "protocol_reference", "forecast_calculation_id", "forecast_attempt_id", "horizon_sessions", "expected_schedule_index", "forecast_origin_session", "target_session", "schedule_identity_id", "forecast_mode", "forecast_information_cutoff_at", "forecast_issued_at", "timing_reason_code", "model_id", "model_configuration_id", "model_code_source_id", "fitted_model_id", "evaluation_method", "model_semantic_version", "dependency_lock_id", "numerical_execution_profile_id", "portfolio_snapshot_id", "market_snapshot_id", "return_snapshot_id", "ordered_risk_factor_ids", "provider_vintage_id", "provider_vintage_domain_id", "provider_vintage_available_at", "status", "failure_code", "forecast_table_digest"],
+  "properties": {
+    "schema_name": {"const": "backtest-forecast"}, "schema_version": {"const": "2.0"},
+    "protocol_calculation_id": {"$ref": "#/$defs/sha256"},
+    "protocol_reference": {"allOf": [{"$ref": "#/$defs/packageReference"}, {"properties": {"run_type": {"const": "BACKTEST_PROTOCOL"}, "attempt_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS"]}}}]},
+    "forecast_calculation_id": {"$ref": "#/$defs/sha256"}, "forecast_attempt_id": {"$ref": "#/$defs/uuid4"},
+    "horizon_sessions": {"enum": [1, 10]}, "expected_schedule_index": {"type": "integer", "minimum": 0},
+    "forecast_origin_session": {"$ref": "#/$defs/date"}, "target_session": {"$ref": "#/$defs/date"},
+    "schedule_identity_id": {"$ref": "#/$defs/sha256"},
+    "forecast_mode": {"enum": ["FORWARD_ISSUED", "HISTORICAL_REPLAY"]},
+    "forecast_information_cutoff_at": {"$ref": "#/$defs/instant"},
+    "forecast_issued_at": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/instant"}]},
+    "timing_reason_code": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/code"}]},
+    "model_id": {"type": "string", "pattern": "^model-sha256-[0-9a-f]{64}$"},
+    "model_configuration_id": {"type": "string", "pattern": "^config-sha256-[0-9a-f]{64}$"},
+    "model_code_source_id": {"$ref": "#/$defs/id"},
+    "fitted_model_id": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^fitted-model-sha256-[0-9a-f]{64}$"}]},
+    "evaluation_method": {"$ref": "#/$defs/id"}, "model_semantic_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "dependency_lock_id": {"$ref": "#/$defs/id"},
+    "numerical_execution_profile_id": {"$ref": "#/$defs/id"},
+    "portfolio_snapshot_id": {"$ref": "#/$defs/sha256"}, "market_snapshot_id": {"$ref": "#/$defs/sha256"}, "return_snapshot_id": {"$ref": "#/$defs/sha256"}, "provider_vintage_id": {"$ref": "#/$defs/id"},
+    "ordered_risk_factor_ids": {"type": "array", "minItems": 1, "maxItems": 100000, "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
+    "provider_vintage_domain_id": {"$ref": "#/$defs/sha256"},
+    "provider_vintage_available_at": {"$ref": "#/$defs/instant"},
+    "status": {"enum": ["AVAILABLE", "FAILED", "CANCELLED"]}, "failure_code": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/code"}]}, "forecast_table_digest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "sha256": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "uuid4": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "date": {"type": "string", "format": "date"},
+    "instant": {"type": "string", "format": "date-time"},
+    "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"},
+    "schemaIdentity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_name", "schema_version"],
+      "properties": {"schema_name": {"$ref": "#/$defs/id"}, "schema_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"}}
+    },
+    "packageReference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_type", "calculation_id", "attempt_id", "attempt_status", "calculation_manifest_hash", "attempt_manifest_hash", "checksum_manifest_hash", "seal_hash", "package_logical_digest", "schema_catalog"],
+      "properties": {
+        "run_type": {"enum": ["DAILY_RISK", "BACKTEST_PROTOCOL", "BACKTEST_FORECAST", "HPL_REALIZATION", "TOTAL_RETURN_REALIZATION", "BACKTEST_EVALUATION_SNAPSHOT", "BACKTEST_EVIDENCE"]},
+        "calculation_id": {"$ref": "#/$defs/sha256"},
+        "attempt_id": {"$ref": "#/$defs/uuid4"},
+        "attempt_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL", "FAILED", "CANCELLED"]},
+        "calculation_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "attempt_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "checksum_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "seal_hash": {"$ref": "#/$defs/sha256"},
+        "package_logical_digest": {"$ref": "#/$defs/sha256"},
+        "schema_catalog": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/schemaIdentity"}, "uniqueItems": true}
+      }
+    }
+  }
+}

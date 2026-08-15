@@ -1,0 +1,415 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "backtest-evaluation.v2",
+  "schema_name": "backtest-evaluation",
+  "schema_version": "2.0",
+  "format": "CANONICAL_JSON_OBJECT",
+  "path": "backtest/backtest-evaluation.v2.json",
+  "primary_key": ["evaluation_calculation_id", "evaluation_attempt_id"],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_name", "schema_version", "evaluation_policy_id", "protocol_calculation_id", "evaluation_calculation_id",
+    "evaluation_attempt_id", "evaluated_at", "status", "protocol_reference",
+    "source_daily_risk_reference", "predecessor_reference", "forecast_sources",
+    "realization_sources", "scope_counts", "common_schedules", "forecast_child_count",
+    "realization_slot_count", "observation_row_count", "forecast_risk_cell_count",
+    "included_row_count", "pending_row_count", "terminal_failed_row_count",
+    "input_logical_digest", "output_logical_digest", "result_table_digests",
+    "aggregate_calculation_evidence", "aggregate_calculation_evidence_digest",
+    "table_digests"
+  ],
+  "properties": {
+    "schema_name": {"const": "backtest-evaluation"},
+    "schema_version": {"const": "2.0"},
+    "evaluation_policy_id": {"const": "D141_EXACT_EVALUATION_RECONCILIATION_V1"},
+    "protocol_calculation_id": {"$ref": "#/$defs/sha256"},
+    "evaluation_calculation_id": {"$ref": "#/$defs/sha256"},
+    "evaluation_attempt_id": {"$ref": "#/$defs/uuid4"},
+    "evaluated_at": {"$ref": "#/$defs/instant"},
+    "status": {"enum": ["COMPLETE", "PARTIAL", "PENDING"]},
+    "protocol_reference": {
+      "allOf": [
+        {"$ref": "#/$defs/packageReference"},
+        {"properties": {"run_type": {"const": "BACKTEST_PROTOCOL"}, "attempt_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS"]}}}
+      ]
+    },
+    "source_daily_risk_reference": {
+      "allOf": [
+        {"$ref": "#/$defs/packageReference"},
+        {"properties": {"run_type": {"const": "DAILY_RISK"}, "attempt_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL"]}}}
+      ]
+    },
+    "predecessor_reference": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "allOf": [
+            {"$ref": "#/$defs/packageReference"},
+            {"properties": {"run_type": {"const": "BACKTEST_EVALUATION_SNAPSHOT"}, "attempt_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL"]}}}
+          ]
+        }
+      ]
+    },
+    "forecast_sources": {"type": "array", "minItems": 6, "maxItems": 6000000, "items": {"$ref": "#/$defs/forecastSource"}},
+    "realization_sources": {"type": "array", "minItems": 2, "maxItems": 2000000, "items": {"$ref": "#/$defs/realizationSource"}},
+    "scope_counts": {"type": "array", "minItems": 16, "maxItems": 16, "items": {"$ref": "#/$defs/scopeCounts"}},
+    "common_schedules": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "prefixItems": [
+        {"allOf": [{"$ref": "#/$defs/commonSchedule"}, {"properties": {"horizon_sessions": {"const": 1}}}]},
+        {"allOf": [{"$ref": "#/$defs/commonSchedule"}, {"properties": {"horizon_sessions": {"const": 10}}}]}
+      ],
+      "items": false
+    },
+    "forecast_child_count": {"type": "integer", "minimum": 6},
+    "realization_slot_count": {"type": "integer", "minimum": 2},
+    "observation_row_count": {"type": "integer", "minimum": 16},
+    "forecast_risk_cell_count": {"type": "integer", "minimum": 26},
+    "included_row_count": {"type": "integer", "minimum": 0},
+    "pending_row_count": {"type": "integer", "minimum": 0},
+    "terminal_failed_row_count": {"type": "integer", "minimum": 0},
+    "aggregate_calculation_evidence": {"$ref": "#/$defs/aggregateCalculationEvidence"},
+    "aggregate_calculation_evidence_digest": {"$ref": "#/$defs/sha256"},
+    "input_logical_digest": {"$ref": "#/$defs/sha256"},
+    "output_logical_digest": {"$ref": "#/$defs/sha256"},
+    "result_table_digests": {"$ref": "#/$defs/resultTableDigests"},
+    "table_digests": {"$ref": "#/$defs/evaluationTableDigests"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "sha256": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "modelId": {"type": "string", "pattern": "^model-sha256-[0-9a-f]{64}$"},
+    "uuid4": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "instant": {"type": "string", "format": "date-time"},
+    "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"},
+    "schemaIdentity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_name", "schema_version"],
+      "properties": {"schema_name": {"$ref": "#/$defs/id"}, "schema_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"}}
+    },
+    "packageReference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_type", "calculation_id", "attempt_id", "attempt_status", "calculation_manifest_hash", "attempt_manifest_hash", "checksum_manifest_hash", "seal_hash", "package_logical_digest", "schema_catalog"],
+      "properties": {
+        "run_type": {"enum": ["DAILY_RISK", "BACKTEST_PROTOCOL", "BACKTEST_FORECAST", "HPL_REALIZATION", "TOTAL_RETURN_REALIZATION", "BACKTEST_EVALUATION_SNAPSHOT", "BACKTEST_EVIDENCE"]},
+        "calculation_id": {"$ref": "#/$defs/sha256"},
+        "attempt_id": {"$ref": "#/$defs/uuid4"},
+        "attempt_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL", "FAILED", "CANCELLED"]},
+        "calculation_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "attempt_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "checksum_manifest_hash": {"$ref": "#/$defs/sha256"},
+        "seal_hash": {"$ref": "#/$defs/sha256"},
+        "package_logical_digest": {"$ref": "#/$defs/sha256"},
+        "schema_catalog": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/schemaIdentity"}, "uniqueItems": true}
+      }
+    },
+    "forecastDomainKey": {
+      "type": "object", "additionalProperties": false,
+      "required": ["backtest_contract_id", "schema_version", "protocol_calculation_id", "horizon_sessions", "expected_schedule_index", "model_id", "evaluation_method"],
+      "properties": {
+        "backtest_contract_id": {"const": "M6_BACKTEST_CONTRACT_V2"},
+        "schema_version": {"const": "2.0"},
+        "protocol_calculation_id": {"$ref": "#/$defs/sha256"},
+        "horizon_sessions": {"enum": [1, 10]},
+        "expected_schedule_index": {"type": "integer", "minimum": 0},
+        "model_id": {"$ref": "#/$defs/modelId"},
+        "evaluation_method": {"$ref": "#/$defs/id"}
+      }
+    },
+    "realizationDomainKey": {
+      "type": "object", "additionalProperties": false,
+      "required": ["backtest_contract_id", "schema_version", "protocol_calculation_id", "horizon_sessions", "expected_schedule_index", "realization_policy_id", "run_type"],
+      "properties": {
+        "backtest_contract_id": {"const": "M6_BACKTEST_CONTRACT_V2"},
+        "schema_version": {"const": "2.0"},
+        "protocol_calculation_id": {"$ref": "#/$defs/sha256"},
+        "horizon_sessions": {"enum": [1, 10]},
+        "expected_schedule_index": {"type": "integer", "minimum": 0},
+        "realization_policy_id": {"$ref": "#/$defs/id"},
+        "run_type": {"enum": ["HPL_REALIZATION", "TOTAL_RETURN_REALIZATION"]}
+      }
+    },
+    "forecastSource": {
+      "type": "object", "additionalProperties": false,
+      "required": ["domain_key", "status", "failure_code", "package_reference", "risk_cell_identity_ids"],
+      "properties": {
+        "domain_key": {"$ref": "#/$defs/forecastDomainKey"},
+        "status": {"enum": ["AVAILABLE", "FAILED", "CANCELLED"]},
+        "failure_code": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/code"}]},
+        "package_reference": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/packageReference"}]},
+        "risk_cell_identity_ids": {"type": "array", "minItems": 3, "maxItems": 5, "items": {"$ref": "#/$defs/sha256"}, "uniqueItems": true}
+      }
+    },
+    "realizationSource": {
+      "type": "object", "additionalProperties": false,
+      "required": ["domain_key", "status", "failure_code", "package_reference"],
+      "properties": {
+        "domain_key": {"$ref": "#/$defs/realizationDomainKey"},
+        "status": {"enum": ["AVAILABLE", "PENDING", "FAILED"]},
+        "failure_code": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/code"}]},
+        "package_reference": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/packageReference"}]}
+      }
+    },
+    "scopeCounts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["horizon_sessions", "model_id", "evaluation_method", "confidence_level", "scheduled_count", "included_count", "pending_count", "terminal_failed_count"],
+      "properties": {
+        "horizon_sessions": {"enum": [1, 10]}, "model_id": {"$ref": "#/$defs/modelId"}, "evaluation_method": {"$ref": "#/$defs/id"}, "confidence_level": {"enum": [0.95, 0.975, 0.99]},
+        "scheduled_count": {"type": "integer", "minimum": 1}, "included_count": {"type": "integer", "minimum": 0}, "pending_count": {"type": "integer", "minimum": 0}, "terminal_failed_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "commonSchedule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["horizon_sessions", "scheduled_indices", "complete_indices", "gap_count", "gap_run_lengths", "longest_contiguous_segment"],
+      "properties": {
+        "horizon_sessions": {"enum": [1, 10]},
+        "scheduled_indices": {"type": "array", "minItems": 1, "maxItems": 1000000, "items": {"type": "integer", "minimum": 0}, "uniqueItems": true},
+        "complete_indices": {"type": "array", "maxItems": 1000000, "items": {"type": "integer", "minimum": 0}, "uniqueItems": true},
+        "gap_count": {"type": "integer", "minimum": 0},
+        "gap_run_lengths": {"type": "array", "maxItems": 1000000, "items": {"type": "integer", "minimum": 1}},
+        "longest_contiguous_segment": {"type": "integer", "minimum": 0}
+      }
+    },
+    "aggregateScope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["protocol_calculation_id", "horizon_sessions", "model_id", "evaluation_method", "confidence_level", "metric_id", "slice_type", "slice_id"],
+      "properties": {
+        "protocol_calculation_id": {"$ref": "#/$defs/sha256"},
+        "horizon_sessions": {"enum": [1, 10]},
+        "model_id": {"$ref": "#/$defs/modelId"},
+        "evaluation_method": {"$ref": "#/$defs/id"},
+        "confidence_level": {"enum": [0.95, 0.975, 0.99]},
+        "metric_id": {"$ref": "#/$defs/id"},
+        "slice_type": {"$ref": "#/$defs/id"},
+        "slice_id": {"$ref": "#/$defs/id"}
+      }
+    },
+    "aggregateEvidenceRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_kind", "scope", "typed_output"],
+      "properties": {
+        "source_kind": {"enum": [
+          "ONE_SESSION_SUMMARY_COVERAGE_DIAGNOSTICS",
+          "ONE_SESSION_PRIMARY_MONTE_CARLO_SCREEN",
+          "ONE_SESSION_SCORE_SUMMARY",
+          "ONE_SESSION_SEVERITY_SUMMARY",
+          "ROLLING_VIEW_NO_COMPLETE_WINDOW",
+          "ROLLING_WINDOW_RESULT",
+          "REGIME_CELL_SUMMARY",
+          "LOCKED_COMPARISON_INAPPLICABILITY",
+          "ONE_SESSION_PAIRED_SCORE_COMPARISON",
+          "TEN_SESSION_PAIRED_SCORE_COMPARISON",
+          "MONTE_CARLO_SCREEN",
+          "STATIONARY_BOOTSTRAP_ESTIMATE",
+          "TEN_SESSION_ADAPTIVE_BOOTSTRAP_EVIDENCE",
+          "TEN_SESSION_COHORT_MODEL_SENSITIVITY",
+          "OBSERVATION_FAILURE_REASON_REDUCTION"
+        ]},
+        "scope": {"$ref": "#/$defs/aggregateScope"},
+        "typed_output": {"type": "object", "minProperties": 2, "maxProperties": 40}
+      },
+      "oneOf": [
+        {"properties": {"source_kind": {"const": "ONE_SESSION_SUMMARY_COVERAGE_DIAGNOSTICS"}, "typed_output": {"$ref": "#/$defs/coverageDiagnosticsOutput"}}},
+        {"properties": {"source_kind": {"const": "ONE_SESSION_PRIMARY_MONTE_CARLO_SCREEN"}, "typed_output": {"$ref": "#/$defs/primaryScreenOutput"}}},
+        {"properties": {"source_kind": {"const": "ONE_SESSION_SCORE_SUMMARY"}, "typed_output": {"$ref": "#/$defs/scoreSummaryOutput"}}},
+        {"properties": {"source_kind": {"const": "ONE_SESSION_SEVERITY_SUMMARY"}, "typed_output": {"$ref": "#/$defs/severitySummaryOutput"}}},
+        {"properties": {"source_kind": {"const": "ROLLING_VIEW_NO_COMPLETE_WINDOW"}, "typed_output": {"$ref": "#/$defs/rollingUnavailableOutput"}}},
+        {"properties": {"source_kind": {"const": "ROLLING_WINDOW_RESULT"}, "typed_output": {"$ref": "#/$defs/rollingWindowOutput"}}},
+        {"properties": {"source_kind": {"const": "REGIME_CELL_SUMMARY"}, "typed_output": {"$ref": "#/$defs/regimeCellOutput"}}},
+        {"properties": {"source_kind": {"const": "LOCKED_COMPARISON_INAPPLICABILITY"}, "typed_output": {"$ref": "#/$defs/comparisonUnavailableOutput"}}},
+        {"properties": {"source_kind": {"const": "ONE_SESSION_PAIRED_SCORE_COMPARISON"}, "typed_output": {"$ref": "#/$defs/comparisonResultOutput"}}},
+        {"properties": {"source_kind": {"const": "TEN_SESSION_PAIRED_SCORE_COMPARISON"}, "typed_output": {"$ref": "#/$defs/comparisonResultOutput"}}},
+        {"properties": {"source_kind": {"const": "MONTE_CARLO_SCREEN"}, "typed_output": {"$ref": "#/$defs/monteCarloScreenOutput"}}},
+        {"properties": {"source_kind": {"const": "STATIONARY_BOOTSTRAP_ESTIMATE"}, "typed_output": {"$ref": "#/$defs/stationaryBootstrapOutput"}}},
+        {"properties": {"source_kind": {"const": "TEN_SESSION_ADAPTIVE_BOOTSTRAP_EVIDENCE"}, "typed_output": {"$ref": "#/$defs/tenSessionAdaptiveBootstrapOutput"}}},
+        {"properties": {"source_kind": {"const": "TEN_SESSION_COHORT_MODEL_SENSITIVITY"}, "typed_output": {"$ref": "#/$defs/cohortSensitivityOutput"}}},
+        {"properties": {"source_kind": {"const": "OBSERVATION_FAILURE_REASON_REDUCTION"}, "typed_output": {"$ref": "#/$defs/failureReductionOutput"}}}
+      ]
+    },
+    "nullableNumber": {"oneOf": [{"type": "null"}, {"type": "number"}]},
+    "nullableCode": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/code"}]},
+    "nullableId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+    "nullableSha256": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+    "resultAvailability": {"enum": ["AVAILABLE", "NOT_AVAILABLE", "NOT_APPLICABLE", "FAILED"]},
+    "coverageDiagnosticsOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["observed_coverage_rate", "observation_count", "coverage_interval_lower", "coverage_interval_upper", "lr_uc_monte_carlo_standard_error", "lr_uc_p_value", "lr_uc_classification"],
+      "properties": {
+        "observed_coverage_rate": {"type": "number"}, "observation_count": {"type": "integer", "minimum": 0},
+        "coverage_interval_lower": {"type": "number"}, "coverage_interval_upper": {"type": "number"},
+        "lr_uc_monte_carlo_standard_error": {"$ref": "#/$defs/nullableNumber"}, "lr_uc_p_value": {"$ref": "#/$defs/nullableNumber"}, "lr_uc_classification": {"$ref": "#/$defs/id"}
+      }
+    },
+    "primaryScreenOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["statistic_id", "availability", "reason_code", "observed_statistic", "observation_count", "monte_carlo_interval_lower", "monte_carlo_interval_upper", "monte_carlo_standard_error", "p_value", "classification"],
+      "properties": {
+        "statistic_id": {"$ref": "#/$defs/id"}, "availability": {"$ref": "#/$defs/resultAvailability"}, "reason_code": {"$ref": "#/$defs/nullableCode"},
+        "observed_statistic": {"$ref": "#/$defs/nullableNumber"}, "observation_count": {"type": "integer", "minimum": 0},
+        "monte_carlo_interval_lower": {"$ref": "#/$defs/nullableNumber"}, "monte_carlo_interval_upper": {"$ref": "#/$defs/nullableNumber"},
+        "monte_carlo_standard_error": {"$ref": "#/$defs/nullableNumber"}, "p_value": {"$ref": "#/$defs/nullableNumber"}, "classification": {"$ref": "#/$defs/id"}
+      }
+    },
+    "scoreSummaryOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["quantile_score_mean", "fz0_score_mean", "z1", "z2", "es_reason_code", "observation_count"],
+      "properties": {
+        "quantile_score_mean": {"$ref": "#/$defs/nullableNumber"}, "fz0_score_mean": {"$ref": "#/$defs/nullableNumber"},
+        "z1": {"$ref": "#/$defs/nullableNumber"}, "z2": {"$ref": "#/$defs/nullableNumber"}, "es_reason_code": {"$ref": "#/$defs/nullableCode"},
+        "observation_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "severitySummaryOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["exception_count", "longest_exception_run", "excess_loss_mean", "breach_ratio_mean", "reason_codes", "observation_count"],
+      "properties": {
+        "exception_count": {"type": "integer", "minimum": 0}, "longest_exception_run": {"type": "integer", "minimum": 0},
+        "excess_loss_mean": {"$ref": "#/$defs/nullableNumber"}, "breach_ratio_mean": {"$ref": "#/$defs/nullableNumber"},
+        "reason_codes": {"type": "array", "maxItems": 1000, "items": {"$ref": "#/$defs/code"}, "uniqueItems": true},
+        "observation_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "rollingUnavailableOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["window_size", "first_expected_session", "last_expected_session", "reason_code", "observation_count"],
+      "properties": {
+        "window_size": {"type": "integer", "minimum": 1}, "first_expected_session": {"type": "string", "format": "date"}, "last_expected_session": {"type": "string", "format": "date"},
+        "reason_code": {"$ref": "#/$defs/code"}, "observation_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "rollingWindowOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["window_size", "window_start_session", "window_end_session", "availability", "reason_code", "observed_coverage_rate", "effective_observation_count", "coverage_interval_lower", "coverage_interval_upper"],
+      "properties": {
+        "window_size": {"type": "integer", "minimum": 1}, "window_start_session": {"type": "string", "format": "date"}, "window_end_session": {"type": "string", "format": "date"},
+        "availability": {"$ref": "#/$defs/resultAvailability"}, "reason_code": {"$ref": "#/$defs/nullableCode"}, "observed_coverage_rate": {"$ref": "#/$defs/nullableNumber"},
+        "effective_observation_count": {"type": "integer", "minimum": 0}, "coverage_interval_lower": {"$ref": "#/$defs/nullableNumber"}, "coverage_interval_upper": {"$ref": "#/$defs/nullableNumber"}
+      }
+    },
+    "regimeCellOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["regime", "regime_definition_id", "availability", "reason_code", "observed_coverage_rate", "observation_count", "coverage_interval_lower", "coverage_interval_upper", "evidence_classification"],
+      "properties": {
+        "regime": {"$ref": "#/$defs/id"}, "regime_definition_id": {"$ref": "#/$defs/id"}, "availability": {"$ref": "#/$defs/resultAvailability"},
+        "reason_code": {"$ref": "#/$defs/nullableCode"}, "observed_coverage_rate": {"$ref": "#/$defs/nullableNumber"}, "observation_count": {"type": "integer", "minimum": 0},
+        "coverage_interval_lower": {"$ref": "#/$defs/nullableNumber"}, "coverage_interval_upper": {"$ref": "#/$defs/nullableNumber"}, "evidence_classification": {"$ref": "#/$defs/nullableId"}
+      }
+    },
+    "comparisonUnavailableOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidate_model_id", "candidate_evaluation_method", "challenger_model_id", "challenger_evaluation_method", "score_id", "multiplicity_policy_id", "reason_code", "classification"],
+      "properties": {
+        "candidate_model_id": {"$ref": "#/$defs/modelId"}, "candidate_evaluation_method": {"$ref": "#/$defs/id"}, "challenger_model_id": {"$ref": "#/$defs/modelId"}, "challenger_evaluation_method": {"$ref": "#/$defs/id"},
+        "score_id": {"$ref": "#/$defs/id"}, "multiplicity_policy_id": {"$ref": "#/$defs/id"}, "reason_code": {"$ref": "#/$defs/code"}, "classification": {"$ref": "#/$defs/id"}
+      }
+    },
+    "comparisonResultOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidate_model_id", "candidate_evaluation_method", "challenger_model_id", "challenger_evaluation_method", "score_id", "multiplicity_policy_id", "availability", "reason_code", "mean_difference", "common_observation_count", "interval_lower", "interval_upper", "standard_error", "raw_p_value", "adjusted_p_value", "classification"],
+      "properties": {
+        "candidate_model_id": {"$ref": "#/$defs/modelId"}, "candidate_evaluation_method": {"$ref": "#/$defs/id"}, "challenger_model_id": {"$ref": "#/$defs/modelId"}, "challenger_evaluation_method": {"$ref": "#/$defs/id"},
+        "score_id": {"$ref": "#/$defs/id"}, "multiplicity_policy_id": {"$ref": "#/$defs/id"}, "availability": {"$ref": "#/$defs/resultAvailability"}, "reason_code": {"$ref": "#/$defs/nullableCode"},
+        "mean_difference": {"$ref": "#/$defs/nullableNumber"}, "common_observation_count": {"type": "integer", "minimum": 0}, "interval_lower": {"$ref": "#/$defs/nullableNumber"}, "interval_upper": {"$ref": "#/$defs/nullableNumber"},
+        "standard_error": {"$ref": "#/$defs/nullableNumber"}, "raw_p_value": {"$ref": "#/$defs/nullableNumber"}, "adjusted_p_value": {"$ref": "#/$defs/nullableNumber"}, "classification": {"$ref": "#/$defs/id"}
+      }
+    },
+    "monteCarloScreenOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["statistic_id", "stream_manifest_id", "stream_purpose", "requested_replication_count", "used_replication_count", "exceedance_count", "block_length", "distribution_checksum", "stopping_reason", "availability", "reason_code", "observed_statistic", "observation_count", "monte_carlo_interval_lower", "monte_carlo_interval_upper", "monte_carlo_standard_error", "p_value", "classification"],
+      "properties": {
+        "statistic_id": {"$ref": "#/$defs/id"}, "stream_manifest_id": {"$ref": "#/$defs/nullableSha256"}, "stream_purpose": {"$ref": "#/$defs/id"},
+        "requested_replication_count": {"type": "integer", "minimum": 0}, "used_replication_count": {"type": "integer", "minimum": 0}, "exceedance_count": {"oneOf": [{"type": "null"}, {"type": "integer", "minimum": 0}]}, "block_length": {"oneOf": [{"type": "null"}, {"type": "integer", "minimum": 1}]},
+        "distribution_checksum": {"$ref": "#/$defs/nullableSha256"}, "stopping_reason": {"$ref": "#/$defs/id"}, "availability": {"$ref": "#/$defs/resultAvailability"}, "reason_code": {"$ref": "#/$defs/nullableCode"},
+        "observed_statistic": {"$ref": "#/$defs/nullableNumber"}, "observation_count": {"type": "integer", "minimum": 0}, "monte_carlo_interval_lower": {"$ref": "#/$defs/nullableNumber"}, "monte_carlo_interval_upper": {"$ref": "#/$defs/nullableNumber"},
+        "monte_carlo_standard_error": {"$ref": "#/$defs/nullableNumber"}, "p_value": {"$ref": "#/$defs/nullableNumber"}, "classification": {"$ref": "#/$defs/id"}
+      }
+    },
+    "stationaryBootstrapOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["statistic_id", "block_role", "stream_manifest_id", "replication_count", "block_length", "distribution_checksum", "stopping_reason", "availability", "reason_code", "estimate", "observation_count", "interval_lower", "interval_upper", "standard_error"],
+      "properties": {
+        "statistic_id": {"$ref": "#/$defs/id"}, "block_role": {"$ref": "#/$defs/id"}, "stream_manifest_id": {"$ref": "#/$defs/nullableSha256"}, "replication_count": {"type": "integer", "minimum": 0},
+        "block_length": {"oneOf": [{"type": "null"}, {"type": "integer", "minimum": 1}]}, "distribution_checksum": {"$ref": "#/$defs/nullableSha256"}, "stopping_reason": {"$ref": "#/$defs/id"},
+        "availability": {"$ref": "#/$defs/resultAvailability"}, "reason_code": {"$ref": "#/$defs/nullableCode"}, "estimate": {"$ref": "#/$defs/nullableNumber"}, "observation_count": {"type": "integer", "minimum": 0},
+        "interval_lower": {"$ref": "#/$defs/nullableNumber"}, "interval_upper": {"$ref": "#/$defs/nullableNumber"}, "standard_error": {"$ref": "#/$defs/nullableNumber"}
+      }
+    },
+    "tenSessionAdaptiveBootstrapOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["statistic_id", "stream_manifest_id", "requested_replication_count", "used_replication_count", "exceedance_count", "requested_block_length", "segment_count", "segment_manifest_id", "complete_origin_count", "inferential_origin_count", "short_segment_count", "short_segment_lengths", "effective_block_lengths", "cap_reason_codes", "distribution_checksum", "stopping_reason", "observed_estimate", "interval_lower", "interval_upper", "bootstrap_standard_error", "p_value", "adjusted_p_value", "classification"],
+      "properties": {
+        "statistic_id": {"$ref": "#/$defs/id"}, "stream_manifest_id": {"$ref": "#/$defs/sha256"}, "requested_replication_count": {"type": "integer", "minimum": 1}, "used_replication_count": {"type": "integer", "minimum": 1}, "exceedance_count": {"type": "integer", "minimum": 0},
+        "requested_block_length": {"type": "integer", "minimum": 1}, "segment_count": {"type": "integer", "minimum": 1}, "segment_manifest_id": {"$ref": "#/$defs/sha256"}, "complete_origin_count": {"type": "integer", "minimum": 1}, "inferential_origin_count": {"type": "integer", "minimum": 1},
+        "short_segment_count": {"type": "integer", "minimum": 0}, "short_segment_lengths": {"type": "array", "maxItems": 1000000, "items": {"type": "integer", "minimum": 1}}, "effective_block_lengths": {"type": "array", "maxItems": 1000000, "items": {"type": "integer", "minimum": 1}},
+        "cap_reason_codes": {"type": "array", "maxItems": 1000, "items": {"$ref": "#/$defs/code"}, "uniqueItems": true}, "distribution_checksum": {"$ref": "#/$defs/sha256"}, "stopping_reason": {"$ref": "#/$defs/id"},
+        "observed_estimate": {"type": "number"}, "interval_lower": {"type": "number"}, "interval_upper": {"type": "number"}, "bootstrap_standard_error": {"type": "number"}, "p_value": {"type": "number"}, "adjusted_p_value": {"$ref": "#/$defs/nullableNumber"}, "classification": {"$ref": "#/$defs/id"}
+      }
+    },
+    "cohortSensitivityOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cohort_index", "scheduled_origin_count", "complete_origin_count", "gap_count", "gap_run_count", "gap_run_lengths", "longest_contiguous_segment", "evidence_tier", "tier_cap_reason_code", "availability", "reason_code", "exception_rate", "observation_count", "cp95_lower", "cp95_upper"],
+      "properties": {
+        "cohort_index": {"type": "integer", "minimum": 0}, "scheduled_origin_count": {"type": "integer", "minimum": 0}, "complete_origin_count": {"type": "integer", "minimum": 0}, "gap_count": {"type": "integer", "minimum": 0}, "gap_run_count": {"type": "integer", "minimum": 0},
+        "gap_run_lengths": {"type": "array", "maxItems": 1000000, "items": {"type": "integer", "minimum": 1}}, "longest_contiguous_segment": {"type": "integer", "minimum": 0}, "evidence_tier": {"$ref": "#/$defs/id"}, "tier_cap_reason_code": {"$ref": "#/$defs/nullableCode"},
+        "availability": {"$ref": "#/$defs/resultAvailability"}, "reason_code": {"$ref": "#/$defs/nullableCode"}, "exception_rate": {"$ref": "#/$defs/nullableNumber"}, "observation_count": {"type": "integer", "minimum": 0}, "cp95_lower": {"$ref": "#/$defs/nullableNumber"}, "cp95_upper": {"$ref": "#/$defs/nullableNumber"}
+      }
+    },
+    "failureReductionOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["failure_reason_code", "failure_count"],
+      "properties": {"failure_reason_code": {"$ref": "#/$defs/code"}, "failure_count": {"type": "integer", "minimum": 0}}
+    },
+    "aggregateCalculationEvidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evidence_policy_id", "families"],
+      "properties": {
+        "evidence_policy_id": {"const": "D149_TYPED_AGGREGATE_CALCULATION_EVIDENCE_V1"},
+        "families": {
+          "type": "object", "additionalProperties": false,
+          "required": ["summary", "rolling", "regime", "score-comparison", "bootstrap-evidence", "cohort", "failure-count"],
+          "properties": {
+            "summary": {"type": "array", "minItems": 1, "maxItems": 100000000, "items": {"$ref": "#/$defs/aggregateEvidenceRecord"}},
+            "rolling": {"type": "array", "minItems": 1, "maxItems": 100000000, "items": {"$ref": "#/$defs/aggregateEvidenceRecord"}},
+            "regime": {"type": "array", "minItems": 1, "maxItems": 100000000, "items": {"$ref": "#/$defs/aggregateEvidenceRecord"}},
+            "score-comparison": {"type": "array", "minItems": 1, "maxItems": 1000000, "items": {"$ref": "#/$defs/aggregateEvidenceRecord"}},
+            "bootstrap-evidence": {"type": "array", "minItems": 1, "maxItems": 100000000, "items": {"$ref": "#/$defs/aggregateEvidenceRecord"}},
+            "cohort": {"type": "array", "minItems": 1, "maxItems": 100000000, "items": {"$ref": "#/$defs/aggregateEvidenceRecord"}},
+            "failure-count": {"type": "array", "minItems": 1, "maxItems": 1000000, "items": {"$ref": "#/$defs/aggregateEvidenceRecord"}}
+          }
+        }
+      }
+    },
+    "resultTableDigests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observation", "summary", "rolling", "regime", "score-comparison", "bootstrap-evidence", "cohort", "failure-count"],
+      "properties": {
+        "observation": {"$ref": "#/$defs/sha256"},
+        "summary": {"$ref": "#/$defs/sha256"},
+        "rolling": {"$ref": "#/$defs/sha256"},
+        "regime": {"$ref": "#/$defs/sha256"},
+        "score-comparison": {"$ref": "#/$defs/sha256"},
+        "bootstrap-evidence": {"$ref": "#/$defs/sha256"},
+        "cohort": {"$ref": "#/$defs/sha256"},
+        "failure-count": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "evaluationTableDigests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["realization", "observation", "summary", "rolling", "regime", "score-comparison", "bootstrap-evidence", "cohort", "failure-count"],
+      "properties": {
+        "realization": {"$ref": "#/$defs/sha256"},
+        "observation": {"$ref": "#/$defs/sha256"},
+        "summary": {"$ref": "#/$defs/sha256"},
+        "rolling": {"$ref": "#/$defs/sha256"},
+        "regime": {"$ref": "#/$defs/sha256"},
+        "score-comparison": {"$ref": "#/$defs/sha256"},
+        "bootstrap-evidence": {"$ref": "#/$defs/sha256"},
+        "cohort": {"$ref": "#/$defs/sha256"},
+        "failure-count": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

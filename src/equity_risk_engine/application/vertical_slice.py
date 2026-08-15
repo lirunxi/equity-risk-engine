@@ -44,6 +44,7 @@ from equity_risk_engine.persistence.contracts import (
 )
 
 _REPORT_HTML_PATH = "report/report.v1.html"
+_JOINED_REPORT_HTML_PATH = "report/report.v2.html"
 _REPORT_TEMPLATE_ID = "RETAIL_RISK_REPORT_V1"
 _REPORT_DISPLAY_POLICY_ID = "RETAIL_DISPLAY_POLICY_V1"
 _PUBLIC_SOURCE_STATUSES = frozenset(
@@ -289,6 +290,127 @@ class ReportRenderPort(Protocol):
     def render(self, source_package: SealedPackage) -> SealedPackage: ...
 
 
+class ReportOutputValidationPort(Protocol):
+    """Optional additive validator for a report profile selected by exact run type."""
+
+    def validate_output(
+        self,
+        source_package: SealedPackage,
+        report_package: SealedPackage,
+    ) -> tuple[str, bytes]: ...
+
+
+class ExactDashboardProjectorDispatcher:
+    """Dispatch V1/V2 only from the exact sealed source calculation identity."""
+
+    __slots__ = ("_joined", "_retail")
+
+    def __init__(self, *, retail: DashboardProjectionPort, joined: DashboardProjectionPort) -> None:
+        if not callable(getattr(retail, "project", None)) or not callable(
+            getattr(joined, "project", None)
+        ):
+            raise TypeError("dashboard dispatcher ports are invalid")
+        self._retail = retail
+        self._joined = joined
+
+    def project(self, package: SealedPackage) -> object:
+        try:
+            checked = validate_sealed_package(package)
+            run_type = read_sealed_calculation(checked).run_type
+        except PersistenceContractError:
+            raise _error(
+                "DASHBOARD_PROJECTION_NOT_AVAILABLE",
+                "SELECT_VALID_SEALED_ATTEMPT",
+                "attempt_id",
+            ) from None
+        if run_type is RunType.DAILY_RISK:
+            return self._retail.project(checked)
+        if run_type is RunType.BACKTEST_EVIDENCE:
+            return self._joined.project(checked)
+        raise _error(
+            "DASHBOARD_PROJECTION_NOT_AVAILABLE",
+            "SELECT_VALID_SEALED_ATTEMPT",
+            "attempt_id",
+        )
+
+
+class ExactReportRendererDispatcher:
+    """Select and validate the immutable report profile by exact source run type."""
+
+    __slots__ = ("_joined", "_retail")
+
+    def __init__(self, *, retail: ReportRenderPort, joined: ReportRenderPort) -> None:
+        if not callable(getattr(retail, "render", None)) or not callable(
+            getattr(joined, "render", None)
+        ):
+            raise TypeError("report dispatcher ports are invalid")
+        self._retail = retail
+        self._joined = joined
+
+    @staticmethod
+    def _run_type(package: SealedPackage) -> RunType:
+        try:
+            return read_sealed_calculation(validate_sealed_package(package)).run_type
+        except PersistenceContractError:
+            raise _error(
+                "REPORT_RENDER_FAILED",
+                "RETRY_REPORT_RENDER",
+                "attempt_id",
+                retryable=True,
+            ) from None
+
+    def render(self, source_package: SealedPackage) -> SealedPackage:
+        run_type = self._run_type(source_package)
+        if run_type is RunType.DAILY_RISK:
+            return self._retail.render(source_package)
+        if run_type is RunType.BACKTEST_EVIDENCE:
+            return self._joined.render(source_package)
+        raise _error(
+            "REPORT_RENDER_NOT_AVAILABLE",
+            "SELECT_VALID_SEALED_ATTEMPT",
+            "attempt_id",
+        )
+
+    def validate_output(
+        self,
+        source_package: SealedPackage,
+        report_package: SealedPackage,
+    ) -> tuple[str, bytes]:
+        run_type = self._run_type(source_package)
+        if run_type is RunType.DAILY_RISK:
+            from equity_risk_engine.reporting.retail_report import (
+                validate_retail_report_package,
+            )
+
+            return _REPORT_HTML_PATH, validate_retail_report_package(
+                report_package, source_package
+            ).html
+        if run_type is RunType.BACKTEST_EVIDENCE:
+            validator = getattr(self._joined, "validate_output", None)
+            if not callable(validator):
+                raise _error(
+                    "REPORT_RENDER_OUTPUT_INVALID",
+                    "RETRY_REPORT_RENDER",
+                    "report_attempt_id",
+                    retryable=True,
+                )
+            path, content = validator(source_package, report_package)
+            if path != _JOINED_REPORT_HTML_PATH or type(content) is not bytes:
+                raise _error(
+                    "REPORT_RENDER_OUTPUT_INVALID",
+                    "RETRY_REPORT_RENDER",
+                    "report_attempt_id",
+                    retryable=True,
+                )
+            return path, content
+        raise _error(
+            "REPORT_RENDER_OUTPUT_INVALID",
+            "RETRY_REPORT_RENDER",
+            "report_attempt_id",
+            retryable=True,
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class ReportRuntimeRecord:
     """One process-registered report attempt with no exposed filesystem path."""
@@ -296,6 +418,7 @@ class ReportRuntimeRecord:
     source_attempt_id: str
     report_package: SealedPackage
     content: bytes | None
+    content_path: str = _REPORT_HTML_PATH
 
     @property
     def report_calculation_id(self) -> str:
@@ -685,8 +808,8 @@ class LocalApplicationService:
                 "attempt_id",
             ) from None
 
-    @staticmethod
     def _report_record(
+        self,
         source_package: SealedPackage,
         report_package: object,
     ) -> ReportRuntimeRecord:
@@ -696,6 +819,24 @@ class LocalApplicationService:
             source_calculation = read_sealed_calculation(source)
             report_calculation = read_sealed_calculation(report)
             parameters = json.loads(report_calculation.calculation_parameters_json)
+            output_validator = getattr(self._report_renderer, "validate_output", None)
+            source_run_type = source_calculation.run_type
+            if source_run_type is RunType.BACKTEST_EVIDENCE and callable(output_validator):
+                # The joined V2 renderer either returns one completely validated,
+                # downloadable report or raises.  Accepting an arbitrary sealed
+                # failed package here would bypass its dual-source validator.
+                if report.attempt_status not in {
+                    AttemptStatus.COMPLETED,
+                    AttemptStatus.COMPLETED_WITH_WARNINGS,
+                }:
+                    raise ValueError("report status mismatch")
+                content_path, content = output_validator(source, report)
+                return ReportRuntimeRecord(
+                    source_attempt_id=source.attempt_id,
+                    report_package=report,
+                    content=content,
+                    content_path=content_path,
+                )
             source_seal_hash = (
                 f"sha256-{sha256(read_sealed_artifact(source, SEAL_PATH)).hexdigest()}"
             )
@@ -736,6 +877,7 @@ class LocalApplicationService:
                 source_attempt_id=source.attempt_id,
                 report_package=report,
                 content=content,
+                content_path=_REPORT_HTML_PATH,
             )
         except (PersistenceContractError, UnicodeDecodeError, ValueError):
             raise _error(
@@ -810,7 +952,7 @@ class LocalApplicationService:
                 retryable=True,
             )
         try:
-            observed = read_sealed_artifact(record.report_package, _REPORT_HTML_PATH)
+            observed = read_sealed_artifact(record.report_package, record.content_path)
         except PersistenceContractError:
             raise _error(
                 "REPORT_CONTENT_NOT_AVAILABLE",
@@ -831,12 +973,15 @@ class LocalApplicationService:
 __all__ = [
     "CredentialCustodyPort",
     "DashboardProjectionPort",
+    "ExactDashboardProjectorDispatcher",
     "ExactAttemptReadPort",
+    "ExactReportRendererDispatcher",
     "LocalApplicationService",
     "PendingWorkflowStarter",
     "PortfolioResolutionPort",
     "ProviderNeutralPortfolioResolver",
     "ReportRenderPort",
+    "ReportOutputValidationPort",
     "ReportRuntimeRecord",
     "ResolvedPortfolioIntent",
     "VerticalSliceError",

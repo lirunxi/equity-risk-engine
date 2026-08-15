@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "report-context.v2",
+  "schema_name": "report-context",
+  "schema_version": "2.0",
+  "format": "CANONICAL_JSON_OBJECT",
+  "path": "report/report-context.v2.json",
+  "primary_key": ["report_calculation_id"],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_name", "schema_version", "report_profile_id", "report_calculation_id",
+    "scope_id", "join_id", "dashboard_projection_digest", "dashboard_schema_version",
+    "current_risk_calculation_id", "current_risk_attempt_id",
+    "current_risk_calculation_manifest_digest", "current_risk_attempt_manifest_digest",
+    "current_risk_checksum_manifest_digest", "current_risk_seal_digest",
+    "backtest_calculation_id", "backtest_attempt_id",
+    "backtest_calculation_manifest_digest", "backtest_attempt_manifest_digest",
+    "backtest_checksum_manifest_digest", "backtest_seal_digest", "source_statuses",
+    "report_status", "success_headline_allowed", "interpretation",
+    "persistent_warning_codes", "section_states", "reconciliation_count",
+    "template_id", "template_digest", "style_digest", "display_policy_id",
+    "reporting_code_source_id", "dependency_lock_id", "numerical_execution_profile_id"
+  ],
+  "properties": {
+    "schema_name": {"const": "report-context"},
+    "schema_version": {"const": "2.0"},
+    "report_profile_id": {"const": "JOINED_RISK_BACKTEST_REPORT_V2"},
+    "report_calculation_id": {"$ref": "#/$defs/sha256"},
+    "scope_id": {"$ref": "#/$defs/sha256"},
+    "join_id": {"$ref": "#/$defs/sha256"},
+    "dashboard_projection_digest": {"$ref": "#/$defs/sha256"},
+    "dashboard_schema_version": {"const": "DASHBOARD_RESPONSE_V2"},
+    "current_risk_calculation_id": {"$ref": "#/$defs/sha256"},
+    "current_risk_attempt_id": {"$ref": "#/$defs/uuid4"},
+    "current_risk_calculation_manifest_digest": {"$ref": "#/$defs/sha256"},
+    "current_risk_attempt_manifest_digest": {"$ref": "#/$defs/sha256"},
+    "current_risk_checksum_manifest_digest": {"$ref": "#/$defs/sha256"},
+    "current_risk_seal_digest": {"$ref": "#/$defs/sha256"},
+    "backtest_calculation_id": {"$ref": "#/$defs/sha256"},
+    "backtest_attempt_id": {"$ref": "#/$defs/uuid4"},
+    "backtest_calculation_manifest_digest": {"$ref": "#/$defs/sha256"},
+    "backtest_attempt_manifest_digest": {"$ref": "#/$defs/sha256"},
+    "backtest_checksum_manifest_digest": {"$ref": "#/$defs/sha256"},
+    "backtest_seal_digest": {"$ref": "#/$defs/sha256"},
+    "source_statuses": {
+      "type": "object", "additionalProperties": false,
+      "required": ["CURRENT_RISK", "BACKTEST"],
+      "properties": {
+        "CURRENT_RISK": {"$ref": "#/$defs/status"},
+        "BACKTEST": {"$ref": "#/$defs/status"}
+      }
+    },
+    "report_status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS"]},
+    "success_headline_allowed": {"type": "boolean"},
+    "interpretation": {"$ref": "#/$defs/interpretation"},
+    "persistent_warning_codes": {"type": "array", "maxItems": 100, "uniqueItems": true, "items": {"$ref": "#/$defs/code"}},
+    "section_states": {
+      "type": "array", "minItems": 6, "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["section_id", "availability", "reason_code"],
+        "properties": {
+          "section_id": {"$ref": "#/$defs/id"},
+          "availability": {"enum": ["AVAILABLE", "NOT_AVAILABLE", "NOT_APPLICABLE", "FAILED"]},
+          "reason_code": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/code"}]}
+        }
+      }
+    },
+    "reconciliation_count": {"type": "integer", "minimum": 1, "maximum": 12000},
+    "template_id": {"const": "JOINED_RISK_BACKTEST_REPORT_V2"},
+    "template_digest": {"$ref": "#/$defs/sha256"},
+    "style_digest": {"$ref": "#/$defs/sha256"},
+    "display_policy_id": {"const": "RETAIL_DISPLAY_POLICY_V1"},
+    "reporting_code_source_id": {"$ref": "#/$defs/id"},
+    "dependency_lock_id": {"$ref": "#/$defs/id"},
+    "numerical_execution_profile_id": {"$ref": "#/$defs/id"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "sha256": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "uuid4": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$", "maxLength": 100},
+    "status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL"]},
+    "interpretation": {"enum": ["NOT_ENOUGH_EVIDENCE", "NO_EVIDENCE_OF_MISCALIBRATION", "WATCH", "CONCERN"]}
+  }
+}

@@ -616,6 +616,23 @@ def read_source_cell(
 
     if type(locator) is not SourceCellLocator:
         raise _error("SOURCE_CELL_LOCATOR_INVALID", "locator")
+    from equity_risk_engine.backtesting.schemas import BACKTEST_SCHEMA_CATALOG
+
+    if locator.source_schema_name in BACKTEST_SCHEMA_CATALOG:
+        from equity_risk_engine.persistence.backtest_artifacts import (
+            BacktestArtifactError,
+            read_backtest_source_cell,
+        )
+
+        try:
+            return read_backtest_source_cell(
+                package,
+                locator,
+                expected_attempt_id=expected_attempt_id,
+                consumed_fields_understood=consumed_fields_understood,
+            )
+        except BacktestArtifactError as exc:
+            raise PersistenceContractError(exc.code, field=exc.field) from None
     if locator.source_relative_path.endswith(".parquet") or locator.source_schema_name.startswith(
         "retail-"
     ):

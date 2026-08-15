@@ -758,6 +758,7 @@
         <a href="#milestone-3">Milestone 3 foundation</a>
         <a href="#milestone-4">Milestone 4 foundation</a>
         <a href="#milestone-5">Milestone 5 contract</a>
+        <a href="#milestone-6">Milestone 6 backtesting</a>
         <a href="#milestone-1">Milestone 1</a>
         <a href="#m1-001-primitives">M1-001 domain primitives</a>
         <a href="#m1-002-vocabulary">M1-002 typed vocabulary</a>
@@ -2768,6 +2769,94 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
       <div class="source">Sources: <a href="planning/milestone-05-complete-retail-dashboard.md">M5 foundation</a> · <a href="adr/0013-milestone-5-retail-results-contract.md">ADR-0013</a> · <a href="planning/backlog.md">backlog index</a></div>
     </section>
 
+    <section id="milestone-6" data-search="milestone 6 professional backtesting complete d135 d136 d137 d138 d139 d140 d141 d142 d143 d144 d145 d146 d147 d148 d149 d150 d151 d152 d153 protocol schedule forecast realization evaluation evidence inventory holm governance holdout promotion assessment dashboard report checksum manifest source explicit scope vintage modes partial current risk partitioned locator performance coverage observer">
+      <div class="section-head">
+        <div><div class="kicker">D135–D153 / ADR-0013–0014 · complete</div><h2>Milestone 6: professional evidence without automatic model selection</h2></div>
+        <p>M6 turns the sealed M4 forecasts into immutable walk-forward evidence and joins that evidence to the exact M5 retail result. It preserves one-session frozen-position HPL, isolates ten-session total return, exposes limitations, and leaves every human model decision outside product runtime.</p>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">Immutable backtest calculation graph</div>
+        <div class="flow compact">
+          <div class="flow-node lime">Locked protocol<small>complete schedule · six candidates · policies</small></div><div class="arrow">→</div>
+          <div class="flow-node cyan">Forecast children<small>6 per origin · exact cutoff · no latest fit</small></div><div class="arrow">→</div>
+          <div class="flow-node amber">Realization slots<small>1D HPL · 10D total return · never pooled</small></div><div class="arrow">→</div>
+          <div class="flow-node violet">Evaluation snapshot<small>complete ledger · pending/failure truth</small></div><div class="arrow">→</div>
+          <div class="flow-node rose">Terminal evidence<small>tests · scores · tiers · lineage</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">Promotion assessment<small>post-evidence · audit-bound · runtime-only states</small></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card"><h3>One-session evidence path</h3><p>Raw loss and raw VaR determine strict, inclusive, and randomized-boundary coverage. Exact Clopper–Pearson intervals, finite-sample Kupiec/Christoffersen references, quantile/FZ0 scores, Z1/Z2, stationary-bootstrap uncertainty, Holm-adjusted paired diagnostics, 60/250 windows, and frozen ex-ante SPY regimes operate only on complete original schedule positions. Primary LR/bootstrap inference needs 250 consecutive observations; promotion sample eligibility needs 1,000 and retains 1,250 as the target.</p></article>
+        <article class="card"><h3>Ten-session evidence path</h3><p>Each inferential origin is one complete same-origin vector containing deterministic recursive FHS, direct-HS, and their shared adjusted-return realization. Maximal original-index segments never bridge gaps; segments shorter than ten remain descriptive. Whole vectors move under segment-local stationary bootstrap, all ten immutable modulo cohorts remain visible, and the tier depends only on inferential count. Pooled iid tests, traffic lights, ES pass/fail, and promotion are structurally unavailable.</p></article>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">Separated horizon semantics</div>
+        <div class="flow compact">
+          <div class="flow-node">Same forecast origin<small>one immutable schedule index</small></div><div class="arrow">↙</div>
+          <div class="flow-node cyan">1 session<small>action-aware frozen-position HPL</small></div><div class="arrow">→</div>
+          <div class="flow-node lime">Coverage + promotion evidence<small>strict forward mode only</small></div>
+          <div class="arrow">↘</div>
+          <div class="flow-node amber">10 sessions<small>provider-reinvested total return</small></div><div class="arrow">→</div>
+          <div class="flow-node violet">Overlap-aware diagnostics<small>always promotion-ineligible</small></div>
+        </div>
+      </div>
+
+      <h3>Exact bounded execution order</h3>
+      <div class="table-wrap"><table><thead><tr><th>Item</th><th>Function block</th><th>Protected result</th></tr></thead><tbody>
+        <tr><td>M6-001</td><td>Closed tokens, identities, v2 JSON/Arrow schemas, paths, keys, partitions, and semantic stream domain.</td><td>The first executable generation cannot inherit ambiguous pre-DR-09 sketches.</td></tr>
+        <tr><td>M6-002</td><td>Inclusive target schedule, exact candidate registry, cutoff/issue truth, daily fit planning, exact cache/retry graph, and complete protocol lock.</td><td>No future data, fabricated issue instant, stale fit, or incomplete holdout definition.</td></tr>
+        <tr><td>M6-003</td><td>Separate 1D HPL and 10D total-return child adapters plus immutable pending/failure ledgers.</td><td>No relabeling, pooling, value repair, or invented pending calculation.</td></tr>
+        <tr><td>M6-004</td><td>One-session rows, finite screens, scores, deterministic streams, rolling views, regimes, and cautious evidence classes.</td><td>Every statistic is reproducible and non-rejection never becomes a pass.</td></tr>
+        <tr><td>M6-005</td><td>Paired ten-session vectors, gap-safe segments, cohort sensitivity, bootstrap manifests, and fixed diagnostic tiers.</td><td>Overlapping observations are never misrepresented as iid evidence.</td></tr>
+        <tr><td>M6-006</td><td>Immutable evaluation/evidence snapshots, exact count/reference reconciliation, one-way holdout, six-row D065 assessment, and offline governance record.</td><td>Runtime can assess eligibility but cannot select or promote a model.</td></tr>
+        <tr><td>M6-007</td><td>Canonical JSON/qualified Parquet packages, logical digests, graph validation, source cells, tamper rejection, and generation dispatch.</td><td>Storage validates and returns evidence without recalculating it.</td></tr>
+        <tr><td>M6-008</td><td>Exact two-package V2 projection, loopback/API/browser rendering, bounded timelines, and deterministic reviewer report.</td><td>Every displayed value and interpretation resolves to one sealed source cell.</td></tr>
+      </tbody></table></div>
+
+      <h3>Package and module boundaries</h3>
+      <div class="table-wrap"><table><thead><tr><th>Owner</th><th>Owns</th><th>Must not own</th></tr></thead><tbody>
+        <tr><td><code>backtesting</code></td><td>Schedule and domain keys, statistical calculations, evidence classes, block presentation semantics, eligibility assessment.</td><td>Physical files, package parsing, provider calls, valuation, UI, human promotion.</td></tr>
+        <tr><td><code>persistence</code></td><td>Exact package-local schema catalogs, canonical JSON/Parquet, logical/physical digests, seals, validated scalar references, source-cell reads.</td><td>Scores, tests, interpretations, fills, repairs, or model decisions.</td></tr>
+        <tr><td><code>application</code></td><td>Exact-attempt repositories and explicit V1/V2 dispatch.</td><td>Latest-result selection or financial/statistical calculation.</td></tr>
+        <tr><td><code>presentation</code> / <code>api</code></td><td>Two-source reconciliation, stored-cell formatting, strict bounded public response.</td><td>Thresholds, p-value interpretation, source mutation, or hidden fallback.</td></tr>
+        <tr><td><code>web</code> / <code>reporting</code></td><td>Accessible tables/charts/text, persistent warnings, deterministic self-contained export.</td><td>Browser math, remote data, storage, scripts in reports, or promotion.</td></tr>
+        <tr><td><code>governance_tools</code></td><td>Offline Main-Agent append-only selection/no-primary record after exact evidence and audit.</td><td>Wheel/runtime/API/browser importability or automatic invocation.</td></tr>
+      </tbody></table></div>
+
+      <div class="diagram">
+        <div class="diagram-title">Exact joined retail evidence flow</div>
+        <div class="flow compact">
+          <div class="flow-node lime">M5 current-risk package<small>exact calculation + attempt + seal</small></div><div class="arrow">↘</div>
+          <div class="flow-node cyan">Scope + digest join<small>USD · holdings · provider · calendar · modes</small></div><div class="arrow">→</div>
+          <div class="flow-node violet">DASHBOARD_RESPONSE_V2<small>six sections · alias-qualified cells</small></div><div class="arrow">→</div>
+          <div class="flow-node amber">Browser + report.v2<small>same stored values · no recalculation</small></div>
+          <div class="flow-node rose">M6 evidence package<small>exact evaluation + evidence attempt + seal</small></div><div class="arrow">↗</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="card"><span class="stat-value">9</span><h3>Closed Backtesting blocks</h3><p>Evidence summary, completeness, primary screens, score comparisons, 60/250 timelines, regimes, ten-session cohorts, failure counts, and lineage appear in one fixed order.</p></article>
+        <article class="card"><span class="stat-value">100</span><h3>Maximum points per trace</h3><p>The response selects only the latest stored rows and states total, returned, and truncated counts. It never interpolates, aggregates, or repairs a gap.</p></article>
+        <article class="card"><span class="stat-value">4</span><h3>Permitted interpretations</h3><p><code>NOT_ENOUGH_EVIDENCE</code>, <code>NO_EVIDENCE_OF_MISCALIBRATION</code>, <code>WATCH</code>, and <code>CONCERN</code>. None means pass, safe, accurate, proven, or recommended.</p></article>
+      </div>
+
+      <div class="callout"><strong>D140–D143 source truth</strong><p>Realization children are JSON-only; evaluation owns the complete realization ledger. Each node seals only the schemas it physically contains. Evaluation/evidence copies reconcile through ordered-row logical digests rather than package-specific Parquet bytes. The evidence JSON stores the aggregate four-state interpretation and all nine ordered block availability/reason/interpretation rows, so presentation never infers user-facing meaning. The joined-source record carries calculation-, attempt-, checksum-manifest, and seal digests for both sides; its backtest side names the prior sealed evaluation to avoid a self-seal cycle, while the exact reader separately validates the enclosing evidence.</p></div>
+      <div class="callout"><strong>D144 assessment boundary</strong><p>The complete six-candidate, eleven-gate promotion assessment is a separate JSON-only calculation after evidence and independent-audit inputs exist. It references the sealed evidence exactly and can emit only runtime review states. The later offline governance record reconciles the distinct evidence and assessment packages before recording a human outcome; neither the dashboard nor product runtime can promote.</p></div>
+      <div class="callout"><strong>D145 source-explicit scope</strong><p>Current risk contributes its exact holding and benchmark vintage IDs plus its own portfolio/history modes. Backtesting contributes its exact provider-vintage domain plus its own modes. The canonical scope commits both sets separately and validates each against its sealed source; it never invents a missing M5 domain or pretends a point-in-time current-risk calculation and a reconstructed or historical-snapshot backtest have identical temporal modes.</p></div>
+      <div class="callout"><strong>D146 partial-source truth</strong><p>A sealed, fully validated M5 <code>PARTIAL</code> result may supply the exact current-risk side of the join; failed and cancelled attempts cannot. The joined response remains partial, keeps its warning visible, and forbids a success headline, while the independently computed backtest evidence retains its own status.</p></div>
+      <div class="callout"><strong>D147 exact partitioned locators</strong><p>V2 dashboard and report locators admit M6’s canonical <code>key=value</code> table partitions while V1 path validation remains unchanged. Absolute, dot, parent, URI, whitespace, and backslash forms remain forbidden, and a displayed value is returned only after its path, schema, primary key, and field resolve exactly inside the sealed source package.</p></div>
+      <div class="callout"><strong>D148 performance-observer isolation</strong><p>The inherited 30-second response, 2-second dashboard, and 60-second report limits still apply unchanged for three maximum-scale repetitions. An active qualified coverage tracer pauses only around each exact timed/RSS-sampled operation and resumes before assertions; functional coverage remains a separate full-suite gate, so instrumentation overhead cannot be mislabeled as released-product latency.</p></div>
+      <div class="callout"><strong>D149 derivation-bound sealed evidence</strong><p>Every protocol, forecast, realization, evaluation, evidence, and promotion node commits its complete node-specific calculation preimage. One immutable typed evaluation result owns the observation ledger and seven aggregate families. Fifteen closed source kinds have exact payload shapes; an inventory derived independently from the protocol lock, schedule, and observation ledger requires every expected source exactly once. Omission, duplication, extra scope, substitution, source/value disagreement, and nested-object aliasing fail before sealing or read acceptance. Persistence validates the evidence digest, deterministically reprojects stored calculation outputs without replaying random draws, and requires exact equality with every aggregate cell.</p></div>
+      <div class="callout"><strong>D150 locked paired inference</strong><p>The protocol carries the canonical ordered comparison registry and Holm requires the complete horizon/confidence/score family. Ten-session inference uses centered whole-vector segmented stationary bootstrap with gap-safe manifests and the fixed adaptive 10,000–160,000 ladder. A raw p-value is never caller supplied: one-session comparisons expose the bound screen p-value and ten-session comparisons expose the bound bootstrap p-value as read-only projections; Holm writes only the adjusted value.</p></div>
+      <div class="callout"><strong>D151–D153 audit-bound governance and lineage</strong><p>Offline governance consumes the actual sealed evidence and promotion-assessment packages, exact six-row gates, fitted configuration, and scoped control attestations. SPY regimes use absolute prior source indices and exactly the preceding 60 eligible finalized sessions. Every fit child inherits the protocol dependency lock, and public start/end bounds reconcile only with the inclusive one-session target schedule.</p></div>
+      <div class="callout"><strong>M6 closure evidence</strong><p>M6-001–M6-008 are complete. The one milestone suite, exact D148 performance remedy, frontend build and 27/27 three-engine browser run, final 205-test affected set, static/schema/diff gates, and independent audit are complete. The final focused re-audit returned <b>PASS WITH LIMITATIONS</b> with no findings. Only the wider pinned runtime/OS/wheel matrix and the local offline-reference visual timeout remain assigned to M7/CI.</p></div>
+      <div class="callout warn"><strong>Holdout and decision boundary</strong><p>The only lifecycle is <code>DRAFT → LOCKED → OPENED → SPENT</code>; opening and inspection spends the holdout even on failure. Runtime emits at most <code>ELIGIBLE_FOR_OWNER_REVIEW</code>. The separate offline constructor can record an eligible primary with a distinct rollback challenger or truthfully record no primary and <code>RESEARCH_PREVIEW_ONLY</code>; it is absent from the installed product wheel.</p></div>
+      <div class="source">Normative plan: <a href="planning/milestone-06-professional-backtesting.md">M6 foundation and closure</a> · exact contracts: <a href="adr/0013-milestone-5-retail-results-contract.md">ADR-0013 / D148</a> and <a href="adr/0014-milestone-6-executable-backtest-contract.md">ADR-0014 / D135–D147, D149–D153</a> · compact index: <a href="planning/backlog.md">backlog</a></div>
+    </section>
+
     <section id="milestone-1" data-search="milestone 1 deterministic foundation objective acceptance sequence">
       <div class="section-head">
         <div><div class="kicker">Accepted DR-09 resequencing</div><h2>Milestone 1: contract spine</h2></div>
@@ -2946,7 +3035,7 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
     <section id="decisions" data-search="decision log accepted d001 d075 d108 proposed d076 d086 evidence deferred d022 osfi">
       <div class="section-head">
         <div><div class="kicker">Decision governance</div><h2>Accepted Release 1 contracts and narrowed post-R1 proposal</h2></div>
-        <p>D087–D107 were owner-approved on 2026-08-08 and supersede or refine identified conflicts in D001–D075 while preserving unaffected controls. D108 and D111–D117 govern the deterministic calendar, exact provider/security boundary, M2 controls, and analytical delta-t. D118–D126 close M3/M4 executable contracts; M4 is complete. D123 permanently delegates bounded in-scope decisions to the Main Agent. D127–D134/ADR-0013 govern M5 retail result, dashboard, report, transport, failure-lineage, and performance evidence. D022 remains evidence-deferred; D106 withdraws D076/D080–D083 and leaves only D077–D079/D084–D086 proposed post-R1.</p>
+        <p>D087–D107 were owner-approved on 2026-08-08 and supersede or refine identified conflicts in D001–D075 while preserving unaffected controls. D108 and D111–D117 govern the deterministic calendar, exact provider/security boundary, M2 controls, and analytical delta-t. D118–D126 close M3/M4 executable contracts. D123 permanently delegates bounded in-scope decisions to the Main Agent. D127–D134 and D148/ADR-0013 govern M5 retail results and performance measurement; D135–D147 and D149–D153/ADR-0014 govern completed M6 professional backtesting, storage, governance, audit remedies, and the joined evidence experience. D022 remains evidence-deferred; D106 withdraws D076/D080–D083 and leaves only D077–D079/D084–D086 proposed post-R1.</p>
       </div>
       <h3>Historical baseline and retained controls</h3>
       <div class="table-wrap">
@@ -2992,6 +3081,17 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <tr><td>D127–D130</td><td>Freeze the append-only retail artifact/API/report boundary, internal 10,000-row correlation evidence with bounded public square projection, exact 89-row registry/source roles/lineage, and capability-derived M4 availability plus equality-only tamper checks.</td><td><strong>Main Agent accepted 2026-08-12 under D123</strong> · ADR-0013</td></tr>
         <tr><td>D131–D133</td><td>Freeze exact no-fill benchmark alignment and unavailable states; the six-section block/table registry plus scalar header sources; and the retry-stable three-artifact report manifest, element traversal, context, configuration identity, status mapping, and reparse-before-seal rules.</td><td><strong>Main Agent accepted 2026-08-12 under D123</strong> · ADR-0013</td></tr>
         <tr><td>D134</td><td>Independently enforce 524,288 Unicode-scalar and UTF-8-byte response bounds before browser parsing; exclude HTML schema version from the report-configuration preimage; retain sealed failed-render attempt lineage; and prove valid 100-position/750-return response, projection, report, and three-browser performance budgets.</td><td><strong>Main Agent accepted 2026-08-13 under D123 as M5 audit remedy</strong> · ADR-0013</td></tr>
+        <tr><td>D135–D138</td><td>Freeze the first executable backtest generation, horizon-separated realizations, complete schedule/candidate/stream/schema contract, exact one-session numerical and stochastic semantics, and paired gap-safe ten-session overlap/cohort/tier evidence.</td><td><strong>Main Agent accepted 2026-08-14 under D123</strong> · ADR-0014</td></tr>
+        <tr><td>D139–D140</td><td>Freeze the append-only two-package dashboard/report V2 join, nine-block Backtesting registry, bounded stored timelines, package-local schema catalogs, realization ownership, logical table digests, self-cycle-free joins, and exact status/artifact rules.</td><td><strong>Main Agent accepted 2026-08-14 under D123</strong> · ADR-0014</td></tr>
+        <tr><td>D141–D142</td><td>Make the published protocol the complete holdout lock; use exact scalar package references and reconciled graph counts; permit terminal partial diagnostic evidence; emit six runtime-only D065 assessment rows; keep promotion offline; and store the approved aggregate plus nine ordered block presentation semantics in sealed evidence.</td><td><strong>Main Agent accepted 2026-08-14 under D123</strong> · ADR-0014</td></tr>
+        <tr><td>D143</td><td>Add the omitted checksum-manifest digest for each side of the first-unreleased V2 joined-source record; compare the current-risk side with the sealed M5 package and the backtest side with the prior sealed evaluation, while separately validating the enclosing evidence package.</td><td><strong>Main Agent accepted 2026-08-14 under D123</strong> · ADR-0014</td></tr>
+        <tr><td>D144</td><td>Move the complete promotion assessment to a distinct post-evidence JSON-only <code>BACKTEST_PROMOTION_ASSESSMENT</code> package so exact sealed evidence and independent-audit references exist before its six rows and eleven gates are published.</td><td><strong>Main Agent accepted 2026-08-14 under D123</strong> · ADR-0014</td></tr>
+        <tr><td>D145</td><td>Make the joined scope source-explicit: exact current-risk holding/benchmark vintages and modes are committed separately from the backtest vintage domain and modes, with each validated against its own sealed source.</td><td><strong>Main Agent accepted 2026-08-14 under D123</strong> · ADR-0014</td></tr>
+        <tr><td>D146</td><td>Allow an exact sealed and validated M5 <code>PARTIAL</code> attempt as the current-risk source while rejecting failed/cancelled sources and forcing partial/no-headline joined presentation.</td><td><strong>Main Agent accepted 2026-08-14 under D123</strong> · ADR-0014</td></tr>
+        <tr><td>D147</td><td>Allow canonical <code>key=value</code> partition segments only on first-unreleased V2 dashboard/report source locators, preserving V1 validation and exact sealed path/schema/key/field reconciliation.</td><td><strong>Main Agent accepted 2026-08-14 under D123</strong> · ADR-0014</td></tr>
+        <tr><td>D148</td><td>Keep every maximum-scale latency/memory limit and repetition unchanged while pausing qualified coverage tracing only around the measured product operation and retaining coverage as an independent full-suite gate.</td><td><strong>Main Agent accepted 2026-08-14 under D123 as the M6 full-suite focused remedy</strong> · ADR-0013</td></tr>
+        <tr><td>D149–D150</td><td>Bind every M6 node to its complete calculation preimage; make independently inventoried, recursively isolated typed calculation evidence the sole source of all seven aggregate families; and require the complete locked comparison family with evidence-derived raw p-values and centered adaptive ten-session inference.</td><td><strong>Main Agent accepted 2026-08-14 under D123 as mandatory M6 audit remedies</strong> · ADR-0014</td></tr>
+        <tr><td>D151–D153</td><td>Bind offline governance to exact sealed assessment/control evidence; use absolute prior SPY source lineage; inherit the exact protocol dependency lock in every fit child; and reconcile public bounds only with one-session targets.</td><td><strong>Main Agent accepted 2026-08-14 under D123 as mandatory M6 audit remedies</strong> · ADR-0014</td></tr>
       </tbody></table></div>
       <h3>Proposed post-Release-1 decisions</h3>
       <div class="table-wrap">
@@ -3066,16 +3166,21 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
         <p>D120 freezes the exact volatility and Student-t numerical profiles, model/configuration/fitted/scenario/component identities, multi-horizon public schema generation 2.0, historical source-cluster evidence, applicability/failure meanings, and retained qualified dependency/performance boundary. D121 repairs its two tail-table fitted-model lineage lists. D122 makes invalid optimizer evidence JSON-safe and fixes evaluator indexing, termination precedence, finding vocabulary, and rank-aware ARCH-LM semantics without changing v1, migration policy, or the unreleased v2 version.</p>
       </div>
       <div class="card">
-        <span class="badge accepted">D127–D134 accepted under D123 · M5 executable contract</span>
+        <span class="badge accepted">D127–D134 and D148 accepted under D123 · M5 executable contract</span>
         <h3>ADR-0013 · M5 retail-results contract</h3>
-        <p>Defines the append-only retail result artifacts, exact analytics/source-cell rules, bounded six-section projection, exact-attempt dashboard and report resources, accessible browser boundary, retry-stable self-contained report, sealed failed-render lineage, dual code-point/UTF-8 transport caps, and maximum 100-position performance evidence without changing M4 financial truth.</p>
+        <p>Defines the append-only retail result artifacts, exact analytics/source-cell rules, bounded six-section projection, exact-attempt dashboard and report resources, accessible browser boundary, retry-stable self-contained report, sealed failed-render lineage, dual code-point/UTF-8 transport caps, and maximum 100-position performance evidence. D148 keeps every budget unchanged while separating qualified coverage-observer cost from measured product latency.</p>
+      </div>
+      <div class="card">
+        <span class="badge accepted">D135–D147 and D149–D153 accepted under D123 · M6 COMPLETE</span>
+        <h3>ADR-0014 · M6 professional-backtesting contract</h3>
+        <p>Defines the generation-2 protocol/forecast/realization/evaluation/evidence graph, exact schedule and semantic streams, separated one-/ten-session targets, finite and overlap-aware statistical evidence, package-local storage truth, irreversible holdout, cycle-free post-evidence runtime eligibility assessment, offline human governance, exact two-package V2 dashboard/report join with complete manifest/seal identities, sealed four-state interpretation ownership, derivation-bound independently inventoried calculation evidence, complete paired inference, and audit-bound governance/lineage without changing any M4/M5 V1 artifact.</p>
       </div>
       <div class="card">
         <span class="badge open">Proposed</span>
         <h3>ADR-0004 · regulatory and management profiles</h3>
         <p>For the still-proposed D077–D079/D084–D086 scope, share immutable data, valuation, lineage, and persistence foundations while keeping supervisor, entity, prudential perimeter, coverage, approval, and claim status explicit. D076/D080–D083 and their management-HS proposal are withdrawn/superseded.</p>
       </div>
-      <div class="source">Sources: <a href="adr/0001-common-model-contract.md">ADR-0001</a> · <a href="adr/0002-calculation-attempt-and-artifact-contract.md">ADR-0002</a> · <a href="adr/0003-numerical-runtime-and-dependencies.md">ADR-0003</a> · <a href="adr/0004-separate-regulatory-and-management-risk-profiles.md">proposed ADR-0004</a> · <a href="adr/0005-local-retail-dashboard-and-api-boundary.md">accepted ADR-0005</a> · <a href="adr/0006-governed-online-eod-market-data.md">accepted ADR-0006</a> · <a href="adr/0007-deterministic-fhs-and-ten-session-backtesting.md">accepted ADR-0007</a> · <a href="adr/0008-openfigi-common-stock-resolution.md">accepted ADR-0008</a> · <a href="adr/0009-analytical-delta-t.md">accepted ADR-0009</a> · <a href="adr/0010-milestone-3-executable-risk-contract.md">accepted ADR-0010</a> · <a href="adr/0011-evaluation-scoped-risk-artifact-layout.md">accepted ADR-0011</a> · <a href="adr/0012-milestone-4-executable-advanced-model-contract.md">accepted ADR-0012</a> · <a href="adr/0013-milestone-5-retail-results-contract.md">accepted ADR-0013</a></div>
+      <div class="source">Sources: <a href="adr/0001-common-model-contract.md">ADR-0001</a> · <a href="adr/0002-calculation-attempt-and-artifact-contract.md">ADR-0002</a> · <a href="adr/0003-numerical-runtime-and-dependencies.md">ADR-0003</a> · <a href="adr/0004-separate-regulatory-and-management-risk-profiles.md">proposed ADR-0004</a> · <a href="adr/0005-local-retail-dashboard-and-api-boundary.md">accepted ADR-0005</a> · <a href="adr/0006-governed-online-eod-market-data.md">accepted ADR-0006</a> · <a href="adr/0007-deterministic-fhs-and-ten-session-backtesting.md">accepted ADR-0007</a> · <a href="adr/0008-openfigi-common-stock-resolution.md">accepted ADR-0008</a> · <a href="adr/0009-analytical-delta-t.md">accepted ADR-0009</a> · <a href="adr/0010-milestone-3-executable-risk-contract.md">accepted ADR-0010</a> · <a href="adr/0011-evaluation-scoped-risk-artifact-layout.md">accepted ADR-0011</a> · <a href="adr/0012-milestone-4-executable-advanced-model-contract.md">accepted ADR-0012</a> · <a href="adr/0013-milestone-5-retail-results-contract.md">accepted ADR-0013</a> · <a href="adr/0014-milestone-6-executable-backtest-contract.md">accepted ADR-0014</a></div>
     </section>
 
     <section id="synchronization" data-search="synchronization policy documents html change consistency accepted proposed anchors links">
@@ -3123,15 +3228,19 @@ risk-engine report --config CONFIG --attempt-id ATTEMPT_ID</pre>
 
   <footer class="footer">
     <strong>Equity Risk Engine · Offline Design &amp; Engineering Reference</strong><br>
-    Synchronized through D134/ADR-0013 on 2026-08-13. The owner-confirmed design
+    Synchronized through D153/ADR-0014 on 2026-08-14. The owner-confirmed design
     baseline is <code>b4aed678ebe3ca518fb6676eb991702894fe9047</code>; the design gate,
-    dependency qualification, M1, M2, M3, and M4 checkpoints pass. M4 is complete at
+    dependency qualification, M1, M2, M3, M4, and M5 checkpoints pass. M4 is complete at
     <code>560b46c61ef409a0a08f0c62f242fee5d21960b1</code>. D123 supplies permanent
-    bounded in-scope delegated decision authority. D127–D134 define the append-only
+    bounded in-scope delegated decision authority. D127–D134 and D148 define the append-only
     retail-results extension, exact six-section projection, loopback resources,
     accessible browser output, deterministic report, independent code-point/UTF-8
-    bounds, failed-render lineage, and maximum-scale M5 evidence. Backtesting evidence
-    remains an M6 concern and regulatory/advisory behavior remains outside Release 1.
+    bounds, failed-render lineage, maximum-scale M5 evidence, and qualified performance
+    measurement. D135–D147 and D149–D153 define the completed M6 protocol, horizon-
+    separated realizations, professional statistical evidence, exact persistence/join,
+    derivation-bound inventory, locked paired inference, and audit-bound governance.
+    The closure commit containing this reference is M6's single checkpoint; regulatory/
+    advisory behavior remains outside Release 1.
     D076/D080–D083 are withdrawn/superseded; only D077–D079/D084–D086 remain proposed
     post-R1. This file is a self-contained derived teaching reference; linked Markdown
     definitions, architecture contracts, decisions, engineering rules, and milestone

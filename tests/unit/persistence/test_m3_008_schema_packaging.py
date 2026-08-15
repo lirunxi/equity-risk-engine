@@ -42,7 +42,20 @@ EXPECTED_V2_SCHEMAS = {
     "tail-scenario.v2.schema.json",
 }
 
-EXPECTED_SCHEMAS = EXPECTED_V1_SCHEMAS | EXPECTED_V2_SCHEMAS
+EXPECTED_M6_SCHEMAS = {
+    "backtest-evaluation.v2.schema.json",
+    "backtest-evidence.v2.schema.json",
+    "backtest-forecast.v2.schema.json",
+    "backtest-protocol.v2.schema.json",
+    "backtest-realization.v2.schema.json",
+    "dashboard-source-join.v2.schema.json",
+    "model-governance-record.v2.schema.json",
+    "promotion-assessment.v2.schema.json",
+    "report-context.v2.schema.json",
+    "report-reconciliation.v2.schema.json",
+}
+
+EXPECTED_SCHEMAS = EXPECTED_V1_SCHEMAS | EXPECTED_V2_SCHEMAS | EXPECTED_M6_SCHEMAS
 
 
 def test_force_included_schemas_are_discoverable_from_a_staged_package(tmp_path: Path) -> None:

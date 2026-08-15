@@ -2,12 +2,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { renderReport } from "./api";
 import type {
+  AnyDashboardResponse,
+  CalibrationInterpretation,
+  DashboardBacktestBlockV2,
   DashboardChart,
   DashboardCorrelationMatrix,
   DashboardMetric,
-  DashboardResponse,
   DashboardSection,
+  DashboardSectionV2,
   DashboardTable,
+  DashboardTimelineTraceV2,
   DashboardValue,
   FieldIssue,
   ReportRenderResponse,
@@ -60,7 +64,7 @@ function display(value: DashboardValue): string {
   return value.display_value;
 }
 
-function statusLabel(status: DashboardResponse["status"]): string {
+function statusLabel(status: AnyDashboardResponse["status"]): string {
   if (status === "PARTIAL") {
     return "Partial sealed result";
   }
@@ -69,6 +73,25 @@ function statusLabel(status: DashboardResponse["status"]): string {
   }
   return "Completed sealed result";
 }
+
+const INTERPRETATION_LABELS: Readonly<Record<CalibrationInterpretation, string>> = {
+  NOT_ENOUGH_EVIDENCE: "Not enough evidence to assess calibration",
+  NO_EVIDENCE_OF_MISCALIBRATION: "No evidence of miscalibration in this evaluation",
+  WATCH: "Evidence warrants monitoring",
+  CONCERN: "Evidence raises a calibration concern",
+};
+
+const BLOCK_LABELS: Readonly<Record<DashboardBacktestBlockV2["block_id"], string>> = {
+  BACKTEST_EVIDENCE_SUMMARY: "Evidence summary",
+  BACKTEST_COMPLETENESS: "Schedule completeness",
+  BACKTEST_PRIMARY_SCREENS: "Primary calibration screens",
+  BACKTEST_SCORE_COMPARISONS: "Model score comparisons",
+  BACKTEST_ROLLING_TIMELINES_60_250: "Rolling 60- and 250-session timelines",
+  BACKTEST_REGIMES: "Market-regime diagnostics",
+  BACKTEST_TEN_SESSION_COHORTS: "Ten-session staggered cohorts",
+  BACKTEST_FAILURE_COUNTS: "Missing and failed origins",
+  BACKTEST_LINEAGE: "Backtest lineage",
+};
 
 function MetricCard({ metric }: { metric: DashboardMetric }) {
   const unavailable = metric.value.availability !== "AVAILABLE";
@@ -88,9 +111,9 @@ function MetricCard({ metric }: { metric: DashboardMetric }) {
   );
 }
 
-function ResultTable({ table }: { table: DashboardTable }) {
+function ResultTable({ table, labelPrefix }: { table: DashboardTable; labelPrefix?: string }) {
   return (
-    <div className="result-table-wrap" tabIndex={0} role="region" aria-label={table.caption}>
+    <div className="result-table-wrap" tabIndex={0} role="region" aria-label={labelPrefix === undefined ? table.caption : `${labelPrefix}: ${table.caption}`}>
       <table className="result-table">
         <caption>{table.caption}</caption>
         <thead>
@@ -196,7 +219,61 @@ function CorrelationMatrix({ matrix }: { matrix: DashboardCorrelationMatrix }) {
   );
 }
 
-function ResultSection({ section }: { section: DashboardSection }) {
+function TimelineTrace({ trace }: { trace: DashboardTimelineTraceV2 }) {
+  return (
+    <figure className="timeline-trace" aria-labelledby={`${trace.trace_id}-title`}>
+      <figcaption id={`${trace.trace_id}-title`}>
+        <strong>{trace.title}</strong>
+        <span>{trace.text_alternative}</span>
+      </figcaption>
+      <p className="timeline-counts">
+        <span>Stored points: <strong>{trace.total_point_count}</strong></span>
+        <span>Latest points shown: <strong>{trace.returned_point_count}</strong></span>
+        {trace.truncated ? <strong className="truncation-note">Earlier stored points are omitted; no values were aggregated.</strong> : null}
+      </p>
+      <div className="result-table-wrap" tabIndex={0} role="region" aria-label={trace.accessible_label}>
+        <table className="result-table timeline-table">
+          <caption>{trace.accessible_label}</caption>
+          <thead><tr><th scope="col">Observation</th><th scope="col">Session</th><th scope="col">Stored value</th></tr></thead>
+          <tbody>
+            {trace.points.map((point) => (
+              <tr key={point.point_id}>
+                <th scope="row">{point.label}</th>
+                <td data-label="Session">{display(point.x)}</td>
+                <td data-label="Stored value">{display(point.y)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </figure>
+  );
+}
+
+function BacktestBlock({ block }: { block: DashboardBacktestBlockV2 }) {
+  return (
+    <article className="backtest-block" aria-labelledby={`backtest-${block.block_id.toLowerCase()}-title`}>
+      <div className="backtest-block-heading">
+        <h3 id={`backtest-${block.block_id.toLowerCase()}-title`}>{BLOCK_LABELS[block.block_id]}</h3>
+        <span className={`status-chip ${block.availability === "AVAILABLE" ? "status-ready" : "status-neutral"}`}>
+          {block.availability.replaceAll("_", " ").toLowerCase()}
+        </span>
+      </div>
+      <p className="interpretation-label">{INTERPRETATION_LABELS[block.interpretation]}</p>
+      {block.explanations.map((explanation) => <p className="supporting-copy" key={explanation}>{explanation}</p>)}
+      {block.reason_code === null ? null : <p className="result-unavailable"><strong>Evidence unavailable</strong><code>{block.reason_code}</code></p>}
+      {block.metrics.length === 0 ? null : <div className="metric-grid">{block.metrics.map((metric) => <MetricCard metric={metric} key={metric.metric_id} />)}</div>}
+      {block.tables.map((table) => <ResultTable table={table} labelPrefix={BLOCK_LABELS[block.block_id]} key={table.table_id} />)}
+      {block.rolling_traces.map((trace) => <TimelineTrace trace={trace} key={trace.trace_id} />)}
+      <details className="section-limitations">
+        <summary>Evidence limits</summary>
+        {block.limitations.map((limitation) => <p key={limitation}>{limitation}</p>)}
+      </details>
+    </article>
+  );
+}
+
+function ResultSection({ section }: { section: DashboardSection | DashboardSectionV2 }) {
   const anchor = `result-${section.section_id.toLowerCase().replaceAll("_", "-")}`;
   return (
     <section className="result-section" id={anchor} aria-labelledby={`${anchor}-title`}>
@@ -228,6 +305,9 @@ function ResultSection({ section }: { section: DashboardSection }) {
       {section.correlation_matrices.map((matrix) => (
         <CorrelationMatrix matrix={matrix} key={matrix.matrix_id} />
       ))}
+      {"backtest_blocks" in section
+        ? section.backtest_blocks.map((block) => <BacktestBlock block={block} key={block.block_id} />)
+        : null}
       <details className="section-limitations">
         <summary>Method and limitations</summary>
         {section.limitations.map((limitation) => <p key={limitation}>{limitation}</p>)}
@@ -237,7 +317,7 @@ function ResultSection({ section }: { section: DashboardSection }) {
 }
 
 interface ResultsDashboardProps {
-  dashboard: DashboardResponse;
+  dashboard: AnyDashboardResponse;
   onExit: () => void;
 }
 
@@ -246,6 +326,8 @@ export function ResultsDashboard({ dashboard, onExit }: ResultsDashboardProps) {
   const [reportIssue, setReportIssue] = useState<FieldIssue | null>(null);
   const [reportBusy, setReportBusy] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const joined = dashboard.schema_version === "DASHBOARD_RESPONSE_V2";
+  const exactAttemptId = joined ? dashboard.backtest_attempt_id : dashboard.source_attempt_id;
   const navItems = useMemo(
     () => dashboard.sections.map((section) => ({
       id: `result-${section.section_id.toLowerCase().replaceAll("_", "-")}`,
@@ -256,16 +338,16 @@ export function ResultsDashboard({ dashboard, onExit }: ResultsDashboardProps) {
 
   useEffect(() => {
     headingRef.current?.focus();
-  }, [dashboard.source_attempt_id]);
+  }, [exactAttemptId]);
 
   async function requestReport() {
     setReportBusy(true);
     setReportIssue(null);
     try {
-      const rendered = await renderReport(dashboard.source_attempt_id);
+      const rendered = await renderReport(exactAttemptId);
       const expectedPath = `/api/v1/report-renders/${rendered.report_attempt_id}/content`;
       if (
-        rendered.source_attempt_id !== dashboard.source_attempt_id ||
+        rendered.source_attempt_id !== exactAttemptId ||
         (rendered.download_path !== null && rendered.download_path !== expectedPath)
       ) {
         throw new Error("Report identity mismatch");
@@ -296,7 +378,7 @@ export function ResultsDashboard({ dashboard, onExit }: ResultsDashboardProps) {
         <header className="result-hero">
           <div>
             <p className="eyebrow">Equity portfolio risk</p>
-            <h1 ref={headingRef} tabIndex={-1}>Your sealed risk snapshot</h1>
+            <h1 ref={headingRef} tabIndex={-1}>{joined ? "Your joined risk and backtest snapshot" : "Your sealed risk snapshot"}</h1>
             <p>Current-mix research for {display(dashboard.header.market_session)} with a {display(dashboard.header.target_horizon)}-session headline horizon.</p>
           </div>
           <div className="report-actions">
@@ -325,7 +407,8 @@ export function ResultsDashboard({ dashboard, onExit }: ResultsDashboardProps) {
 
         <div className={`result-status-banner ${dashboard.status === "PARTIAL" ? "result-partial" : "result-complete"}`} role="status">
           <strong>{statusLabel(dashboard.status)}</strong>
-          <span>{dashboard.status === "PARTIAL" ? "Some model or horizon evidence is unavailable. No completion headline is shown." : "All published values come from this exact sealed attempt."}</span>
+          <span>{dashboard.status === "PARTIAL" ? "Some required evidence is unavailable. No completion headline is shown." : joined ? "Current risk and backtest evidence come from the exact sealed sources named below." : "All published values come from this exact sealed attempt."}</span>
+          {joined ? <span className="interpretation-label">{INTERPRETATION_LABELS[dashboard.interpretation]}</span> : null}
           {dashboard.persistent_warning_codes.map((warning) => <code key={warning}>{warning}</code>)}
         </div>
 
@@ -345,8 +428,20 @@ export function ResultsDashboard({ dashboard, onExit }: ResultsDashboardProps) {
         {dashboard.sections.map((section) => <ResultSection section={section} key={section.section_id} />)}
 
         <footer className="result-identity">
-          <p><strong>Source calculation</strong><code>{dashboard.source_calculation_id}</code></p>
-          <p><strong>Source attempt</strong><code>{dashboard.source_attempt_id}</code></p>
+          {joined ? (
+            <>
+              <p><strong>Joined scope</strong><code>{dashboard.scope_id}</code></p>
+              <p><strong>Current-risk calculation</strong><code>{dashboard.current_risk_calculation_id}</code></p>
+              <p><strong>Current-risk attempt</strong><code>{dashboard.current_risk_attempt_id}</code></p>
+              <p><strong>Backtest calculation</strong><code>{dashboard.backtest_calculation_id}</code></p>
+              <p><strong>Backtest attempt</strong><code>{dashboard.backtest_attempt_id}</code></p>
+            </>
+          ) : (
+            <>
+              <p><strong>Source calculation</strong><code>{dashboard.source_calculation_id}</code></p>
+              <p><strong>Source attempt</strong><code>{dashboard.source_attempt_id}</code></p>
+            </>
+          )}
           {report === null ? null : <p><strong>Report attempt</strong><code>{report.report_attempt_id}</code></p>}
         </footer>
       </main>

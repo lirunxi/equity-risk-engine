@@ -1287,6 +1287,64 @@ details summary {
   line-height: 1.5;
 }
 
+.backtest-block {
+  padding: clamp(0.85rem, 2vw, 1.25rem);
+  margin-top: 1rem;
+  border: 1px solid #b8cad8;
+  border-left: 4px solid var(--teal);
+  border-radius: 0.8rem;
+  background: #f8fbfd;
+}
+
+.backtest-block-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.backtest-block-heading h3 {
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(1rem, 2.4vw, 1.3rem);
+}
+
+.interpretation-label {
+  color: #704200;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.timeline-trace {
+  padding: 1rem;
+  margin: 1rem 0;
+  border: 1px solid #c9d7e2;
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.timeline-trace figcaption {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+}
+
+.timeline-trace figcaption strong {
+  color: var(--navy);
+}
+
+.timeline-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.truncation-note {
+  color: #704200;
+}
+
 .result-identity {
   display: grid;
   gap: 0.4rem;
@@ -1452,7 +1510,8 @@ details summary {
   }
 
   .result-hero,
-  .result-section-heading {
+  .result-section-heading,
+  .backtest-block-heading {
     align-items: flex-start;
     flex-direction: column;
   }

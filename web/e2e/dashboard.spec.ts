@@ -2,10 +2,14 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Request } from "@playwright/test";
 
 import {
+  BACKTEST_ATTEMPT_ID,
   dashboardFixture,
   dashboardFixture100Positions,
+  joinedDashboardFixture,
+  partialJoinedDashboardFixture,
   RESULT_ATTEMPT_ID,
 } from "../src/resultsTestFixture";
+import type { AnyDashboardResponse } from "../src/types";
 
 const SOURCE_ID = `sha256-${"a".repeat(64)}`;
 const RESOLVED_ID = `sha256-${"b".repeat(64)}`;
@@ -140,13 +144,16 @@ async function installCoreApi(page: Page, calls: CapturedCall[]) {
 async function installResultApi(
   page: Page,
   calls: CapturedCall[],
-  dashboard = dashboardFixture(),
+  dashboard: AnyDashboardResponse = dashboardFixture(),
 ) {
+  const dashboardAttemptId = dashboard.schema_version === "DASHBOARD_RESPONSE_V1"
+    ? dashboard.source_attempt_id
+    : dashboard.backtest_attempt_id;
   await page.route("**/api/v1/**", async (route) => {
     const call = await capture(route.request());
     calls.push(call);
     if (
-      call.path === `/api/v1/attempts/${RESULT_ATTEMPT_ID}/dashboard` &&
+      call.path === `/api/v1/attempts/${dashboardAttemptId}/dashboard` &&
       call.method === "GET"
     ) {
       await route.fulfill({ json: dashboard });
@@ -160,7 +167,7 @@ async function installResultApi(
       await route.fulfill({
         json: {
           schema_version: "REPORT_RENDER_RESPONSE_V1",
-          source_attempt_id: RESULT_ATTEMPT_ID,
+          source_attempt_id: dashboardAttemptId,
           report_calculation_id: `sha256-${"d".repeat(64)}`,
           report_attempt_id: REPORT_ATTEMPT_ID,
           status: "COMPLETED_WITH_WARNINGS",
@@ -414,7 +421,7 @@ test("requires exact stale-cache consent and preserves cancel/retry lineage", as
   ]);
 });
 
-test("renders one exact sealed result with accessible equivalent views and report identity", async ({
+test("preserves the V1 exact sealed result with accessible equivalent views and report identity", async ({
   page,
 }) => {
   const calls: CapturedCall[] = [];
@@ -553,6 +560,65 @@ test("keeps a partial result truthful at 320 pixels with reduced motion", async 
     }),
   ).toBe(true);
 
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  expect(accessibility.violations).toEqual([]);
+});
+
+test("renders the joined V2 backtest response with all blocks, cohorts, and bounded timelines", async ({
+  page,
+}) => {
+  const calls: CapturedCall[] = [];
+  const origins = new Set<string>();
+  page.on("request", (request) => origins.add(new URL(request.url()).origin));
+  await installResultApi(page, calls, joinedDashboardFixture());
+  await page.goto(`/#attempt=${encodeURIComponent(BACKTEST_ATTEMPT_ID)}`);
+
+  await expect(page.getByRole("heading", { name: "Your joined risk and backtest snapshot" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Backtesting" })).toBeVisible();
+  await expect(page.locator(".backtest-block")).toHaveCount(9);
+  for (let cohort = 0; cohort < 10; cohort += 1) {
+    await expect(page.getByRole("rowheader", { name: `Cohort ${String(cohort)}` })).toBeVisible();
+  }
+  await expect(page.getByText("Stored points: 140")).toHaveCount(2);
+  await expect(page.getByText("Latest points shown: 3")).toHaveCount(2);
+  await expect(page.getByText(/Earlier stored points are omitted/)).toHaveCount(2);
+  expect((await page.locator("body").textContent()) ?? "").not.toMatch(
+    /\b(pass|safe|accurate|proven|recommendation)\b/i,
+  );
+  expect([...origins]).toEqual(["http://127.0.0.1:4173"]);
+  expect(await page.evaluate(async () => ({
+    local: localStorage.length,
+    session: sessionStorage.length,
+    caches: await caches.keys(),
+    workers: (await navigator.serviceWorker.getRegistrations()).length,
+  }))).toEqual({ local: 0, session: 0, caches: [], workers: 0 });
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  expect(accessibility.violations).toEqual([]);
+});
+
+test("keeps joined V2 partial evidence and warnings visible at 320 pixels with reduced motion", async ({
+  page,
+}) => {
+  const calls: CapturedCall[] = [];
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await installResultApi(page, calls, partialJoinedDashboardFixture());
+  await page.goto(`/#attempt=${encodeURIComponent(BACKTEST_ATTEMPT_ID)}`);
+
+  await expect(page.getByText("Partial sealed result")).toBeVisible();
+  await expect(page.getByText(/No completion headline is shown/)).toBeVisible();
+  await expect(page.getByText("TEN_SESSION_REQUIRED_PAIR_INCOMPLETE")).toBeVisible();
+  await expect(page.getByText("PAIRED_SCORE_EVIDENCE_INCOMPLETE")).toBeVisible();
+  await expect(page.getByText("Not enough evidence to assess calibration").first()).toBeVisible();
+  expect(await page.evaluate(
+    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+  )).toBe(true);
+  expect(await page.locator(".result-section").first().evaluate((element) => {
+    const duration = getComputedStyle(element).transitionDuration;
+    return duration.endsWith("ms")
+      ? Number.parseFloat(duration) <= 0.01
+      : Number.parseFloat(duration) * 1_000 <= 0.01;
+  })).toBe(true);
   const accessibility = await new AxeBuilder({ page }).analyze();
   expect(accessibility.violations).toEqual([]);
 });

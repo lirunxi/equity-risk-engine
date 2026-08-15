@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "report-reconciliation.v2",
+  "schema_name": "report-reconciliation",
+  "schema_version": "2.0",
+  "format": "CANONICAL_JSON_ARRAY",
+  "path": "report/report-reconciliation.v2.json",
+  "primary_key": ["report_element_id"],
+  "type": "array",
+  "minItems": 1,
+  "maxItems": 12000,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "report_element_id", "source_alias", "source_relative_path", "source_schema_name",
+      "source_schema_version", "source_primary_key", "source_field", "raw_value",
+      "display_value", "format_policy_id"
+    ],
+    "properties": {
+      "report_element_id": {"type": "string", "pattern": "^report-value-[0-9]{6}$"},
+      "source_alias": {"enum": ["CURRENT_RISK", "BACKTEST"]},
+      "source_relative_path": {"type": "string", "minLength": 1, "maxLength": 500, "pattern": "^[A-Za-z0-9._/=-]+$"},
+      "source_schema_name": {"$ref": "#/$defs/id"},
+      "source_schema_version": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)$"},
+      "source_primary_key": {"type": "object", "minProperties": 1, "maxProperties": 20},
+      "source_field": {"$ref": "#/$defs/id"},
+      "raw_value": {"type": ["boolean", "integer", "number", "string"]},
+      "display_value": {"type": "string", "minLength": 1, "maxLength": 500},
+      "format_policy_id": {"enum": ["USD_AMOUNT_2DP_V1", "PORTFOLIO_PERCENT_2DP_V1", "DECIMAL_4DP_V1", "INTEGER_V1", "SESSION_DATE_V1", "IDENTIFIER_V1"]}
+    }
+  },
+  "$defs": {"id": {"type": "string", "minLength": 1, "maxLength": 300}}
+}

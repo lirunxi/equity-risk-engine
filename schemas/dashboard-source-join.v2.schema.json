@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dashboard-source-join.v2",
+  "schema_name": "dashboard-source-join",
+  "schema_version": "2.0",
+  "format": "CANONICAL_JSON_OBJECT",
+  "path": "presentation/dashboard-source-join.v2.json",
+  "primary_key": ["backtest_calculation_id", "backtest_attempt_id"],
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_name", "schema_version", "scope_id", "current_risk_calculation_id", "current_risk_attempt_id", "current_risk_calculation_manifest_digest", "current_risk_attempt_manifest_digest", "current_risk_checksum_manifest_digest", "current_risk_seal_digest", "backtest_calculation_id", "backtest_attempt_id", "backtest_calculation_manifest_digest", "backtest_attempt_manifest_digest", "backtest_checksum_manifest_digest", "backtest_seal_digest", "source_aliases", "portfolio_currency", "provider_policy_id", "current_risk_provider_vintage_id", "current_risk_benchmark_provider_vintage_id", "backtest_provider_vintage_domain_id", "calendar_id", "calendar_version", "current_risk_portfolio_mode", "current_risk_historical_mode", "backtest_portfolio_mode", "backtest_historical_mode", "realization_policy_ids"],
+  "properties": {
+    "schema_name": {"const": "dashboard-source-join"}, "schema_version": {"const": "2.0"}, "scope_id": {"$ref": "#/$defs/sha256"},
+    "current_risk_calculation_id": {"$ref": "#/$defs/sha256"}, "current_risk_attempt_id": {"$ref": "#/$defs/uuid4"}, "current_risk_calculation_manifest_digest": {"$ref": "#/$defs/sha256"}, "current_risk_attempt_manifest_digest": {"$ref": "#/$defs/sha256"}, "current_risk_checksum_manifest_digest": {"$ref": "#/$defs/sha256"}, "current_risk_seal_digest": {"$ref": "#/$defs/sha256"},
+    "backtest_calculation_id": {"$ref": "#/$defs/sha256"}, "backtest_attempt_id": {"$ref": "#/$defs/uuid4"}, "backtest_calculation_manifest_digest": {"$ref": "#/$defs/sha256"}, "backtest_attempt_manifest_digest": {"$ref": "#/$defs/sha256"}, "backtest_checksum_manifest_digest": {"$ref": "#/$defs/sha256"}, "backtest_seal_digest": {"$ref": "#/$defs/sha256"},
+    "source_aliases": {"type": "array", "prefixItems": [{"const": "CURRENT_RISK"}, {"const": "BACKTEST"}], "items": false, "minItems": 2, "maxItems": 2},
+    "portfolio_currency": {"const": "USD"},
+    "provider_policy_id": {"$ref": "#/$defs/id"},
+    "current_risk_provider_vintage_id": {"$ref": "#/$defs/id"},
+    "current_risk_benchmark_provider_vintage_id": {"$ref": "#/$defs/id"},
+    "backtest_provider_vintage_domain_id": {"$ref": "#/$defs/sha256"},
+    "calendar_id": {"const": "US_EQUITIES"},
+    "calendar_version": {"$ref": "#/$defs/id"},
+    "current_risk_portfolio_mode": {"const": "STATIC_TARGET_WEIGHT_RESEARCH"},
+    "current_risk_historical_mode": {"enum": ["STRICT_POINT_IN_TIME", "RECONSTRUCTED_RESEARCH"]},
+    "backtest_portfolio_mode": {"enum": ["HISTORICAL_SNAPSHOT_SCHEDULE", "STATIC_QUANTITY_RESEARCH", "STATIC_TARGET_WEIGHT_RESEARCH"]},
+    "backtest_historical_mode": {"enum": ["STRICT_POINT_IN_TIME", "RECONSTRUCTED_RESEARCH"]},
+    "realization_policy_ids": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"$ref": "#/$defs/id"}, "uniqueItems": true}
+  },
+  "$defs": {"id": {"type": "string", "minLength": 1, "maxLength": 300}, "sha256": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"}, "uuid4": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"}}
+}

@@ -156,6 +156,12 @@ SourceRelativePathString = Annotated[
     str,
     Field(min_length=1, max_length=500, pattern=r"^[A-Za-z0-9._/-]+$"),
 ]
+# D147 keeps the released V1 validator above unchanged while admitting the exact
+# ``key=value`` partition segments used by M6's first-unreleased V2 artifacts.
+SourceRelativePathStringV2 = Annotated[
+    str,
+    Field(min_length=1, max_length=500, pattern=r"^[A-Za-z0-9._/=-]+$"),
+]
 RawString = Annotated[StrictStr, Field(min_length=1, max_length=500)]
 RawScalar: TypeAlias = RawString | StrictFloat | StrictInt | StrictBool
 
@@ -866,6 +872,484 @@ class DashboardResponse(StrictApiModel):
         return self
 
 
+# D139 is append-only: these generation-2 models deliberately do not weaken or
+# subclass the generation-1 response.  The exact-attempt route discriminates on
+# ``schema_version`` and every V1 validation branch above remains byte-for-byte
+# unchanged.
+SourceAliasToken = Annotated[
+    Literal["CURRENT_RISK", "BACKTEST"],
+    Field(min_length=8, max_length=12),
+]
+CalibrationInterpretationToken = Annotated[
+    Literal[
+        "NOT_ENOUGH_EVIDENCE",
+        "NO_EVIDENCE_OF_MISCALIBRATION",
+        "WATCH",
+        "CONCERN",
+    ],
+    Field(min_length=5, max_length=40),
+]
+BacktestBlockToken = Annotated[
+    Literal[
+        "BACKTEST_EVIDENCE_SUMMARY",
+        "BACKTEST_COMPLETENESS",
+        "BACKTEST_PRIMARY_SCREENS",
+        "BACKTEST_SCORE_COMPARISONS",
+        "BACKTEST_ROLLING_TIMELINES_60_250",
+        "BACKTEST_REGIMES",
+        "BACKTEST_TEN_SESSION_COHORTS",
+        "BACKTEST_FAILURE_COUNTS",
+        "BACKTEST_LINEAGE",
+    ],
+    Field(min_length=1, max_length=80),
+]
+
+
+class SourceCellLocatorResponseV2(SourceCellLocatorResponse):
+    source_relative_path: SourceRelativePathStringV2
+    source_alias: SourceAliasToken
+
+
+class DashboardValueResponseV2(StrictApiModel):
+    availability: DisplayAvailabilityToken
+    raw_value: RawScalar | None
+    display_value: DisplayString | None
+    format_policy_id: FormatPolicyToken | None
+    source: SourceCellLocatorResponseV2 | None
+    reason_code: CodeString | None
+
+    @model_validator(mode="after")
+    def validate_availability_shape(self) -> Self:
+        available = self.availability == "AVAILABLE"
+        value_fields = (
+            self.raw_value,
+            self.display_value,
+            self.format_policy_id,
+            self.source,
+        )
+        if (
+            (available and not all(value is not None for value in value_fields))
+            or (not available and any(value is not None for value in value_fields))
+            or available == (self.reason_code is not None)
+        ):
+            raise ValueError("joined dashboard value availability shape is invalid")
+        if available:
+            numeric = self.format_policy_id in {
+                "USD_AMOUNT_2DP_V1",
+                "PORTFOLIO_PERCENT_2DP_V1",
+                "DECIMAL_4DP_V1",
+            }
+            integer = self.format_policy_id == "INTEGER_V1"
+            textual = self.format_policy_id in {"SESSION_DATE_V1", "IDENTIFIER_V1"}
+            if (
+                (numeric and type(self.raw_value) not in {int, float})
+                or (integer and type(self.raw_value) is not int)
+                or (textual and type(self.raw_value) is not str)
+            ):
+                raise ValueError("joined dashboard value does not match its format policy")
+            if self.format_policy_id == "SESSION_DATE_V1":
+                try:
+                    parsed = date.fromisoformat(cast(str, self.raw_value))
+                except ValueError:
+                    raise ValueError("joined dashboard session date is invalid") from None
+                if parsed.isoformat() != self.raw_value:
+                    raise ValueError("joined dashboard session date is invalid")
+        return self
+
+
+class DashboardMetricResponseV2(StrictApiModel):
+    metric_id: IdentifierString
+    label: DisplayString
+    unit: IdentifierString
+    value: DashboardValueResponseV2
+    explanation: ExplanationString
+    limitation: ExplanationString
+    warning_codes: Annotated[list[CodeString], Field(max_length=MAX_PUBLIC_COLLECTION_ITEMS)]
+
+
+class DashboardTableCellResponseV2(StrictApiModel):
+    column_id: IdentifierString
+    value: DashboardValueResponseV2
+
+
+class DashboardTableRowResponseV2(StrictApiModel):
+    row_id: IdentifierString
+    label: DisplayString
+    cells: Annotated[
+        list[DashboardTableCellResponseV2],
+        Field(max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+
+
+class DashboardTableResponseV2(StrictApiModel):
+    table_id: IdentifierString
+    caption: DisplayString
+    column_ids: Annotated[
+        list[IdentifierString],
+        Field(min_length=1, max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+    rows: Annotated[
+        list[DashboardTableRowResponseV2],
+        Field(min_length=1, max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+
+    @model_validator(mode="after")
+    def validate_table_shape(self) -> Self:
+        if (
+            len(self.column_ids) != len(set(self.column_ids))
+            or len(self.rows) != len({row.row_id for row in self.rows})
+            or any([cell.column_id for cell in row.cells] != self.column_ids for row in self.rows)
+        ):
+            raise ValueError("joined dashboard table shape is invalid")
+        return self
+
+
+class DashboardChartPointResponseV2(StrictApiModel):
+    point_id: IdentifierString
+    label: DisplayString
+    x: DashboardValueResponseV2
+    y: DashboardValueResponseV2
+
+
+class DashboardChartSeriesResponseV2(StrictApiModel):
+    series_id: IdentifierString
+    label: DisplayString
+    points: Annotated[
+        list[DashboardChartPointResponseV2],
+        Field(min_length=1, max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+
+    @model_validator(mode="after")
+    def validate_point_identities(self) -> Self:
+        if len(self.points) != len({point.point_id for point in self.points}):
+            raise ValueError("joined dashboard chart point identities are invalid")
+        return self
+
+
+class DashboardChartResponseV2(StrictApiModel):
+    chart_id: IdentifierString
+    title: DisplayString
+    accessible_label: DisplayString
+    text_alternative: ExplanationString
+    table_id: IdentifierString
+    series: Annotated[
+        list[DashboardChartSeriesResponseV2],
+        Field(min_length=1, max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+
+    @model_validator(mode="after")
+    def validate_series_identities(self) -> Self:
+        if len(self.series) != len({series.series_id for series in self.series}):
+            raise ValueError("joined dashboard chart series identities are invalid")
+        return self
+
+
+class DashboardTimelineTraceResponseV2(StrictApiModel):
+    trace_id: IdentifierString
+    title: DisplayString
+    accessible_label: DisplayString
+    text_alternative: ExplanationString
+    total_point_count: Annotated[int, Field(ge=0)]
+    returned_point_count: Annotated[int, Field(ge=0, le=100)]
+    truncated: StrictBool
+    points: Annotated[
+        list[DashboardChartPointResponseV2],
+        Field(max_length=100),
+    ]
+
+    @model_validator(mode="after")
+    def validate_bounded_trace(self) -> Self:
+        if (
+            self.returned_point_count != len(self.points)
+            or self.total_point_count < self.returned_point_count
+            or self.truncated != (self.total_point_count > self.returned_point_count)
+            or len(self.points) != len({point.point_id for point in self.points})
+        ):
+            raise ValueError("joined dashboard rolling trace is invalid")
+        return self
+
+
+class DashboardCorrelationSourceResponseV2(DashboardCorrelationSourceResponse):
+    source_alias: Annotated[Literal["CURRENT_RISK"], Field(min_length=12, max_length=12)]
+
+
+class DashboardCorrelationMatrixResponseV2(StrictApiModel):
+    matrix_id: Annotated[
+        Literal["HOLDING_CORRELATION_252D"],
+        Field(min_length=1, max_length=80),
+    ]
+    title: DisplayString
+    accessible_label: DisplayString
+    text_alternative: ExplanationString
+    table_id: Annotated[
+        Literal["HOLDING_CORRELATION_ACCESSIBLE_TABLE"],
+        Field(min_length=1, max_length=80),
+    ]
+    ordered_security_ids: Annotated[
+        list[IdentifierString],
+        Field(min_length=1, max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+    values: Annotated[
+        list[
+            Annotated[
+                list[CorrelationValue],
+                Field(min_length=1, max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+            ]
+        ],
+        Field(min_length=1, max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+    source: DashboardCorrelationSourceResponseV2
+
+    @model_validator(mode="after")
+    def validate_matrix_shape(self) -> Self:
+        size = len(self.ordered_security_ids)
+        if (
+            size != len(set(self.ordered_security_ids))
+            or len(self.values) != size
+            or any(len(row) != size for row in self.values)
+        ):
+            raise ValueError("joined dashboard correlation matrix shape is invalid")
+        for row_index, row in enumerate(self.values):
+            if row[row_index] != 1.0:
+                raise ValueError("joined dashboard correlation diagonal is invalid")
+            for column_index, value in enumerate(row):
+                if value != self.values[column_index][row_index]:
+                    raise ValueError("joined dashboard correlation symmetry is invalid")
+        return self
+
+
+class DashboardBacktestBlockResponseV2(StrictApiModel):
+    block_id: BacktestBlockToken
+    availability: DisplayAvailabilityToken
+    reason_codes: Annotated[
+        list[CodeString],
+        Field(max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+    interpretation: CalibrationInterpretationToken | None
+    metrics: Annotated[
+        list[DashboardMetricResponseV2],
+        Field(max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+    tables: Annotated[
+        list[DashboardTableResponseV2],
+        Field(max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+    rolling_traces: Annotated[
+        list[DashboardTimelineTraceResponseV2],
+        Field(max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+    explanations: Annotated[
+        list[ExplanationString],
+        Field(min_length=1, max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+    limitations: Annotated[
+        list[ExplanationString],
+        Field(min_length=1, max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+
+    @model_validator(mode="after")
+    def validate_block_shape(self) -> Self:
+        available = self.availability == "AVAILABLE"
+        if not available and not self.reason_codes:
+            raise ValueError("joined dashboard backtest block availability is invalid")
+        if len(self.reason_codes) != len(set(self.reason_codes)):
+            raise ValueError("joined dashboard backtest block reasons are invalid")
+        if not available and (self.metrics or self.rolling_traces):
+            raise ValueError("unavailable joined dashboard block exposes values")
+        if not available and any(
+            cell.value.availability == "AVAILABLE"
+            for table in self.tables
+            for row in table.rows
+            for cell in row.cells
+        ):
+            raise ValueError("unavailable joined dashboard block exposes a stored scalar")
+        table_ids = [table.table_id for table in self.tables]
+        trace_ids = [trace.trace_id for trace in self.rolling_traces]
+        if len(table_ids) != len(set(table_ids)) or len(trace_ids) != len(set(trace_ids)):
+            raise ValueError("joined dashboard backtest block identities are invalid")
+        if self.block_id == "BACKTEST_TEN_SESSION_COHORTS" and (
+            not self.tables
+            or {
+                (
+                    row.row_id.removeprefix("COHORT_")
+                    if row.row_id.startswith("COHORT_")
+                    else row.row_id.rsplit(".COHORT_", 1)[-1]
+                )
+                for table in self.tables
+                for row in table.rows
+                if ".COHORT_" in row.row_id or row.row_id.startswith("COHORT_")
+            }
+            != {str(index) for index in range(10)}
+        ):
+            raise ValueError("joined dashboard requires all ten cohorts")
+        if self.block_id == "BACKTEST_ROLLING_TIMELINES_60_250" and available:
+            if not self.rolling_traces:
+                raise ValueError("joined dashboard rolling timelines are missing")
+        elif self.rolling_traces:
+            raise ValueError("joined dashboard rolling trace placement is invalid")
+        return self
+
+
+class DashboardSectionResponseV2(StrictApiModel):
+    section_id: DashboardSectionToken
+    title: DisplayString
+    availability: DisplayAvailabilityToken
+    reason_code: CodeString | None
+    disclosure_layers: Annotated[list[DisclosureLayerToken], Field(min_length=2, max_length=2)]
+    metrics: Annotated[
+        list[DashboardMetricResponseV2], Field(max_length=MAX_PUBLIC_COLLECTION_ITEMS)
+    ]
+    tables: Annotated[list[DashboardTableResponseV2], Field(max_length=MAX_PUBLIC_COLLECTION_ITEMS)]
+    charts: Annotated[list[DashboardChartResponseV2], Field(max_length=MAX_PUBLIC_COLLECTION_ITEMS)]
+    correlation_matrices: Annotated[
+        list[DashboardCorrelationMatrixResponseV2],
+        Field(max_length=1),
+    ] = Field(default_factory=list)
+    backtest_blocks: Annotated[
+        list[DashboardBacktestBlockResponseV2],
+        Field(max_length=9),
+    ] = Field(default_factory=list)
+    explanations: Annotated[list[ExplanationString], Field(min_length=1, max_length=100)]
+    limitations: Annotated[list[ExplanationString], Field(min_length=1, max_length=100)]
+
+    @model_validator(mode="after")
+    def validate_section_shape(self) -> Self:
+        if self.disclosure_layers != ["PLAIN_LANGUAGE", "REVIEWER_DETAIL"]:
+            raise ValueError("joined dashboard disclosure order is invalid")
+        if (self.availability == "AVAILABLE") == (self.reason_code is not None):
+            raise ValueError("joined dashboard section availability is invalid")
+        if self.section_id == "BACKTESTING":
+            expected = [
+                "BACKTEST_EVIDENCE_SUMMARY",
+                "BACKTEST_COMPLETENESS",
+                "BACKTEST_PRIMARY_SCREENS",
+                "BACKTEST_SCORE_COMPARISONS",
+                "BACKTEST_ROLLING_TIMELINES_60_250",
+                "BACKTEST_REGIMES",
+                "BACKTEST_TEN_SESSION_COHORTS",
+                "BACKTEST_FAILURE_COUNTS",
+                "BACKTEST_LINEAGE",
+            ]
+            if (
+                [block.block_id for block in self.backtest_blocks] != expected
+                or self.metrics
+                or self.tables
+                or self.charts
+                or self.correlation_matrices
+            ):
+                raise ValueError("joined dashboard backtest block registry is invalid")
+        elif self.backtest_blocks:
+            raise ValueError("joined dashboard backtest blocks are misplaced")
+        return self
+
+
+class DashboardHeaderResponseV2(StrictApiModel):
+    portfolio_amount: DashboardValueResponseV2
+    market_session: DashboardValueResponseV2
+    market_cutoff: DashboardValueResponseV2
+    forecast_issue_time: DashboardValueResponseV2
+    target_horizon: DashboardValueResponseV2
+    target_session: DashboardValueResponseV2
+    method_model_version: DashboardValueResponseV2
+    provider_vintage: DashboardValueResponseV2
+    scenario_block_count: DashboardValueResponseV2
+    portfolio_mode: DashboardValueResponseV2
+    history_mode: DashboardValueResponseV2
+    source_attempt: DashboardValueResponseV2
+
+
+class JoinedDashboardResponse(StrictApiModel):
+    schema_version: Annotated[
+        Literal["DASHBOARD_RESPONSE_V2"],
+        Field(min_length=1, max_length=80),
+    ]
+    scope_id: DigestString
+    current_risk_calculation_id: DigestString
+    current_risk_attempt_id: IdentifierString
+    backtest_calculation_id: DigestString
+    backtest_attempt_id: IdentifierString
+    status: Annotated[
+        Literal["COMPLETED", "COMPLETED_WITH_WARNINGS", "PARTIAL"],
+        Field(min_length=1, max_length=40),
+    ]
+    success_headline_allowed: StrictBool
+    interpretation: CalibrationInterpretationToken
+    persistent_warning_codes: Annotated[
+        list[CodeString],
+        Field(max_length=MAX_PUBLIC_COLLECTION_ITEMS),
+    ]
+    header: DashboardHeaderResponseV2
+    sections: Annotated[list[DashboardSectionResponseV2], Field(min_length=6, max_length=6)]
+
+    @model_validator(mode="after")
+    def validate_joined_dashboard_shape(self) -> Self:
+        expected_sections = [
+            "PORTFOLIO_BUILDER",
+            "ANALYSIS_OVERVIEW",
+            "RISK_AND_MODEL_COMPARISON",
+            "RISK_DRIVERS",
+            "BACKTESTING",
+            "DATA_METHODOLOGY_AND_LINEAGE",
+        ]
+        if [section.section_id for section in self.sections] != expected_sections:
+            raise ValueError("joined dashboard section order is invalid")
+        if self.success_headline_allowed and self.status == "PARTIAL":
+            raise ValueError("joined dashboard partial result cannot have a headline")
+        if self.status == "PARTIAL" and not self.persistent_warning_codes:
+            raise ValueError("joined dashboard partial result requires a warning")
+        if len(self.persistent_warning_codes) != len(set(self.persistent_warning_codes)):
+            raise ValueError("joined dashboard warning identities are invalid")
+        for value in self.header.__dict__.values():
+            if value.source is not None and value.source.source_alias != "CURRENT_RISK":
+                raise ValueError("joined dashboard header source alias is invalid")
+        current_sections = self.sections[:4] + self.sections[5:]
+        for section in current_sections:
+            for value in _joined_section_values(section):
+                if value.source is not None and value.source.source_alias != "CURRENT_RISK":
+                    raise ValueError("joined dashboard current-risk source alias is invalid")
+        for block in self.sections[4].backtest_blocks:
+            for value in _joined_block_values(block):
+                if value.source is not None and value.source.source_alias != "BACKTEST":
+                    raise ValueError("joined dashboard backtest source alias is invalid")
+        canonical_response = canonical_json(self.model_dump(mode="json"))
+        if len(canonical_response) > MAX_DASHBOARD_RESPONSE_CHARACTERS:
+            raise ValueError("joined dashboard response exceeds its character limit")
+        if len(canonical_response.encode("utf-8")) > MAX_DASHBOARD_RESPONSE_UTF8_BYTES:
+            raise ValueError("joined dashboard response exceeds its UTF-8 transport limit")
+        return self
+
+
+def _joined_section_values(
+    section: DashboardSectionResponseV2,
+) -> list[DashboardValueResponseV2]:
+    values = [metric.value for metric in section.metrics]
+    values.extend(
+        cell.value for table in section.tables for row in table.rows for cell in row.cells
+    )
+    values.extend(
+        value
+        for chart in section.charts
+        for series in chart.series
+        for point in series.points
+        for value in (point.x, point.y)
+    )
+    return values
+
+
+def _joined_block_values(
+    block: DashboardBacktestBlockResponseV2,
+) -> list[DashboardValueResponseV2]:
+    values = [metric.value for metric in block.metrics]
+    values.extend(cell.value for table in block.tables for row in table.rows for cell in row.cells)
+    values.extend(
+        value
+        for trace in block.rolling_traces
+        for point in trace.points
+        for value in (point.x, point.y)
+    )
+    return values
+
+
 class ReportRenderRequest(StrictApiModel):
     schema_version: Annotated[
         Literal["REPORT_RENDER_REQUEST_V1"],
@@ -955,6 +1439,21 @@ __all__ = [
     "MAX_DASHBOARD_RESPONSE_CHARACTERS",
     "MAX_DASHBOARD_RESPONSE_UTF8_BYTES",
     "DashboardValueResponse",
+    "DashboardBacktestBlockResponseV2",
+    "DashboardChartPointResponseV2",
+    "DashboardChartResponseV2",
+    "DashboardChartSeriesResponseV2",
+    "DashboardCorrelationMatrixResponseV2",
+    "DashboardCorrelationSourceResponseV2",
+    "DashboardHeaderResponseV2",
+    "DashboardMetricResponseV2",
+    "DashboardSectionResponseV2",
+    "DashboardTableCellResponseV2",
+    "DashboardTableResponseV2",
+    "DashboardTableRowResponseV2",
+    "DashboardTimelineTraceResponseV2",
+    "DashboardValueResponseV2",
+    "JoinedDashboardResponse",
     "PendingStaleCacheResponse",
     "PortfolioHoldingRequest",
     "PortfolioIntentRequest",
@@ -965,6 +1464,7 @@ __all__ = [
     "ResolvedPortfolioIntentResponse",
     "StaleCacheConsentRequest",
     "SourceCellLocatorResponse",
+    "SourceCellLocatorResponseV2",
     "StrictApiModel",
     "TerminalOutcomeToken",
     "WorkflowCancelRequest",

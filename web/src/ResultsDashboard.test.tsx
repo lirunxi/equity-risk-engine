@@ -4,7 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "./App";
 import { ResultsDashboard } from "./ResultsDashboard";
-import { dashboardFixture, RESULT_ATTEMPT_ID } from "./resultsTestFixture";
+import {
+  BACKTEST_ATTEMPT_ID,
+  dashboardFixture,
+  joinedDashboardFixture,
+  partialJoinedDashboardFixture,
+  RESULT_ATTEMPT_ID,
+} from "./resultsTestFixture";
 import type { DashboardResponse } from "./types";
 
 function jsonResponse(body: object, status = 200): Response {
@@ -246,5 +252,43 @@ describe("sealed results dashboard", () => {
     expect(screen.getByText(`${sentinel}-CELL`)).toBeVisible();
     expect(document.body.textContent).not.toContain(String(overview.metrics[0]?.value.raw_value));
     expect(portfolio.tables[0]?.rows[0]?.cells[0]?.value.raw_value).toBe("AAPL");
+  });
+
+  it("renders the V2 joined response with nine blocks, ten cohorts, and bounded trace disclosure", () => {
+    render(<ResultsDashboard dashboard={joinedDashboardFixture()} onExit={() => undefined} />);
+
+    expect(screen.getByRole("heading", { name: "Your joined risk and backtest snapshot" })).toHaveFocus();
+    for (const heading of [
+      "Evidence summary",
+      "Schedule completeness",
+      "Primary calibration screens",
+      "Model score comparisons",
+      "Rolling 60- and 250-session timelines",
+      "Market-regime diagnostics",
+      "Ten-session staggered cohorts",
+      "Missing and failed origins",
+      "Backtest lineage",
+    ]) {
+      expect(screen.getByRole("heading", { name: heading })).toBeVisible();
+    }
+    for (let cohort = 0; cohort < 10; cohort += 1) {
+      expect(screen.getByRole("rowheader", { name: `Cohort ${String(cohort)}` })).toBeVisible();
+    }
+    expect(screen.getAllByText((_, element) => element?.textContent === "Stored points: 140")).toHaveLength(2);
+    expect(screen.getAllByText((_, element) => element?.textContent === "Latest points shown: 3")).toHaveLength(2);
+    expect(screen.getAllByText(/Earlier stored points are omitted/)).toHaveLength(2);
+    expect(screen.getByText(BACKTEST_ATTEMPT_ID)).toBeVisible();
+    expect(screen.getAllByText("No evidence of miscalibration in this evaluation").length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toMatch(/\b(pass|safe|accurate|proven|recommendation)\b/i);
+  });
+
+  it("keeps V2 partial status, warnings, and unavailable evidence persistently visible", () => {
+    render(<ResultsDashboard dashboard={partialJoinedDashboardFixture()} onExit={() => undefined} />);
+
+    expect(screen.getByText("Partial sealed result")).toBeVisible();
+    expect(screen.getByText(/No completion headline is shown/)).toBeVisible();
+    expect(screen.getByText("TEN_SESSION_REQUIRED_PAIR_INCOMPLETE")).toBeVisible();
+    expect(screen.getByText("PAIRED_SCORE_EVIDENCE_INCOMPLETE")).toBeVisible();
+    expect(screen.getAllByText("Not enough evidence to assess calibration").length).toBeGreaterThan(0);
   });
 });

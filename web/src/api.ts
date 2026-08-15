@@ -1,7 +1,7 @@
 import type {
   ApiErrorBody,
   CredentialStatus,
-  DashboardResponse,
+  AnyDashboardResponse,
   PortfolioIntentRequest,
   ReportRenderResponse,
   ResolvedPortfolioIntent,
@@ -177,7 +177,7 @@ export function cancelWorkflow(workflowId: string): Promise<WorkflowResponse> {
   );
 }
 
-export function readDashboard(attemptId: string): Promise<DashboardResponse> {
+export function readDashboard(attemptId: string): Promise<AnyDashboardResponse> {
   return apiRequest(
     `/api/v1/attempts/${resourceId(attemptId)}/dashboard`,
     "GET",

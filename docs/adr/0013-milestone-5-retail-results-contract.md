@@ -4,7 +4,7 @@
 - Accepted: 2026-08-12
 - Owner: Main Agent under permanent delegated owner authority
 - Decision: D127
-- Related decisions: D039–D043, D066–D068, D087–D105, D109–D126, D128–D134
+- Related decisions: D039–D043, D066–D068, D087–D105, D109–D126, D128–D134, D148
 - Predecessor checkpoint: `560b46c61ef409a0a08f0c62f242fee5d21960b1`
 - Activation: active with the synchronized M5 Foundation Entry Gate
 
@@ -432,6 +432,25 @@ anchor interaction against 100 ms. Where a managed local sandbox denies descenda
 process enumeration, the harness records `process_tree_observable=false`; all measured
 operations are synchronous and spawn no children, while unrestricted CI retains full
 process-tree observation.
+
+### D148 performance-observer isolation
+
+The M6 full-suite run exposed a measurement-harness conflict rather than a product
+regression. The qualified coverage tracer inflated the same deterministic 100-position
+dashboard projection from 1.299–1.306 seconds in three uninstrumented measurements to
+3.751–3.769 seconds in three traced measurements, while output equality and memory
+evidence remained unchanged. Treating observer overhead as user-visible latency would
+make the hard gate depend on whether coverage happened to be enabled rather than on
+the released calculation.
+
+The exact timed/RSS-sampled operation therefore pauses an already-active qualified
+coverage observer and resumes it before assertions. The unmeasured warmup, functional
+assertions, and the rest of the suite remain covered, so coverage remains an
+independent full-suite quality gate. The accepted 30-second/2-GiB response,
+2-second/512-MiB dashboard, and 60-second/1-GiB report limits, three repetitions,
+monotonic/CPU clocks, 25-ms RSS sampling, inputs, outputs, and failure behavior are
+unchanged. No arbitrary multiplier, threshold relaxation, skipped repetition, or
+production optimization claim is introduced.
 
 ## Consequences
 

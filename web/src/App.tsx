@@ -26,7 +26,7 @@ import { buildPortfolioRequest, formatMoney, percentageTotal } from "./exactPerc
 import { ResultsDashboard } from "./ResultsDashboard";
 import type {
   CredentialStatus,
-  DashboardResponse,
+  AnyDashboardResponse,
   FieldIssue,
   HoldingDraft,
   ResolvedPortfolioIntent,
@@ -632,7 +632,7 @@ export function App() {
   const [resolved, setResolved] = useState<ResolvedPortfolioIntent | null>(null);
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
   const [workflow, setWorkflow] = useState<WorkflowResponse | null>(null);
-  const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
+  const [dashboard, setDashboard] = useState<AnyDashboardResponse | null>(null);
   const [issues, setIssues] = useState<FieldIssue[]>([]);
   const [busyAction, setBusyAction] = useState<string | null>(
     () => attemptFromFragment() === null ? null : "dashboard",
@@ -665,7 +665,10 @@ export function App() {
     let active = true;
     void readDashboard(attemptId)
       .then((result) => {
-        if (result.source_attempt_id !== attemptId) {
+        const returnedAttemptId = result.schema_version === "DASHBOARD_RESPONSE_V1"
+          ? result.source_attempt_id
+          : result.backtest_attempt_id;
+        if (returnedAttemptId !== attemptId) {
           throw new Error("The local dashboard returned a different result attempt.");
         }
         if (active) {
@@ -724,7 +727,10 @@ export function App() {
 
   async function loadExactDashboard(attemptId: string) {
     const result = await readDashboard(attemptId);
-    if (result.source_attempt_id !== attemptId) {
+    const returnedAttemptId = result.schema_version === "DASHBOARD_RESPONSE_V1"
+      ? result.source_attempt_id
+      : result.backtest_attempt_id;
+    if (returnedAttemptId !== attemptId) {
       throw new Error("The local dashboard returned a different result attempt.");
     }
     setDashboard(result);

@@ -273,6 +273,136 @@ export interface DashboardResponse {
   sections: DashboardSection[];
 }
 
+export type SourceAlias = "CURRENT_RISK" | "BACKTEST";
+
+export interface SourceCellLocatorV2 extends SourceCellLocator {
+  source_alias: SourceAlias;
+}
+
+export interface DashboardValueV2 extends Omit<DashboardValue, "source"> {
+  source: SourceCellLocatorV2 | null;
+}
+
+export interface DashboardMetricV2 extends Omit<DashboardMetric, "value"> {
+  value: DashboardValueV2;
+}
+
+export interface DashboardTableCellV2 extends Omit<DashboardTableCell, "value"> {
+  value: DashboardValueV2;
+}
+
+export interface DashboardTableRowV2 extends Omit<DashboardTableRow, "cells"> {
+  cells: DashboardTableCellV2[];
+}
+
+export interface DashboardTableV2 extends Omit<DashboardTable, "rows"> {
+  rows: DashboardTableRowV2[];
+}
+
+export interface DashboardChartPointV2 extends Omit<DashboardChartPoint, "x" | "y"> {
+  x: DashboardValueV2;
+  y: DashboardValueV2;
+}
+
+export interface DashboardChartSeriesV2 extends Omit<DashboardChartSeries, "points"> {
+  points: DashboardChartPointV2[];
+}
+
+export interface DashboardChartV2 extends Omit<DashboardChart, "series"> {
+  series: DashboardChartSeriesV2[];
+}
+
+export interface DashboardTimelineTraceV2 {
+  trace_id: string;
+  title: string;
+  accessible_label: string;
+  text_alternative: string;
+  total_point_count: number;
+  returned_point_count: number;
+  truncated: boolean;
+  points: DashboardChartPointV2[];
+}
+
+export type CalibrationInterpretation =
+  | "NOT_ENOUGH_EVIDENCE"
+  | "NO_EVIDENCE_OF_MISCALIBRATION"
+  | "WATCH"
+  | "CONCERN";
+
+export type BacktestBlockId =
+  | "BACKTEST_EVIDENCE_SUMMARY"
+  | "BACKTEST_COMPLETENESS"
+  | "BACKTEST_PRIMARY_SCREENS"
+  | "BACKTEST_SCORE_COMPARISONS"
+  | "BACKTEST_ROLLING_TIMELINES_60_250"
+  | "BACKTEST_REGIMES"
+  | "BACKTEST_TEN_SESSION_COHORTS"
+  | "BACKTEST_FAILURE_COUNTS"
+  | "BACKTEST_LINEAGE";
+
+export interface DashboardBacktestBlockV2 {
+  block_id: BacktestBlockId;
+  availability: DisplayAvailability;
+  reason_code: string | null;
+  interpretation: CalibrationInterpretation;
+  metrics: DashboardMetricV2[];
+  tables: DashboardTableV2[];
+  rolling_traces: DashboardTimelineTraceV2[];
+  explanations: string[];
+  limitations: string[];
+}
+
+export interface DashboardCorrelationMatrixV2 extends Omit<DashboardCorrelationMatrix, "source"> {
+  source: DashboardCorrelationMatrix["source"] & { source_alias: "CURRENT_RISK" };
+}
+
+export interface DashboardSectionV2 {
+  section_id: DashboardSectionId;
+  title: string;
+  availability: DisplayAvailability;
+  reason_code: string | null;
+  disclosure_layers: ["PLAIN_LANGUAGE", "REVIEWER_DETAIL"];
+  metrics: DashboardMetricV2[];
+  tables: DashboardTableV2[];
+  charts: DashboardChartV2[];
+  correlation_matrices: DashboardCorrelationMatrixV2[];
+  backtest_blocks: DashboardBacktestBlockV2[];
+  explanations: string[];
+  limitations: string[];
+}
+
+export interface DashboardHeaderV2 {
+  portfolio_amount: DashboardValueV2;
+  market_session: DashboardValueV2;
+  market_cutoff: DashboardValueV2;
+  forecast_issue_time: DashboardValueV2;
+  target_horizon: DashboardValueV2;
+  target_session: DashboardValueV2;
+  method_model_version: DashboardValueV2;
+  provider_vintage: DashboardValueV2;
+  scenario_block_count: DashboardValueV2;
+  portfolio_mode: DashboardValueV2;
+  history_mode: DashboardValueV2;
+  source_attempt: DashboardValueV2;
+}
+
+export interface JoinedDashboardResponse {
+  schema_version: "DASHBOARD_RESPONSE_V2";
+  scope_id: string;
+  current_risk_calculation_id: string;
+  current_risk_attempt_id: string;
+  backtest_calculation_id: string;
+  backtest_attempt_id: string;
+  status: "COMPLETED" | "COMPLETED_WITH_WARNINGS" | "PARTIAL";
+  success_headline_allowed: boolean;
+  interpretation: CalibrationInterpretation;
+  persistent_warning_codes: string[];
+  header: DashboardHeaderV2;
+  sections: DashboardSectionV2[];
+}
+
+export type AnyDashboardResponse = DashboardResponse | JoinedDashboardResponse;
+
 export interface ReportRenderResponse {
   schema_version: "REPORT_RENDER_RESPONSE_V1";
   source_attempt_id: string;

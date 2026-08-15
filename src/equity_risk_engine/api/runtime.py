@@ -36,6 +36,7 @@ from equity_risk_engine.api.schemas import (
     CredentialStateToken,
     DashboardResponse,
     IdentifierString,
+    JoinedDashboardResponse,
     PendingStaleCacheResponse,
     PortfolioIntentRequest,
     PortfolioIntentValidationResponse,
@@ -918,11 +919,16 @@ def create_loopback_app(
 
     @app.get(
         "/api/v1/attempts/{attempt_id}/dashboard",
-        response_model=DashboardResponse,
+        response_model=DashboardResponse | JoinedDashboardResponse,
         responses=_ERROR_RESPONSES,
     )
-    def read_attempt_dashboard(attempt_id: IdentifierString) -> DashboardResponse:
-        return DashboardResponse.model_validate(service.read_dashboard(attempt_id))
+    def read_attempt_dashboard(
+        attempt_id: IdentifierString,
+    ) -> DashboardResponse | JoinedDashboardResponse:
+        projected = service.read_dashboard(attempt_id)
+        if getattr(projected, "schema_version", None) == "DASHBOARD_RESPONSE_V2":
+            return JoinedDashboardResponse.model_validate(projected)
+        return DashboardResponse.model_validate(projected)
 
     @app.post(
         "/api/v1/report-renders",
