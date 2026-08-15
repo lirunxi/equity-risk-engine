@@ -1,5 +1,15 @@
 # Release Process
 
+## Current local-MVP disposition
+
+D155 makes completed M6 checkpoint
+`f1fc3545db14b953448dca9079a94a541302d9ea` the personal local-MVP feature baseline
+and defers formal M7/Release 1 certification. The release process below remains the
+future formal-release contract; none of its unresolved CI/platform, provider, legal,
+containment-authority, audit, version/tag, bundle, or publication gates is passed or
+waived. The authorized checkpoint is labelled local MVP/pre-release, stays at version
+`0.0.0`, and creates no tag or published artifact.
+
 ## Accepted DR-09 release requirements
 
 DR-09/D087–D107 and ADR-0005–ADR-0007 were accepted on 2026-08-08. The requirements
@@ -159,6 +169,20 @@ The release manifest records the tag/commit and clean-tree proof; distribution h
 test commands, status, duration, and result hashes; statistical tolerances; complete
 backtest/holdout references; benchmark environment/raw measurements; report
 reconciliation hash; risk review; audit recommendation; and D123 decision records.
+
+D154/ADR-0015 resolves the source-manifest self-reference. The exact clean tagged
+source commit is verified in a fresh checkout. The final bundle is assembled create-new
+in a staging root outside that tagged checkout and atomically finalized to a previously
+nonexistent path. A later reviewed import under repository `release-evidence/` is an
+evidence record, not part of or a mutation to the source tag it names. Live bundle
+generation inside the checkout being attested is prohibited.
+
+The checksum manifest lists every regular bundle file except itself, including the
+release manifest, in sorted lowercase-SHA-256/path form. Exact component and file-set
+equality, safe relative paths, no symlinks/special files, shareability, and mutation
+checks are mandatory. A preflight with a reserved but nonexistent tag may report local
+readiness, but it remains release-ineligible until the exact tag resolves to the exact
+source commit and all platform/provider/legal/audit evidence is present.
 
 All referenced calculation and report attempts must be sealed and checksum/schema
 validated. `PARTIAL`, `FAILED`, `CANCELLED`, pending backtest, unsealed, incompatible,

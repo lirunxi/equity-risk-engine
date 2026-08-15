@@ -23,7 +23,53 @@ Student-t Monte Carlo evaluation. New Student-t results use deterministic closed
 VaR/ES and signed analytical Euler contributions; they contain no synthetic scenarios,
 random stream, scenario budget, replication, or Monte Carlo precision result.
 
-## Project status
+## Local MVP / pre-release status
+
+The active goal is a **personal local MVP**, not a formally certified Release 1.
+Completed M6 checkpoint `f1fc3545db14b953448dca9079a94a541302d9ea` is the feature
+baseline. It contains the governed acquisition, risk-model, deterministic 1D/10D FHS,
+VaR/ES, professional backtesting, sealed persistence, local API/dashboard projection,
+and deterministic report boundaries described below.
+
+D155 preserves coherent M7 hardening but defers formal certification. M7 is **not
+complete**, its audit did **not pass**, and the package remains version `0.0.0`; there
+is no release tag or published distribution. The remaining release-evidence audit
+finding plus CI/platform, provider/legal, containment-authority, tagging, bundle, and
+publication gates are explicitly deferred—not passed.
+
+### Developer setup and focused MVP smoke checks
+
+Use the exact locked environments:
+
+```text
+uv lock --check
+uv sync --locked --all-groups --no-install-project --no-build
+uv sync --locked --all-groups --no-editable
+uv pip check
+npm ci
+npm run build
+```
+
+Run the focused M6 API/dashboard/report smoke set:
+
+```text
+uv run --locked --no-sync pytest \
+  tests/unit/api/test_m6_008_joined_runtime.py \
+  tests/unit/presentation/test_m6_008_joined_dashboard.py \
+  tests/unit/reporting/test_m6_008_joined_reviewer_report.py
+```
+
+The repository currently exposes tested composition interfaces rather than a supported
+one-command end-user launcher. `npm run build` creates the bundled dashboard assets,
+and `node web/test-server.mjs` can preview only the static browser shell at
+`http://127.0.0.1:4173`; that test server does not provide live portfolio API calls.
+A real Tiingo token, live provider run, or end-user distribution is not part of this
+checkpoint.
+
+## Historical project status
+
+The following chronology is retained for design and checkpoint provenance. Where it
+describes an older current state, the D155 local-MVP status above takes precedence.
 
 **Phase 0 design finalized: DR-09/D087–D107 and ADR-0005–ADR-0007 owner-accepted;
 exact baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and the

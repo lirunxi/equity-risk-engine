@@ -1,0 +1,518 @@
+name: release-evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: Exact PEP 440 Release 1 candidate version (1.0.0rcN)
+        required: true
+        type: string
+      release_tag:
+        description: Exact matching Git tag (v1.0.0-rc.N)
+        required: true
+        type: string
+      source_commit:
+        description: Exact lowercase 40-hex source commit
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-evidence-${{ inputs.source_commit }}
+  cancel-in-progress: false
+
+env:
+  UV_VERSION: 0.12.1
+  NODE_VERSION: 24.18.1
+  NPM_VERSION: 11.16.0
+  REQUESTED_RELEASE_VERSION: ${{ inputs.release_version }}
+  REQUESTED_RELEASE_TAG: ${{ inputs.release_tag }}
+  REQUESTED_SOURCE_COMMIT: ${{ inputs.source_commit }}
+
+jobs:
+  distributions:
+    name: Reproducible distributions and installed wheel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      distribution-basename: ${{ steps.release-identity.outputs.distribution_basename }}
+    env:
+      UV_CACHE_DIR: ${{ runner.temp }}/uv-cache
+    steps:
+      - name: Check out the exact requested source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ inputs.source_commit }}
+
+      - name: Install CPython 3.13
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+
+      - name: Install the qualified project manager
+        run: python -m pip install uv==${UV_VERSION}
+
+      - name: Verify exact release identity and derive distribution basename
+        id: release-identity
+        shell: bash
+        run: |
+          set -eu
+          [[ "${REQUESTED_SOURCE_COMMIT}" =~ ^[0-9a-f]{40}$ ]]
+          [[ "${REQUESTED_RELEASE_VERSION}" =~ ^1\.0\.0rc[1-9][0-9]*$ ]]
+          candidate_number="${REQUESTED_RELEASE_VERSION#1.0.0rc}"
+          expected_tag="v1.0.0-rc.${candidate_number}"
+          test "${REQUESTED_RELEASE_TAG}" = "${expected_tag}"
+          test "$(git rev-parse HEAD)" = "${REQUESTED_SOURCE_COMMIT}"
+          test "$(git rev-list -n 1 "refs/tags/${REQUESTED_RELEASE_TAG}")" = \
+            "${REQUESTED_SOURCE_COMMIT}"
+          metadata_version="$(python -c \
+            'import pathlib,tomllib; print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"])')"
+          metadata_name="$(python -c \
+            'import pathlib,tomllib; print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["name"])')"
+          test "${metadata_version}" = "${REQUESTED_RELEASE_VERSION}"
+          distribution_name="$(printf '%s' "${metadata_name}" \
+            | sed -E 's/[-_.]+/_/g' | tr '[:upper:]' '[:lower:]')"
+          distribution_basename="${distribution_name}-${metadata_version}"
+          printf 'DISTRIBUTION_BASENAME=%s\n' "${distribution_basename}" >> "${GITHUB_ENV}"
+          printf 'distribution_basename=%s\n' "${distribution_basename}" >> "${GITHUB_OUTPUT}"
+          DISTRIBUTION_BASENAME="${distribution_basename}" python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          identity = {
+              "distribution_basename": os.environ["DISTRIBUTION_BASENAME"],
+              "release_tag": os.environ["REQUESTED_RELEASE_TAG"],
+              "release_version": os.environ["REQUESTED_RELEASE_VERSION"],
+              "source_commit": os.environ["REQUESTED_SOURCE_COMMIT"],
+          }
+          output = Path(os.environ["RUNNER_TEMP"]) / "release-identity.json"
+          output.write_text(
+              json.dumps(identity, separators=(",", ":"), sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Verify exact manifests and universal lock
+        run: |
+          test "$(uv --version)" = "uv ${UV_VERSION}"
+          uv lock --check
+          uv sync --locked --all-groups --no-editable
+          .venv/bin/python -m equity_risk_engine.release.qualification locks \
+            --project-root "${GITHUB_WORKSPACE}" \
+            --output "${RUNNER_TEMP}/locks.json"
+
+      - name: Build the wheel and sdist twice from a fixed source epoch
+        run: |
+          source_epoch="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH="${source_epoch}"
+          uv build --no-sources --out-dir "${RUNNER_TEMP}/dist-a"
+          uv build --no-sources --out-dir "${RUNNER_TEMP}/dist-b"
+          cmp "${RUNNER_TEMP}/dist-a/${DISTRIBUTION_BASENAME}-py3-none-any.whl" \
+            "${RUNNER_TEMP}/dist-b/${DISTRIBUTION_BASENAME}-py3-none-any.whl"
+          cmp "${RUNNER_TEMP}/dist-a/${DISTRIBUTION_BASENAME}.tar.gz" \
+            "${RUNNER_TEMP}/dist-b/${DISTRIBUTION_BASENAME}.tar.gz"
+          uv build --wheel "${RUNNER_TEMP}/dist-a/${DISTRIBUTION_BASENAME}.tar.gz" \
+            --out-dir "${RUNNER_TEMP}/from-sdist"
+          cmp "${RUNNER_TEMP}/dist-a/${DISTRIBUTION_BASENAME}-py3-none-any.whl" \
+            "${RUNNER_TEMP}/from-sdist/${DISTRIBUTION_BASENAME}-py3-none-any.whl"
+
+      - name: Inspect exact distribution contents without extraction
+        run: |
+          .venv/bin/python -m equity_risk_engine.release.qualification distributions \
+            --project-root "${GITHUB_WORKSPACE}" \
+            --wheel "${RUNNER_TEMP}/dist-a/${DISTRIBUTION_BASENAME}-py3-none-any.whl" \
+            --sdist "${RUNNER_TEMP}/dist-a/${DISTRIBUTION_BASENAME}.tar.gz" \
+            --output "${RUNNER_TEMP}/distribution-qualification.json"
+          (
+            cd "${RUNNER_TEMP}"
+            sha256sum \
+              "dist-a/${DISTRIBUTION_BASENAME}-py3-none-any.whl" \
+              "dist-a/${DISTRIBUTION_BASENAME}.tar.gz" \
+              "dist-b/${DISTRIBUTION_BASENAME}-py3-none-any.whl" \
+              "dist-b/${DISTRIBUTION_BASENAME}.tar.gz"
+          ) > "${RUNNER_TEMP}/distribution-sha256.txt"
+
+      - name: Install the wheel into a clean lock-derived environment
+        run: |
+          uv export --locked --no-dev --no-emit-project --no-annotate --no-header \
+            --output-file "${RUNNER_TEMP}/runtime-requirements.txt"
+          uv venv --python 3.13 "${RUNNER_TEMP}/wheel-environment"
+          uv pip install --python "${RUNNER_TEMP}/wheel-environment/bin/python" \
+            --require-hashes --requirements "${RUNNER_TEMP}/runtime-requirements.txt"
+          uv pip install --python "${RUNNER_TEMP}/wheel-environment/bin/python" --no-deps \
+            "${RUNNER_TEMP}/dist-a/${DISTRIBUTION_BASENAME}-py3-none-any.whl"
+          uv pip check --python "${RUNNER_TEMP}/wheel-environment/bin/python"
+          "${RUNNER_TEMP}/wheel-environment/bin/python" - <<'PY'
+          import importlib.metadata
+          import os
+          from pathlib import Path
+
+          import equity_risk_engine.release.qualification as qualification
+          from equity_risk_engine.release import ARTIFACT_FORMAT_REGISTRY
+
+          root = Path(qualification.__file__).resolve().parents[1] / "schemas"
+          assert importlib.metadata.version("equity-risk-engine") == os.environ[
+              "REQUESTED_RELEASE_VERSION"
+          ]
+          assert len(tuple(root.glob("*.schema.json"))) == 37
+          assert len(ARTIFACT_FORMAT_REGISTRY) == 50
+          PY
+          "${RUNNER_TEMP}/wheel-environment/bin/python" \
+            -m equity_risk_engine.release.qualification runtime \
+            --output "${RUNNER_TEMP}/installed-wheel-runtime.json"
+
+      - name: Prove build and install did not rewrite accepted locks
+        run: git diff --exit-code -- pyproject.toml uv.lock package.json package-lock.json
+
+      - name: Retain exact distribution evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-distributions
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/dist-a/*
+            ${{ runner.temp }}/distribution-qualification.json
+            ${{ runner.temp }}/distribution-sha256.txt
+            ${{ runner.temp }}/installed-wheel-runtime.json
+            ${{ runner.temp }}/locks.json
+            ${{ runner.temp }}/release-identity.json
+
+      - name: Retain independent build B distribution subjects
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-distributions-build-b
+          if-no-files-found: error
+          retention-days: 30
+          path: ${{ runner.temp }}/dist-b/*
+
+  python-matrix:
+    name: Python ${{ matrix.python-version }} / ${{ matrix.os }}
+    needs: distributions
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    env:
+      DISTRIBUTION_BASENAME: ${{ needs.distributions.outputs.distribution-basename }}
+      MPLCONFIGDIR: ${{ runner.temp }}/matplotlib
+      UV_CACHE_DIR: ${{ runner.temp }}/uv-cache
+      UV_PYTHON: ${{ matrix.python-version }}
+    steps:
+      - name: Check out the exact requested source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ inputs.source_commit }}
+
+      - name: Install the matrix interpreter
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Download the exact qualified distributions
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-distributions
+          path: ${{ runner.temp }}/release-distributions
+
+      - name: Recreate a clean lock-derived installed-wheel environment
+        run: |
+          python -m pip install uv==${UV_VERSION}
+          uv lock --check
+          uv export --locked --all-groups --no-emit-project --no-annotate --no-header \
+            --output-file "${RUNNER_TEMP}/all-requirements.txt"
+          uv venv --python "${{ matrix.python-version }}" "${RUNNER_TEMP}/release-environment"
+          uv pip install --python "${RUNNER_TEMP}/release-environment/bin/python" \
+            --require-hashes --requirements "${RUNNER_TEMP}/all-requirements.txt"
+          uv pip install --python "${RUNNER_TEMP}/release-environment/bin/python" --no-deps \
+            "${RUNNER_TEMP}/release-distributions/${DISTRIBUTION_BASENAME}-py3-none-any.whl"
+          uv pip check --python "${RUNNER_TEMP}/release-environment/bin/python"
+
+      - name: Run exact Python quality and statistical gates
+        shell: bash
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.os }}" = "macos-15" ]; then
+            cell_id="cpython-${{ matrix.python-version }}-darwin-arm64"
+          else
+            cell_id="cpython-${{ matrix.python-version }}-linux-x86_64"
+          fi
+          result="${RUNNER_TEMP}/python-gates-${cell_id}.log"
+          started="${SECONDS}"
+          {
+            "${RUNNER_TEMP}/release-environment/bin/ruff" check . &&
+            "${RUNNER_TEMP}/release-environment/bin/ruff" format --check . &&
+            "${RUNNER_TEMP}/release-environment/bin/mypy" &&
+            "${RUNNER_TEMP}/release-environment/bin/pytest" \
+              --ignore=tests/statistical --cov=equity_risk_engine --cov-report=term-missing &&
+            "${RUNNER_TEMP}/release-environment/bin/pytest" tests/statistical
+          } 2>&1 | tee "${result}"
+          duration="$((SECONDS - started))"
+          "${RUNNER_TEMP}/release-environment/bin/python" \
+            -m equity_risk_engine.release.qualification matrix-cell \
+            --cell-id "${cell_id}" \
+            --result "${result}" \
+            --command-id release-python-quality-statistical-v1 \
+            --duration-seconds "${duration}" \
+            --output "${RUNNER_TEMP}/cell-${cell_id}.json"
+
+      - name: Prove gates did not rewrite accepted locks
+        run: git diff --exit-code -- pyproject.toml uv.lock package.json package-lock.json
+
+      - name: Retain this executed cell
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: python-cell-${{ matrix.python-version }}-${{ matrix.os }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/cell-*.json
+            ${{ runner.temp }}/python-gates-*.log
+
+  node-browser:
+    name: Node and browser / Linux x86_64
+    needs: distributions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      DISTRIBUTION_BASENAME: ${{ needs.distributions.outputs.distribution-basename }}
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
+      UV_CACHE_DIR: ${{ runner.temp }}/uv-cache
+    steps:
+      - name: Check out the exact requested source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ inputs.source_commit }}
+
+      - name: Install CPython 3.13 for canonical evidence
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+
+      - name: Install the exact Node runtime
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.18.1
+          cache: npm
+
+      - name: Download the exact qualified distributions
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-distributions
+          path: ${{ runner.temp }}/release-distributions
+
+      - name: Recreate exact Python and Node runtime graphs
+        run: |
+          test "$(node --version)" = "v${NODE_VERSION}"
+          test "$(npm --version)" = "${NPM_VERSION}"
+          npm ci
+          python -m pip install uv==${UV_VERSION}
+          uv export --locked --no-dev --no-emit-project --no-annotate --no-header \
+            --output-file "${RUNNER_TEMP}/runtime-requirements.txt"
+          uv venv --python 3.13 "${RUNNER_TEMP}/release-environment"
+          uv pip install --python "${RUNNER_TEMP}/release-environment/bin/python" \
+            --require-hashes --requirements "${RUNNER_TEMP}/runtime-requirements.txt"
+          uv pip install --python "${RUNNER_TEMP}/release-environment/bin/python" --no-deps \
+            "${RUNNER_TEMP}/release-distributions/${DISTRIBUTION_BASENAME}-py3-none-any.whl"
+
+      - name: Verify lifecycle policy and exact browser builds
+        run: |
+          node --input-type=module -e \
+            "import fs from 'node:fs'; const lock=JSON.parse(fs.readFileSync('package-lock.json')); const scripts=Object.entries(lock.packages).filter(([,v])=>v.hasInstallScript).map(([p,v])=>[p,v.version]); const expected=[['node_modules/fsevents','2.3.2'],['node_modules/vite/node_modules/fsevents','2.3.3']]; if(JSON.stringify(scripts)!==JSON.stringify(expected)) throw new Error(JSON.stringify(scripts));"
+          node_modules/.bin/playwright install --with-deps chromium firefox webkit
+          node --input-type=module -e \
+            "import { chromium, firefox, webkit } from 'playwright'; for (const [name,kind] of Object.entries({chromium,firefox,webkit})) { const browser=await kind.launch({headless:true}); console.log(name+': '+browser.version()); await browser.close(); }"
+
+      - name: Run exact frontend build, unit, and three-engine browser gates
+        shell: bash
+        run: |
+          set -o pipefail
+          started="${SECONDS}"
+          npm run check:web 2>&1 | tee "${RUNNER_TEMP}/node-browser-gates.log"
+          "${RUNNER_TEMP}/release-environment/bin/python" \
+            -m equity_risk_engine.release.qualification dashboard \
+            --directory "${GITHUB_WORKSPACE}/web/dist" \
+            --output "${RUNNER_TEMP}/dashboard-assets.json"
+          duration="$((SECONDS - started))"
+          "${RUNNER_TEMP}/release-environment/bin/python" \
+            -m equity_risk_engine.release.qualification matrix-cell \
+            --cell-id node-browser-linux-x86_64 \
+            --result "${RUNNER_TEMP}/node-browser-gates.log" \
+            --command-id release-node-browser-gates-v1 \
+            --duration-seconds "${duration}" \
+            --output "${RUNNER_TEMP}/cell-node-browser-linux-x86_64.json"
+
+      - name: Prove build and tests did not rewrite accepted locks
+        run: git diff --exit-code -- pyproject.toml uv.lock package.json package-lock.json
+
+      - name: Retain the executed Node/browser cell
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: node-browser-cell
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/cell-node-browser-linux-x86_64.json
+            ${{ runner.temp }}/dashboard-assets.json
+            ${{ runner.temp }}/node-browser-gates.log
+
+  supply-chain:
+    name: Regenerated Python and Node supply-chain evidence
+    needs: distributions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      UV_CACHE_DIR: ${{ runner.temp }}/uv-cache
+    steps:
+      - name: Check out the exact requested source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ inputs.source_commit }}
+
+      - name: Install CPython 3.11
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.11"
+
+      - name: Install the exact Node runtime
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.18.1
+          cache: npm
+
+      - name: Recreate exact audit environments
+        run: |
+          python -m pip install uv==${UV_VERSION}
+          uv lock --check
+          uv sync --locked --all-groups --no-editable
+          npm ci
+          mkdir "${RUNNER_TEMP}/supply-chain"
+
+      - name: Regenerate Python vulnerability, license, and CycloneDX evidence
+        run: |
+          .venv/bin/pip-audit --format=json \
+            --output "${RUNNER_TEMP}/supply-chain/python-pip-audit.json"
+          .venv/bin/pip-licenses --format=json \
+            --output-file "${RUNNER_TEMP}/supply-chain/python-pip-licenses.json"
+          uv export --locked --all-groups --no-emit-project --format cyclonedx1.5 \
+            --output-file "${RUNNER_TEMP}/supply-chain/python-lock.cdx.json"
+
+      - name: Regenerate Node advisory, signature, and CycloneDX evidence
+        shell: bash
+        run: |
+          set -o pipefail
+          npm audit --audit-level=moderate --json \
+            | tee "${RUNNER_TEMP}/supply-chain/node-audit.json"
+          npm audit signatures --min-release-age=0 --json \
+            | tee "${RUNNER_TEMP}/supply-chain/node-signatures.json"
+          npm sbom --sbom-format cyclonedx \
+            > "${RUNNER_TEMP}/supply-chain/node-lock.cdx.json"
+          npm ls --all
+
+      - name: Prove scans did not rewrite accepted locks
+        run: git diff --exit-code -- pyproject.toml uv.lock package.json package-lock.json
+
+      - name: Retain regenerated supply-chain evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: supply-chain-evidence
+          if-no-files-found: error
+          retention-days: 30
+          path: ${{ runner.temp }}/supply-chain
+
+  retain-evidence:
+    name: Validate and retain complete release evidence
+    needs: [distributions, python-matrix, node-browser, supply-chain]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      UV_CACHE_DIR: ${{ runner.temp }}/uv-cache
+    steps:
+      - name: Check out the exact requested source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ inputs.source_commit }}
+
+      - name: Install CPython 3.13
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+
+      - name: Download distribution evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-distributions
+          path: ${{ runner.temp }}/release-evidence/distributions/build-a
+
+      - name: Download independent build B distribution subjects
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-distributions-build-b
+          path: ${{ runner.temp }}/release-evidence/distributions/build-b
+
+      - name: Download all executed Python cells
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: python-cell-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/release-evidence/matrix-cells
+
+      - name: Download the executed Node/browser cell
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: node-browser-cell
+          path: ${{ runner.temp }}/release-evidence/matrix-cells
+
+      - name: Download regenerated supply-chain evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: supply-chain-evidence
+          path: ${{ runner.temp }}/release-evidence/supply-chain
+
+      - name: Require retained pass evidence for all nine cells
+        shell: bash
+        run: |
+          python -m pip install uv==${UV_VERSION}
+          uv sync --locked --no-editable
+          cell_arguments=()
+          for cell in "${RUNNER_TEMP}/release-evidence/matrix-cells/"cell-*.json; do
+            cell_arguments+=(--cell "${cell}")
+          done
+          .venv/bin/python -m equity_risk_engine.release.qualification matrix \
+            "${cell_arguments[@]}" \
+            --output "${RUNNER_TEMP}/release-evidence/supported-matrix.json"
+
+      - name: Create a relative complete evidence checksum inventory
+        working-directory: ${{ runner.temp }}/release-evidence
+        run: |
+          find . -type l -exec false {} +
+          find . -type f ! -name checksums.sha256 -print0 \
+            | LC_ALL=C sort -z \
+            | xargs -0 shasum -a 256 \
+            > checksums.sha256
+
+      - name: Retain the complete successful evidence package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 90
+          path: ${{ runner.temp }}/release-evidence

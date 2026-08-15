@@ -13,6 +13,7 @@ from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager, suppress
 from contextvars import ContextVar
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import date, datetime
 from enum import StrEnum
@@ -127,6 +128,28 @@ class BacktestNodeKind(StrEnum):
     EVALUATION = "EVALUATION"
     EVIDENCE = "EVIDENCE"
     PROMOTION_ASSESSMENT = "PROMOTION_ASSESSMENT"
+
+
+_COMPATIBLE_SCHEMA_VERSIONS: ContextVar[dict[str, str] | None] = ContextVar(
+    "equity_risk_engine_backtest_artifact_compatible_schema_versions",
+    default=None,
+)
+_COMPATIBLE_WRITER_SCHEMAS: ContextVar[dict[str, bytes] | None] = ContextVar(
+    "equity_risk_engine_backtest_artifact_compatible_writer_schemas",
+    default=None,
+)
+
+
+def _artifact_schema_version(schema_name: str) -> str:
+    versions = _COMPATIBLE_SCHEMA_VERSIONS.get()
+    return (
+        BACKTEST_SCHEMA_VERSION
+        if versions is None
+        else versions.get(
+            schema_name,
+            BACKTEST_SCHEMA_VERSION,
+        )
+    )
 
 
 _NODE_RUN_TYPES: Final = {
@@ -392,7 +415,7 @@ def backtest_table_logical_digest(table: object) -> str:
             "primary_key": list(contract.primary_key),
             "rows": [row.as_mapping() for row in table.rows],
             "schema_name": table.schema_name,
-            "schema_version": BACKTEST_SCHEMA_VERSION,
+            "schema_version": _artifact_schema_version(table.schema_name),
         }
     )
 
@@ -546,7 +569,26 @@ def _decode_document(content: bytes, schema_name: str) -> Any:
         )
         if type(payload) not in {dict, list} or canonical_json_bytes(payload) != content:
             raise ValueError
-        schema_source = _schema_source(schema_name)
+        writer_schemas = _COMPATIBLE_WRITER_SCHEMAS.get()
+        writer_schema = None if writer_schemas is None else writer_schemas.get(schema_name)
+        if writer_schema is None:
+            schema_source = _schema_source(schema_name)
+        else:
+            schema_source = json.loads(
+                writer_schema,
+                object_pairs_hook=_reject_duplicate_pairs,
+                parse_constant=_reject_nonfinite,
+            )
+            if type(schema_source) is not dict:
+                raise ValueError
+        writer_version = _artifact_schema_version(schema_name)
+        if writer_schema is None and writer_version != BACKTEST_SCHEMA_VERSION:
+            schema_source = deepcopy(schema_source)
+            schema_source["schema_version"] = writer_version
+            properties = schema_source.get("properties")
+            if type(properties) is not dict or type(properties.get("schema_version")) is not dict:
+                raise ValueError
+            cast(dict[str, object], properties["schema_version"])["const"] = writer_version
         _validate_json_schema(payload, schema_source, field=schema_name)
         _validate_schema_limits(payload, schema_source, schema_source)
         _require_canonical_code_arrays(payload)
@@ -576,7 +618,7 @@ def _arrow_schema(
 ) -> pa.Schema:
     metadata = {
         b"engine.schema_name": contract.schema_name.encode(),
-        b"engine.schema_version": BACKTEST_SCHEMA_VERSION.encode("ascii"),
+        b"engine.schema_version": _artifact_schema_version(contract.schema_name).encode("ascii"),
         b"calculation_id": calculation_id.encode(),
         b"attempt_id": attempt_id.encode(),
         b"engine.primary_key_fields": canonical_json_bytes(list(contract.primary_key)),
@@ -752,13 +794,20 @@ class ValidatedBacktestPackage:
     node_kind: BacktestNodeKind
     documents: tuple[tuple[str, bytes], ...]
     tables: tuple[BacktestTable, ...]
+    writer_schemas: tuple[tuple[str, bytes], ...] = ()
 
     def document(self, schema_name: str) -> Any:
         try:
             content = dict(self.documents)[schema_name]
         except KeyError:
             raise _error("BACKTEST_ARTIFACT_NOT_FOUND", schema_name) from None
-        return _decode_document(content, schema_name)
+        token = _COMPATIBLE_SCHEMA_VERSIONS.set(dict(self.package.schema_catalog))
+        schema_token = _COMPATIBLE_WRITER_SCHEMAS.set(dict(self.writer_schemas))
+        try:
+            return _decode_document(content, schema_name)
+        finally:
+            _COMPATIBLE_WRITER_SCHEMAS.reset(schema_token)
+            _COMPATIBLE_SCHEMA_VERSIONS.reset(token)
 
     def table(self, schema_name: str) -> BacktestTable:
         for table in self.tables:
@@ -768,7 +817,13 @@ class ValidatedBacktestPackage:
 
     @property
     def table_digests(self) -> dict[str, str]:
-        return {table.schema_name: backtest_table_logical_digest(table) for table in self.tables}
+        token = _COMPATIBLE_SCHEMA_VERSIONS.set(dict(self.package.schema_catalog))
+        try:
+            return {
+                table.schema_name: backtest_table_logical_digest(table) for table in self.tables
+            }
+        finally:
+            _COMPATIBLE_SCHEMA_VERSIONS.reset(token)
 
 
 @dataclass(frozen=True, slots=True)
@@ -2185,10 +2240,19 @@ def validate_backtest_package(
         _read_table(checked, schema_name, paths)
         for schema_name, paths in sorted(table_paths.items())
     )
-    expected_catalog = tuple(sorted(_local_catalog(kind, tables).items()))
+    expected_catalog = tuple(
+        sorted((name, _artifact_schema_version(name)) for name in _local_catalog(kind, tables))
+    )
     if checked.schema_catalog != expected_catalog:
         raise _error("BACKTEST_SCHEMA_CATALOG_INVALID", "schema_catalog")
-    validated = ValidatedBacktestPackage(checked, kind, documents, tables)
+    writer_schemas = _COMPATIBLE_WRITER_SCHEMAS.get()
+    validated = ValidatedBacktestPackage(
+        checked,
+        kind,
+        documents,
+        tables,
+        () if writer_schemas is None else tuple(sorted(writer_schemas.items())),
+    )
     _require_document_relationships(validated)
     return validated
 
@@ -2221,8 +2285,40 @@ def validate_backtest_promotion_assessment_package(
     )
 
 
-def validate_backtest_package_compatible(package: object) -> object:
+def validate_backtest_package_compatible(
+    package: object,
+    *,
+    compatibility_evidence: object | None = None,
+) -> object:
     """Dispatch M6 exactly while preserving the established M4/M5 readers."""
+
+    if compatibility_evidence is not None:
+        from equity_risk_engine.release.compatibility import (
+            CompatibilityDispatchEvidence,
+            CompatibilityRoute,
+            ReleaseCompatibilityError,
+        )
+
+        if type(compatibility_evidence) is not CompatibilityDispatchEvidence:
+            raise _error("COMPATIBILITY_EVIDENCE_INVALID", "compatibility_evidence")
+        try:
+            versions = dict(
+                compatibility_evidence.require_package(
+                    package,
+                    route=CompatibilityRoute.BACKTEST_V2,
+                )
+            )
+        except ReleaseCompatibilityError as exc:
+            raise _error(exc.code, exc.field) from None
+        token = _COMPATIBLE_SCHEMA_VERSIONS.set(versions)
+        schema_token = _COMPATIBLE_WRITER_SCHEMAS.set(
+            dict(compatibility_evidence.writer_schema_bytes)
+        )
+        try:
+            return validate_backtest_package(package)
+        finally:
+            _COMPATIBLE_WRITER_SCHEMAS.reset(schema_token)
+            _COMPATIBLE_SCHEMA_VERSIONS.reset(token)
 
     try:
         checked = validate_sealed_package(package)

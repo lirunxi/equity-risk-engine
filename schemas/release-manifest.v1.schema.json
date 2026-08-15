@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "release-manifest.v1",
+  "schema_name": "release-manifest",
+  "schema_version": "1.0",
+  "format": "CANONICAL_JSON_OBJECT",
+  "path": "release-manifest.v1.json",
+  "primary_key": ["release_manifest_id"],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "release_manifest_id", "contract_id", "schema_name", "schema_version",
+    "source", "dependency_lock_ids", "build_lock_ids", "configuration_ids",
+    "schema_ids", "template_ids", "fixture_ids", "code_source_ids", "components",
+    "audit", "limitations", "eligibility"
+  ],
+  "properties": {
+    "release_manifest_id": {"$ref": "#/$defs/sha256"},
+    "contract_id": {"const": "RELEASE_EVIDENCE_CONTRACT_V1"},
+    "schema_name": {"const": "release-manifest"},
+    "schema_version": {"const": "1.0"},
+    "source": {"$ref": "#/$defs/source"},
+    "dependency_lock_ids": {"$ref": "#/$defs/identitySet"},
+    "build_lock_ids": {"$ref": "#/$defs/identitySet"},
+    "configuration_ids": {"$ref": "#/$defs/identitySet"},
+    "schema_ids": {"$ref": "#/$defs/identitySet"},
+    "template_ids": {"$ref": "#/$defs/identitySet"},
+    "fixture_ids": {"$ref": "#/$defs/identitySet"},
+    "code_source_ids": {"$ref": "#/$defs/identitySet"},
+    "components": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "prefixItems": [
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "source-and-lock"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "schema-catalog"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "fixtures"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "quality-gates"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "statistical-evidence"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "provider-and-licensing"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "local-api-security"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "browser-accessibility"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "walk-forward"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "ten-session-evidence"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "benchmark"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "reference-report"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "audit"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "limitations"}}},
+        {"$ref": "#/$defs/component", "properties": {"component_name": {"const": "distributions"}}}
+      ],
+      "items": false
+    },
+    "audit": {"$ref": "#/$defs/audit"},
+    "limitations": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {"$ref": "#/$defs/limitation"},
+      "uniqueItems": true
+    },
+    "eligibility": {"enum": ["ELIGIBLE", "INELIGIBLE"]}
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "sha256": {"type": "string", "pattern": "^sha256-[0-9a-f]{64}$"},
+    "safePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "^(?:source-and-lock|schema-catalog|fixtures|quality-gates|statistical-evidence|provider-and-licensing|local-api-security|browser-accessibility|walk-forward|ten-session-evidence|benchmark|reference-report|audit|limitations|distributions)/[A-Za-z0-9._=@+,-]+(?:/[A-Za-z0-9._=@+,-]+)*$"
+    },
+    "identitySet": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {"$ref": "#/$defs/identifier"},
+      "uniqueItems": true
+    },
+    "limitationIds": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {"$ref": "#/$defs/sha256"},
+      "uniqueItems": true
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relative_path", "content_digest"],
+      "properties": {
+        "relative_path": {"$ref": "#/$defs/safePath"},
+        "content_digest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_identity_id", "python_version", "release_tag", "source_commit",
+        "code_source_id", "source_commit_exists", "tag_exists",
+        "tag_resolves_to_source", "fresh_checkout_clean"
+      ],
+      "properties": {
+        "source_identity_id": {"$ref": "#/$defs/sha256"},
+        "python_version": {"type": "string", "pattern": "^1\\.0\\.0rc[1-9][0-9]*$"},
+        "release_tag": {"type": "string", "pattern": "^v1\\.0\\.0-rc\\.[1-9][0-9]*$"},
+        "source_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "code_source_id": {"$ref": "#/$defs/identifier"},
+        "source_commit_exists": {"type": "boolean"},
+        "tag_exists": {"type": "boolean"},
+        "tag_resolves_to_source": {"type": "boolean"},
+        "fresh_checkout_clean": {"type": "boolean"}
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component_id", "component_name", "evidence_kind", "producer", "command",
+        "execution_environment_id", "code_source_id", "dependency_lock_id",
+        "configuration_id", "fixture_id", "duration_seconds", "status", "sealed",
+        "compatible", "classification", "files", "limitation_ids"
+      ],
+      "properties": {
+        "component_id": {"$ref": "#/$defs/sha256"},
+        "component_name": {"enum": [
+          "source-and-lock", "schema-catalog", "fixtures", "quality-gates",
+          "statistical-evidence", "provider-and-licensing", "local-api-security",
+          "browser-accessibility", "walk-forward", "ten-session-evidence", "benchmark",
+          "reference-report", "audit", "limitations", "distributions"
+        ]},
+        "evidence_kind": {"$ref": "#/$defs/identifier"},
+        "producer": {"$ref": "#/$defs/identifier"},
+        "command": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "execution_environment_id": {"$ref": "#/$defs/identifier"},
+        "code_source_id": {"$ref": "#/$defs/identifier"},
+        "dependency_lock_id": {"$ref": "#/$defs/identifier"},
+        "configuration_id": {"$ref": "#/$defs/identifier"},
+        "fixture_id": {"$ref": "#/$defs/identifier"},
+        "duration_seconds": {"type": "number", "minimum": 0, "exclusiveMaximum": 1000000000000},
+        "status": {"enum": ["PASSED", "PENDING", "PARTIAL", "FAILED", "CANCELLED"]},
+        "sealed": {"type": "boolean"},
+        "compatible": {"type": "boolean"},
+        "classification": {"enum": ["SHAREABLE", "PRIVATE", "LICENSED_RAW", "SECRET_BEARING"]},
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100000,
+          "items": {"$ref": "#/$defs/file"},
+          "uniqueItems": true
+        },
+        "limitation_ids": {"$ref": "#/$defs/limitationIds"}
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audit_id", "recommendation", "status", "report_path", "report_digest",
+        "critical_finding_count", "high_finding_count", "limitation_ids",
+        "d123_dispositioned"
+      ],
+      "properties": {
+        "audit_id": {"$ref": "#/$defs/sha256"},
+        "recommendation": {"enum": ["PASS", "PASS_WITH_LIMITATIONS", "FAIL"]},
+        "status": {"enum": ["PASSED", "PENDING", "PARTIAL", "FAILED", "CANCELLED"]},
+        "report_path": {"$ref": "#/$defs/safePath"},
+        "report_digest": {"$ref": "#/$defs/sha256"},
+        "critical_finding_count": {"type": "integer", "minimum": 0},
+        "high_finding_count": {"type": "integer", "minimum": 0},
+        "limitation_ids": {"$ref": "#/$defs/limitationIds"},
+        "d123_dispositioned": {"type": "boolean"}
+      }
+    },
+    "limitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limitation_id", "limitation_code", "description_digest", "evidence_reference",
+        "disposition", "release_blocking"
+      ],
+      "properties": {
+        "limitation_id": {"$ref": "#/$defs/sha256"},
+        "limitation_code": {"$ref": "#/$defs/identifier"},
+        "description_digest": {"$ref": "#/$defs/sha256"},
+        "evidence_reference": {"$ref": "#/$defs/safePath"},
+        "disposition": {"enum": ["ACCEPTED_UNDER_D123", "UNRESOLVED", "REJECTED"]},
+        "release_blocking": {"type": "boolean"}
+      }
+    }
+  }
+}

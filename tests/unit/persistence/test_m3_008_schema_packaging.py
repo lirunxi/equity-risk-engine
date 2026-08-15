@@ -55,7 +55,11 @@ EXPECTED_M6_SCHEMAS = {
     "report-reconciliation.v2.schema.json",
 }
 
-EXPECTED_SCHEMAS = EXPECTED_V1_SCHEMAS | EXPECTED_V2_SCHEMAS | EXPECTED_M6_SCHEMAS
+EXPECTED_M7_SCHEMAS = {"release-manifest.v1.schema.json"}
+
+EXPECTED_SCHEMAS = (
+    EXPECTED_V1_SCHEMAS | EXPECTED_V2_SCHEMAS | EXPECTED_M6_SCHEMAS | EXPECTED_M7_SCHEMAS
+)
 
 
 def test_force_included_schemas_are_discoverable_from_a_staged_package(tmp_path: Path) -> None:

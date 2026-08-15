@@ -13,6 +13,7 @@ import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import date
 from functools import cache
@@ -32,6 +33,12 @@ from equity_risk_engine.domain.market_time import (
     parse_aware_instant,
 )
 from equity_risk_engine.domain.vocabulary import AttemptStatus, FailureCode
+from equity_risk_engine.persistence.advanced_risk_artifacts import (
+    _COMPATIBLE_SCHEMA_VERSIONS as _ADVANCED_COMPATIBLE_SCHEMA_VERSIONS,
+)
+from equity_risk_engine.persistence.advanced_risk_artifacts import (
+    _COMPATIBLE_WRITER_SCHEMAS as _ADVANCED_COMPATIBLE_WRITER_SCHEMAS,
+)
 from equity_risk_engine.persistence.advanced_risk_artifacts import (
     ADVANCED_RISK_ARTIFACT_SCHEMA_VERSION,
     ALL_V2_SCHEMA_NAMES,
@@ -70,6 +77,26 @@ RETAIL_SCHEMA_NAMES: Final = frozenset(
         RETAIL_CORRELATION_SCHEMA_NAME,
     }
 )
+_COMPATIBLE_SCHEMA_VERSIONS: ContextVar[dict[str, str] | None] = ContextVar(
+    "equity_risk_engine_retail_artifact_compatible_schema_versions",
+    default=None,
+)
+_COMPATIBLE_WRITER_SCHEMAS: ContextVar[dict[str, bytes] | None] = ContextVar(
+    "equity_risk_engine_retail_artifact_compatible_writer_schemas",
+    default=None,
+)
+
+
+def _artifact_schema_version(schema_name: str) -> str:
+    versions = _COMPATIBLE_SCHEMA_VERSIONS.get()
+    default = (
+        RETAIL_RESULT_SCHEMA_VERSION
+        if schema_name in RETAIL_SCHEMA_NAMES
+        else ADVANCED_RISK_ARTIFACT_SCHEMA_VERSION
+    )
+    return default if versions is None else versions.get(schema_name, default)
+
+
 RETAIL_ARTIFACT_PATHS: Final = {
     RETAIL_RESULT_CONTEXT_SCHEMA_NAME: "results/retail-result-context.v1.json",
     RETAIL_ANALYTICS_SCHEMA_NAME: "results/retail-analytics.v1.json",
@@ -672,7 +699,30 @@ def _validate_schema_node(value: object, schema: dict[str, Any], root: dict[str,
 
 
 def _validate_schema(value: object, *, schema_name: str) -> None:
-    source = _schema_source(schema_name)
+    writer_schemas = _COMPATIBLE_WRITER_SCHEMAS.get()
+    content = None if writer_schemas is None else writer_schemas.get(schema_name)
+    if content is None:
+        source = _schema_source(schema_name)
+    else:
+        try:
+            decoded = json.loads(
+                content,
+                object_pairs_hook=_reject_duplicate_pairs,
+                parse_constant=_reject_nonfinite,
+            )
+        except (UnicodeError, json.JSONDecodeError, ValueError):
+            raise _error("RETAIL_ARTIFACT_SCHEMA_SOURCE_INVALID", schema_name) from None
+        if type(decoded) is not dict:
+            raise _error("RETAIL_ARTIFACT_SCHEMA_SOURCE_INVALID", schema_name)
+        source = cast(dict[str, Any], decoded)
+    writer_version = _artifact_schema_version(schema_name)
+    if content is None and writer_version != RETAIL_RESULT_SCHEMA_VERSION:
+        source = deepcopy(source)
+        source["schema_version"] = writer_version
+        properties = source.get("properties")
+        if type(properties) is not dict or type(properties.get("schema_version")) is not dict:
+            raise _error("RETAIL_ARTIFACT_SCHEMA_SOURCE_INVALID", schema_name)
+        cast(dict[str, object], properties["schema_version"])["const"] = writer_version
     try:
         _validate_schema_node(value, source, source)
     except (_SchemaMismatch, re.error, TypeError, ValueError, OverflowError):
@@ -1831,9 +1881,7 @@ def _validate_m4_model_subset(
     if (
         not model_catalog
         or set(model_catalog) - ALL_V2_SCHEMA_NAMES
-        or any(
-            version != ADVANCED_RISK_ARTIFACT_SCHEMA_VERSION for version in model_catalog.values()
-        )
+        or any(version != _artifact_schema_version(name) for name, version in model_catalog.items())
     ):
         raise _error("RETAIL_ARTIFACT_M4_PACKAGE_INVALID", "schema_catalog")
     try:
@@ -1853,7 +1901,7 @@ def validate_retail_result_package(package: object) -> ValidatedRetailResultExte
         raise _error(str(exc.code), exc.field) from None
     catalog = dict(checked.schema_catalog)
     retail_catalog = {name: catalog[name] for name in RETAIL_SCHEMA_NAMES if name in catalog}
-    if retail_catalog != {name: RETAIL_RESULT_SCHEMA_VERSION for name in RETAIL_SCHEMA_NAMES}:
+    if retail_catalog != {name: _artifact_schema_version(name) for name in RETAIL_SCHEMA_NAMES}:
         raise _error("RETAIL_ARTIFACT_SCHEMA_CATALOG_MISMATCH", "schema_catalog")
     files = _files(checked)
     result_paths = {path for path in files if path.startswith("results/")}
@@ -1970,8 +2018,43 @@ def build_retail_result_sealed_package(
     return validated
 
 
-def validate_retail_result_package_compatible(package: object) -> RetailResultCompatibility:
+def validate_retail_result_package_compatible(
+    package: object,
+    *,
+    compatibility_evidence: object | None = None,
+) -> RetailResultCompatibility:
     """Return explicit no-extension evidence for an unchanged legacy M4 package."""
+
+    if compatibility_evidence is not None:
+        from equity_risk_engine.release.compatibility import (
+            CompatibilityDispatchEvidence,
+            CompatibilityRoute,
+            ReleaseCompatibilityError,
+        )
+
+        if type(compatibility_evidence) is not CompatibilityDispatchEvidence:
+            raise _error("COMPATIBILITY_EVIDENCE_INVALID", "compatibility_evidence")
+        try:
+            versions = dict(
+                compatibility_evidence.require_package(
+                    package,
+                    route=CompatibilityRoute.RETAIL_RESULT_V1,
+                )
+            )
+        except ReleaseCompatibilityError as exc:
+            raise _error(exc.code, exc.field) from None
+        retail_token = _COMPATIBLE_SCHEMA_VERSIONS.set(versions)
+        advanced_token = _ADVANCED_COMPATIBLE_SCHEMA_VERSIONS.set(versions)
+        writer_schemas = dict(compatibility_evidence.writer_schema_bytes)
+        retail_schema_token = _COMPATIBLE_WRITER_SCHEMAS.set(writer_schemas)
+        advanced_schema_token = _ADVANCED_COMPATIBLE_WRITER_SCHEMAS.set(writer_schemas)
+        try:
+            return validate_retail_result_package_compatible(package)
+        finally:
+            _ADVANCED_COMPATIBLE_WRITER_SCHEMAS.reset(advanced_schema_token)
+            _COMPATIBLE_WRITER_SCHEMAS.reset(retail_schema_token)
+            _ADVANCED_COMPATIBLE_SCHEMA_VERSIONS.reset(advanced_token)
+            _COMPATIBLE_SCHEMA_VERSIONS.reset(retail_token)
 
     try:
         checked = validate_sealed_package(package)

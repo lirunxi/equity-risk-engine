@@ -17,6 +17,8 @@ from bisect import bisect_right
 from collections import defaultdict
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import suppress
+from contextvars import ContextVar
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import date, datetime
 from functools import cache, lru_cache
@@ -81,6 +83,56 @@ JSON_SCHEMA_NAMES: Final = (
     DIAGNOSTICS_SCHEMA_NAME,
 )
 ALL_V2_SCHEMA_NAMES: Final = frozenset((*JSON_SCHEMA_NAMES, *TABLE_SCHEMA_NAMES))
+
+_COMPATIBLE_SCHEMA_VERSIONS: ContextVar[Mapping[str, str] | None] = ContextVar(
+    "equity_risk_engine_advanced_artifact_compatible_schema_versions",
+    default=None,
+)
+_COMPATIBLE_WRITER_SCHEMAS: ContextVar[Mapping[str, bytes] | None] = ContextVar(
+    "equity_risk_engine_advanced_artifact_compatible_writer_schemas",
+    default=None,
+)
+
+
+def _artifact_schema_version(schema_name: str) -> str:
+    versions = _COMPATIBLE_SCHEMA_VERSIONS.get()
+    return (
+        ADVANCED_RISK_ARTIFACT_SCHEMA_VERSION
+        if versions is None
+        else versions.get(
+            schema_name,
+            ADVANCED_RISK_ARTIFACT_SCHEMA_VERSION,
+        )
+    )
+
+
+def _compatible_json_schema_source(schema_name: str) -> dict[str, Any]:
+    writer_schemas = _COMPATIBLE_WRITER_SCHEMAS.get()
+    content = None if writer_schemas is None else writer_schemas.get(schema_name)
+    if content is not None:
+        try:
+            decoded = json.loads(
+                content,
+                object_pairs_hook=_reject_duplicate_pairs,
+                parse_constant=_reject_nonfinite_constant,
+            )
+        except (UnicodeError, json.JSONDecodeError, ValueError):
+            raise _error("ADVANCED_ARTIFACT_SCHEMA_SOURCE_INVALID", schema_name) from None
+        if type(decoded) is not dict:
+            raise _error("ADVANCED_ARTIFACT_SCHEMA_SOURCE_INVALID", schema_name)
+        return cast(dict[str, Any], decoded)
+    source = _schema_source(schema_name)
+    writer_version = _artifact_schema_version(schema_name)
+    if writer_version == ADVANCED_RISK_ARTIFACT_SCHEMA_VERSION:
+        return source
+    compatible = deepcopy(source)
+    compatible["schema_version"] = writer_version
+    properties = compatible.get("properties")
+    if type(properties) is not dict or type(properties.get("schema_version")) is not dict:
+        raise _error("ADVANCED_ARTIFACT_SCHEMA_SOURCE_INVALID", schema_name)
+    cast(dict[str, object], properties["schema_version"])["const"] = writer_version
+    return compatible
+
 
 _PARQUET_POLICY_METADATA: Final[dict[bytes, bytes]] = {
     b"engine.parquet.format_version": PARQUET_FORMAT_VERSION.encode("ascii"),
@@ -366,7 +418,7 @@ def _json_document(value: object, *, schema_name: str) -> bytes:
     else:
         raise _error("ADVANCED_ARTIFACT_JSON_INVALID", schema_name)
     payload = _decode_json_document(content, schema_name=schema_name)
-    _validate_json_schema(payload, _schema_source(schema_name), field=schema_name)
+    _validate_json_schema(payload, _compatible_json_schema_source(schema_name), field=schema_name)
     return content
 
 
@@ -993,7 +1045,7 @@ def _arrow_schema(schema_name: str, *, calculation_id: str, attempt_id: str) -> 
     fields, primary_key, _ = _table_contract(schema_name)
     metadata = {
         b"engine.schema_name": schema_name.encode("utf-8"),
-        b"engine.schema_version": ADVANCED_RISK_ARTIFACT_SCHEMA_VERSION.encode("ascii"),
+        b"engine.schema_version": _artifact_schema_version(schema_name).encode("ascii"),
         b"calculation_id": calculation_id.encode("utf-8"),
         b"attempt_id": attempt_id.encode("utf-8"),
         b"engine.primary_key_fields": canonical_json_bytes(list(primary_key)),
@@ -1054,6 +1106,7 @@ class _CanonicalParquetRowSequence(Sequence[AdvancedTableRow]):
     """Immutable lazy logical rows backed only by canonical Parquet part bytes."""
 
     schema_name: str
+    schema_version: str
     calculation_id: str
     attempt_id: str
     parts: tuple[bytes, ...]
@@ -1099,6 +1152,7 @@ class _CanonicalParquetRowSequence(Sequence[AdvancedTableRow]):
             raise _error("ADVANCED_ARTIFACT_PARQUET_INVALID", schema_name)
         return cls(
             schema_name=schema_name,
+            schema_version=_artifact_schema_version(schema_name),
             calculation_id=calculation_id,
             attempt_id=attempt_id,
             parts=parts,
@@ -1115,12 +1169,13 @@ class _CanonicalParquetRowSequence(Sequence[AdvancedTableRow]):
     def _iter_batches(self) -> Iterator[pa.RecordBatch]:
         """Stream every physical row once without materializing Python row objects."""
 
-        expected_schema = _arrow_schema(
-            self.schema_name,
-            calculation_id=self.calculation_id,
-            attempt_id=self.attempt_id,
-        )
+        token = _COMPATIBLE_SCHEMA_VERSIONS.set({self.schema_name: self.schema_version})
         try:
+            expected_schema = _arrow_schema(
+                self.schema_name,
+                calculation_id=self.calculation_id,
+                attempt_id=self.attempt_id,
+            )
             for content, expected_count in zip(
                 self.parts,
                 self.part_row_counts,
@@ -1142,6 +1197,8 @@ class _CanonicalParquetRowSequence(Sequence[AdvancedTableRow]):
             raise
         except (pa.ArrowException, OSError, TypeError, ValueError, OverflowError):
             raise _error("ADVANCED_ARTIFACT_PARQUET_INVALID", self.schema_name) from None
+        finally:
+            _COMPATIBLE_SCHEMA_VERSIONS.reset(token)
 
     def __iter__(self) -> Iterator[AdvancedTableRow]:
         previous_key: tuple[object, ...] | None = None
@@ -5563,7 +5620,7 @@ def validate_advanced_risk_artifact_package(
     if type(require_all_models) is not bool:
         raise _error("ADVANCED_ARTIFACT_POLICY_INVALID", "require_all_models")
     catalog = dict(checked.schema_catalog)
-    if any(version != ADVANCED_RISK_ARTIFACT_SCHEMA_VERSION for version in catalog.values()):
+    if any(version != _artifact_schema_version(name) for name, version in catalog.items()):
         raise _error("ADVANCED_ARTIFACT_GENERATION_MIXED", "schema_catalog")
     if not set(catalog).issubset(ALL_V2_SCHEMA_NAMES):
         raise _error("ADVANCED_ARTIFACT_SCHEMA_CATALOG_MISMATCH", "schema_catalog")
@@ -5683,7 +5740,7 @@ def validate_advanced_risk_artifact_package(
 
     if set(model_files) != consumed:
         raise _error("ADVANCED_ARTIFACT_PATH_INVALID", "unexpected_model_artifact")
-    if catalog != {name: ADVANCED_RISK_ARTIFACT_SCHEMA_VERSION for name in used_schemas}:
+    if catalog != {name: _artifact_schema_version(name) for name in used_schemas}:
         raise _error("ADVANCED_ARTIFACT_SCHEMA_CATALOG_MISMATCH", "schema_catalog")
     return _validate_package_semantics(
         checked,
@@ -5692,6 +5749,41 @@ def validate_advanced_risk_artifact_package(
         evaluations=tuple(evaluations),
         require_all_models=require_all_models,
     )
+
+
+def validate_advanced_risk_artifact_package_compatible(
+    package: object,
+    compatibility_evidence: object,
+    *,
+    require_all_models: object = False,
+) -> ValidatedAdvancedRiskArtifactPackage:
+    """Validate original generation-2 bytes under dispatcher-proven writer minors."""
+
+    from equity_risk_engine.release.compatibility import (
+        CompatibilityDispatchEvidence,
+        CompatibilityRoute,
+        ReleaseCompatibilityError,
+    )
+
+    if type(compatibility_evidence) is not CompatibilityDispatchEvidence:
+        raise _error("COMPATIBILITY_EVIDENCE_INVALID", "compatibility_evidence")
+    try:
+        versions = compatibility_evidence.require_package(
+            package,
+            route=CompatibilityRoute.ADVANCED_RISK_V2,
+        )
+    except ReleaseCompatibilityError as exc:
+        raise _error(exc.code, exc.field) from None
+    token = _COMPATIBLE_SCHEMA_VERSIONS.set(versions)
+    schema_token = _COMPATIBLE_WRITER_SCHEMAS.set(compatibility_evidence.writer_schema_bytes)
+    try:
+        return validate_advanced_risk_artifact_package(
+            package,
+            require_all_models=require_all_models,
+        )
+    finally:
+        _COMPATIBLE_WRITER_SCHEMAS.reset(schema_token)
+        _COMPATIBLE_SCHEMA_VERSIONS.reset(token)
 
 
 def validate_risk_artifact_package_compatible(
@@ -5755,5 +5847,6 @@ __all__ = [
     "build_advanced_table",
     "expected_advanced_table_paths",
     "validate_advanced_risk_artifact_package",
+    "validate_advanced_risk_artifact_package_compatible",
     "validate_risk_artifact_package_compatible",
 ]

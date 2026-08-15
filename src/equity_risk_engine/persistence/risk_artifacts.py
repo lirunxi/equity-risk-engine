@@ -11,6 +11,7 @@ import math
 import re
 import sys
 from collections.abc import Iterable, Mapping
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path, PurePosixPath
@@ -98,6 +99,28 @@ CONTRIBUTION_SCHEMA_NAME: Final = "contribution"
 SCENARIO_PNL_SCHEMA_NAME: Final = "scenario-pnl"
 TAIL_SCENARIO_SCHEMA_NAME: Final = "tail-scenario"
 TAIL_SCENARIO_POSITION_SCHEMA_NAME: Final = "tail-scenario-position"
+
+_COMPATIBLE_SCHEMA_VERSIONS: ContextVar[Mapping[str, str] | None] = ContextVar(
+    "equity_risk_engine_risk_artifact_compatible_schema_versions",
+    default=None,
+)
+_COMPATIBLE_WRITER_SCHEMAS: ContextVar[Mapping[str, bytes] | None] = ContextVar(
+    "equity_risk_engine_risk_artifact_compatible_writer_schemas",
+    default=None,
+)
+
+
+def _artifact_schema_version(schema_name: str) -> str:
+    versions = _COMPATIBLE_SCHEMA_VERSIONS.get()
+    return (
+        RISK_ARTIFACT_SCHEMA_VERSION
+        if versions is None
+        else versions.get(
+            schema_name,
+            RISK_ARTIFACT_SCHEMA_VERSION,
+        )
+    )
+
 
 PARQUET_FORMAT_VERSION: Final = "2.6"
 PARQUET_DATA_PAGE_VERSION: Final = "2.0"
@@ -249,6 +272,40 @@ def _schema_source(schema_name: str) -> dict[str, object]:
     if type(decoded) is not dict:
         raise _error("RISK_ARTIFACT_SCHEMA_SOURCE_INVALID", schema_name)
     return cast(dict[str, object], decoded)
+
+
+def _compatible_schema_source(schema_name: str) -> dict[str, object]:
+    writer_schemas = _COMPATIBLE_WRITER_SCHEMAS.get()
+    content = None if writer_schemas is None else writer_schemas.get(schema_name)
+    if content is None:
+        return _schema_source(schema_name)
+    try:
+        decoded = json.loads(content)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise _error("RISK_ARTIFACT_SCHEMA_SOURCE_INVALID", schema_name) from None
+    if type(decoded) is not dict:
+        raise _error("RISK_ARTIFACT_SCHEMA_SOURCE_INVALID", schema_name)
+    return cast(dict[str, object], decoded)
+
+
+def _validate_compatible_json_payload(
+    payload: object,
+    *,
+    schema_name: str,
+    source: Mapping[str, object],
+) -> None:
+    writer_schemas = _COMPATIBLE_WRITER_SCHEMAS.get()
+    if writer_schemas is None or schema_name not in writer_schemas:
+        return
+    from equity_risk_engine.persistence.advanced_risk_artifacts import (
+        AdvancedRiskArtifactError,
+        _validate_json_schema,
+    )
+
+    try:
+        _validate_json_schema(payload, source, field=schema_name)
+    except AdvancedRiskArtifactError:
+        raise _error("RISK_ARTIFACT_JSON_SCHEMA_MISMATCH", schema_name) from None
 
 
 def _model_base(slug: str, model_id: str) -> str:
@@ -764,7 +821,7 @@ def _arrow_schema(schema_name: str, *, calculation_id: str, attempt_id: str) -> 
     contract_fields, primary_key = _table_contract(schema_name)
     metadata = {
         b"engine.schema_name": schema_name.encode("utf-8"),
-        b"engine.schema_version": RISK_ARTIFACT_SCHEMA_VERSION.encode("ascii"),
+        b"engine.schema_version": _artifact_schema_version(schema_name).encode("ascii"),
         b"calculation_id": calculation_id.encode("utf-8"),
         b"attempt_id": attempt_id.encode("utf-8"),
         b"engine.primary_key_fields": canonical_json_bytes(list(primary_key)).rstrip(b"\n"),
@@ -2352,14 +2409,25 @@ def _model_result_from_bytes(content: bytes) -> ModelResultArtifact:
         raise _error("RISK_ARTIFACT_MODEL_RESULT_INVALID", "model_result_json") from None
     if type(payload) is not dict or canonical_json_bytes(payload) != content:
         raise _error("RISK_ARTIFACT_MODEL_RESULT_INVALID", "model_result_json")
-    source = _schema_source(MODEL_RESULT_SCHEMA_NAME)
+    source = _compatible_schema_source(MODEL_RESULT_SCHEMA_NAME)
+    _validate_compatible_json_payload(
+        payload,
+        schema_name=MODEL_RESULT_SCHEMA_NAME,
+        source=source,
+    )
     required = source.get("required")
-    if type(required) is not list or set(payload) != set(required):
+    properties = source.get("properties")
+    if (
+        type(required) is not list
+        or type(properties) is not dict
+        or not set(cast(list[str], required)).issubset(payload)
+        or not set(payload).issubset(properties)
+    ):
         raise _error("RISK_ARTIFACT_MODEL_RESULT_INVALID", "model_result_fields")
     typed = cast(dict[str, object], payload)
     if (
         typed.get("schema_name") != MODEL_RESULT_SCHEMA_NAME
-        or typed.get("schema_version") != RISK_ARTIFACT_SCHEMA_VERSION
+        or typed.get("schema_version") != _artifact_schema_version(MODEL_RESULT_SCHEMA_NAME)
         or type(typed.get("capabilities")) is not dict
     ):
         raise _error("RISK_ARTIFACT_MODEL_RESULT_INVALID", "model_result_schema")
@@ -2723,19 +2791,27 @@ def _diagnostics_from_bytes(content: bytes) -> NormalMCDiagnosticsArtifact:
         payload = json.loads(content)
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise _error("RISK_ARTIFACT_DIAGNOSTICS_INVALID", "diagnostics_json") from None
-    source = _schema_source(DIAGNOSTICS_SCHEMA_NAME)
+    source = _compatible_schema_source(DIAGNOSTICS_SCHEMA_NAME)
+    _validate_compatible_json_payload(
+        payload,
+        schema_name=DIAGNOSTICS_SCHEMA_NAME,
+        source=source,
+    )
     required = source.get("required")
+    properties = source.get("properties")
     if (
         type(payload) is not dict
         or canonical_json_bytes(payload) != content
         or type(required) is not list
-        or set(payload) != set(required)
+        or type(properties) is not dict
+        or not set(cast(list[str], required)).issubset(payload)
+        or not set(payload).issubset(properties)
     ):
         raise _error("RISK_ARTIFACT_DIAGNOSTICS_INVALID", "diagnostics_fields")
     typed = cast(dict[str, object], payload)
     if (
         typed.get("schema_name") != DIAGNOSTICS_SCHEMA_NAME
-        or typed.get("schema_version") != RISK_ARTIFACT_SCHEMA_VERSION
+        or typed.get("schema_version") != _artifact_schema_version(DIAGNOSTICS_SCHEMA_NAME)
         or type(typed.get("stream_evidence")) is not list
         or type(typed.get("precision_evidence")) is not list
     ):
@@ -2989,7 +3065,7 @@ def validate_risk_artifact_package(package: object) -> ValidatedRiskArtifactPack
     if unexpected_model_paths:
         raise _error("RISK_ARTIFACT_PATH_INVALID", "unexpected_model_artifact")
     if dict(checked_package.schema_catalog) != {
-        name: RISK_ARTIFACT_SCHEMA_VERSION for name in used_schemas
+        name: _artifact_schema_version(name) for name in used_schemas
     }:
         raise _error("RISK_ARTIFACT_SCHEMA_CATALOG_MISMATCH", "schema_catalog")
     keys = {(row.model_result.model_id, row.model_result.evaluation_method) for row in bundles}
@@ -2999,6 +3075,36 @@ def validate_risk_artifact_package(package: object) -> ValidatedRiskArtifactPack
         package=checked_package,
         bundles=tuple(bundles),
     )
+
+
+def validate_risk_artifact_package_compatible(
+    package: object,
+    compatibility_evidence: object,
+) -> ValidatedRiskArtifactPackage:
+    """Validate one original v1-generation package under dispatcher-bound versions."""
+
+    from equity_risk_engine.release.compatibility import (
+        CompatibilityDispatchEvidence,
+        CompatibilityRoute,
+        ReleaseCompatibilityError,
+    )
+
+    if type(compatibility_evidence) is not CompatibilityDispatchEvidence:
+        raise _error("COMPATIBILITY_EVIDENCE_INVALID", "compatibility_evidence")
+    try:
+        versions = compatibility_evidence.require_package(
+            package,
+            route=CompatibilityRoute.RISK_V1,
+        )
+    except ReleaseCompatibilityError as exc:
+        raise _error(exc.code, exc.field) from None
+    token = _COMPATIBLE_SCHEMA_VERSIONS.set(versions)
+    schema_token = _COMPATIBLE_WRITER_SCHEMAS.set(compatibility_evidence.writer_schema_bytes)
+    try:
+        return validate_risk_artifact_package(package)
+    finally:
+        _COMPATIBLE_WRITER_SCHEMAS.reset(schema_token)
+        _COMPATIBLE_SCHEMA_VERSIONS.reset(token)
 
 
 __all__ = [
@@ -3031,4 +3137,5 @@ __all__ = [
     "build_normal_mc_diagnostics_artifact",
     "build_risk_sealed_package",
     "validate_risk_artifact_package",
+    "validate_risk_artifact_package_compatible",
 ]

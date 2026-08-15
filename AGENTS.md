@@ -4,6 +4,24 @@
 
 Build a reproducible, explainable equity market-risk engine. Statistical sophistication must never outrun data integrity, contract clarity, or verification evidence.
 
+## Current local MVP / pre-release goal
+
+- D155 changes the active delivery goal from formally certified Release 1 to a
+  personal, local MVP/pre-release checkpoint. Completed M6 checkpoint
+  `f1fc3545db14b953448dca9079a94a541302d9ea` is the MVP feature baseline.
+- Preserve coherent M7 hardening already present, but stop M7 release-evidence and
+  certification expansion. Do not add new evidence parsers, trust frameworks, or
+  release architecture unless the owner later changes this goal explicitly.
+- M7 is incomplete and Release 1 is uncertified. Record unresolved audit and external
+  CI/platform, provider, legal, containment-authority, version/tag, bundle, audit, and
+  publication gates as deferred—not passed or waived.
+- The owner authorizes one clearly labelled local MVP/pre-release checkpoint commit.
+  It is not an M7 milestone checkpoint, Release 1 candidate, certification, tag, or
+  publication.
+- D155 supersedes automatic continuation into further milestone/release work. After
+  the local MVP/pre-release checkpoint and concise handoff, stop until the owner gives
+  a new instruction.
+
 ## Working rules
 
 - Read the relevant definition, architecture, and decision records before editing code.

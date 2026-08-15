@@ -20,6 +20,12 @@
   audit's two findings were resolved by focused remedies and a focused re-audit that
   returned PASS WITH LIMITATIONS with no findings; this milestone-closure commit is
   the single M4 checkpoint and its exact hash is reported after Git creates it**
+- Milestone 5: **COMPLETE — M5-001–M5-006, full suite, focused audit remedies and
+  PASS WITH LIMITATIONS final audit; checkpoint
+  `dee891bb292d1436e635e23221dd0c1452ebce7c` records the package**
+- Milestone 6: **COMPLETE — M6-001–M6-008, one full suite, focused remedies, final
+  independent PASS WITH LIMITATIONS audit with no findings, and checkpoint
+  `f1fc3545db14b953448dca9079a94a541302d9ea` pass**
 - Standing decision authority: **D123 — Main Agent accepts every in-scope Release 1
   decision without individual owner approval; D122 is accepted exactly as recommended**
 
@@ -231,20 +237,32 @@ boundary assigned to CI/M7; neither is missing M5 behavior.
 | `M6-007` | Exact v2 JSON/Parquet write/read/seal, partitions, cross-package validation, source cells, and compatibility dispatch | M6-001–006; generic persistence | deterministic round trips; schema/key/lineage/digest tamper; partial/failure; no v1 manufacture; M4/M5 compatibility | [M6](milestone-06-professional-backtesting.md) |
 | `M6-008` | Exact joined V2 dashboard/API/browser/reviewer report from independently sealed M5 current-risk and M6 backtest sources | M6-007; M5 presentation/API/browser/report | scope/digest join; every source cell; V1 compatibility; partial/claims/security; deterministic report; Vitest/three-engine accessibility | [M6](milestone-06-professional-backtesting.md) |
 
-M6 is accepted automatically under D123. Its retained limitations are the wider pinned
+M6 is accepted automatically under D123 at checkpoint
+`f1fc3545db14b953448dca9079a94a541302d9ea`. Its retained limitations are the wider pinned
 runtime/OS/wheel matrix assigned to M7/CI and the local offline-reference visual
 timeout; neither represents missing M6 behavior.
 
 ## Milestone 7 — Hardening and Release 1
 
-- compatibility, qualified dependencies/locks,
-  provider/license/API/security/privacy/accessibility and exact
-  `RETAIL_PERFORMANCE_BUDGET_V1` validation, release evidence, independent audit,
-  automatic D123 release-milestone acceptance, rollback, and release readiness.
+| Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |
+|---|---|---|---|
+| `M7` | [M7 foundation](milestone-07-hardening-and-release-1.md) | **DEFERRED under D155** — M6 suite/audit/checkpoint `f1fc3545db14b953448dca9079a94a541302d9ea` pass and now form the personal local-MVP feature baseline | **NOT COMPLETE / NOT PASSED** — coherent M7 hardening is preserved in the local MVP/pre-release checkpoint, but the unresolved audit finding and all external release gates remain deferred; there is no Release 1 certification |
 
-Detailed M7 items are decomposed only after the M6 checkpoint and Foundation Entry
-Gate, so release implementation cannot invent interface, evidence, or threshold
-decisions.
+D155 stops M7 certification expansion. The item definitions below remain a record of
+the preserved work and a possible future formal-release path; they are not completion,
+audit, certification, or release claims. No new release-evidence parser or trust
+architecture is authorized by this backlog.
+
+| Item | Outcome | Dependencies | Focused verification | Foundation |
+|---|---|---|---|---|
+| `M7-001` | Executable release manifest/checksum/source contract, complete schema/format registry and compatibility dispatch, zero-current-migration contract, and no-delete retention classification | D154; existing persistence/report readers | golden contracts; all schema/format coverage; v1/v2 invariance; mixed/unknown/higher-minor; no-target migration; exhaustive retention | [M7](milestone-07-hardening-and-release-1.md) |
+| `M7-002` | Reproducible sdist/wheel, installed-package verification, exact dependency/build/runtime/SBOM/license/vulnerability evidence, and retained supported-matrix automation | M7-001; ADR-0003; locks/CI | distribution hashes/contents/imports; lock/metadata drift; 8 Python cells; Node/browser; shareability | [M7](milestone-07-hardening-and-release-1.md) |
+| `M7-003` | Retained provider/license/credential/freshness, loopback/API/browser security/privacy/accessibility, secret scrub, and post-seal network-isolation evidence | M7-001–002; M2/M5/M6 | synthetic provider/custody attacks; Host/Origin/CSRF/CSP/storage; network denial; three-engine accessibility | [M7](milestone-07-hardening-and-release-1.md) |
+| `M7-004` | Canonical FHS/direct-HS/delta-normal/delta-t/normal-MC and 1/2/4-worker conformance evidence | M7-001–002; M3/M4 references | known values; 1,241 blocks; Euler; convergence/precision; logical-output identity; tamper/drift | [M7](milestone-07-hardening-and-release-1.md) |
+| `M7-005` | Exact multi-phase `RETAIL_PERFORMANCE_BUDGET_V1` campaign with retained process measurements | M7-003–004; M4/M5/M6 harnesses | unchanged acquisition/quota/calculation/dashboard/render/interaction/report time/RSS/network/determinism gates | [M7](milestone-07-hardening-and-release-1.md) |
+| `M7-006` | Complete synthetic 1D/10D walk-forward evidence and deterministic fully reconciled joined V2 reference report | M7-003–005; M6 graph/report | schedule/stats/holdout/seals/source cells/report bytes/layout/offline/tamper | [M7](milestone-07-hardening-and-release-1.md) |
+| `M7-007` | Create-new immutable release bundle, manifest/checksum/shareability validation, and truthful readiness preflight | M7-001–006 | bundle determinism; tag/commit/clean tree; paths/symlinks/file set/mutation/secrets; clean reproduction | [M7](milestone-07-hardening-and-release-1.md) |
+| `M7-008` | Clean reproduction, immutable rollback/hotfix drills, final risk review, full suite, independent audit, D123 disposition, and checkpoint | M7-001–007 | prior-byte preservation; new identities; blockers; no High/Critical; exact milestone-close evidence | [M7](milestone-07-hardening-and-release-1.md) |
 
 ## Priority rule
 

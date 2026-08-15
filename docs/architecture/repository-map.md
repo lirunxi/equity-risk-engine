@@ -277,6 +277,12 @@ Contains immutable, synthetic/shareable evidence bundles for accepted release
 candidates and releases. It is not an ordinary runtime output directory and contains no
 licensed or private source data.
 
+Under D154, a final bundle is assembled and validated outside the clean tagged source
+checkout so its manifest can truthfully name that source commit without a self-hash
+cycle. This directory accepts only a separately reviewed import of an already finalized
+bundle; it is never the live output root in the checkout being attested. Import or
+publication cannot alter the recorded source tag, and no bundle may be overwritten.
+
 ### `src/equity_risk_engine` — contract spine plus bounded M2 acquisition work
 
 Follows the module boundaries in `system-architecture.md`. In particular,
