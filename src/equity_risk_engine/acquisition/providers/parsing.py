@@ -318,16 +318,27 @@ def parse_tiingo_catalog_rows(
                     "PROVIDER_RESPONSE_ROWS_EXCEEDED",
                     "CONTACT_PROVIDER_SUPPORT",
                 )
-            if set(row) != set(_CATALOG_FIELDS) or any(
+            ticker = row.get("ticker")
+            if (
+                set(row) != set(_CATALOG_FIELDS)
+                or any(value is None for value in row.values())
+                or type(ticker) is not str
+                or not ticker
+            ):
+                raise _provider_error(
+                    "PROVIDER_RESPONSE_MALFORMED",
+                    "RETRY_LATER_OR_CONTACT_PROVIDER",
+                )
+            if ticker not in expected:
+                continue
+            if any(
                 type(row.get(field)) is not str or not row[field] for field in _CATALOG_FIELDS
             ):
                 raise _provider_error(
                     "PROVIDER_RESPONSE_MALFORMED",
                     "RETRY_LATER_OR_CONTACT_PROVIDER",
                 )
-            ticker = cast(str, row["ticker"])
-            if ticker in expected:
-                matches[ticker].append(row)
+            matches[ticker].append(row)
     except csv.Error:
         raise _provider_error(
             "PROVIDER_RESPONSE_MALFORMED",

@@ -5,7 +5,7 @@
 - Accepted: 2026-08-09
 - Activation: Governs M2-001 and later Release 1 acquisition behavior
 - Deciders: Project owner, Codex
-- Related decisions: D028, D089–D093, D102, D104–D105, D111
+- Related decisions: D028, D089–D093, D102, D104–D105, D111, D159
 - Supersedes: the user-entered ETF portion of D028/DR-09 for Release 1 and the
   Tiingo-only resolution interpretation of D090; it does not change Tiingo's sole
   price/action-provider role
@@ -76,6 +76,11 @@ Release 1 adopts `OPENFIGI_TIINGO_COMMON_STOCK_RESOLUTION_V1`:
    redirect, rate-limit, malformed, oversized, ambiguity, and inconsistency failures
    preserve attempts and do not fall back to the other source or to cached unsealed
    metadata.
+10. Tiingo catalog parsing validates the exact archive, member, header, row bound, and
+    every row's shape plus non-empty ticker selector before selection. Complete field,
+    date, support, uniqueness, interval, and metadata-agreement checks apply to every
+    exact requested ticker. Incomplete non-key fields on unrequested rows are ignored;
+    they are neither repaired nor retained and cannot affect requested-symbol evidence.
 
 The existing no-provider-mixing rule continues to mean one coherent Tiingo
 price/action vintage. The OpenFIGI/Tiingo cross-check is a declared two-source security
@@ -114,6 +119,8 @@ resolution policy, never price mixing or silent provider fallback.
 - anonymous OpenFIGI batching/quota preflight for 1 and 100 symbols;
 - typed auth/rate-limit/timeout/TLS/redirect/malformed/oversized failures for each
   applicable source, with no secret or raw licensed bytes in committed fixtures;
+- valid requested rows remain resolvable when unrelated catalog rows have incomplete
+  non-key fields, while an incomplete requested row or missing selector fails closed;
 - proof that outbound payloads contain no amount, weight, analytics, results, Tiingo
   token, environment value, browser state, or private path; and
 - downstream calculation/report tests with network access denied after sealing.

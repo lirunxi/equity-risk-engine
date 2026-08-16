@@ -344,6 +344,88 @@ def test_catalog_duplicate_symbol_and_metadata_disagreement_fail(
     assert inconsistent.value.code == FailureCode("RESOLUTION_SOURCE_INCONSISTENT")
 
 
+def test_catalog_strictly_validates_requested_rows_after_ignoring_incomplete_others(
+    m2_001_fixture: dict[str, Any],
+) -> None:
+    header, requested, benchmark, trailing = m2_001_fixture["tiingo_catalog_csv"].split("\n")
+    del trailing
+    catalog = "\n".join(
+        (
+            header,
+            "UNRELATED,,ETF,USD,2026-06-24,2026-08-14",
+            requested,
+            benchmark,
+            "ANOTHER,,Stock,USD,2026-06-01,2026-08-14",
+            "",
+        )
+    )
+
+    selected = parse_tiingo_catalog(_zip_csv(catalog), "SYN")
+
+    assert selected.ticker == "SYN"
+    assert selected.exchange == "NASDAQ"
+
+    requested_with_blank_exchange = requested.replace("SYN,NASDAQ", "SYN,")
+    malformed_requested = "\n".join(
+        (header, "UNRELATED,,ETF,USD,2026-06-24,2026-08-14", requested_with_blank_exchange, "")
+    )
+    with pytest.raises(AcquisitionContractError) as malformed:
+        parse_tiingo_catalog(_zip_csv(malformed_requested), "SYN")
+    assert malformed.value.code == FailureCode("PROVIDER_RESPONSE_MALFORMED")
+
+
+def test_resolver_reaches_metadata_with_incomplete_unrequested_catalog_rows(
+    m2_001_fixture: dict[str, Any],
+) -> None:
+    resolver, client = _resolver(m2_001_fixture)
+    header, requested, benchmark, trailing = m2_001_fixture["tiingo_catalog_csv"].split("\n")
+    del trailing
+    catalog = "\n".join(
+        (
+            header,
+            "UNRELATED,,ETF,USD,2026-06-24,2026-08-14",
+            requested,
+            benchmark,
+            "",
+        )
+    )
+    client.results[ProviderEndpoint.TIINGO_CATALOG] = _result(
+        ProviderEndpoint.TIINGO_CATALOG,
+        _zip_csv(catalog),
+        10,
+    )
+
+    record = resolver.resolve(_request(m2_001_fixture))
+
+    assert record.provider_symbol == "SYN"
+    assert [endpoint for endpoint, _kwargs in client.calls] == [
+        ProviderEndpoint.OPENFIGI_MAPPING,
+        ProviderEndpoint.TIINGO_CATALOG,
+        ProviderEndpoint.TIINGO_METADATA,
+    ]
+
+
+@pytest.mark.parametrize(
+    "unrequested_row",
+    (
+        ",,ETF,USD,2026-06-24,2026-08-14",
+        "UNRELATED,,ETF,USD,2026-06-24",
+    ),
+)
+def test_catalog_still_rejects_unidentifiable_or_structurally_short_rows(
+    m2_001_fixture: dict[str, Any],
+    unrequested_row: str,
+) -> None:
+    header, requested, _benchmark, trailing = m2_001_fixture["tiingo_catalog_csv"].split("\n")
+    del trailing
+    catalog = "\n".join((header, unrequested_row, requested, ""))
+
+    with pytest.raises(AcquisitionContractError) as malformed:
+        parse_tiingo_catalog(_zip_csv(catalog), "SYN")
+
+    assert malformed.value.code == FailureCode("PROVIDER_RESPONSE_MALFORMED")
+
+
 @pytest.mark.parametrize(
     ("field", "value", "expected"),
     [
