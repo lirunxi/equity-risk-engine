@@ -1162,6 +1162,26 @@ class M4ReferenceEvaluations:
         return canonical_sha256_id(self.logical_payload(fits))
 
 
+@dataclass(frozen=True, slots=True)
+class M4AvailableEvaluations:
+    """Every available evaluation for a valid 750--1,250-row fit window."""
+
+    delta_normal: ModelEvaluationOutcome
+    normal_mc: M4ReferenceNormalMCEvaluation
+    historical_one_session: M4ReferenceHistoricalEvaluation
+    historical_ten_session: M4ReferenceHistoricalEvaluation | None
+    fhs_one_session: M4ReferenceFhsOneSessionEvaluation
+    fhs_ten_session: M4ReferenceFhsTenSessionEvaluation | None
+    student_t: ModelEvaluationOutcome
+
+    def __post_init__(self) -> None:
+        if (self.historical_ten_session is None) != (self.fhs_ten_session is None):
+            raise M4ReferenceError("M4_REFERENCE_TEN_SESSION_PAIR_INCOMPLETE")
+
+    @property
+    def ten_session_available(self) -> bool:
+        return self.historical_ten_session is not None
+
 def _analytical_request(
     *,
     fixture: M4ReferenceFixture,
@@ -1283,7 +1303,7 @@ def evaluate_m4_reference_historical_one_session(
     fixture: M4ReferenceFixture,
     fitted: FittedModel,
 ) -> M4ReferenceHistoricalEvaluation:
-    """Evaluate the exact 1,250-row one-session historical reference child."""
+    """Evaluate every selected row in a valid one-session historical child."""
 
     request = _scenario_request(
         fixture=fixture,
@@ -1301,7 +1321,8 @@ def evaluate_m4_reference_historical_one_session(
         ordered_group_ids=_reference_group_ids(fixture),
     )
     risk = calculate_historical_v2_risk(valued_scenarios=valued)
-    if len(market.scenarios) != 1250:
+    expected = len(fixture.selected_return_dates)
+    if not 750 <= expected <= 1250 or len(market.scenarios) != expected:
         raise M4ReferenceError("M4_REFERENCE_EMPIRICAL_COUNT_INVALID")
     return M4ReferenceHistoricalEvaluation(market=market, valued=valued, risk=risk)
 
@@ -1337,7 +1358,7 @@ def evaluate_m4_reference_fhs_one_session(
     fixture: M4ReferenceFixture,
     fitted: FittedModel,
 ) -> M4ReferenceFhsOneSessionEvaluation:
-    """Evaluate the exact 1,250-row deterministic FHS reference child."""
+    """Evaluate every selected residual in a valid one-session FHS child."""
 
     request = _scenario_request(
         fixture=fixture,
@@ -1355,7 +1376,8 @@ def evaluate_m4_reference_fhs_one_session(
         ordered_group_ids=_reference_group_ids(fixture),
     )
     risk = calculate_fhs_one_session_risk(valued_scenarios=valued)
-    if len(market.scenarios) != 1250:
+    expected = len(fixture.selected_return_dates)
+    if not 750 <= expected <= 1250 or len(market.scenarios) != expected:
         raise M4ReferenceError("M4_REFERENCE_EMPIRICAL_COUNT_INVALID")
     return M4ReferenceFhsOneSessionEvaluation(market=market, valued=valued, risk=risk)
 
@@ -1609,11 +1631,67 @@ def evaluate_m4_reference_models(
     )
 
 
+def evaluate_m4_available_models(
+    fixture: M4ReferenceFixture,
+    fits: M4ReferenceFits,
+    *,
+    worker_count: int,
+) -> M4AvailableEvaluations:
+    """Evaluate the accepted matrix while omitting only an unavailable 10D pair."""
+
+    count = len(fixture.selected_return_dates)
+    consecutive = count == 1250 and all(
+        right == left + 1
+        for left, right in zip(
+            fixture.ordered_source_schedule_indices,
+            fixture.ordered_source_schedule_indices[1:],
+            strict=False,
+        )
+    )
+    if not 750 <= count <= 1250:
+        raise M4ReferenceError("M4_REFERENCE_EMPIRICAL_COUNT_INVALID")
+    if consecutive:
+        complete = evaluate_m4_reference_models(
+            fixture,
+            fits,
+            worker_count=worker_count,
+        )
+        return M4AvailableEvaluations(
+            delta_normal=complete.delta_normal,
+            normal_mc=complete.normal_mc,
+            historical_one_session=complete.historical_one_session,
+            historical_ten_session=complete.historical_ten_session,
+            fhs_one_session=complete.fhs_one_session,
+            fhs_ten_session=complete.fhs_ten_session,
+            student_t=complete.student_t,
+        )
+    return M4AvailableEvaluations(
+        delta_normal=evaluate_m4_reference_delta_normal(fixture, fits.delta_normal),
+        normal_mc=evaluate_m4_reference_normal_mc(
+            fixture,
+            fits.delta_normal,
+            worker_count=worker_count,
+        ),
+        historical_one_session=evaluate_m4_reference_historical_one_session(
+            fixture,
+            fits.historical,
+        ),
+        historical_ten_session=None,
+        fhs_one_session=evaluate_m4_reference_fhs_one_session(
+            fixture,
+            fits.filtered_historical.fitted_model,
+        ),
+        fhs_ten_session=None,
+        student_t=evaluate_m4_reference_student_t(fixture, fits.student_t),
+    )
+
+
 __all__ = [
     "M4_REFERENCE_FIXTURE_SCHEMA_VERSION",
     "M4_REFERENCE_FIXTURE_SPEC",
     "M4_REFERENCE_ROOT_SEED",
     "M4_REFERENCE_WORKER_COUNTS",
+    "M4AvailableEvaluations",
     "M4ReferenceError",
     "M4ReferenceEvaluations",
     "M4ReferenceFhsOneSessionEvaluation",
@@ -1625,6 +1703,7 @@ __all__ = [
     "M4ReferenceNormalMCEvaluation",
     "build_m4_reference_fixture",
     "evaluate_m4_reference_delta_normal",
+    "evaluate_m4_available_models",
     "evaluate_m4_reference_fhs_one_session",
     "evaluate_m4_reference_fhs_ten_session",
     "evaluate_m4_reference_historical_one_session",

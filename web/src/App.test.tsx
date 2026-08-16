@@ -3,6 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "./App";
+import {
+  BACKTEST_ATTEMPT_ID,
+  joinedDashboardFixture,
+} from "./resultsTestFixture";
 import type {
   CredentialStatus,
   ResolvedPortfolioIntent,
@@ -297,6 +301,44 @@ describe("dashboard input flow", () => {
     },
   );
 
+  it("opens the exact sealed risk and backtest dashboard after one Run action", async () => {
+    const user = userEvent.setup();
+    const joined = joinedDashboardFixture();
+    installFetch((path) => {
+      if (path === "/api/v1/portfolio-intents:resolve") {
+        return jsonResponse(RESOLVED);
+      }
+      if (path === "/api/v1/analysis-workflows") {
+        return jsonResponse(
+          workflow({
+            state: "RENDERING",
+            progress_percent: 100,
+            outcome: "COMPLETED",
+            outcome_code: "ANALYSIS_COMPLETED",
+            terminal_at: "2026-08-15T12:00:00-04:00",
+            result_attempt_ids: [BACKTEST_ATTEMPT_ID],
+          }),
+        );
+      }
+      if (path === `/api/v1/attempts/${BACKTEST_ATTEMPT_ID}/dashboard`) {
+        return jsonResponse(joined);
+      }
+      return jsonResponse(NOT_CONFIGURED);
+    });
+    render(<App />);
+    await screen.findByText("not configured");
+    await enterPortfolio(user);
+    await user.click(screen.getByRole("button", { name: "Review resolved listings" }));
+    await screen.findByText("Apple Inc.");
+    await user.click(screen.getByLabelText(/I reviewed each company/));
+    await user.click(screen.getByRole("button", { name: "Run risk analysis" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Your joined risk and backtest snapshot" }),
+    ).toHaveFocus();
+    expect(window.location.hash).toBe(`#attempt=${BACKTEST_ATTEMPT_ID}`);
+  });
+
   it("binds stale consent, cancellation, and retry to exact workflow identities", async () => {
     const user = userEvent.setup();
     const unsafeCalls: Array<{ path: string; body: unknown }> = [];
@@ -353,7 +395,7 @@ describe("dashboard input flow", () => {
     await user.click(screen.getByRole("button", { name: "Review resolved listings" }));
     await screen.findByText("Apple Inc.");
     await user.click(screen.getByLabelText(/I reviewed each company/));
-    await user.click(screen.getByRole("button", { name: "Analyze portfolio" }));
+    await user.click(screen.getByRole("button", { name: "Run risk analysis" }));
 
     await screen.findByText(/one cached snapshot is eligible/);
     await user.click(screen.getByRole("button", { name: "Refresh status" }));

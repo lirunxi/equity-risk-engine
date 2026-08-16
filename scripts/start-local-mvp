@@ -1,0 +1,45 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_DIRECTORY=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+REPOSITORY_ROOT=$(CDPATH= cd -- "$SCRIPT_DIRECTORY/.." && pwd)
+PYTHON_BINARY="$REPOSITORY_ROOT/.venv/bin/python"
+
+if [ ! -x "$PYTHON_BINARY" ]; then
+  echo "Missing .venv. Create the qualified local environment before starting." >&2
+  exit 1
+fi
+
+NODE_BINARY=$(command -v node 2>/dev/null || true)
+if [ -z "$NODE_BINARY" ]; then
+  USER_DIRECTORY=$($PYTHON_BINARY -c 'from pathlib import Path; print(Path.home())')
+  for NODE_CANDIDATE in \
+    "$USER_DIRECTORY/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node" \
+    /opt/homebrew/bin/node \
+    /usr/local/bin/node
+  do
+    if [ -x "$NODE_CANDIDATE" ]; then
+      NODE_BINARY=$NODE_CANDIDATE
+      break
+    fi
+  done
+fi
+
+if [ -z "$NODE_BINARY" ] || [ ! -x "$NODE_BINARY" ]; then
+  echo "Node.js is required to build the bundled dashboard." >&2
+  exit 1
+fi
+
+VITE_ENTRY="$REPOSITORY_ROOT/node_modules/vite/bin/vite.js"
+if [ ! -f "$VITE_ENTRY" ]; then
+  echo "Missing node_modules. Restore the qualified frontend dependencies." >&2
+  exit 1
+fi
+
+cd "$REPOSITORY_ROOT/web"
+"$NODE_BINARY" "$VITE_ENTRY" build
+
+cd "$REPOSITORY_ROOT"
+exec "$PYTHON_BINARY" -m equity_risk_engine.local_mvp \
+  --assets "$REPOSITORY_ROOT/web/dist" \
+  --port 8765

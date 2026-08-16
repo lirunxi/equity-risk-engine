@@ -5093,9 +5093,10 @@ def _validate_cluster_rows(
         worse_mass = math.fsum(cast(float, row["scenario_weight"]) for row in worse)
         boundary_mass = math.fsum(cast(float, row["scenario_weight"]) for row in boundary)
         remaining_mass = total_mass - worse_mass
-        selected_fraction = remaining_mass / boundary_mass
+        consumed_boundary_mass = min(boundary_mass, remaining_mass)
+        selected_fraction = consumed_boundary_mass / boundary_mass
         if not 0.0 < selected_fraction <= 1.0 or not _within_mass_tolerance(
-            worse_mass + remaining_mass,
+            worse_mass + consumed_boundary_mass,
             total_mass,
             scale=total_mass,
         ):

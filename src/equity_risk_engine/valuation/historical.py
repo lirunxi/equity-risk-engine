@@ -595,7 +595,14 @@ def value_historical_v2_scenarios(
         tolerance = (
             256.0
             * sys.float_info.epsilon
-            * max(1.0, abs(holding_sum), abs(valuation.scenario_pnl), absolute_scale)
+            * max(
+                1.0,
+                abs(valuation.initial_value),
+                abs(valuation.scenario_value),
+                abs(holding_sum),
+                abs(valuation.scenario_pnl),
+                absolute_scale,
+            )
         )
         if (
             valuation.scenario_id != identity.scenario_id

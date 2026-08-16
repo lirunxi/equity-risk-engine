@@ -486,7 +486,7 @@ function ResolutionReview({
           onClick={onAnalyze}
           disabled={!confirmed || busy || workflowStarted}
         >
-          {busy ? "Starting…" : "Analyze portfolio"}
+          {busy ? "Running risk analysis…" : "Run risk analysis"}
         </button>
       </div>
     </section>
@@ -598,8 +598,8 @@ function WorkflowPanel({
             <h3>No compatible sealed result is attached yet</h3>
             <p>
               VaR, Expected Shortfall, and related analytics appear only after this workflow
-              names a compatible sealed result attempt. Backtesting remains explicitly
-              unavailable until Milestone 6 evidence exists. The browser calculates none of it.
+              names a compatible sealed result attempt. Risk and backtest values come from
+              the exact sealed local calculation; the browser calculates none of them.
             </p>
           </div>
         </div>
@@ -737,6 +737,20 @@ export function App() {
     setAttemptFragment(attemptId);
   }
 
+  async function acceptWorkflowResponse(nextWorkflow: WorkflowResponse) {
+    setWorkflow(nextWorkflow);
+    const [attemptId] = nextWorkflow.result_attempt_ids;
+    if (
+      nextWorkflow.outcome !== null &&
+      nextWorkflow.outcome !== "FAILED" &&
+      nextWorkflow.outcome !== "CANCELLED" &&
+      nextWorkflow.result_attempt_ids.length === 1 &&
+      attemptId !== undefined
+    ) {
+      await loadExactDashboard(attemptId);
+    }
+  }
+
   if (dashboard !== null) {
     return (
       <ResultsDashboard
@@ -861,7 +875,9 @@ export function App() {
             }}
             onAnalyze={() => {
               void runAction("workflow", async () => {
-                setWorkflow(await startWorkflow(resolved.resolved_intent_id));
+                await acceptWorkflowResponse(
+                  await startWorkflow(resolved.resolved_intent_id),
+                );
               });
             }}
           />
@@ -873,14 +889,14 @@ export function App() {
             busy={busyAction === "workflow"}
             onRefresh={() => {
               void runAction("workflow", async () => {
-                setWorkflow(await readWorkflow(workflow.workflow_id));
+                await acceptWorkflowResponse(await readWorkflow(workflow.workflow_id));
               });
             }}
             onStale={() => {
               const candidate = workflow.pending_stale_cache;
               if (candidate !== null) {
                 void runAction("workflow", async () => {
-                  setWorkflow(
+                  await acceptWorkflowResponse(
                     await acceptStaleCache(workflow.workflow_id, candidate.snapshot_id),
                   );
                 });
@@ -893,7 +909,7 @@ export function App() {
             }}
             onRetry={() => {
               void runAction("workflow", async () => {
-                setWorkflow(
+                await acceptWorkflowResponse(
                   await startWorkflow(resolved.resolved_intent_id, workflow.workflow_id),
                 );
               });

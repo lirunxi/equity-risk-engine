@@ -208,7 +208,7 @@ test("completes the protected portfolio setup without browser persistence", asyn
   await expect(page.getByText("Apple Inc.")).toBeVisible();
   await expect(page.getByText("$60,000")).toBeVisible();
   await page.getByLabel(/I reviewed each company/).check();
-  await page.getByRole("button", { name: "Analyze portfolio" }).click();
+  await page.getByRole("button", { name: "Run risk analysis" }).click();
   await expect(page.getByRole("heading", { name: "Analysis workflow" })).toBeVisible();
   await expect(page.getByText("No compatible sealed result is attached yet")).toBeVisible();
 
@@ -375,7 +375,7 @@ test("requires exact stale-cache consent and preserves cancel/retry lineage", as
   await page.goto("/");
   await enterResolvedPortfolio(page);
   await page.getByLabel(/I reviewed each company/).check();
-  await page.getByRole("button", { name: "Analyze portfolio" }).click();
+  await page.getByRole("button", { name: "Run risk analysis" }).click();
   await expect(page.getByText(SNAPSHOT_ID)).toBeVisible();
   await page.getByRole("button", { name: "Use this exact cached snapshot" }).click();
   await page.getByRole("button", { name: "Cancel workflow" }).click();

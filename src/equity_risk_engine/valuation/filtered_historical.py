@@ -469,6 +469,8 @@ def _value_fhs_scenarios(
             * sys.float_info.epsilon
             * max(
                 1.0,
+                abs(valuation.initial_value),
+                abs(valuation.scenario_value),
                 abs(holding_sum),
                 abs(valuation.scenario_pnl),
                 absolute_scale,

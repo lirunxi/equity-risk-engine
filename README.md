@@ -37,6 +37,21 @@ is no release tag or published distribution. The remaining release-evidence audi
 finding plus CI/platform, provider/legal, containment-authority, tagging, bundle, and
 publication gates are explicitly deferred—not passed.
 
+### Start the local MVP
+
+After the locked Python and frontend dependencies below are installed, start the
+complete loopback application from the repository root:
+
+```text
+./scripts/start-local-mvp
+```
+
+Open `http://127.0.0.1:8765/`. Enter the Tiingo token in session-only custody (or
+explicitly consent to a qualified native OS store), enter the USD portfolio amount,
+tickers, and weights, review the resolved listings, then select **Run risk analysis**.
+The command builds the bundled dashboard and starts the API, online OpenFIGI/Tiingo
+workflow, unchanged M4/M5 risk stack, and one-origin diagnostic M6 backtest together.
+
 ### Developer setup and focused MVP smoke checks
 
 Use the exact locked environments:
@@ -59,12 +74,14 @@ uv run --locked --no-sync pytest \
   tests/unit/reporting/test_m6_008_joined_reviewer_report.py
 ```
 
-The repository currently exposes tested composition interfaces rather than a supported
-one-command end-user launcher. `npm run build` creates the bundled dashboard assets,
-and `node web/test-server.mjs` can preview only the static browser shell at
-`http://127.0.0.1:4173`; that test server does not provide live portfolio API calls.
-A real Tiingo token, live provider run, or end-user distribution is not part of this
-checkpoint.
+The local integration has deterministic synthetic-provider HTTP and Chromium journey
+coverage; tests never use a real credential. Actual runs require outbound access to
+anonymous OpenFIGI and authenticated Tiingo. Results and session-only credentials are
+process-local and disappear when the command stops. The current backtest is a single
+reconstructed replay origin, remains `NOT_ENOUGH_EVIDENCE`, and is not promotion,
+certification, or actual-investor-performance evidence. A valid short window with
+750–1,249 aligned returns displays available one-session risk as a partial result;
+10-session risk and Backtesting remain unavailable rather than being fabricated.
 
 ## Historical project status
 

@@ -242,6 +242,15 @@ M6 is accepted automatically under D123 at checkpoint
 runtime/OS/wheel matrix assigned to M7/CI and the local offline-reference visual
 timeout; neither represents missing M6 behavior.
 
+## Local MVP Integration — complete; M7 remains deferred
+
+| Item | Outcome | Dependencies | Focused verification | Plan |
+|---|---|---|---|---|
+| `LOCAL-MVP-001` | **COMPLETE** — one loopback composition root and command connect secure credential custody, exact OpenFIGI/Tiingo resolution, fresh EOD acquisition, unchanged available M4 risk, M5 retail analytics, and—when complete current/replay inputs exist—one-origin diagnostic M6 replay/backtest plus joined dashboard/report | D155–D158; completed M2–M6 contracts | full-history and 760-return synthetic-provider HTTP journeys; real-Chromium full journey; exact sealed result/partial availability; current/backtest cells visible when supported; no fabricated backtest; token scrub; focused Python/frontend/build/static checks; focused re-audit **PASS WITH LIMITATIONS**, no findings | [Local MVP Integration](local-mvp-integration.md) |
+
+This bounded task is complete. M7 remains deferred under D155; this is not an M7
+checkpoint, release candidate, or certification activity.
+
 ## Milestone 7 — Hardening and Release 1
 
 | Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |

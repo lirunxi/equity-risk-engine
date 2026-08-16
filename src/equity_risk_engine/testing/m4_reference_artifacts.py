@@ -70,6 +70,7 @@ from equity_risk_engine.simulation.normal_mc import (
     iter_normal_mc_market_scenario_batches,
 )
 from equity_risk_engine.testing.m4_all_model_reference import (
+    M4AvailableEvaluations,
     M4ReferenceEvaluations,
     M4ReferenceFits,
     M4ReferenceFixture,
@@ -853,7 +854,18 @@ def _analytical_evaluation_artifact(
     by_key = {
         (cast(str, row["measure_type"]), cast(float, row["confidence"])): row for row in measures
     }
-    status = _evaluation_status(outcome)
+    diagnostic_source = cast(dict[str, Any], outcome.diagnostics.payload.canonical_payload())
+    evaluation_diagnostics = dict(cast(dict[str, Any], diagnostic_source["evaluation_diagnostics"]))
+    for name in (
+        "empirical_tail_availability",
+        "random_stream_availability",
+        "scenario_availability",
+    ):
+        evaluation_diagnostics.pop(name, None)
+    findings = set(_finding_codes(outcome))
+    findings.update(cast(list[str], evaluation_diagnostics.get("diagnostic_codes", [])))
+    findings.update(cast(list[str], diagnostic_source.get("finding_codes", [])))
+    status = "COMPLETED_WITH_WARNINGS" if findings else _evaluation_status(outcome)
     exposure = fixture.analytical_exposure
     current_value = cast(float, risk["current_value"])
     gross_exposure = cast(float, risk["gross_market_exposure"])
@@ -967,17 +979,6 @@ def _analytical_evaluation_artifact(
         table_paths=paths,
         fit_tables=fit_tables,
     )
-    diagnostic_source = cast(dict[str, Any], outcome.diagnostics.payload.canonical_payload())
-    evaluation_diagnostics = dict(cast(dict[str, Any], diagnostic_source["evaluation_diagnostics"]))
-    for name in (
-        "empirical_tail_availability",
-        "random_stream_availability",
-        "scenario_availability",
-    ):
-        evaluation_diagnostics.pop(name, None)
-    findings = set(_finding_codes(outcome))
-    findings.update(cast(list[str], evaluation_diagnostics.get("diagnostic_codes", [])))
-    findings.update(cast(list[str], diagnostic_source.get("finding_codes", [])))
     diagnostic_payload: dict[str, object]
     if method is EvaluationMethod.ANALYTICAL:
         diagnostic_payload = {
@@ -2335,6 +2336,86 @@ def project_m4_reference_artifacts(
     )
 
 
+def project_m4_available_artifacts(
+    *,
+    fixture: M4ReferenceFixture,
+    fits: M4ReferenceFits,
+    evaluations: M4AvailableEvaluations,
+    attempt_id: str = M4_REFERENCE_ATTEMPT_ID,
+) -> M4ReferenceAdvancedArtifacts:
+    """Project the valid 1D matrix and the 10D pair only when both are available."""
+
+    fit_artifacts = _fit_artifacts(
+        fixture=fixture,
+        fits=fits,
+        attempt_id=attempt_id,
+    )
+    fit_by_family = {
+        cast(str, artifact.payload()["model_family"]): artifact for artifact in fit_artifacts
+    }
+    projected = [
+        _analytical_evaluation_artifact(
+            fixture=fixture,
+            fitted=fits.delta_normal,
+            outcome=evaluations.delta_normal,
+            attempt_id=attempt_id,
+            fit_tables=fit_by_family[ModelFamily.DELTA_NORMAL.value].tables,
+        ),
+        _normal_mc_evaluation_artifact(
+            fixture=fixture,
+            fitted=fits.delta_normal,
+            evaluation=evaluations.normal_mc,
+            attempt_id=attempt_id,
+            fit_tables=fit_by_family[ModelFamily.DELTA_NORMAL.value].tables,
+        ),
+        _deterministic_evaluation_artifact(
+            fixture=fixture,
+            fitted=fits.historical,
+            evaluation=evaluations.historical_one_session,
+            attempt_id=attempt_id,
+            fit_tables=fit_by_family[ModelFamily.HISTORICAL_SIMULATION.value].tables,
+        ),
+        _deterministic_evaluation_artifact(
+            fixture=fixture,
+            fitted=fits.filtered_historical.fitted_model,
+            evaluation=evaluations.fhs_one_session,
+            attempt_id=attempt_id,
+            fit_tables=fit_by_family[ModelFamily.FILTERED_HISTORICAL_SIMULATION.value].tables,
+        ),
+        _analytical_evaluation_artifact(
+            fixture=fixture,
+            fitted=fits.student_t,
+            outcome=evaluations.student_t,
+            attempt_id=attempt_id,
+            fit_tables=fit_by_family[ModelFamily.STUDENT_T.value].tables,
+        ),
+    ]
+    if evaluations.historical_ten_session is not None:
+        projected.append(
+            _deterministic_evaluation_artifact(
+                fixture=fixture,
+                fitted=fits.historical,
+                evaluation=evaluations.historical_ten_session,
+                attempt_id=attempt_id,
+                fit_tables=fit_by_family[ModelFamily.HISTORICAL_SIMULATION.value].tables,
+            )
+        )
+    if evaluations.fhs_ten_session is not None:
+        projected.append(
+            _deterministic_evaluation_artifact(
+                fixture=fixture,
+                fitted=fits.filtered_historical.fitted_model,
+                evaluation=evaluations.fhs_ten_session,
+                attempt_id=attempt_id,
+                fit_tables=fit_by_family[ModelFamily.FILTERED_HISTORICAL_SIMULATION.value].tables,
+            )
+        )
+    return M4ReferenceAdvancedArtifacts(
+        fits=fit_artifacts,
+        evaluations=tuple(projected),
+    )
+
+
 def _completed_attempt(
     fixture: M4ReferenceFixture,
     *,
@@ -2644,6 +2725,7 @@ __all__ = [
     "M4ReferenceAdvancedArtifacts",
     "M4ReferenceArtifactError",
     "build_m4_reference_sealed_package",
+    "project_m4_available_artifacts",
     "project_m4_reference_artifacts",
     "validate_m4_reference_sealed_package",
 ]
