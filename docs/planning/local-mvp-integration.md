@@ -2,7 +2,9 @@
 
 - Decisions: **D156 / `LOCAL_MVP_INTEGRATION_V1`**,
   **D157 / `LOCAL_MVP_EXISTING_CONTRACT_CONFORMANCE_V1`**, and
-  **D158 / `LOCAL_MVP_PARTIAL_AVAILABILITY_V1`**
+  **D158 / `LOCAL_MVP_PARTIAL_AVAILABILITY_V1`**, with live-provider compatibility
+  corrections **D159 / `TIINGO_CATALOG_REQUESTED_ROW_VALIDATION_V1`** and
+  **D160 / `LOCAL_PROVIDER_FAILURE_PRESENTATION_V1`**
 - Status: **COMPLETE — focused independent re-audit PASS WITH LIMITATIONS; M7 remains deferred**
 - Feature baseline: completed M6 checkpoint
   `f1fc3545db14b953448dca9079a94a541302d9ea`
@@ -34,6 +36,10 @@ resolution, run the analysis, and view sealed current-risk and backtest results.
   publish valid one-session models as M4/M5 `PARTIAL`, omit the unavailable 10-session
   pair, and do not manufacture M6 evidence. It also makes calculation inventory and
   binary64 tail-boundary validation describe the already-produced artifacts exactly.
+- D159 validates complete semantics only for exact requested catalog rows after the
+  bounded archive/header/row/ticker-selector envelope passes. D160 preserves the V1
+  API shape while safely identifying the exact provider stage and credential, rate,
+  network, TLS, availability, or changed-response failure class.
 
 ## Scope and execution order
 
@@ -83,11 +89,20 @@ resolution, run the analysis, and view sealed current-risk and backtest results.
   journey, Ruff, and Mypy pass for the changed surface.
 - M7 stays deferred and no Release 1 claim is made.
 
-The final focused evidence passed: Ruff; strict Mypy across 239 source files; five
+The final focused integration evidence passed: Ruff; strict Mypy across 239 source files; five
 affected persistence/application tests; both full-history and 760-return HTTP
 journeys; one real-Chromium full user journey in 2.6 minutes; and the exact launcher,
 loopback, security-header, and clean-shutdown canary. The focused independent re-audit
 returned **PASS WITH LIMITATIONS** with no findings and confirmed the original
-short-history High finding is resolved. Real provider/OS-store acceptance, exact
-750/1,249 end-to-end cases, the full suite, and every M7/release gate remain unverified
-or deferred—not passed.
+short-history High finding is resolved. On 2026-08-16 a separate live Local MVP
+acceptance resolved AAPL through anonymous OpenFIGI plus the current Tiingo catalog
+and authenticated metadata, acquired fresh Tiingo EOD data, and reached the exact
+sealed joined current-risk/backtest dashboard for a $1,000 all-AAPL portfolio. That
+acceptance observed real provider/qualified OS-store behavior without exposing the
+credential. Exact 750/1,249 end-to-end cases, the full suite, and every M7/release gate
+remain unverified or deferred—not passed.
+
+The bounded D159/D160 live-provider correction received a focused independent audit
+**PASS** with no findings. The audit confirmed exact-stage/error-class projection,
+same-endpoint retry provenance, credential non-attribution for anonymous sources, and
+the real AAPL-to-sealed-dashboard acceptance evidence.

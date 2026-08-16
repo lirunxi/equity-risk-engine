@@ -1,10 +1,14 @@
 import asyncio
 import json
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
+import pytest
 from fastapi import FastAPI
 
+from equity_risk_engine.acquisition.contracts import ProviderCallAttempt, SafeResponseMetadata
+from equity_risk_engine.acquisition.providers import ProviderEndpoint, ResolutionSourceFailure
 from equity_risk_engine.api import schemas as api_schemas
 from equity_risk_engine.api.contracts import API_RESOURCES
 from equity_risk_engine.api.runtime import (
@@ -16,6 +20,7 @@ from equity_risk_engine.api.runtime import (
     create_loopback_app,
     create_loopback_server_config,
 )
+from equity_risk_engine.domain.vocabulary import FailureCode
 from tests.unit.m2_007_support import (
     StaleWorkflowStarter,
     SyntheticPortfolioResolver,
@@ -574,3 +579,194 @@ def test_unexpected_internal_exception_is_redacted_at_the_http_boundary(
     assert response.json()["error_code"] == "INTERNAL_APPLICATION_ERROR"
     assert private_value not in response.text
     assert "runtimeerror" not in response.text.lower()
+
+
+def _failed_provider_attempt(
+    endpoint: ProviderEndpoint,
+    code: str,
+    remediation: str,
+    ordinal: int,
+) -> ProviderCallAttempt:
+    return ProviderCallAttempt(
+        provider_call_id=f"CALL-PROVIDER-FAILURE-{ordinal}",
+        endpoint_id=endpoint.value,
+        retry_ordinal=ordinal,
+        retrieval_instant=datetime(2026, 8, 16, 12, ordinal, tzinfo=UTC),
+        success=False,
+        safe_response_metadata=SafeResponseMetadata(
+            status_family=4,
+            byte_count=0,
+            endpoint_id=endpoint.value,
+            provider_request_id=f"PRIVATE-REQUEST-{ordinal}",
+        ),
+        failure_code=FailureCode(code),
+        remediation_code=FailureCode(remediation),
+    )
+
+
+@pytest.mark.parametrize(
+    ("attempts", "expected"),
+    [
+        (
+            (
+                _failed_provider_attempt(
+                    ProviderEndpoint.TIINGO_METADATA,
+                    "PROVIDER_AUTHENTICATION_FAILED",
+                    "CHECK_PROVIDER_TOKEN",
+                    0,
+                ),
+            ),
+            {
+                "schema_version": "LOCAL_API_ERROR_V1",
+                "error_code": "PROVIDER_AUTHENTICATION_FAILED",
+                "remediation_code": "CHECK_PROVIDER_TOKEN",
+                "field": "provider.tiingo_metadata",
+                "retryable": False,
+            },
+        ),
+        (
+            (
+                _failed_provider_attempt(
+                    ProviderEndpoint.OPENFIGI_MAPPING,
+                    "PROVIDER_AUTHENTICATION_FAILED",
+                    "CHECK_PROVIDER_TOKEN",
+                    0,
+                ),
+            ),
+            {
+                "schema_version": "LOCAL_API_ERROR_V1",
+                "error_code": "PROVIDER_UNAVAILABLE",
+                "remediation_code": "RETRY_LATER_OR_CONTACT_PROVIDER",
+                "field": "provider.openfigi_mapping",
+                "retryable": False,
+            },
+        ),
+        (
+            (
+                _failed_provider_attempt(
+                    ProviderEndpoint.OPENFIGI_MAPPING,
+                    "PROVIDER_RATE_LIMITED",
+                    "RETRY_AFTER_PROVIDER_WINDOW",
+                    0,
+                ),
+                _failed_provider_attempt(
+                    ProviderEndpoint.OPENFIGI_MAPPING,
+                    "PROVIDER_RETRY_EXHAUSTED",
+                    "RETRY_LATER_OR_CONTACT_PROVIDER",
+                    1,
+                ),
+            ),
+            {
+                "schema_version": "LOCAL_API_ERROR_V1",
+                "error_code": "PROVIDER_RATE_LIMITED",
+                "remediation_code": "RETRY_AFTER_PROVIDER_WINDOW",
+                "field": "provider.openfigi_mapping",
+                "retryable": True,
+            },
+        ),
+        (
+            (
+                _failed_provider_attempt(
+                    ProviderEndpoint.TIINGO_CATALOG,
+                    "PROVIDER_RESPONSE_MALFORMED",
+                    "RETRY_LATER_OR_CONTACT_PROVIDER",
+                    0,
+                ),
+            ),
+            {
+                "schema_version": "LOCAL_API_ERROR_V1",
+                "error_code": "PROVIDER_RESPONSE_INVALID",
+                "remediation_code": "CHECK_FOR_APPLICATION_UPDATE",
+                "field": "provider.tiingo_catalog",
+                "retryable": False,
+            },
+        ),
+        (
+            (
+                _failed_provider_attempt(
+                    ProviderEndpoint.TIINGO_METADATA,
+                    "PROVIDER_HTTP_ERROR",
+                    "RETRY_LATER_OR_CONTACT_PROVIDER",
+                    0,
+                ),
+                _failed_provider_attempt(
+                    ProviderEndpoint.TIINGO_METADATA,
+                    "PROVIDER_RETRY_EXHAUSTED",
+                    "RETRY_LATER_OR_CONTACT_PROVIDER",
+                    1,
+                ),
+            ),
+            {
+                "schema_version": "LOCAL_API_ERROR_V1",
+                "error_code": "PROVIDER_UNAVAILABLE",
+                "remediation_code": "RETRY_LATER_OR_CONTACT_PROVIDER",
+                "field": "provider.tiingo_metadata",
+                "retryable": True,
+            },
+        ),
+        (
+            (
+                _failed_provider_attempt(
+                    ProviderEndpoint.OPENFIGI_MAPPING,
+                    "PROVIDER_CONNECTION_FAILED",
+                    "RETRY_UNDER_POLICY",
+                    0,
+                ),
+                _failed_provider_attempt(
+                    ProviderEndpoint.OPENFIGI_MAPPING,
+                    "PROVIDER_RETRY_EXHAUSTED",
+                    "RETRY_LATER_OR_CONTACT_PROVIDER",
+                    1,
+                ),
+            ),
+            {
+                "schema_version": "LOCAL_API_ERROR_V1",
+                "error_code": "PROVIDER_NETWORK_UNAVAILABLE",
+                "remediation_code": "CHECK_NETWORK_AND_RETRY",
+                "field": "provider.openfigi_mapping",
+                "retryable": True,
+            },
+        ),
+        (
+            (
+                _failed_provider_attempt(
+                    ProviderEndpoint.TIINGO_CATALOG,
+                    "PROVIDER_TLS_FAILED",
+                    "VERIFY_SYSTEM_TIME_AND_TRUST_STORE",
+                    0,
+                ),
+            ),
+            {
+                "schema_version": "LOCAL_API_ERROR_V1",
+                "error_code": "PROVIDER_TLS_FAILED",
+                "remediation_code": "VERIFY_SYSTEM_TIME_AND_TRUST_STORE",
+                "field": "provider.tiingo_catalog",
+                "retryable": False,
+            },
+        ),
+    ],
+)
+def test_resolution_provider_failures_are_safely_classified_at_the_http_boundary(
+    m1_007_fixture: dict[str, Any],
+    attempts: tuple[ProviderCallAttempt, ...],
+    expected: dict[str, object],
+) -> None:
+    class FailedResolution:
+        def resolve(self, intent: Any) -> Any:
+            del intent
+            raise ResolutionSourceFailure(attempts)
+
+    service = application_service(m1_007_fixture, resolver=FailedResolution())
+    app = create_loopback_app(
+        service,
+        security_context=LoopbackSecurityContext(CSRF_VALUE),
+    )
+    response = LocalAsgiClient(app).post(
+        "/api/v1/portfolio-intents:resolve",
+        json=_intent_payload(),
+        headers=_unsafe_headers(),
+    )
+
+    assert response.status_code == 503
+    assert response.json() == expected
+    assert "PRIVATE-REQUEST" not in response.text

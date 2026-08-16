@@ -25,6 +25,7 @@ from equity_risk_engine.acquisition.credentials import (
     CredentialConnectionStatus,
     CredentialCustodyError,
 )
+from equity_risk_engine.acquisition.providers import ProviderEndpoint, ResolutionSourceFailure
 from equity_risk_engine.api.dashboard import DashboardAssetBundle
 from equity_risk_engine.api.schemas import (
     LOCAL_API_VERSION,
@@ -570,6 +571,11 @@ def _status_for_code(code: str) -> int:
     if code.startswith("CREDENTIAL_STORE") or code in {
         "CREDENTIAL_NOT_CONFIGURED",
         "CREDENTIAL_ENVIRONMENT_READ_FAILED",
+        "PROVIDER_AUTHENTICATION_FAILED",
+        "PROVIDER_NETWORK_UNAVAILABLE",
+        "PROVIDER_RESPONSE_INVALID",
+        "PROVIDER_TLS_FAILED",
+        "PROVIDER_UNAVAILABLE",
         "RESOLUTION_SOURCE_UNAVAILABLE",
         "PROVIDER_QUOTA_INSUFFICIENT",
         "PROVIDER_TIMEOUT",
@@ -582,6 +588,112 @@ def _status_for_code(code: str) -> int:
     if code.startswith("SEALED_PACKAGE_"):
         return 409
     return 400
+
+
+_PROVIDER_STAGE_FIELD: Final = {
+    ProviderEndpoint.OPENFIGI_MAPPING.value: "provider.openfigi_mapping",
+    ProviderEndpoint.TIINGO_CATALOG.value: "provider.tiingo_catalog",
+    ProviderEndpoint.TIINGO_METADATA.value: "provider.tiingo_metadata",
+}
+
+
+def _resolution_source_error(
+    exc: ResolutionSourceFailure,
+) -> tuple[int, ApiErrorResponse]:
+    terminal = next((attempt for attempt in reversed(exc.attempts) if not attempt.success), None)
+    if terminal is None or terminal.failure_code is None:
+        return (
+            503,
+            _error_model(
+                "RESOLUTION_SOURCE_UNAVAILABLE",
+                "RETRY_RESOLUTION",
+                "resolution_source",
+                retryable=True,
+            ),
+        )
+
+    terminal_code = str(terminal.failure_code)
+    source_code = terminal_code
+    if terminal_code == "PROVIDER_RETRY_EXHAUSTED":
+        prior = next(
+            (
+                attempt
+                for attempt in reversed(exc.attempts)
+                if not attempt.success
+                and attempt.endpoint_id == terminal.endpoint_id
+                and attempt.failure_code is not None
+                and str(attempt.failure_code) != "PROVIDER_RETRY_EXHAUSTED"
+            ),
+            None,
+        )
+        if prior is not None and prior.failure_code is not None:
+            source_code = str(prior.failure_code)
+
+    field = _PROVIDER_STAGE_FIELD.get(terminal.endpoint_id, "resolution_source")
+    if (
+        source_code == "PROVIDER_AUTHENTICATION_FAILED"
+        and terminal.endpoint_id == ProviderEndpoint.TIINGO_METADATA.value
+    ):
+        error_code, remediation_code, retryable = (
+            "PROVIDER_AUTHENTICATION_FAILED",
+            "CHECK_PROVIDER_TOKEN",
+            False,
+        )
+    elif source_code == "PROVIDER_AUTHENTICATION_FAILED":
+        error_code, remediation_code, retryable = (
+            "PROVIDER_UNAVAILABLE",
+            "RETRY_LATER_OR_CONTACT_PROVIDER",
+            False,
+        )
+    elif source_code == "PROVIDER_RATE_LIMITED":
+        error_code, remediation_code, retryable = (
+            "PROVIDER_RATE_LIMITED",
+            "RETRY_AFTER_PROVIDER_WINDOW",
+            True,
+        )
+    elif source_code == "PROVIDER_TLS_FAILED":
+        error_code, remediation_code, retryable = (
+            "PROVIDER_TLS_FAILED",
+            "VERIFY_SYSTEM_TIME_AND_TRUST_STORE",
+            False,
+        )
+    elif source_code in {
+        "PROVIDER_CONNECT_TIMEOUT",
+        "PROVIDER_CONNECTION_FAILED",
+        "PROVIDER_READ_TIMEOUT",
+    }:
+        error_code, remediation_code, retryable = (
+            "PROVIDER_NETWORK_UNAVAILABLE",
+            "CHECK_NETWORK_AND_RETRY",
+            True,
+        )
+    elif source_code in {
+        "PROVIDER_REDIRECT_REJECTED",
+        "PROVIDER_RESPONSE_MALFORMED",
+        "PROVIDER_RESPONSE_OVERSIZED",
+        "PROVIDER_RESPONSE_ROWS_EXCEEDED",
+    }:
+        error_code, remediation_code, retryable = (
+            "PROVIDER_RESPONSE_INVALID",
+            "CHECK_FOR_APPLICATION_UPDATE",
+            False,
+        )
+    elif source_code in {"PROVIDER_HTTP_ERROR", "PROVIDER_RETRY_EXHAUSTED"}:
+        error_code, remediation_code, retryable = (
+            "PROVIDER_UNAVAILABLE",
+            "RETRY_LATER_OR_CONTACT_PROVIDER",
+            terminal_code == "PROVIDER_RETRY_EXHAUSTED",
+        )
+    else:
+        error_code, remediation_code, retryable = (
+            "RESOLUTION_SOURCE_UNAVAILABLE",
+            "RETRY_RESOLUTION",
+            True,
+        )
+    return (
+        _status_for_code(error_code),
+        _error_model(error_code, remediation_code, field, retryable=retryable),
+    )
 
 
 def _exception_error(exc: Exception) -> tuple[int, ApiErrorResponse]:
@@ -631,6 +743,8 @@ def _exception_error(exc: Exception) -> tuple[int, ApiErrorResponse]:
                 field,
             ),
         )
+    if isinstance(exc, ResolutionSourceFailure):
+        return _resolution_source_error(exc)
     if isinstance(exc, AcquisitionContractError):
         code = str(exc.code)
         retryable = code == "RESOLUTION_SOURCE_UNAVAILABLE"

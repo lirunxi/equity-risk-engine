@@ -7,10 +7,19 @@ const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   CREDENTIAL_NOT_CONFIGURED: "Set up the Tiingo connection before starting analysis.",
   CREDENTIAL_STORE_UNAVAILABLE:
     "Secure storage is unavailable. The connection can remain session-only.",
+  PROVIDER_AUTHENTICATION_FAILED:
+    "Tiingo rejected the configured credential. Re-enter the token from your Tiingo account.",
   PROVIDER_CONNECTION_FAILED:
     "The market-data provider could not be reached. No analysis was produced.",
+  PROVIDER_NETWORK_UNAVAILABLE:
+    "The provider could not be reached over the network. Check the connection, then retry.",
   PROVIDER_RATE_LIMITED: "The provider rate limit was reached. Wait, then retry.",
+  PROVIDER_RESPONSE_INVALID:
+    "The provider returned an unsupported or changed response. Check for an application update.",
   PROVIDER_TIMEOUT: "The provider did not respond in time. No analysis was produced.",
+  PROVIDER_TLS_FAILED:
+    "A secure provider connection could not be verified. Check the system clock and trust store.",
+  PROVIDER_UNAVAILABLE: "The provider is temporarily unavailable. Retry later.",
   RESOLUTION_AMBIGUOUS: "The ticker did not resolve to one unambiguous supported listing.",
   RESOLUTION_INSTRUMENT_UNSUPPORTED:
     "This listing is not a supported US common stock for Release 1.",
@@ -24,13 +33,21 @@ const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   WORKFLOW_RETRY_INVALID: "Only a failed or cancelled workflow can be retried.",
 };
 
+const PROVIDER_STEPS: Readonly<Record<string, string>> = {
+  "provider.openfigi_mapping": "OpenFIGI listing mapping",
+  "provider.tiingo_catalog": "Tiingo ticker catalog",
+  "provider.tiingo_metadata": "Tiingo authentication and listing metadata",
+};
+
 export function failureIssue(error: unknown): FieldIssue {
   if (error instanceof ApiFailure) {
+    const message =
+      ERROR_MESSAGES[error.body.error_code] ??
+      "The local risk service could not complete this request.";
+    const providerStep = PROVIDER_STEPS[error.body.field];
     return {
       field: error.body.field,
-      message:
-        ERROR_MESSAGES[error.body.error_code] ??
-        "The local risk service could not complete this request.",
+      message: providerStep === undefined ? message : `${providerStep}: ${message}`,
       code: `${error.body.error_code} · ${error.body.remediation_code}`,
     };
   }

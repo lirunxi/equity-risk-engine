@@ -5,7 +5,7 @@
 - Accepted: 2026-08-09
 - Activation: Governs M2-001 and later Release 1 acquisition behavior
 - Deciders: Project owner, Codex
-- Related decisions: D028, D089–D093, D102, D104–D105, D111, D159
+- Related decisions: D028, D089–D093, D102, D104–D105, D111, D159–D160
 - Supersedes: the user-entered ETF portion of D028/DR-09 for Release 1 and the
   Tiingo-only resolution interpretation of D090; it does not change Tiingo's sole
   price/action-provider role
@@ -81,6 +81,13 @@ Release 1 adopts `OPENFIGI_TIINGO_COMMON_STOCK_RESOLUTION_V1`:
     date, support, uniqueness, interval, and metadata-agreement checks apply to every
     exact requested ticker. Incomplete non-key fields on unrequested rows are ignored;
     they are neither repaired nor retained and cannot affect requested-symbol evidence.
+11. The local API projects a terminal required-source failure through
+    `LOCAL_PROVIDER_FAILURE_PRESENTATION_V1`: the exact OpenFIGI mapping, Tiingo
+    catalog, or authenticated Tiingo metadata stage is retained together with a safe
+    credential/rate/network/TLS/provider-availability/response-invalid category.
+    Classification uses typed attempt evidence only. Provider status details, bodies,
+    request identifiers, and credentials remain internal and never enter the public
+    response or browser presentation.
 
 The existing no-provider-mixing rule continues to mean one coherent Tiingo
 price/action vintage. The OpenFIGI/Tiingo cross-check is a declared two-source security

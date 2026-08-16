@@ -9,7 +9,7 @@
   checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` pass; M3 entry is READY under
   owner-accepted D118/ADR-0010 after its gate-closure checkpoint
 - Deciders: Project owner, Codex
-- Related decisions: D087, D088, D089, D094, D102–D105, D113, D115–D116
+- Related decisions: D087, D088, D089, D094, D102–D105, D113, D115–D116, D160
 
 ## Context
 
@@ -93,6 +93,21 @@ identities, stale consent reuses and rechecks the already-bound D114 candidate, 
 every attempt-facing route revalidates one exact seal. Dashboard/report routes fail
 explicitly as unavailable until later milestones create their compatible stored
 artifacts; the API never fills that gap with financial computation.
+
+D160 adds `LOCAL_PROVIDER_FAILURE_PRESENTATION_V1` without changing the
+`LOCAL_API_ERROR_V1` shape or exposing provider internals. A resolution-source failure
+uses the existing safe `field` as the closed provider stage
+(`provider.openfigi_mapping`, `provider.tiingo_catalog`, or
+`provider.tiingo_metadata`) and projects one stable public category:
+`PROVIDER_AUTHENTICATION_FAILED`, `PROVIDER_RATE_LIMITED`,
+`PROVIDER_NETWORK_UNAVAILABLE`, `PROVIDER_TLS_FAILED`, `PROVIDER_UNAVAILABLE`, or
+`PROVIDER_RESPONSE_INVALID`. Retry exhaustion is peeled back only through retained
+typed attempts for the same endpoint, so a terminal rate limit, network failure, or
+provider 5xx is not collapsed into a generic resolution outage. The response still
+contains only category, remediation, stage, and retryability; it never contains an
+HTTP status detail, response byte, provider request identifier, credential, or token
+derivative. Unknown internal failure types retain the conservative generic
+`RESOLUTION_SOURCE_UNAVAILABLE` fallback.
 
 The corresponding server configuration is fixed to `127.0.0.1` with no proxy-header
 trust, access log, server banner, exposed API documentation, CORS middleware, query
