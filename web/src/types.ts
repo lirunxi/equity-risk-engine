@@ -117,6 +117,7 @@ export interface WorkflowResponse {
   child_attempts: WorkflowChild[];
   pending_stale_cache: PendingStaleCache | null;
   stale_cache_consent_snapshot_id: string | null;
+  terminal_failure: ApiErrorBody | null;
 }
 
 export interface HoldingDraft {

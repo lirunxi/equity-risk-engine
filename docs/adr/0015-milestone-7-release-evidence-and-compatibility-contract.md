@@ -1,14 +1,15 @@
 # ADR-0015: Milestone 7 Release Evidence and Compatibility Contract
 
-- Status: **Accepted contract; formal Release 1 execution deferred under D155**
+- Status: **Accepted contract; reactivated by D161 after the Feature Integration Gap Gate**
 - Date: 2026-08-14
 - Decision: D154
 - Milestone: M7 Hardening and Release 1
 - Supersedes: no accepted financial, model, provider, API, schema, or retention rule
 
-D155 preserves the implemented D154 hardening but stops further release-evidence and
-certification expansion. This ADR remains a truthful contract for any future resumed
-formal release; it is not evidence that M7 or Release 1 passed.
+D155 historically preserved the implemented D154 hardening while pausing further
+release-evidence and certification work. D161 supersedes that pause and reactivates
+this contract only after the Feature Integration Gap Gate closes. Neither decision is
+evidence that M7 or Release 1 passed.
 
 ## Context
 

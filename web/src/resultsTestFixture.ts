@@ -500,13 +500,14 @@ function backtestBlocks(): DashboardBacktestBlockV2[] {
         tables: [{
           table_id: "TEN_SESSION_COHORTS",
           caption: "All ten immutable schedule-index cohorts.",
-          column_ids: ["cohort", "count"],
+          column_ids: ["cohort_index", "confidence_level", "complete_origin_count"],
           rows: Array.from({ length: 10 }, (_, cohort) => ({
             row_id: `COHORT_${String(cohort)}`,
             label: `Cohort ${String(cohort)}`,
             cells: [
-              { column_id: "cohort", value: backtestValue(String(cohort), cohort, "INTEGER_V1") },
-              { column_id: "count", value: backtestValue("12", 12, "INTEGER_V1") },
+              { column_id: "cohort_index", value: backtestValue(String(cohort), cohort, "INTEGER_V1") },
+              { column_id: "confidence_level", value: backtestValue("97.50%", 0.975, "PORTFOLIO_PERCENT_2DP_V1") },
+              { column_id: "complete_origin_count", value: backtestValue("12", 12, "INTEGER_V1") },
             ],
           })),
         }],

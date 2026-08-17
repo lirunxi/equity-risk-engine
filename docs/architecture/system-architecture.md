@@ -534,7 +534,7 @@ The accepted versioned resources are:
 | `PUT/DELETE /api/v1/provider-connections/tiingo/credential` | explicit loopback-only credential setup/removal; no echo/log/browser persistence |
 | `POST /api/v1/portfolio-intents:resolve` | acquire visible security resolution/history before analysis is enabled |
 | `POST /api/v1/analysis-workflows` | reference a resolved intent and orchestrate acquisition, calculations, backtests, and render work |
-| `GET /api/v1/analysis-workflows/{workflow_id}` | typed workflow state/progress only |
+| `GET /api/v1/analysis-workflows/{workflow_id}` | typed workflow state/progress plus nullable redacted terminal failure |
 | `GET /api/v1/analysis-workflows/{workflow_id}/events` | same-origin progress events only |
 | `POST /api/v1/analysis-workflows/{workflow_id}:use-stale-cache` | consent to one named eligible stale snapshot |
 | `POST /api/v1/analysis-workflows/{workflow_id}:cancel` | cancel unstarted work without mutating sealed children |
@@ -551,6 +551,15 @@ the exact sealed result `attempt_id`; neither the API nor presentation may silen
 choose among attempts that
 share a `calculation_id`. Cancellation stops unstarted work and never deletes or
 mutates a sealed child.
+
+Under D163, successful terminal workflow publication and registration of its complete
+sealed-package set form one application commit serialized against cancellation and
+attempt reads. A cancelled workflow cannot expose an abandoned package or child
+reference. The browser retains only `#workflow=<workflow_id>` for exact process-local
+reload/polling/stale-consent recovery, then replaces it with the existing exact-attempt
+fragment on success. Failed asynchronous workflows may carry nullable
+`terminal_failure` in the unchanged nested `LOCAL_API_ERROR_V1` shape; no raw provider
+or credential material is retained.
 
 Under DR-09 and D117, the pre-DR-09 100,000-scenario reference assumption no longer
 applies to FHS, the direct-HS ten-session control, or Student-t. FHS v2 evaluates every

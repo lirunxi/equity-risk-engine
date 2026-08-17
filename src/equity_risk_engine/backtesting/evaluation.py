@@ -60,6 +60,8 @@ from equity_risk_engine.backtesting.one_session import (
     summarize_regimes,
 )
 from equity_risk_engine.backtesting.overlap import (
+    MIN_INFERENTIAL_SEGMENT_LENGTH,
+    MIN_TEN_SESSION_INFERENCE_ORIGINS,
     OVERLAP_POLICY_ID,
     BootstrapSide,
     TenSessionEvidenceTier,
@@ -1058,14 +1060,20 @@ def _aggregate_source_inventory_identity(
 
 
 def _has_ten_session_inferential_run(indices: set[int]) -> bool:
+    inferential_origin_count = 0
     run_length = 0
     previous: int | None = None
     for index in sorted(indices):
-        run_length = run_length + 1 if previous is not None and index == previous + 1 else 1
-        if run_length >= 10:
-            return True
+        if previous is not None and index == previous + 1:
+            run_length += 1
+        else:
+            if run_length >= MIN_INFERENTIAL_SEGMENT_LENGTH:
+                inferential_origin_count += run_length
+            run_length = 1
         previous = index
-    return False
+    if run_length >= MIN_INFERENTIAL_SEGMENT_LENGTH:
+        inferential_origin_count += run_length
+    return inferential_origin_count >= MIN_TEN_SESSION_INFERENCE_ORIGINS
 
 
 def _expected_aggregate_source_inventory(
@@ -2407,7 +2415,7 @@ def calculate_backtest_evaluation_result(
                 ).append(resolved)
         else:
             segmentation = ten_segmentations[comparison.confidence_level]
-            if segmentation.inferential_origin_count:
+            if segmentation.inferential_origin_count >= MIN_TEN_SESSION_INFERENCE_ORIGINS:
                 resolved_ten = compare_ten_session_paired_scores(
                     TenSessionPairedScorePlan(
                         protocol=protocol,

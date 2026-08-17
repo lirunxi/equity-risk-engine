@@ -5,7 +5,7 @@
   **D158 / `LOCAL_MVP_PARTIAL_AVAILABILITY_V1`**, with live-provider compatibility
   corrections **D159 / `TIINGO_CATALOG_REQUESTED_ROW_VALIDATION_V1`** and
   **D160 / `LOCAL_PROVIDER_FAILURE_PRESENTATION_V1`**
-- Status: **COMPLETE — focused independent re-audit PASS WITH LIMITATIONS; M7 remains deferred**
+- Status: **HISTORICAL D155 checkpoint — D156 one-origin composition superseded by D161**
 - Feature baseline: completed M6 checkpoint
   `f1fc3545db14b953448dca9079a94a541302d9ea`
 
@@ -27,7 +27,10 @@ resolution, run the analysis, and view sealed current-risk and backtest results.
   delta-normal, normal-MC, and analytical delta-t models.
 - ADR-0013 owns the M5 retail result/dashboard/report; ADR-0014 owns the M6 protocol,
   realizations, evaluation, evidence, joined dashboard, and cautious claims.
-- D155 defers M7 and Release 1 certification. D156 composes existing features only.
+- D155's deferral and D156's one-origin composition were superseded by D161 on
+  2026-08-16. This document remains the evidence record for the bounded checkpoint;
+  the active baseline is the
+  [Release 1 Feature Integration Gap Gate](release-1-feature-integration-gap-gate.md).
 - D157 fixes only representation/validation conformance discovered by real-notional
   integration: portfolio-scale binary64 reconciliation, warning-bearing artifact
   projection, accepted algorithm identities, and the existing D137 discrete boundary

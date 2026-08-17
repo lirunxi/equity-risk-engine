@@ -274,6 +274,7 @@ describe("sealed results dashboard", () => {
     for (let cohort = 0; cohort < 10; cohort += 1) {
       expect(screen.getByRole("rowheader", { name: `Cohort ${String(cohort)}` })).toBeVisible();
     }
+    expect(screen.getByRole("columnheader", { name: "Confidence" })).toBeVisible();
     expect(screen.getAllByText((_, element) => element?.textContent === "Stored points: 140")).toHaveLength(2);
     expect(screen.getAllByText((_, element) => element?.textContent === "Latest points shown: 3")).toHaveLength(2);
     expect(screen.getAllByText(/Earlier stored points are omitted/)).toHaveLength(2);

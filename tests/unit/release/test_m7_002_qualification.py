@@ -313,7 +313,7 @@ def test_wheel_record_metadata_and_archive_member_attacks_fail_closed(tmp_path: 
 def test_dashboard_assets_are_exact_offline_and_source_map_free(tmp_path: Path) -> None:
     evidence = inspect_dashboard_assets((PROJECT_ROOT / "web/dist").resolve())
     assert {item.relative_path for item in evidence.files} == {
-        "assets/index-CtSWAqu3.js",
+        "assets/index-C08VMYs3.js",
         "assets/index-hUfYHGQr.css",
         "index.html",
     }

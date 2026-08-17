@@ -1,4 +1,4 @@
-"""D156 one-origin diagnostic backtest composed from existing M6 contracts."""
+"""D161 full eligible multi-origin replay composed from existing M6 contracts."""
 
 from __future__ import annotations
 
@@ -93,9 +93,11 @@ from equity_risk_engine.domain.vocabulary import (
     PortfolioMode,
     ResultAvailability,
 )
-from equity_risk_engine.models.contracts import EvaluationMethod, ModelDescriptor, ModelFamily
-from equity_risk_engine.persistence.advanced_risk_artifacts import (
-    validate_advanced_risk_artifact_package,
+from equity_risk_engine.models.contracts import (
+    EvaluationMethod,
+    Horizon,
+    ModelDescriptor,
+    ModelFamily,
 )
 from equity_risk_engine.persistence.backtest_artifacts import (
     BacktestTable,
@@ -116,7 +118,6 @@ from equity_risk_engine.persistence.contracts import (
     read_sealed_artifact,
 )
 from equity_risk_engine.persistence.retail_results import (
-    extract_retail_m4_source_evidence,
     validate_retail_result_package,
 )
 from equity_risk_engine.testing.m4_all_model_reference import (
@@ -125,8 +126,8 @@ from equity_risk_engine.testing.m4_all_model_reference import (
 )
 from equity_risk_engine.valuation.retail import HPL_1D_POLICY_ID, TOTAL_RETURN_10D_POLICY_ID
 
-LOCAL_MVP_BACKTEST_CODE_SOURCE_ID: Final = "local-mvp-backtest-composition-v1"
-LOCAL_MVP_BACKTEST_CONFIGURATION_ID: Final = "local-mvp-one-origin-replay-v1"
+LOCAL_MVP_BACKTEST_CODE_SOURCE_ID: Final = "release-1-feature-integration-v1"
+LOCAL_MVP_BACKTEST_CONFIGURATION_ID: Final = "full-eligible-multi-origin-replay-v1"
 LOCAL_MVP_BACKTEST_ROOT_SEED: Final = 0x4C4F43414C4254
 
 
@@ -141,21 +142,6 @@ class LocalMvpBacktestBuild:
     evaluation: SealedPackage
     evidence_attempt: AttemptRecord
     packages: tuple[SealedPackage, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class _RiskCell:
-    method: str
-    horizon: str
-    confidence: float
-    raw_var: float
-    public_var: float
-    raw_es: float | None
-    public_es: float | None
-    predictive_mass_above: float
-    predictive_mass_at: float
-    predictive_boundary_weight: float | None
-    fitted_model_id: str
 
 
 def _utc_now() -> datetime:
@@ -273,7 +259,9 @@ def _build_protocol(
         {
             "history_origin": HistoryOrigin.PROVIDER_CURRENT_RECONSTRUCTION.value,
             "provider_vintage_id": risk.acquisition.provider_vintage_id,
-            "replay_origin": risk.acquisition.origin_session,
+            "first_replay_origin": risk.backtest_origins[0].origin_session,
+            "last_replay_origin": risk.backtest_origins[-1].origin_session,
+            "origin_count": len(risk.backtest_origins),
         }
     )
     scope_context = {
@@ -303,13 +291,11 @@ def _build_protocol(
         regime_policy_id="BROAD_US_EQUITY_BENCHMARK_VOLATILITY_REGIMES_V1",
         realization_policy_ids=(HPL_1D_POLICY_ID, TOTAL_RETURN_10D_POLICY_ID),
         comparison_registry=_comparison_specs(),
-        accepted_limitation_codes=(
-            FailureCode("RECONSTRUCTED_RESEARCH_NOT_PROMOTION_ELIGIBLE"),
-        ),
+        accepted_limitation_codes=(FailureCode("RECONSTRUCTED_RESEARCH_NOT_PROMOTION_ELIGIBLE"),),
     )
     graph = build_backtest_protocol(
-        start_date=risk.acquisition.one_session_target,
-        end_date=risk.acquisition.one_session_target,
+        start_date=risk.backtest_origins[0].one_session_target,
+        end_date=risk.backtest_origins[-1].one_session_target,
         portfolio_mode=PortfolioMode.STATIC_TARGET_WEIGHT_RESEARCH,
         historical_mode=HistoricalMode.RECONSTRUCTED_RESEARCH,
         history_origin=HistoryOrigin.PROVIDER_CURRENT_RECONSTRUCTION,
@@ -402,49 +388,6 @@ def _build_protocol(
     return package, payload, graph
 
 
-def _risk_grid(package: SealedPackage) -> dict[tuple[str, str, float], _RiskCell]:
-    validated = validate_advanced_risk_artifact_package(package, require_all_models=True)
-    output: dict[tuple[str, str, float], _RiskCell] = {}
-    for evaluation in validated.evaluations:
-        result = evaluation.model_result_payload()
-        method = cast(str, result["evaluation_method"])
-        fitted_model_id = cast(str, result["fitted_model_id"])
-        for table in evaluation.tables:
-            if table.schema_name != "risk-summary":
-                continue
-            for row_object in table.rows:
-                row = row_object.as_mapping()
-                confidence = cast(float, row["confidence_level"])
-                if not cast(bool, row["var_available"]):
-                    continue
-                group_weight = row["var_boundary_group_weight"]
-                if group_weight is None:
-                    mass_above = 1.0 - confidence
-                    mass_at = 0.0
-                    boundary_weight = None
-                else:
-                    after = cast(float, row["var_cumulative_mass_after"])
-                    mass_at = cast(float, group_weight)
-                    mass_above = max(0.0, 1.0 - after)
-                    boundary_weight = (1.0 - confidence - mass_above) / mass_at
-                    boundary_weight = min(1.0, max(0.0, boundary_weight))
-                key = (method, cast(str, row["horizon"]), confidence)
-                output[key] = _RiskCell(
-                    method=method,
-                    horizon=key[1],
-                    confidence=confidence,
-                    raw_var=cast(float, row["raw_var"]),
-                    public_var=cast(float, row["public_var"]),
-                    raw_es=None if row["raw_es"] is None else cast(float, row["raw_es"]),
-                    public_es=(None if row["public_es"] is None else cast(float, row["public_es"])),
-                    predictive_mass_above=mass_above,
-                    predictive_mass_at=mass_at,
-                    predictive_boundary_weight=boundary_weight,
-                    fitted_model_id=fitted_model_id,
-                )
-    return output
-
-
 def _risk_cell_keys(horizon: int) -> tuple[tuple[float, str], ...]:
     if horizon == 1:
         return (
@@ -457,11 +400,15 @@ def _risk_cell_keys(horizon: int) -> tuple[tuple[float, str], ...]:
     return ((0.975, "VAR"), (0.975, "ES"), (0.99, "VAR"))
 
 
-def _forecast_domain(protocol_id: str, candidate: Mapping[str, object]) -> dict[str, object]:
+def _forecast_domain(
+    protocol_id: str,
+    candidate: Mapping[str, object],
+    expected_schedule_index: int,
+) -> dict[str, object]:
     return {
         "backtest_contract_id": "M6_BACKTEST_CONTRACT_V2",
         "evaluation_method": candidate["evaluation_method"],
-        "expected_schedule_index": 0,
+        "expected_schedule_index": expected_schedule_index,
         "horizon_sessions": candidate["horizon_sessions"],
         "model_id": candidate["model_id"],
         "protocol_calculation_id": protocol_id,
@@ -478,30 +425,30 @@ def _build_forecasts(
     clock: Callable[[], datetime],
     attempt_id_factory: Callable[[], str],
 ) -> tuple[tuple[SealedPackage, ...], list[dict[str, object]]]:
-    source_evidence = extract_retail_m4_source_evidence(risk.origin_m4)
-    grid = _risk_grid(risk.origin_m4)
-    lineage = ForecastOriginLineage(
-        protocol=protocol_graph,
-        expected_schedule_index=0,
-        timing=ForecastTimingTruth(
-            mode=ForecastTimingMode.HISTORICAL_REPLAY,
-            forecast_information_cutoff_at=risk.acquisition.user_origin_snapshot.market_data_cutoff,
-            reason_code=HISTORICAL_REPLAY_REASON_CODE,
-        ),
-        market_snapshot_id=risk.acquisition.user_origin_snapshot.market_snapshot_id,
-        portfolio_snapshot_id=risk.backtest_origin.portfolio_snapshot.portfolio_snapshot_id,
-        return_snapshot_id=risk.origin_returns.holding_return_snapshot_id,
-        provider_vintage_domain_id=protocol_graph.provider_vintage_domain_id,
-        provider_vintage_available_at=(
-            risk.acquisition.user_origin_snapshot.provenance.vintage_available_at
-        ),
-        latest_observation_session=risk.acquisition.origin_session,
-        ordered_risk_factor_ids=source_evidence.ordered_risk_factor_ids,
+    origin_by_index = {row.expected_schedule_index: row for row in risk.backtest_origins}
+    lineages = tuple(
+        ForecastOriginLineage(
+            protocol=protocol_graph,
+            expected_schedule_index=origin.expected_schedule_index,
+            timing=ForecastTimingTruth(
+                mode=ForecastTimingMode.HISTORICAL_REPLAY,
+                forecast_information_cutoff_at=origin.origin_snapshot.market_data_cutoff,
+                reason_code=HISTORICAL_REPLAY_REASON_CODE,
+            ),
+            market_snapshot_id=origin.origin_snapshot.market_snapshot_id,
+            portfolio_snapshot_id=origin.valuation_origin.portfolio_snapshot.portfolio_snapshot_id,
+            return_snapshot_id=origin.return_snapshot_id,
+            provider_vintage_domain_id=protocol_graph.provider_vintage_domain_id,
+            provider_vintage_available_at=origin.origin_snapshot.provenance.vintage_available_at,
+            latest_observation_session=origin.origin_session,
+            ordered_risk_factor_ids=origin.ordered_risk_factor_ids,
+        )
+        for origin in risk.backtest_origins
     )
     plans = build_forecast_child_plans(
         protocol_graph,
         protocol_graph.lock_spec.candidate_descriptors,
-        (lineage,),
+        lineages,
         numerical_execution_profile_id=protocol_graph.lock_spec.numerical_execution_profile_id,
     )
     candidates = cast(list[dict[str, object]], protocol_payload["candidate_registry"])
@@ -513,6 +460,8 @@ def _build_forecasts(
     packages: list[SealedPackage] = []
     sources: list[dict[str, object]] = []
     for plan in plans:
+        index = plan.schedule.identity.expected_schedule_index
+        origin = origin_by_index[index]
         candidate = candidate_by_key[
             (
                 plan.schedule.identity.horizon_sessions,
@@ -521,9 +470,13 @@ def _build_forecasts(
             )
         ]
         horizon = cast(int, candidate["horizon_sessions"])
-        horizon_name = "ONE_US_SESSION" if horizon == 1 else "TEN_US_SESSIONS"
+        horizon_value = Horizon.ONE_US_SESSION if horizon == 1 else Horizon.TEN_US_SESSIONS
+        grid = {
+            (cell.evaluation_method.value, cell.horizon, cell.confidence_level): cell
+            for cell in origin.forecast_cells
+        }
         cells = {
-            confidence: grid[(plan.evaluation_method.value, horizon_name, confidence)]
+            confidence: grid[(plan.evaluation_method.value, horizon_value, confidence)]
             for confidence, _measure in _risk_cell_keys(horizon)
         }
         calculation = plan.calculation
@@ -543,8 +496,8 @@ def _build_forecasts(
                 {
                     "protocol_calculation_id": protocol.calculation_id,
                     "horizon_sessions": horizon,
-                    "expected_schedule_index": 0,
-                    "forecast_origin_session": risk.acquisition.origin_session,
+                    "expected_schedule_index": index,
+                    "forecast_origin_session": origin.origin_session,
                     "target_session": plan.schedule.target_session,
                     "model_id": candidate["model_id"],
                     "evaluation_method": candidate["evaluation_method"],
@@ -555,15 +508,13 @@ def _build_forecasts(
                     "forecast_status": "AVAILABLE",
                     "reason_code": None,
                     "forecast_mode": ForecastTimingMode.HISTORICAL_REPLAY.value,
-                    "forecast_information_cutoff_at": (
-                        risk.acquisition.user_origin_snapshot.market_data_cutoff
-                    ),
+                    "forecast_information_cutoff_at": (origin.origin_snapshot.market_data_cutoff),
                     "forecast_issued_at": None,
                     "portfolio_snapshot_id": (
-                        risk.backtest_origin.portfolio_snapshot.portfolio_snapshot_id
+                        origin.valuation_origin.portfolio_snapshot.portfolio_snapshot_id
                     ),
-                    "market_snapshot_id": risk.acquisition.user_origin_snapshot.market_snapshot_id,
-                    "return_snapshot_id": risk.origin_returns.holding_return_snapshot_id,
+                    "market_snapshot_id": origin.origin_snapshot.market_snapshot_id,
+                    "return_snapshot_id": origin.return_snapshot_id,
                     "provider_vintage_id": risk.acquisition.provider_vintage_id,
                     "model_semantic_version": candidate["model_semantic_version"],
                     "fitted_model_id": cell.fitted_model_id,
@@ -579,7 +530,7 @@ def _build_forecasts(
                 }
             )
         table = _table("forecast", rows)
-        domain = _forecast_domain(protocol.calculation_id, candidate)
+        domain = _forecast_domain(protocol.calculation_id, candidate, index)
         domain_id = canonical_sha256_id(domain)
         if plan.identity.identity_id != domain_id:
             raise ValueError("LOCAL_MVP_FORECAST_IDENTITY_MISMATCH")
@@ -591,14 +542,12 @@ def _build_forecasts(
             "forecast_calculation_id": calculation.calculation_id,
             "forecast_attempt_id": attempt.attempt_id,
             "horizon_sessions": horizon,
-            "expected_schedule_index": 0,
-            "forecast_origin_session": risk.acquisition.origin_session.isoformat(),
+            "expected_schedule_index": index,
+            "forecast_origin_session": origin.origin_session.isoformat(),
             "target_session": plan.schedule.target_session.isoformat(),
             "schedule_identity_id": plan.schedule.identity.identity_id,
             "forecast_mode": ForecastTimingMode.HISTORICAL_REPLAY.value,
-            "forecast_information_cutoff_at": (
-                risk.acquisition.user_origin_snapshot.market_data_cutoff
-            ),
+            "forecast_information_cutoff_at": (origin.origin_snapshot.market_data_cutoff),
             "forecast_issued_at": None,
             "timing_reason_code": HISTORICAL_REPLAY_REASON_CODE.value,
             "model_id": candidate["model_id"],
@@ -611,13 +560,15 @@ def _build_forecasts(
             "numerical_execution_profile_id": (
                 protocol_graph.lock_spec.numerical_execution_profile_id
             ),
-            "portfolio_snapshot_id": risk.backtest_origin.portfolio_snapshot.portfolio_snapshot_id,
-            "market_snapshot_id": risk.acquisition.user_origin_snapshot.market_snapshot_id,
-            "return_snapshot_id": risk.origin_returns.holding_return_snapshot_id,
-            "ordered_risk_factor_ids": list(lineage.ordered_risk_factor_ids),
+            "portfolio_snapshot_id": (
+                origin.valuation_origin.portfolio_snapshot.portfolio_snapshot_id
+            ),
+            "market_snapshot_id": origin.origin_snapshot.market_snapshot_id,
+            "return_snapshot_id": origin.return_snapshot_id,
+            "ordered_risk_factor_ids": list(origin.ordered_risk_factor_ids),
             "provider_vintage_id": risk.acquisition.provider_vintage_id,
-            "provider_vintage_domain_id": lineage.provider_vintage_domain_id,
-            "provider_vintage_available_at": lineage.provider_vintage_available_at,
+            "provider_vintage_domain_id": protocol_graph.provider_vintage_domain_id,
+            "provider_vintage_available_at": origin.origin_snapshot.provenance.vintage_available_at,
             "status": "AVAILABLE",
             "failure_code": None,
             "forecast_table_digest": backtest_table_logical_digest(table),
@@ -652,6 +603,7 @@ def _build_forecasts(
     sources.sort(
         key=lambda row: (
             cast(dict[str, object], row["domain_key"])["horizon_sessions"],
+            cast(dict[str, object], row["domain_key"])["expected_schedule_index"],
             cast(dict[str, object], row["domain_key"])["model_id"],
             cast(dict[str, object], row["domain_key"])["evaluation_method"],
         )
@@ -659,10 +611,15 @@ def _build_forecasts(
     return tuple(packages), sources
 
 
-def _realization_domain(protocol_id: str, horizon: int, policy: str) -> dict[str, object]:
+def _realization_domain(
+    protocol_id: str,
+    horizon: int,
+    expected_schedule_index: int,
+    policy: str,
+) -> dict[str, object]:
     return {
         "backtest_contract_id": "M6_BACKTEST_CONTRACT_V2",
-        "expected_schedule_index": 0,
+        "expected_schedule_index": expected_schedule_index,
         "horizon_sessions": horizon,
         "protocol_calculation_id": protocol_id,
         "realization_policy_id": policy,
@@ -684,27 +641,32 @@ def _build_realizations(
     attempt_id_factory: Callable[[], str],
 ) -> tuple[tuple[SealedPackage, ...], list[dict[str, object]], list[dict[str, object]]]:
     children = tuple(
-        calculate_retail_realization_child(
-            protocol_graph,
-            protocol_graph.rows_for_horizon(horizon)[0],
-            risk.backtest_origin,
-            terminal,
-            code_source_id=LOCAL_MVP_BACKTEST_CODE_SOURCE_ID,
-            configuration_id=LOCAL_MVP_BACKTEST_CONFIGURATION_ID,
+        (
+            origin,
+            calculate_retail_realization_child(
+                protocol_graph,
+                protocol_graph.rows_for_horizon(horizon)[origin.expected_schedule_index],
+                origin.valuation_origin,
+                terminal,
+                code_source_id=LOCAL_MVP_BACKTEST_CODE_SOURCE_ID,
+                configuration_id=LOCAL_MVP_BACKTEST_CONFIGURATION_ID,
+            ),
         )
+        for origin in risk.backtest_origins
         for horizon, terminal in (
-            (1, risk.acquisition.user_one_session_snapshot),
-            (10, risk.acquisition.user_ten_session_snapshot),
+            (1, origin.one_session_snapshot),
+            (10, origin.ten_session_snapshot),
         )
     )
     protocol_reference = exact_sealed_package_reference(protocol).canonical_payload()
     packages: list[SealedPackage] = []
     sources: list[dict[str, object]] = []
     ledger_rows: list[dict[str, object]] = []
-    for child in children:
+    for origin, child in children:
         horizon = child.schedule.identity.horizon_sessions
+        index = origin.expected_schedule_index
         policy = child.identity.realization_policy_id
-        domain = _realization_domain(protocol.calculation_id, horizon, policy)
+        domain = _realization_domain(protocol.calculation_id, horizon, index, policy)
         domain_id = canonical_sha256_id(domain)
         if child.identity.identity_id != domain_id:
             raise ValueError("LOCAL_MVP_REALIZATION_IDENTITY_MISMATCH")
@@ -716,7 +678,7 @@ def _build_realizations(
         row = {
             "protocol_calculation_id": protocol.calculation_id,
             "horizon_sessions": horizon,
-            "expected_schedule_index": 0,
+            "expected_schedule_index": index,
             "realization_policy_id": policy,
             "forecast_origin_session": child.schedule.origin.forecast_origin_session,
             "target_session": child.schedule.target_session,
@@ -745,7 +707,7 @@ def _build_realizations(
             "calculation_code_source_id": child.calculation.code_source_id,
             "calculation_configuration_id": child.calculation.configuration_id,
             "horizon_sessions": horizon,
-            "expected_schedule_index": 0,
+            "expected_schedule_index": index,
             "forecast_origin_session": child.schedule.origin.forecast_origin_session.isoformat(),
             "target_session": child.schedule.target_session.isoformat(),
             "run_type": child.calculation.run_type.value,
@@ -1120,16 +1082,25 @@ def _build_evaluation(
                 ),
             )
         )
-    realization_by_horizon = {
-        row.identity.schedule.horizon_sessions: row for row in typed_realizations
+    realization_by_schedule = {
+        (
+            row.identity.schedule.horizon_sessions,
+            row.identity.schedule.expected_schedule_index,
+        ): row
+        for row in typed_realizations
     }
-    realization_row_by_horizon = {
-        cast(int, row["horizon_sessions"]): row for row in realization_rows
+    realization_row_by_schedule = {
+        (
+            cast(int, row["horizon_sessions"]),
+            cast(int, row["expected_schedule_index"]),
+        ): row
+        for row in realization_rows
     }
     typed_observations: list[EvaluationObservation] = []
     observation_rows: list[dict[str, object]] = []
     for forecast in typed_forecasts:
         horizon = forecast.identity.schedule.horizon_sessions
+        index = forecast.identity.schedule.expected_schedule_index
         confidence_levels = (
             ONE_SESSION_CONFIDENCE_LEVELS if horizon == 1 else TEN_SESSION_CONFIDENCE_LEVELS
         )
@@ -1138,11 +1109,11 @@ def _build_evaluation(
             raise ValueError("LOCAL_MVP_FORECAST_REFERENCE_MISSING")
         forecast_package = forecast_by_calculation[forecast_reference.calculation_id]
         forecast_table = validate_backtest_package(forecast_package).table("forecast")
-        realization = realization_by_horizon[horizon]
+        realization = realization_by_schedule[(horizon, index)]
         realization_reference = realization.package_reference
         if realization_reference is None:
             raise ValueError("LOCAL_MVP_REALIZATION_REFERENCE_MISSING")
-        realization_row = realization_row_by_horizon[horizon]
+        realization_row = realization_row_by_schedule[(horizon, index)]
         for confidence in confidence_levels:
             observation_identity = ObservationIdentity(
                 forecast=forecast.identity,
@@ -1174,8 +1145,8 @@ def _build_evaluation(
             realized_loss = cast(float, realization_row["realized_loss"])
             if horizon == 1:
                 preliminary = {
-                    "expected_schedule_index": 0,
-                    "target_session": protocol_graph.rows_for_horizon(1)[0].target_session,
+                    "expected_schedule_index": index,
+                    "target_session": protocol_graph.rows_for_horizon(1)[index].target_session,
                     "model_id": forecast.identity.model_id,
                     "evaluation_method": forecast.identity.evaluation_method.value,
                     "confidence_level": confidence,
@@ -1234,9 +1205,7 @@ def _build_evaluation(
                     coverage_exception = model_exception or (
                         tie and boundary_uniform < boundary_weight
                     )
-                    boundary_tail_weight = float(model_exception) + (
-                        boundary_weight * float(tie)
-                    )
+                    boundary_tail_weight = float(model_exception) + (boundary_weight * float(tie))
                 else:
                     boundary_uniform = None
                     boundary_manifest = None
@@ -1276,8 +1245,10 @@ def _build_evaluation(
                 {
                     "protocol_calculation_id": protocol.calculation_id,
                     "horizon_sessions": horizon,
-                    "expected_schedule_index": 0,
-                    "target_session": protocol_graph.rows_for_horizon(horizon)[0].target_session,
+                    "expected_schedule_index": index,
+                    "target_session": protocol_graph.rows_for_horizon(horizon)[
+                        index
+                    ].target_session,
                     "model_id": forecast.identity.model_id,
                     "evaluation_method": forecast.identity.evaluation_method.value,
                     "confidence_level": confidence,
@@ -1341,68 +1312,55 @@ def _ten_session_slices(
         for row in snapshot.result.table(EvaluationResultTableName.OBSERVATION).rows
         if row["horizon_sessions"] == 10
     )
-    realization = next(
-        row for row in snapshot.realization_sources if row.identity.schedule.horizon_sessions == 10
-    )
-    realized_loss = next(
-        cast(float, row["realized_loss"])
-        for row in observations
-        if row["confidence_level"] == TEN_SESSION_CONFIDENCE_LEVELS[0]
-    )
-    schedule = realization.identity.schedule
-    common_scope_id = canonical_sha256_id(
-        {
-            "horizon_sessions": 10,
-            "protocol_calculation_id": snapshot.protocol_calculation_id,
-        }
-    )
-    realization_id = canonical_sha256_id(realization.canonical_payload())
+    realization_by_index = {
+        row.identity.schedule.expected_schedule_index: row
+        for row in snapshot.realization_sources
+        if row.identity.schedule.horizon_sessions == 10
+    }
+    scheduled_indices = tuple(range(snapshot.common_schedule(10).scheduled_count))
     slices: list[TenSessionEvidenceSlice] = []
     for confidence in TEN_SESSION_CONFIDENCE_LEVELS:
-        methods: dict[EvaluationMethod, TenSessionModelScores] = {}
-        for method in (
-            EvaluationMethod.DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D,
-            EvaluationMethod.DIRECT_HISTORICAL_10D_CONTROL,
-        ):
-            row = next(
-                item
-                for item in observations
-                if item["confidence_level"] == confidence
-                and item["evaluation_method"] == method.value
-            )
-            component_names = (
-                ("FZ0_SCORE", "QUANTILE_SCORE", "Z2_TERM")
-                if confidence == 0.975
-                else ("QUANTILE_SCORE",)
-            )
-            field_by_component = {
-                "FZ0_SCORE": "fz0_score",
-                "QUANTILE_SCORE": "quantile_score",
-                "Z2_TERM": "z2_term",
+        common_scope_id = canonical_sha256_id(
+            {
+                "confidence_level": confidence,
+                "horizon_sessions": 10,
+                "protocol_calculation_id": snapshot.protocol_calculation_id,
             }
-            methods[method] = TenSessionModelScores(
-                model_id=cast(str, row["model_id"]),
-                evaluation_method=method,
-                coverage_exception=cast(bool, row["coverage_exception"]),
-                score_components=tuple(
-                    (name, cast(float, row[field_by_component[name]])) for name in component_names
-                ),
-            )
-        vector = TenSessionOriginVector(
-            protocol_calculation_id=snapshot.protocol_calculation_id,
-            expected_schedule_index=schedule.expected_schedule_index,
-            target_session=cast(date, observations[0]["target_session"]),
-            common_scope_id=common_scope_id,
-            realization_id=realization_id,
-            confidence_level=confidence,
-            realized_loss=realized_loss,
-            fhs=methods[EvaluationMethod.DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D],
-            direct_hs=methods[EvaluationMethod.DIRECT_HISTORICAL_10D_CONTROL],
         )
+        vectors: list[TenSessionOriginVector] = []
+        for index in scheduled_indices:
+            paired = tuple(
+                row
+                for row in observations
+                if row["expected_schedule_index"] == index and row["confidence_level"] == confidence
+            )
+            if len(paired) != 2 or index not in realization_by_index:
+                continue
+            methods = {
+                EvaluationMethod(cast(str, row["evaluation_method"])): _ten_model_scores(
+                    {cast(str, row["evaluation_method"]): row},
+                    EvaluationMethod(cast(str, row["evaluation_method"])),
+                    confidence,
+                )
+                for row in paired
+            }
+            vectors.append(
+                TenSessionOriginVector(
+                    protocol_calculation_id=snapshot.protocol_calculation_id,
+                    expected_schedule_index=index,
+                    target_session=cast(date, paired[0]["target_session"]),
+                    common_scope_id=common_scope_id,
+                    realization_id=realization_by_index[index].identity.identity_id,
+                    confidence_level=confidence,
+                    realized_loss=cast(float, paired[0]["realized_loss"]),
+                    fhs=methods[EvaluationMethod.DETERMINISTIC_RECURSIVE_FILTERED_HISTORICAL_10D],
+                    direct_hs=methods[EvaluationMethod.DIRECT_HISTORICAL_10D_CONTROL],
+                )
+            )
         slices.append(
             TenSessionEvidenceSlice(
                 confidence,
-                partition_ten_session_segments((0,), (vector,)),
+                partition_ten_session_segments(scheduled_indices, tuple(vectors)),
             )
         )
     return tuple(slices)
@@ -1414,7 +1372,7 @@ def build_local_mvp_backtest(
     clock: Callable[[], datetime] = _utc_now,
     attempt_id_factory: Callable[[], str] = lambda: str(uuid4()),
 ) -> LocalMvpBacktestBuild:
-    """Build one real, reconstructed, diagnostic-only M6 replay and joined source."""
+    """Build the full eligible reconstructed M6 walk-forward and joined source."""
 
     protocol, protocol_payload, protocol_graph = _build_protocol(
         risk,

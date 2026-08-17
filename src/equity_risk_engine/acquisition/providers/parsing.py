@@ -331,9 +331,7 @@ def parse_tiingo_catalog_rows(
                 )
             if ticker not in expected:
                 continue
-            if any(
-                type(row.get(field)) is not str or not row[field] for field in _CATALOG_FIELDS
-            ):
+            if any(type(row.get(field)) is not str or not row[field] for field in _CATALOG_FIELDS):
                 raise _provider_error(
                     "PROVIDER_RESPONSE_MALFORMED",
                     "RETRY_LATER_OR_CONTACT_PROVIDER",

@@ -242,25 +242,32 @@ M6 is accepted automatically under D123 at checkpoint
 runtime/OS/wheel matrix assigned to M7/CI and the local offline-reference visual
 timeout; neither represents missing M6 behavior.
 
-## Local MVP Integration — complete; M7 remains deferred
+## Release 1 Feature Integration Gap Gate — closed before M7
 
 | Item | Outcome | Dependencies | Focused verification | Plan |
 |---|---|---|---|---|
-| `LOCAL-MVP-001` | **COMPLETE** — one loopback composition root and command connect secure credential custody, exact OpenFIGI/Tiingo resolution, fresh EOD acquisition, unchanged available M4 risk, M5 retail analytics, and—when complete current/replay inputs exist—one-origin diagnostic M6 replay/backtest plus joined dashboard/report | D155–D158; completed M2–M6 contracts | full-history and 760-return synthetic-provider HTTP journeys; real-Chromium full journey; exact sealed result/partial availability; current/backtest cells visible when supported; no fabricated backtest; token scrub; focused Python/frontend/build/static checks; focused re-audit **PASS WITH LIMITATIONS**, no findings | [Local MVP Integration](local-mvp-integration.md) |
+| `LOCAL-MVP-001` | **HISTORICAL / SUPERSEDED AT COMPOSITION LAYER** — retained evidence for the D155/D156 one-origin checkpoint | D155–D160; completed M2–M6 contracts | prior focused and live-provider evidence remains valid for what it tested; it does not close D161 | [Local MVP Integration](local-mvp-integration.md) |
+| `R1-FIG-001` | **IMPLEMENTED / VERIFIED** — D156 is replaced by the unchanged full eligible M6 multi-origin walk-forward composition | D161; M3–M6 engines | 41-origin/1,250-row no-look-ahead and full synthetic HTTP/dashboard/report evidence pass | [Feature Integration Gap Gate](release-1-feature-integration-gap-gate.md) |
+| `R1-FIG-002` | **COMPLETE; AUDIT PASS WITH LIMITATIONS, NO FINDINGS** — D163 makes cancellation/result commit atomic, restores exact workflows/stale consent after reload, and retains safe async-failure details | D161; D163; M2 workflow/API/UI | forced race, focused HTTP, 19 component/error, and 6 three-browser remedy cases pass; live browser auto-opened the terminal attempt; focused re-audit passes | [Feature Integration Gap Gate](release-1-feature-integration-gap-gate.md) |
+| `R1-FIG-003` | **IMPLEMENTED / VERIFIED** — exact process-local acquisition cache, matching failed-fresh offer, D114 consent, resume, and freshness lineage are connected | D161; D114/M2 freshness | matching scope/expiry/consent/restart/failure/no-secret focused evidence passes | [Feature Integration Gap Gate](release-1-feature-integration-gap-gate.md) |
+| `R1-FIG-004` | **COMPLETE; AUDIT PASS WITH LIMITATIONS, NO FINDINGS** — complete dashboard/report population and real-provider journey pass | D161; D162; M5/M6 presentation | one full-suite/remedy cycle, real AAPL browser/report, exact live evidence, and focused re-audit pass | [Feature Integration Gap Gate](release-1-feature-integration-gap-gate.md) |
 
-This bounded task is complete. M7 remains deferred under D155; this is not an M7
-checkpoint, release candidate, or certification activity.
+D155 no longer controls delivery. D161's four integration items are implemented and
+verified. The first audit returned FAIL; its D163 remedies pass focused checks, and the
+focused independent re-audit returned PASS WITH LIMITATIONS with no remaining findings.
+The checkpoint containing this closure record is the single pre-M7 predecessor. It is
+not a release certification or an external-gate pass.
 
 ## Milestone 7 — Hardening and Release 1
 
 | Milestone | Foundation | Entry status and predecessor evidence | Final outcome / audit / checkpoint |
 |---|---|---|---|
-| `M7` | [M7 foundation](milestone-07-hardening-and-release-1.md) | **DEFERRED under D155** — M6 suite/audit/checkpoint `f1fc3545db14b953448dca9079a94a541302d9ea` pass and now form the personal local-MVP feature baseline | **NOT COMPLETE / NOT PASSED** — coherent M7 hardening is preserved in the local MVP/pre-release checkpoint, but the unresolved audit finding and all external release gates remain deferred; there is no Release 1 certification |
+| `M7` | [M7 foundation](milestone-07-hardening-and-release-1.md) | **ACTIVE FROM THE CLOSED D161 INTEGRATION CHECKPOINT** — the integration suite, live journey, focused re-audit, and checkpoint pass; M6 predecessor evidence remains valid | **NOT COMPLETE / NOT PASSED** — coherent prior hardening is preserved; unresolved audit and external release gates remain not passed |
 
-D155 stops M7 certification expansion. The item definitions below remain a record of
-the preserved work and a possible future formal-release path; they are not completion,
-audit, certification, or release claims. No new release-evidence parser or trust
-architecture is authorized by this backlog.
+D161 restores the original completion objective, and its feature-integration predecessor
+is now closed. The item definitions below are active; no release-evidence implementation
+or workflow presence may be represented as an external gate, audit, certification, or
+publication pass without the required evidence.
 
 | Item | Outcome | Dependencies | Focused verification | Foundation |
 |---|---|---|---|---|

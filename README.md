@@ -23,19 +23,20 @@ Student-t Monte Carlo evaluation. New Student-t results use deterministic closed
 VaR/ES and signed analytical Euler contributions; they contain no synthetic scenarios,
 random stream, scenario budget, replication, or Monte Carlo precision result.
 
-## Local MVP / pre-release status
+## Release 1 integration status
 
-The active goal is a **personal local MVP**, not a formally certified Release 1.
-Completed M6 checkpoint `f1fc3545db14b953448dca9079a94a541302d9ea` is the feature
-baseline. It contains the governed acquisition, risk-model, deterministic 1D/10D FHS,
-VaR/ES, professional backtesting, sealed persistence, local API/dashboard projection,
-and deterministic report boundaries described below.
+D161 supersedes the former D155 local-MVP goal and restores the original Release 1
+completion objective. The completed M6 checkpoint remains the engine baseline. The
+Release 1 Feature Integration Gap Gate is **closed**: its one full-suite/remedy cycle,
+real online AAPL browser/report journey, and focused independent re-audit pass with no
+remaining findings. The single checkpoint containing that closure is the predecessor
+from which M7 resumes.
 
-D155 preserves coherent M7 hardening but defers formal certification. M7 is **not
-complete**, its audit did **not pass**, and the package remains version `0.0.0`; there
-is no release tag or published distribution. The remaining release-evidence audit
-finding plus CI/platform, provider/legal, containment-authority, tagging, bundle, and
-publication gates are explicitly deferred—not passed.
+Release 1 is still **not certified**. M7 is incomplete, the package remains version
+`0.0.0`, and there is no release tag or published distribution. Prior M7 audit findings
+must be independently closed against the resumed implementation. CI/platform,
+provider/legal, containment-authority, tagging, bundle, publication, and certification
+gates remain not passed until their exact evidence exists.
 
 ### Start the local MVP
 
@@ -49,8 +50,10 @@ complete loopback application from the repository root:
 Open `http://127.0.0.1:8765/`. Enter the Tiingo token in session-only custody (or
 explicitly consent to a qualified native OS store), enter the USD portfolio amount,
 tickers, and weights, review the resolved listings, then select **Run risk analysis**.
-The command builds the bundled dashboard and starts the API, online OpenFIGI/Tiingo
-workflow, unchanged M4/M5 risk stack, and one-origin diagnostic M6 backtest together.
+The command starts the D161 composition: online OpenFIGI/Tiingo acquisition, the
+complete accepted current-risk model matrix, and the unchanged M6 walk-forward process
+over every eligible origin in the acquired 1,301-session window. A complete source
+therefore produces 41 origins, each fitted from its own preceding 1,250 returns.
 
 ### Developer setup and focused MVP smoke checks
 
@@ -77,16 +80,21 @@ uv run --locked --no-sync pytest \
 The local integration has deterministic synthetic-provider HTTP and Chromium journey
 coverage; tests never use a real credential. Actual runs require outbound access to
 anonymous OpenFIGI and authenticated Tiingo. Results and session-only credentials are
-process-local and disappear when the command stops. The current backtest is a single
-reconstructed replay origin, remains `NOT_ENOUGH_EVIDENCE`, and is not promotion,
-certification, or actual-investor-performance evidence. A valid short window with
-750–1,249 aligned returns displays available one-session risk as a partial result;
-10-session risk and Backtesting remain unavailable rather than being fabricated.
+process-local and disappear when the command stops. Provider-current reconstruction
+remains `NOT_ENOUGH_EVIDENCE` at 41 origins and is not promotion, certification, or
+actual-investor-performance evidence. The dashboard exposes the exact counts,
+method/confidence cohorts, unavailable inferential/rolling/regime states, exclusions,
+lineage, and limitations rather than fabricating stronger evidence. A valid short
+window with 750–1,249 aligned returns displays available one-session risk as a partial
+result; 10-session risk and Backtesting remain unavailable. On the qualified local
+machine, exact joined-report rendering may take about ten minutes after the dashboard
+is available.
 
 ## Historical project status
 
 The following chronology is retained for design and checkpoint provenance. Where it
-describes an older current state, the D155 local-MVP status above takes precedence.
+describes an older current state, the D161 Release 1 integration status above takes
+precedence.
 
 **Phase 0 design finalized: DR-09/D087–D107 and ADR-0005–ADR-0007 owner-accepted;
 exact baseline `b4aed678ebe3ca518fb6676eb991702894fe9047` owner-confirmed and the

@@ -1,14 +1,14 @@
 # Release Process
 
-## Current local-MVP disposition
+## Current Release 1 disposition
 
-D155 makes completed M6 checkpoint
-`f1fc3545db14b953448dca9079a94a541302d9ea` the personal local-MVP feature baseline
-and defers formal M7/Release 1 certification. The release process below remains the
-future formal-release contract; none of its unresolved CI/platform, provider, legal,
+D161 supersedes D155 and restores the original completion objective. Before this
+release process resumes, the Release 1 Feature Integration Gap Gate must prove that all
+accepted M1--M6 user-facing capabilities are connected to the production application.
+The pre-M7 integration checkpoint is not a release candidate, certification, tag, or
+publication. None of the unresolved CI/platform, provider, legal,
 containment-authority, audit, version/tag, bundle, or publication gates is passed or
-waived. The authorized checkpoint is labelled local MVP/pre-release, stays at version
-`0.0.0`, and creates no tag or published artifact.
+waived by the goal change or integration work.
 
 ## Accepted DR-09 release requirements
 

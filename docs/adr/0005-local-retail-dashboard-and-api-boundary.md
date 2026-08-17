@@ -9,7 +9,8 @@
   checkpoint `744a07da5a9cd517a829c8a125eaf734d70e842d` pass; M3 entry is READY under
   owner-accepted D118/ADR-0010 after its gate-closure checkpoint
 - Deciders: Project owner, Codex
-- Related decisions: D087, D088, D089, D094, D102–D105, D113, D115–D116, D160
+- Related decisions: D087, D088, D089, D094, D102–D105, D113, D115–D116,
+  D160, D163
 
 ## Context
 
@@ -108,6 +109,37 @@ contains only category, remediation, stage, and retryability; it never contains 
 HTTP status detail, response byte, provider request identifier, credential, or token
 derivative. Unknown internal failure types retain the conservative generic
 `RESOLUTION_SOURCE_UNAVAILABLE` fallback.
+
+D163 adds `ATOMIC_WORKFLOW_RESULT_AND_RECOVERY_V1` as the D161 audit remedy. The
+production application service serializes cancellation against one terminal-result
+commit: it validates the terminal successor, registers the complete package set, and
+publishes that successor while holding the same service lock used by cancellation and
+attempt reads. If cancellation wins, terminal commit is rejected and neither a result
+package nor child reference becomes public. If completion wins, later cancellation is
+rejected because the workflow is already terminal. Intermediate `SEALING_RESULTS`
+progress may be visible, but the child reference, `RENDERING` event, result IDs, and
+packages become public only in the one completed successor.
+
+The D161 focused independent re-audit accepted this atomic boundary, reload recovery,
+safe asynchronous-failure projection, and retryability behavior with **PASS WITH
+LIMITATIONS** and no remaining findings.
+
+The first-unreleased `ANALYSIS_WORKFLOW_RESPONSE_V1` appends nullable
+`terminal_failure`. It is null except for a safely classified asynchronous `FAILED`
+workflow, uses the unchanged nested `LOCAL_API_ERROR_V1` fields, and must carry the
+same error code as `outcome_code`. D160's closed safe-stage projection now also covers
+`provider.tiingo_prices`; it still exposes only category, remediation, stage, and
+retryability. No response bytes, request IDs, credentials, provider status detail, or
+derivatives are retained. Resource paths, request schemas, financial/storage schemas,
+and every financial calculation remain unchanged.
+
+The browser writes only the non-secret process-local workflow ID to
+`#workflow=<workflow_id>` while a workflow is active, failed, cancelled, or awaiting
+stale consent. A reload reads that exact workflow and resumes polling or reconstructs
+the same pending decision. Successful completion replaces the fragment with the
+existing `#attempt=<attempt_id>`. URL fragments are not sent in HTTP requests; no
+credential, portfolio, provider payload, result, or licensed datum enters browser
+storage, and application restart still invalidates process-local workflow recovery.
 
 The corresponding server configuration is fixed to `127.0.0.1` with no proxy-header
 trust, access log, server banner, exposed API documentation, CORS middleware, query

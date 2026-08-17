@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from hashlib import sha256
 from threading import RLock
-from typing import Protocol
+from typing import Protocol, cast
 from uuid import uuid4
 
 from equity_risk_engine.acquisition.contracts import (
@@ -23,6 +23,8 @@ from equity_risk_engine.acquisition.credentials import (
     CredentialConnectionStatus,
     CredentialCustodyError,
 )
+from equity_risk_engine.acquisition.providers.metadata import ProviderEndpoint
+from equity_risk_engine.acquisition.providers.resolver import ResolutionSourceFailure
 from equity_risk_engine.application.workflow import (
     AnalysisWorkflow,
     WorkflowContractError,
@@ -247,6 +249,34 @@ class WorkflowStartPort(Protocol):
     ) -> AnalysisWorkflow: ...
 
 
+class BackgroundWorkflowStartPort(Protocol):
+    """Optional production driver that publishes immutable successors asynchronously."""
+
+    def start_background(
+        self,
+        resolved_intent: ResolvedPortfolioIntent,
+        workflow: AnalysisWorkflow,
+        *,
+        publish: Callable[[AnalysisWorkflow], bool],
+        commit: Callable[[AnalysisWorkflow, tuple[SealedPackage, ...]], bool],
+        fail: Callable[[AnalysisWorkflow, SafeWorkflowFailure], bool],
+        is_active: Callable[[], bool],
+    ) -> None: ...
+
+    def resume_stale_cache_background(
+        self,
+        resolved_intent: ResolvedPortfolioIntent,
+        workflow: AnalysisWorkflow,
+        *,
+        publish: Callable[[AnalysisWorkflow], bool],
+        commit: Callable[[AnalysisWorkflow, tuple[SealedPackage, ...]], bool],
+        fail: Callable[[AnalysisWorkflow, SafeWorkflowFailure], bool],
+        is_active: Callable[[], bool],
+    ) -> None: ...
+
+    def cancel_background(self, workflow_id: str) -> None: ...
+
+
 class PendingWorkflowStarter:
     """Default M2 driver: retain a valid pending workflow until later work is wired."""
 
@@ -438,12 +468,160 @@ class ReportRuntimeRecord:
 
 
 @dataclass(frozen=True, slots=True)
+class SafeWorkflowFailure:
+    """Redacted terminal failure retained for an asynchronous workflow response."""
+
+    error_code: FailureCode
+    remediation_code: FailureCode
+    field: str
+    retryable: bool
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.error_code) is not FailureCode
+            or type(self.remediation_code) is not FailureCode
+            or type(self.field) is not str
+            or not self.field
+            or len(self.field) > 100
+            or type(self.retryable) is not bool
+            or any(
+                token in self.field.lower()
+                for token in ("token", "secret", "password", "authorization")
+            )
+        ):
+            raise TypeError("safe workflow failure metadata is invalid")
+
+
+_PROVIDER_STAGE_FIELDS = {
+    ProviderEndpoint.OPENFIGI_MAPPING.value: "provider.openfigi_mapping",
+    ProviderEndpoint.TIINGO_CATALOG.value: "provider.tiingo_catalog",
+    ProviderEndpoint.TIINGO_METADATA.value: "provider.tiingo_metadata",
+    ProviderEndpoint.TIINGO_PRICES.value: "provider.tiingo_prices",
+}
+
+
+def safe_provider_failure(
+    error: ProviderRequestFailure | ResolutionSourceFailure,
+) -> SafeWorkflowFailure:
+    """Project typed provider evidence to the closed D160 safe failure categories."""
+
+    attempts = error.attempts
+    terminal = next((attempt for attempt in reversed(attempts) if not attempt.success), None)
+    if terminal is None or terminal.failure_code is None:
+        if isinstance(error, ProviderRequestFailure):
+            return SafeWorkflowFailure(
+                error.code,
+                error.remediation_code,
+                "provider_connection",
+                error.code not in {FailureCode("PROVIDER_REQUEST_INVALID")},
+            )
+        return SafeWorkflowFailure(
+            FailureCode("RESOLUTION_SOURCE_UNAVAILABLE"),
+            FailureCode("RETRY_RESOLUTION"),
+            "resolution_source",
+            True,
+        )
+
+    terminal_code = str(terminal.failure_code)
+    source_code = terminal_code
+    if terminal_code == "PROVIDER_RETRY_EXHAUSTED":
+        prior = next(
+            (
+                attempt
+                for attempt in reversed(attempts)
+                if not attempt.success
+                and attempt.endpoint_id == terminal.endpoint_id
+                and attempt.failure_code is not None
+                and str(attempt.failure_code) != "PROVIDER_RETRY_EXHAUSTED"
+            ),
+            None,
+        )
+        if prior is not None and prior.failure_code is not None:
+            source_code = str(prior.failure_code)
+
+    field = _PROVIDER_STAGE_FIELDS.get(terminal.endpoint_id, "provider_connection")
+    if source_code == "PROVIDER_AUTHENTICATION_FAILED" and terminal.endpoint_id in {
+        ProviderEndpoint.TIINGO_METADATA.value,
+        ProviderEndpoint.TIINGO_PRICES.value,
+    }:
+        values = ("PROVIDER_AUTHENTICATION_FAILED", "CHECK_PROVIDER_TOKEN", False)
+    elif source_code == "PROVIDER_AUTHENTICATION_FAILED":
+        values = ("PROVIDER_UNAVAILABLE", "RETRY_LATER_OR_CONTACT_PROVIDER", False)
+    elif source_code == "PROVIDER_RATE_LIMITED":
+        values = ("PROVIDER_RATE_LIMITED", "RETRY_AFTER_PROVIDER_WINDOW", True)
+    elif source_code == "PROVIDER_TLS_FAILED":
+        values = ("PROVIDER_TLS_FAILED", "VERIFY_SYSTEM_TIME_AND_TRUST_STORE", False)
+    elif source_code in {
+        "PROVIDER_CONNECT_TIMEOUT",
+        "PROVIDER_CONNECTION_FAILED",
+        "PROVIDER_READ_TIMEOUT",
+    }:
+        values = ("PROVIDER_NETWORK_UNAVAILABLE", "CHECK_NETWORK_AND_RETRY", True)
+    elif source_code in {
+        "PROVIDER_REDIRECT_REJECTED",
+        "PROVIDER_RESPONSE_MALFORMED",
+        "PROVIDER_RESPONSE_OVERSIZED",
+        "PROVIDER_RESPONSE_ROWS_EXCEEDED",
+    }:
+        values = ("PROVIDER_RESPONSE_INVALID", "CHECK_FOR_APPLICATION_UPDATE", False)
+    elif source_code in {"PROVIDER_HTTP_ERROR", "PROVIDER_RETRY_EXHAUSTED"}:
+        values = (
+            "PROVIDER_UNAVAILABLE",
+            "RETRY_LATER_OR_CONTACT_PROVIDER",
+            terminal_code == "PROVIDER_RETRY_EXHAUSTED",
+        )
+    else:
+        values = ("RESOLUTION_SOURCE_UNAVAILABLE", "RETRY_RESOLUTION", True)
+    return SafeWorkflowFailure(
+        FailureCode(values[0]),
+        FailureCode(values[1]),
+        field,
+        values[2],
+    )
+
+
+def safe_workflow_failure(error: Exception) -> SafeWorkflowFailure:
+    """Retain only stable safe failure metadata from a background exception."""
+
+    if isinstance(error, (ProviderRequestFailure, ResolutionSourceFailure)):
+        return safe_provider_failure(error)
+    if isinstance(error, VerticalSliceError):
+        return SafeWorkflowFailure(
+            error.code,
+            error.remediation_code,
+            error.field,
+            error.retryable,
+        )
+    if isinstance(error, AcquisitionContractError):
+        return SafeWorkflowFailure(
+            error.code,
+            FailureCode("RETRY_RESOLUTION"),
+            error.field,
+            True,
+        )
+    return SafeWorkflowFailure(
+        FailureCode("WORKFLOW_START_FAILED"),
+        FailureCode("RETRY_WORKFLOW"),
+        "workflow",
+        True,
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class WorkflowRuntimeRecord:
     """Process-local non-financial workflow metadata and immutable trace."""
 
     resolved_intent_id: str
     retry_of_workflow_id: str | None
     workflow: AnalysisWorkflow
+    terminal_failure: SafeWorkflowFailure | None = None
+
+    def __post_init__(self) -> None:
+        if self.terminal_failure is not None and (
+            self.workflow.outcome is not AttemptStatus.FAILED
+            or self.workflow.outcome_code != self.terminal_failure.error_code
+        ):
+            raise TypeError("terminal workflow failure does not match workflow outcome")
 
 
 def _utc_now() -> datetime:
@@ -592,6 +770,96 @@ class LocalApplicationService:
             )
         return resolved
 
+    def _workflow_is_active(self, workflow_id: str) -> bool:
+        with self._lock:
+            record = self._workflows.get(workflow_id)
+            return record is not None and not record.workflow.is_terminal
+
+    def _publish_background_successor(self, workflow: AnalysisWorkflow) -> bool:
+        """Atomically retain one valid successor or stop a cancelled/terminal worker."""
+
+        with self._lock:
+            current = self._workflows.get(workflow.workflow_id)
+            if current is None or current.workflow.is_terminal:
+                return False
+            previous = current.workflow
+            if (
+                workflow == previous
+                or workflow.events[: len(previous.events)] != previous.events
+                or workflow.child_attempts[: len(previous.child_attempts)]
+                != previous.child_attempts
+            ):
+                return False
+            self._workflows[workflow.workflow_id] = replace(current, workflow=workflow)
+        return True
+
+    def _publish_background_failure(
+        self,
+        workflow: AnalysisWorkflow,
+        failure: SafeWorkflowFailure,
+    ) -> bool:
+        """Atomically retain one terminal workflow and its redacted failure details."""
+
+        if (
+            not workflow.is_terminal
+            or workflow.outcome is not AttemptStatus.FAILED
+            or workflow.outcome_code != failure.error_code
+        ):
+            return False
+        with self._lock:
+            current = self._workflows.get(workflow.workflow_id)
+            if current is None or current.workflow.is_terminal:
+                return False
+            previous = current.workflow
+            if (
+                workflow.events[: len(previous.events)] != previous.events
+                or workflow.child_attempts[: len(previous.child_attempts)]
+                != previous.child_attempts
+            ):
+                return False
+            self._workflows[workflow.workflow_id] = replace(
+                current,
+                workflow=workflow,
+                terminal_failure=failure,
+            )
+        return True
+
+    def _commit_background_result(
+        self,
+        workflow: AnalysisWorkflow,
+        packages: tuple[SealedPackage, ...],
+    ) -> bool:
+        """Atomically register packages and publish their one terminal workflow."""
+
+        if (
+            not workflow.is_terminal
+            or workflow.outcome not in _PUBLIC_SOURCE_STATUSES
+            or not packages
+            or set(workflow.result_attempt_ids) - {package.attempt_id for package in packages}
+        ):
+            return False
+        add = getattr(self._attempt_reader, "add", None)
+        if not callable(add):
+            raise _error(
+                "WORKFLOW_DRIVER_INVALID",
+                "RESTART_APPLICATION",
+                "attempt_registry",
+            )
+        with self._lock:
+            current = self._workflows.get(workflow.workflow_id)
+            if current is None or current.workflow.is_terminal:
+                return False
+            previous = current.workflow
+            if (
+                workflow.events[: len(previous.events)] != previous.events
+                or workflow.child_attempts[: len(previous.child_attempts)]
+                != previous.child_attempts
+            ):
+                return False
+            add(packages)
+            self._workflows[workflow.workflow_id] = replace(current, workflow=workflow)
+        return True
+
     def start_workflow(
         self,
         resolved_intent_id: object,
@@ -631,6 +899,31 @@ class LocalApplicationService:
         try:
             created_at = to_utc_instant(self._clock())
             initial = AnalysisWorkflow.create(workflow_id, created_at, progress_percent=0)
+            background = getattr(self._starter, "start_background", None)
+            if callable(background):
+                initial_record = WorkflowRuntimeRecord(
+                    resolved_intent_id=resolved.resolved_intent_id,
+                    retry_of_workflow_id=checked_retry,
+                    workflow=initial,
+                )
+                with self._lock:
+                    if workflow_id in self._workflows:
+                        raise _error(
+                            "WORKFLOW_ID_DUPLICATE",
+                            "RETRY_WORKFLOW",
+                            "workflow_id",
+                            retryable=True,
+                        )
+                    self._workflows[workflow_id] = initial_record
+                cast(BackgroundWorkflowStartPort, self._starter).start_background(
+                    resolved,
+                    initial,
+                    publish=self._publish_background_successor,
+                    commit=self._commit_background_result,
+                    fail=self._publish_background_failure,
+                    is_active=lambda: self._workflow_is_active(workflow_id),
+                )
+                return self.read_workflow(workflow_id)
             driven = self._starter.start(resolved, initial)
         except (
             VerticalSliceError,
@@ -763,6 +1056,17 @@ class LocalApplicationService:
             updated_workflow = record.workflow.use_stale_cache(candidate, self._clock())
             updated = replace(record, workflow=updated_workflow)
             self._workflows[workflow_id] = updated
+        resume = getattr(self._starter, "resume_stale_cache_background", None)
+        if callable(resume):
+            resolved = self.read_resolved_intent(updated.resolved_intent_id)
+            cast(BackgroundWorkflowStartPort, self._starter).resume_stale_cache_background(
+                resolved,
+                updated.workflow,
+                publish=self._publish_background_successor,
+                commit=self._commit_background_result,
+                fail=self._publish_background_failure,
+                is_active=lambda: self._workflow_is_active(workflow_id),
+            )
         return updated
 
     def cancel_workflow(self, workflow_id: object) -> WorkflowRuntimeRecord:
@@ -786,10 +1090,16 @@ class LocalApplicationService:
             )
             updated = replace(record, workflow=cancelled)
             self._workflows[workflow_id] = updated
+        cancel = getattr(self._starter, "cancel_background", None)
+        if callable(cancel):
+            cast(BackgroundWorkflowStartPort, self._starter).cancel_background(workflow_id)
         return updated
 
     def read_attempt(self, attempt_id: object) -> SealedPackage:
-        return self._attempt_reader.read(attempt_id)
+        # Share the workflow commit lock so no API read can interleave between exact
+        # package registration and terminal workflow publication.
+        with self._lock:
+            return self._attempt_reader.read(attempt_id)
 
     def read_dashboard(self, attempt_id: object) -> object:
         package = self.read_attempt(attempt_id)

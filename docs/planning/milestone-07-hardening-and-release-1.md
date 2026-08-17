@@ -1,8 +1,8 @@
-# Milestone 7: Hardening and Release 1 (Deferred)
+# Milestone 7: Hardening and Release 1
 
 ## Status and Foundation Entry Gate
 
-- Foundation status: **DEFERRED under D155 — not complete and not passed**
+- Foundation status: **ACTIVE FROM THE CLOSED D161 FEATURE-INTEGRATION CHECKPOINT**
 - Prepared: 2026-08-14
 - Predecessor checkpoint: `f1fc3545db14b953448dca9079a94a541302d9ea`
 - Predecessor outcome: M6-001–M6-008 complete; the one M6 full suite, affected
@@ -12,7 +12,21 @@
   and a managed local offline-reference visual timeout are assigned here. Neither
   hides missing M6 behavior.
 
-## D155 Local MVP / Pre-release Disposition
+## D161 Reactivation and Integration Predecessor
+
+On 2026-08-16 the owner superseded D155 and restored the original Release 1 completion
+objective. D155 and the text below remain historical records of the local-MVP pause;
+they no longer authorize stopping Release 1 work. D161 requires the
+[Release 1 Feature Integration Gap Gate](release-1-feature-integration-gap-gate.md) to
+close before any additional M7 work. Its focused no-look-ahead evidence, one full
+suite/remedy cycle, real online-data browser/report journey, focused independent
+re-audit, and checkpoint now pass, so this foundation is active again at the earliest
+incomplete M7 item.
+
+No external provider/legal, CI/platform, authenticated-containment, version/tag,
+publication, or certification gate is passed by D161 or by the integration gate.
+
+## Historical D155 Local MVP / Pre-release Disposition
 
 The active goal is now a personal, local MVP rather than a formally certified
 Release 1. Completed M6 checkpoint
@@ -45,10 +59,9 @@ The following gates are also **DEFERRED, NOT PASSED**:
 - an independent M7 audit recommendation of PASS; and
 - tag, wheel, sdist, evidence-bundle, or other external publication.
 
-No later section of this historical foundation overrides D155. The M7 work-item and
-closure text below is retained only as a possible future formal-release plan. The
-authorized checkpoint is explicitly a **local MVP/pre-release checkpoint**, not an M7
-milestone checkpoint, Release 1 candidate, certification, tag, or publication.
+This historical disposition was superseded by D161. Its negative evidence and deferred
+gate states remain valid until replaced by actual evidence; its stop-work instruction
+does not.
 
 The entry review synthesized `AGENTS.md`, roadmap/backlog, Release 1 definitions,
 architecture contracts, ADRs and decision records, release/workflow/testing/quality
@@ -58,8 +71,9 @@ thresholds agree. The review found a protected release-manifest self-cycle and m
 executable compatibility/migration/retention contracts. D154/ADR-0015 resolves those
 gaps conservatively without changing financial behavior or weakening a gate.
 
-The foundation is no longer an active execution baseline. Under D155, its remaining
-certification work and external gates are deferred rather than inferred or waived.
+The D161 predecessor gate is closed, so this foundation is the active execution
+baseline. Its remaining work and every external gate remain not passed until their
+exact required evidence exists.
 
 ## Objective and Intended Outcome
 
