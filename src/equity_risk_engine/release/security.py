@@ -7,6 +7,7 @@ provider/API/dashboard behavior.
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from collections.abc import Mapping, Sequence
@@ -1455,6 +1456,552 @@ def _require_exact_keys(
         raise _error("SECURITY_EVIDENCE_INCOMPLETE", field)
 
 
+_EnumT = TypeVar("_EnumT", bound=StrEnum)
+
+_REFERENCE_FIELDS: Final = frozenset(
+    {
+        "code_source_id",
+        "command_id",
+        "configuration_id",
+        "dependency_lock_id",
+        "duration_seconds",
+        "evidence_id",
+        "evidence_reference",
+        "execution",
+        "execution_environment_id",
+        "fixture_id",
+        "result_digest",
+        "retained",
+        "status",
+        "subject_id",
+    }
+)
+_PROVIDER_EVIDENCE_FIELDS: Final = frozenset(
+    {
+        "authorization_reference_digest",
+        "contract_id",
+        "control",
+        "provider_evidence_id",
+        "provider_ids",
+        "raw_provider_payload_retained",
+        "reference",
+        "source",
+    }
+)
+_CREDENTIAL_EVIDENCE_FIELDS: Final = frozenset(
+    {
+        "credential_evidence_id",
+        "credential_value_retained",
+        "environment_accessed",
+        "policy_id",
+        "provider_verified",
+        "real_credential_accessed",
+        "redacted_surfaces",
+        "reference",
+        "synthetic_backend",
+    }
+)
+_INVENTORY_FILE_FIELDS: Final = frozenset({"content_digest", "relative_path", "size_bytes"})
+_INVENTORY_EVIDENCE_FIELDS: Final = frozenset(
+    {
+        "contract_id",
+        "files",
+        "inventory_digest",
+        "inventory_evidence_id",
+        "kind",
+        "reference",
+    }
+)
+_LOOPBACK_EVIDENCE_FIELDS: Final = frozenset(
+    {"contract_id", "control", "loopback_evidence_id", "reference"}
+)
+_BROWSER_EVIDENCE_FIELDS: Final = frozenset(
+    {"browser_evidence_id", "contract_id", "controls", "engine", "engine_revision", "reference"}
+)
+_NETWORK_EVIDENCE_FIELDS: Final = frozenset(
+    {
+        "allowed_endpoint_ids",
+        "contract_id",
+        "disposition",
+        "network_evidence_id",
+        "phase",
+        "reference",
+    }
+)
+_RECONCILIATION_EVIDENCE_FIELDS: Final = frozenset(
+    {
+        "dashboard_projection_digest",
+        "reconciled_cell_count",
+        "reconciliation_evidence_id",
+        "reference",
+        "report_digest",
+        "sealed_package_digest",
+        "source_attempt_id",
+    }
+)
+_SECURITY_QUALIFICATION_FIELDS: Final = frozenset(
+    {
+        "browser_engines",
+        "contract_id",
+        "credential_custody",
+        "inventory_scrubs",
+        "loopback_controls",
+        "network_phases",
+        "provider_contract_id",
+        "provider_controls",
+        "sealed_cell_reconciliation",
+        "security_qualification_id",
+    }
+)
+
+
+def _strict_security_json(content: bytes) -> object:
+    if type(content) is not bytes:
+        raise _error("SECURITY_EVIDENCE_JSON_INVALID", "content")
+
+    def reject_duplicate_pairs(rows: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in rows:
+            if key in result:
+                raise ValueError("duplicate key")
+            result[key] = value
+        return result
+
+    def reject_constant(value: str) -> None:
+        raise ValueError(value)
+
+    def finite_float(value: str) -> float:
+        result = float(value)
+        if not math.isfinite(result):
+            raise ValueError(value)
+        return result
+
+    def bounded_int(value: str) -> int:
+        result = int(value)
+        if not -(2**63) <= result < 2**63:
+            raise ValueError(value)
+        return result
+
+    try:
+        decoded = content.decode("utf-8", errors="strict")
+        result: object = json.loads(
+            decoded,
+            object_pairs_hook=reject_duplicate_pairs,
+            parse_constant=reject_constant,
+            parse_float=finite_float,
+            parse_int=bounded_int,
+        )
+    except (UnicodeError, json.JSONDecodeError, ValueError, RecursionError):
+        raise _error("SECURITY_EVIDENCE_JSON_INVALID", "content") from None
+    return result
+
+
+def _closed_security_mapping(
+    value: object,
+    fields: frozenset[str],
+    *,
+    field: str,
+) -> dict[str, object]:
+    if type(value) is not dict or set(cast(dict[object, object], value)) != fields:
+        raise _error("SECURITY_EVIDENCE_SCHEMA_INVALID", field)
+    if any(type(key) is not str for key in cast(dict[object, object], value)):
+        raise _error("SECURITY_EVIDENCE_SCHEMA_INVALID", field)
+    return cast(dict[str, object], value)
+
+
+def _security_sequence(value: object, *, field: str) -> tuple[object, ...]:
+    if type(value) is not list:
+        raise _error("SECURITY_EVIDENCE_SCHEMA_INVALID", field)
+    return tuple(cast(list[object], value))
+
+
+def _security_enum(enum_type: type[_EnumT], value: object, *, field: str) -> _EnumT:
+    if type(value) is not str:
+        raise _error("SECURITY_EVIDENCE_SCHEMA_INVALID", field)
+    try:
+        return enum_type(value)
+    except ValueError:
+        raise _error("SECURITY_EVIDENCE_SCHEMA_INVALID", field) from None
+
+
+def _require_parsed_identity(actual: object, expected: str, *, field: str) -> None:
+    if type(actual) is not str or actual != expected:
+        raise _error("SECURITY_EVIDENCE_IDENTITY_MISMATCH", field)
+
+
+def _require_parsed_contract(actual: object, expected: str, *, field: str) -> None:
+    if type(actual) is not str or actual != expected:
+        raise _error("SECURITY_EVIDENCE_CONTRACT_MISMATCH", field)
+
+
+def _parse_retained_reference(value: object, *, field: str) -> RetainedEvidenceReference:
+    row = _closed_security_mapping(value, _REFERENCE_FIELDS, field=field)
+    result = RetainedEvidenceReference(
+        subject_id=row["subject_id"],
+        evidence_reference=row["evidence_reference"],
+        result_digest=row["result_digest"],
+        code_source_id=row["code_source_id"],
+        dependency_lock_id=row["dependency_lock_id"],
+        configuration_id=row["configuration_id"],
+        fixture_id=row["fixture_id"],
+        execution_environment_id=row["execution_environment_id"],
+        command_id=row["command_id"],
+        status=_security_enum(EvidenceStatus, row["status"], field=f"{field}.status"),
+        execution=_security_enum(
+            EvidenceExecution,
+            row["execution"],
+            field=f"{field}.execution",
+        ),
+        duration_seconds=row["duration_seconds"],
+        retained=row["retained"],
+    )
+    _require_parsed_identity(
+        row["evidence_id"],
+        result.evidence_id,
+        field=f"{field}.evidence_id",
+    )
+    return result
+
+
+def _parse_provider_evidence(value: object) -> ProviderControlEvidence:
+    row = _closed_security_mapping(
+        value,
+        _PROVIDER_EVIDENCE_FIELDS,
+        field="provider_controls",
+    )
+    _require_parsed_contract(
+        row["contract_id"],
+        PROVIDER_SECURITY_CONTRACT_ID,
+        field="provider_controls.contract_id",
+    )
+    result = ProviderControlEvidence(
+        control=_security_enum(
+            ProviderControl,
+            row["control"],
+            field="provider_controls.control",
+        ),
+        provider_ids=_security_sequence(
+            row["provider_ids"],
+            field="provider_controls.provider_ids",
+        ),
+        source=_security_enum(
+            ProviderEvidenceSource,
+            row["source"],
+            field="provider_controls.source",
+        ),
+        reference=_parse_retained_reference(
+            row["reference"],
+            field="provider_controls.reference",
+        ),
+        authorization_reference_digest=row["authorization_reference_digest"],
+        raw_provider_payload_retained=row["raw_provider_payload_retained"],
+        contract_id=row["contract_id"],
+    )
+    _require_parsed_identity(
+        row["provider_evidence_id"],
+        result.provider_evidence_id,
+        field="provider_controls.provider_evidence_id",
+    )
+    return result
+
+
+def _parse_credential_evidence(value: object) -> CredentialCustodyEvidence:
+    row = _closed_security_mapping(
+        value,
+        _CREDENTIAL_EVIDENCE_FIELDS,
+        field="credential_custody",
+    )
+    _require_parsed_contract(
+        row["policy_id"],
+        CREDENTIAL_POLICY_VERSION,
+        field="credential_custody.policy_id",
+    )
+    result = CredentialCustodyEvidence(
+        reference=_parse_retained_reference(
+            row["reference"],
+            field="credential_custody.reference",
+        ),
+        redacted_surfaces=tuple(
+            _security_enum(
+                RedactionSurface,
+                item,
+                field="credential_custody.redacted_surfaces",
+            )
+            for item in _security_sequence(
+                row["redacted_surfaces"],
+                field="credential_custody.redacted_surfaces",
+            )
+        ),
+        policy_id=row["policy_id"],
+        synthetic_backend=row["synthetic_backend"],
+        real_credential_accessed=row["real_credential_accessed"],
+        environment_accessed=row["environment_accessed"],
+        provider_verified=row["provider_verified"],
+        credential_value_retained=row["credential_value_retained"],
+    )
+    _require_parsed_identity(
+        row["credential_evidence_id"],
+        result.credential_evidence_id,
+        field="credential_custody.credential_evidence_id",
+    )
+    return result
+
+
+def _parse_inventory_file(value: object) -> InventoryFileEvidence:
+    row = _closed_security_mapping(value, _INVENTORY_FILE_FIELDS, field="inventory_scrubs.files")
+    return InventoryFileEvidence(
+        relative_path=row["relative_path"],
+        size_bytes=row["size_bytes"],
+        content_digest=row["content_digest"],
+    )
+
+
+def _parse_inventory_evidence(value: object) -> InventoryScrubEvidence:
+    row = _closed_security_mapping(
+        value,
+        _INVENTORY_EVIDENCE_FIELDS,
+        field="inventory_scrubs",
+    )
+    _require_parsed_contract(
+        row["contract_id"],
+        INVENTORY_SCRUB_CONTRACT_V1,
+        field="inventory_scrubs.contract_id",
+    )
+    result = InventoryScrubEvidence(
+        kind=_security_enum(
+            InventoryKind,
+            row["kind"],
+            field="inventory_scrubs.kind",
+        ),
+        files=tuple(
+            _parse_inventory_file(item)
+            for item in _security_sequence(row["files"], field="inventory_scrubs.files")
+        ),
+        inventory_digest=row["inventory_digest"],
+        reference=_parse_retained_reference(
+            row["reference"],
+            field="inventory_scrubs.reference",
+        ),
+    )
+    _require_parsed_identity(
+        row["inventory_evidence_id"],
+        result.inventory_evidence_id,
+        field="inventory_scrubs.inventory_evidence_id",
+    )
+    return result
+
+
+def _parse_loopback_evidence(value: object) -> LoopbackControlEvidence:
+    row = _closed_security_mapping(
+        value,
+        _LOOPBACK_EVIDENCE_FIELDS,
+        field="loopback_controls",
+    )
+    _require_parsed_contract(
+        row["contract_id"],
+        LOOPBACK_THREAT_MODEL_CONTRACT_ID,
+        field="loopback_controls.contract_id",
+    )
+    result = LoopbackControlEvidence(
+        control=_security_enum(
+            LoopbackControl,
+            row["control"],
+            field="loopback_controls.control",
+        ),
+        reference=_parse_retained_reference(
+            row["reference"],
+            field="loopback_controls.reference",
+        ),
+    )
+    _require_parsed_identity(
+        row["loopback_evidence_id"],
+        result.loopback_evidence_id,
+        field="loopback_controls.loopback_evidence_id",
+    )
+    return result
+
+
+def _parse_browser_evidence(value: object) -> BrowserEngineEvidence:
+    row = _closed_security_mapping(
+        value,
+        _BROWSER_EVIDENCE_FIELDS,
+        field="browser_engines",
+    )
+    _require_parsed_contract(
+        row["contract_id"],
+        BROWSER_ACCESSIBILITY_PRIVACY_CONTRACT_ID,
+        field="browser_engines.contract_id",
+    )
+    result = BrowserEngineEvidence(
+        engine=_security_enum(
+            BrowserEngine,
+            row["engine"],
+            field="browser_engines.engine",
+        ),
+        engine_revision=row["engine_revision"],
+        controls=tuple(
+            _security_enum(
+                BrowserControl,
+                item,
+                field="browser_engines.controls",
+            )
+            for item in _security_sequence(
+                row["controls"],
+                field="browser_engines.controls",
+            )
+        ),
+        reference=_parse_retained_reference(
+            row["reference"],
+            field="browser_engines.reference",
+        ),
+    )
+    _require_parsed_identity(
+        row["browser_evidence_id"],
+        result.browser_evidence_id,
+        field="browser_engines.browser_evidence_id",
+    )
+    return result
+
+
+def _parse_network_evidence(value: object) -> NetworkPhaseEvidence:
+    row = _closed_security_mapping(
+        value,
+        _NETWORK_EVIDENCE_FIELDS,
+        field="network_phases",
+    )
+    _require_parsed_contract(
+        row["contract_id"],
+        NETWORK_ISOLATION_CONTRACT_ID,
+        field="network_phases.contract_id",
+    )
+    result = NetworkPhaseEvidence(
+        phase=_security_enum(
+            NetworkPhase,
+            row["phase"],
+            field="network_phases.phase",
+        ),
+        disposition=_security_enum(
+            NetworkDisposition,
+            row["disposition"],
+            field="network_phases.disposition",
+        ),
+        allowed_endpoint_ids=_security_sequence(
+            row["allowed_endpoint_ids"],
+            field="network_phases.allowed_endpoint_ids",
+        ),
+        reference=_parse_retained_reference(
+            row["reference"],
+            field="network_phases.reference",
+        ),
+    )
+    _require_parsed_identity(
+        row["network_evidence_id"],
+        result.network_evidence_id,
+        field="network_phases.network_evidence_id",
+    )
+    return result
+
+
+def _parse_reconciliation_evidence(value: object) -> SealedCellReconciliationEvidence:
+    row = _closed_security_mapping(
+        value,
+        _RECONCILIATION_EVIDENCE_FIELDS,
+        field="sealed_cell_reconciliation",
+    )
+    result = SealedCellReconciliationEvidence(
+        source_attempt_id=row["source_attempt_id"],
+        sealed_package_digest=row["sealed_package_digest"],
+        dashboard_projection_digest=row["dashboard_projection_digest"],
+        report_digest=row["report_digest"],
+        reconciled_cell_count=row["reconciled_cell_count"],
+        reference=_parse_retained_reference(
+            row["reference"],
+            field="sealed_cell_reconciliation.reference",
+        ),
+    )
+    _require_parsed_identity(
+        row["reconciliation_evidence_id"],
+        result.reconciliation_evidence_id,
+        field="sealed_cell_reconciliation.reconciliation_evidence_id",
+    )
+    return result
+
+
+def parse_security_qualification_evidence(content: bytes) -> SecurityQualificationEvidence:
+    """Strictly reconstruct one canonical, already-executed M7-003 evidence file."""
+
+    decoded = _strict_security_json(content)
+    row = _closed_security_mapping(
+        decoded,
+        _SECURITY_QUALIFICATION_FIELDS,
+        field="security_qualification",
+    )
+    _require_parsed_contract(
+        row["contract_id"],
+        SECURITY_QUALIFICATION_CONTRACT_V1,
+        field="security_qualification.contract_id",
+    )
+    _require_parsed_contract(
+        row["provider_contract_id"],
+        PROVIDER_SECURITY_CONTRACT_ID,
+        field="security_qualification.provider_contract_id",
+    )
+    result = SecurityQualificationEvidence(
+        provider_controls=tuple(
+            _parse_provider_evidence(item)
+            for item in _security_sequence(
+                row["provider_controls"],
+                field="provider_controls",
+            )
+        ),
+        credential_custody=_parse_credential_evidence(row["credential_custody"]),
+        inventory_scrubs=tuple(
+            _parse_inventory_evidence(item)
+            for item in _security_sequence(
+                row["inventory_scrubs"],
+                field="inventory_scrubs",
+            )
+        ),
+        loopback_controls=tuple(
+            _parse_loopback_evidence(item)
+            for item in _security_sequence(
+                row["loopback_controls"],
+                field="loopback_controls",
+            )
+        ),
+        browser_engines=tuple(
+            _parse_browser_evidence(item)
+            for item in _security_sequence(
+                row["browser_engines"],
+                field="browser_engines",
+            )
+        ),
+        network_phases=tuple(
+            _parse_network_evidence(item)
+            for item in _security_sequence(
+                row["network_phases"],
+                field="network_phases",
+            )
+        ),
+        sealed_cell_reconciliation=_parse_reconciliation_evidence(
+            row["sealed_cell_reconciliation"]
+        ),
+    )
+    _require_parsed_identity(
+        row["security_qualification_id"],
+        result.security_qualification_id,
+        field="security_qualification.security_qualification_id",
+    )
+    result.require_qualified()
+    try:
+        canonical = result.canonical_bytes()
+    except (TypeError, ValueError):
+        raise _error("SECURITY_EVIDENCE_NOT_CANONICAL", "content") from None
+    if canonical != content:
+        raise _error("SECURITY_EVIDENCE_NOT_CANONICAL", "content")
+    return result
+
+
 __all__ = [
     "ALLOWED_ACQUISITION_ENDPOINT_IDS",
     "BROWSER_ACCESSIBILITY_PRIVACY_CONTRACT_ID",
@@ -1495,5 +2042,6 @@ __all__ = [
     "SealedCellReconciliationEvidence",
     "SecurityQualificationError",
     "SecurityQualificationEvidence",
+    "parse_security_qualification_evidence",
     "scrub_candidate_inventory",
 ]

@@ -2,7 +2,7 @@
 
 ## Status and Foundation Entry Gate
 
-- Foundation status: **ACTIVE FROM THE CLOSED D161 FEATURE-INTEGRATION CHECKPOINT**
+- Foundation status: **LOCAL HARDENING VERIFIED; RELEASE 1 CLOSURE BLOCKED**
 - Prepared: 2026-08-14
 - Predecessor checkpoint: `f1fc3545db14b953448dca9079a94a541302d9ea`
 - Predecessor outcome: M6-001–M6-008 complete; the one M6 full suite, affected
@@ -25,6 +25,16 @@ incomplete M7 item.
 
 No external provider/legal, CI/platform, authenticated-containment, version/tag,
 publication, or certification gate is passed by D161 or by the integration gate.
+
+The single final local campaign passed 1,347 Python tests with one intentionally gated
+reference campaign skipped and 86% coverage, 51 frontend unit tests, all static/build
+gates, and 33 installed Chromium/Firefox/WebKit tests. The independent M7 audit found
+one High full-suite-authority bypass; D168 closed it with 110 affected focused tests,
+and the required focused re-audit returned **PASS WITH LIMITATIONS** with no findings.
+No second full suite ran. The limitations are release blockers: D166 audit authority,
+D168 qualified-runner collection/invocation authority, supported matrix, provider/legal,
+containment, exact version/tag, publication, and certification evidence. Therefore no
+M7 checkpoint or Release 1 certification is recorded.
 
 ## Historical D155 Local MVP / Pre-release Disposition
 
@@ -182,6 +192,40 @@ instrument, currency, API, or dashboard financial conventions.
 - Retention is pure and contains no deletion API.
 - `0.x` remains until the complete release acceptance gate passes; individual M7 items
   do not imply a version bump, tag, or publication.
+
+## D164–D168 resumed-execution corrections
+
+The preserved implementation is not accepted merely because its focused tests pass.
+The resumed review reproduced the prior High evidence-binding bypass: subjectless
+canonical check wrappers could make caller facts authoritative. D164 requires a
+non-empty exact bundled subject and check-specific semantic parser for every readiness
+check, makes scalar facts reconciliation-only, adds the omitted statistical/security/
+performance/reference checks, and uses an acyclic pre-audit snapshot. Unsupported or
+unauthenticated checks remain false.
+
+The same review found that M7-006 still exercised its historical handwritten one-origin
+fixture. D165 replaces that composition with the unchanged D161/M6 production path over
+all 41 eligible origins and the D162-qualified joined report. D167 corrects its exact
+inventory to 430 reconciled cells: 174 current-risk plus 256 backtest. The earlier 309
+combined the legacy partial-current 53-cell projection with the same backtest inventory.
+The fixture stays synthetic, shareable, reconstructed-research, and
+promotion-ineligible; no M6 formula or financial convention is reimplemented or
+changed.
+
+The retained audit package and actual-finding report now have strict owner parsers and
+separate subject/check paths, but D166 records that canonical bytes cannot authenticate
+their own provenance. Until an exact retained prior-candidate readiness graph and an
+independently verified auditor attestation actually exist, both audit checks and the
+drill-level audit eligibility remain false. This removes the false-certification path;
+it does not mark the audit gate passed or manufacture a new trust service.
+
+The final M7 audit also proved that a caller-selected passing JUnit subset could satisfy
+`FULL_SUITE`. D168 requires unique exact JUnit/collection identities plus source,
+inventory, command, and digest reconciliation, but keeps the gate false because those
+caller-authored bytes do not authenticate the collection or invocation. The retained
+audit input must explicitly record the unavailable-authority reason and false semantic/
+eligibility states. Exact qualified-runner collection/invocation attestation is a
+release blocker, not an inferred local pass.
 
 ## Ordered Bounded Work
 
@@ -399,6 +443,8 @@ No routine second full suite or second broad audit is allowed.
 | B-M7-07 | Non-material implementation detail | Treat `report-html` as validator-owned non-JSON format descriptor; do not invent a JSON schema |
 | B-M7-08 | Retained environment limitation | Managed macOS may limit descendant/pressure or offline-reference visual observation; disclose exact unobserved fields and assign wider proof to qualified runners rather than relax thresholds |
 | B-M7-09 | Release blocker | Package version remains `0.x` and M7 checkpoint is withheld if required tag/matrix/provider/legal/audit evidence is absent at final disposition |
+| B-M7-10 | Release blocker | D166 keeps the audit gate ineligible until an exact prior-candidate readiness archive and authenticated independent-auditor attestation verifier exist; canonical package/report bytes alone are not authority |
+| B-M7-11 | Release blocker | D168 keeps `FULL_SUITE` ineligible until a qualified independent runner authenticates the exact source-bound test collection and invocation; local JUnit/count reconciliation alone is not authority |
 
 There is no hidden assumption that an unavailable external gate passed. The foundation
 authorizes all safe local engineering now and requires a concise pause report only when

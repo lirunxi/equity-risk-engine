@@ -5,9 +5,11 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
+from typing import cast
 
 import pytest
 
+from equity_risk_engine.domain.canonical import canonical_sha256_id
 from equity_risk_engine.release.contracts import EvidenceClassification, EvidenceStatus
 from equity_risk_engine.release.security import (
     ALLOWED_ACQUISITION_ENDPOINT_IDS,
@@ -36,6 +38,7 @@ from equity_risk_engine.release.security import (
     SealedCellReconciliationEvidence,
     SecurityQualificationError,
     SecurityQualificationEvidence,
+    parse_security_qualification_evidence,
     scrub_candidate_inventory,
 )
 
@@ -209,6 +212,24 @@ def _qualification() -> SecurityQualificationEvidence:
         network_phases=_network_evidence(),
         sealed_cell_reconciliation=_reconciliation(),
     )
+
+
+def _decoded_qualification() -> dict[str, object]:
+    return cast(dict[str, object], json.loads(_qualification().canonical_bytes()))
+
+
+def _canonical_test_json(value: object) -> bytes:
+    return json.dumps(
+        value,
+        allow_nan=False,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
+
+
+def _refresh_test_identity(row: dict[str, object], field: str) -> None:
+    row[field] = canonical_sha256_id({key: value for key, value in row.items() if key != field})
 
 
 def test_complete_evidence_is_canonical_stable_digest_bound_and_secret_free() -> None:
@@ -572,3 +593,239 @@ def test_missing_duplicate_unknown_incomplete_and_tampered_evidence_fail_closed(
             network_phases=complete.network_phases,
             sealed_cell_reconciliation=complete.sealed_cell_reconciliation,
         )
+
+
+def test_parser_round_trips_only_the_exact_canonical_qualified_bytes() -> None:
+    evidence = _qualification()
+
+    parsed = parse_security_qualification_evidence(evidence.canonical_bytes())
+
+    assert parsed == evidence
+    assert parsed.require_qualified() is parsed
+    assert parsed.canonical_bytes() == evidence.canonical_bytes()
+
+
+def test_parser_rejects_non_bytes_invalid_utf8_duplicate_nonfinite_and_noncanonical_json() -> None:
+    canonical = _qualification().canonical_bytes()
+    duplicate_root = canonical.replace(
+        b"{",
+        b'{"contract_id":"SECURITY_QUALIFICATION_CONTRACT_V1",',
+        1,
+    )
+    duplicate_nested = canonical.replace(
+        b'{"code_source_id":',
+        b'{"status":"PASSED","code_source_id":',
+        1,
+    )
+    not_finite_constant = canonical.replace(
+        b'"duration_seconds":1.25',
+        b'"duration_seconds":NaN',
+        1,
+    )
+    overflowing_float = canonical.replace(
+        b'"duration_seconds":1.25',
+        b'"duration_seconds":1e400',
+        1,
+    )
+    overflowing_integer = canonical.replace(
+        b'"reconciled_cell_count":42',
+        b'"reconciled_cell_count":9223372036854775808',
+        1,
+    )
+    assert duplicate_root != canonical
+    assert duplicate_nested != canonical
+    assert not_finite_constant != canonical
+    assert overflowing_float != canonical
+    assert overflowing_integer != canonical
+
+    with pytest.raises(SecurityQualificationError, match="SECURITY_EVIDENCE_JSON_INVALID"):
+        parse_security_qualification_evidence(cast(bytes, bytearray(canonical)))
+
+    for content in (
+        b"\xff",
+        canonical.decode("utf-8").encode("utf-16"),
+        duplicate_root,
+        duplicate_nested,
+        not_finite_constant,
+        overflowing_float,
+        overflowing_integer,
+    ):
+        with pytest.raises(SecurityQualificationError, match="SECURITY_EVIDENCE_JSON_INVALID"):
+            parse_security_qualification_evidence(content)
+
+    for content in (b" " + canonical, canonical + b"\n"):
+        with pytest.raises(SecurityQualificationError, match="SECURITY_EVIDENCE_NOT_CANONICAL"):
+            parse_security_qualification_evidence(content)
+
+
+def test_parser_rejects_closed_shape_substitutions_and_token_or_private_fields() -> None:
+    root_extra = _decoded_qualification()
+    root_extra["api_token"] = None
+
+    nested_extra = _decoded_qualification()
+    nested_providers = cast(list[dict[str, object]], nested_extra["provider_controls"])
+    nested_providers[0]["private_payload"] = None
+
+    nested_missing = _decoded_qualification()
+    missing_providers = cast(list[dict[str, object]], nested_missing["provider_controls"])
+    missing_reference = cast(dict[str, object], missing_providers[0]["reference"])
+    del missing_reference["command_id"]
+
+    shape_substitution = _decoded_qualification()
+    shape_substitution["provider_controls"] = {
+        "control": ProviderControl.ATTRIBUTION.value,
+        "status": EvidenceStatus.PASSED.value,
+    }
+
+    root_missing = _decoded_qualification()
+    del root_missing["network_phases"]
+
+    for payload in (
+        root_extra,
+        nested_extra,
+        nested_missing,
+        shape_substitution,
+        root_missing,
+    ):
+        with pytest.raises(SecurityQualificationError, match="SECURITY_EVIDENCE_SCHEMA_INVALID"):
+            parse_security_qualification_evidence(_canonical_test_json(payload))
+
+
+def test_parser_rejects_unknown_enums_and_missing_or_extra_control_members() -> None:
+    unknown_provider = _decoded_qualification()
+    unknown_provider_rows = cast(
+        list[dict[str, object]],
+        unknown_provider["provider_controls"],
+    )
+    unknown_provider_rows[0]["control"] = "UNRECOGNIZED_PROVIDER_CONTROL"
+
+    missing_provider = _decoded_qualification()
+    cast(list[object], missing_provider["provider_controls"]).pop()
+
+    unknown_browser_control = _decoded_qualification()
+    browser_rows = cast(list[dict[str, object]], unknown_browser_control["browser_engines"])
+    cast(list[object], browser_rows[0]["controls"]).append("UNRECOGNIZED_BROWSER_CONTROL")
+
+    configured_only = _decoded_qualification()
+    configured_provider_rows = cast(
+        list[dict[str, object]],
+        configured_only["provider_controls"],
+    )
+    configured_reference = cast(dict[str, object], configured_provider_rows[0]["reference"])
+    configured_reference["execution"] = EvidenceExecution.CONFIGURED_ONLY.value
+    _refresh_test_identity(configured_reference, "evidence_id")
+
+    failed = _decoded_qualification()
+    failed_provider_rows = cast(list[dict[str, object]], failed["provider_controls"])
+    failed_reference = cast(dict[str, object], failed_provider_rows[0]["reference"])
+    failed_reference["status"] = EvidenceStatus.FAILED.value
+    _refresh_test_identity(failed_reference, "evidence_id")
+
+    unretained = _decoded_qualification()
+    unretained_provider_rows = cast(list[dict[str, object]], unretained["provider_controls"])
+    unretained_reference = cast(dict[str, object], unretained_provider_rows[0]["reference"])
+    unretained_reference["retained"] = False
+    _refresh_test_identity(unretained_reference, "evidence_id")
+
+    for payload in (
+        unknown_provider,
+        missing_provider,
+        unknown_browser_control,
+    ):
+        with pytest.raises(SecurityQualificationError):
+            parse_security_qualification_evidence(_canonical_test_json(payload))
+
+    for payload in (configured_only, failed, unretained):
+        with pytest.raises(SecurityQualificationError, match="SECURITY_EVIDENCE_NOT_PASSED"):
+            parse_security_qualification_evidence(_canonical_test_json(payload))
+
+
+def test_parser_rejects_contract_digest_and_every_identity_layer_tampering() -> None:
+    root_contract = _decoded_qualification()
+    root_contract["contract_id"] = "UNRECOGNIZED_SECURITY_CONTRACT"
+
+    provider_contract = _decoded_qualification()
+    provider_contract_rows = cast(
+        list[dict[str, object]],
+        provider_contract["provider_controls"],
+    )
+    provider_contract_rows[0]["contract_id"] = SHA_D
+
+    reference_digest = _decoded_qualification()
+    digest_provider_rows = cast(
+        list[dict[str, object]],
+        reference_digest["provider_controls"],
+    )
+    digest_reference = cast(dict[str, object], digest_provider_rows[0]["reference"])
+    digest_reference["result_digest"] = SHA_D
+
+    reference_id = _decoded_qualification()
+    reference_provider_rows = cast(
+        list[dict[str, object]],
+        reference_id["provider_controls"],
+    )
+    id_reference = cast(dict[str, object], reference_provider_rows[0]["reference"])
+    id_reference["evidence_id"] = SHA_D
+
+    nested_id = _decoded_qualification()
+    nested_id_rows = cast(list[dict[str, object]], nested_id["provider_controls"])
+    nested_id_rows[0]["provider_evidence_id"] = SHA_D
+
+    inventory_content = _decoded_qualification()
+    inventory_rows = cast(list[dict[str, object]], inventory_content["inventory_scrubs"])
+    inventory_files = cast(list[dict[str, object]], inventory_rows[0]["files"])
+    inventory_files[0]["content_digest"] = SHA_D
+
+    root_id = _decoded_qualification()
+    root_id["security_qualification_id"] = SHA_D
+
+    for payload in (
+        root_contract,
+        provider_contract,
+        reference_digest,
+        reference_id,
+        nested_id,
+        inventory_content,
+        root_id,
+    ):
+        with pytest.raises(SecurityQualificationError):
+            parse_security_qualification_evidence(_canonical_test_json(payload))
+
+    identity_targets: tuple[tuple[str, int | None, str], ...] = (
+        ("credential_custody", None, "credential_evidence_id"),
+        ("inventory_scrubs", 0, "inventory_evidence_id"),
+        ("loopback_controls", 0, "loopback_evidence_id"),
+        ("browser_engines", 0, "browser_evidence_id"),
+        ("network_phases", 0, "network_evidence_id"),
+        ("sealed_cell_reconciliation", None, "reconciliation_evidence_id"),
+    )
+    for section, index, field in identity_targets:
+        payload = _decoded_qualification()
+        value = payload[section]
+        row = (
+            cast(dict[str, object], value)
+            if index is None
+            else cast(list[dict[str, object]], value)[index]
+        )
+        row[field] = SHA_D
+        with pytest.raises(SecurityQualificationError, match="IDENTITY_MISMATCH"):
+            parse_security_qualification_evidence(_canonical_test_json(payload))
+
+    contract_targets: tuple[tuple[str, int | None, str], ...] = (
+        ("credential_custody", None, "policy_id"),
+        ("inventory_scrubs", 0, "contract_id"),
+        ("loopback_controls", 0, "contract_id"),
+        ("browser_engines", 0, "contract_id"),
+        ("network_phases", 0, "contract_id"),
+    )
+    for section, index, field in contract_targets:
+        payload = _decoded_qualification()
+        value = payload[section]
+        row = (
+            cast(dict[str, object], value)
+            if index is None
+            else cast(list[dict[str, object]], value)[index]
+        )
+        row[field] = "UNRECOGNIZED_CONTRACT"
+        with pytest.raises(SecurityQualificationError, match="CONTRACT_MISMATCH"):
+            parse_security_qualification_evidence(_canonical_test_json(payload))

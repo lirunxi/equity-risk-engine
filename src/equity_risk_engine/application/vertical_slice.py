@@ -669,7 +669,7 @@ class LocalApplicationService:
         credential_custody: CredentialCustodyPort,
         resolver: PortfolioResolutionPort,
         attempt_reader: ExactAttemptReadPort,
-        workflow_starter: WorkflowStartPort | None = None,
+        workflow_starter: WorkflowStartPort | BackgroundWorkflowStartPort | None = None,
         dashboard_projector: DashboardProjectionPort | None = None,
         report_renderer: ReportRenderPort | None = None,
         clock: Callable[[], datetime] = _utc_now,
@@ -924,7 +924,7 @@ class LocalApplicationService:
                     is_active=lambda: self._workflow_is_active(workflow_id),
                 )
                 return self.read_workflow(workflow_id)
-            driven = self._starter.start(resolved, initial)
+            driven = cast(WorkflowStartPort, self._starter).start(resolved, initial)
         except (
             VerticalSliceError,
             ProviderRequestFailure,

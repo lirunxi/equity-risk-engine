@@ -161,6 +161,115 @@ The repository/package version remains `0.x` until those release-acceptance crit
 pass. A version bump, local tag, or distribution is not implied by completing an
 individual M7 item.
 
+## D164 parsed-subject release evidence correction
+
+The resumed M7 review reproduced the prior High evidence-binding finding. A canonical
+gate/check wrapper could carry no subject while asserting passing counts, and the
+release reader treated those scalar facts as semantic proof. Candidate hashes and
+scope binding prevented accidental mutation and cross-candidate replay but could not
+prevent a caller from constructing a new internally consistent false claim.
+
+`RELEASE_GATE_PARSED_SUBJECT_BINDING_V1` therefore requires every readiness check to
+name at least one exact shareable bundled subject and to have a registered owner parser
+that derives the semantic result from those bytes. Check facts only reconcile values
+derived by that parser. A missing parser, empty subject set, opaque or wrong-kind
+subject, mismatch, unsupported result, or unauthenticated authority is semantically
+false regardless of `EXECUTED`, retained-origin, status, or recomputed identity fields.
+The component inventory explicitly includes the statistical package, security
+qualification, performance campaign, complete walk-forward graph, and reconciled
+reference report rather than relying on unexamined component presence.
+
+The independent audit consumes a distinct acyclic pre-audit readiness snapshot plus
+the original request, accepted foundation/decisions, final diff, machine suite output,
+performance campaign, reference archive, and risk/limitations review. The audit report
+and final readiness record may cite that fixed package; neither may be an input to its
+own identity. Matrix, live-provider/legal, authenticated process containment, tag,
+publication, and every other check without an honest parser or external verifier stay
+ineligible. This corrects the first-unreleased internal V1 and changes no application,
+financial, provider, public API, dashboard, or stored-result contract.
+
+## D165 integrated M7 reference correction
+
+M7-006 must qualify the D161 product rather than the historical one-origin
+demonstration. Its stable synthetic reference therefore uses the production
+`build_local_mvp_current_risk` and `build_local_mvp_backtest` composition over every 41
+eligible origin supported by the 1,301-session source. Each origin retains its exact
+1,250-return trailing fit window, distinct one-/ten-session targets, and M6 identities;
+the joined V2 report retains all 40 confidence-qualified cohort rows and, under D167,
+430 exact source cells after D162.
+
+The fixture remains reconstructed-research, synthetic/shareable, and
+promotion-ineligible. Release code does not copy, scale, or reimplement M6 formulas,
+and no financial threshold, model, score, horizon, provider, or no-look-ahead rule
+changes.
+
+## D167 production report inventory correction
+
+The first complete D165 execution proved that the fully integrated production report
+contains 430 exact reconciled source cells: 174 current-risk cells plus 256 backtest
+cells. The previously recorded 309 count combined the legacy partial-current report's
+53 cells with the same 256 backtest cells. It therefore described the older projection,
+not the D161 production-composed current-risk surface.
+
+The exact 121-cell current-risk difference is accounted for by one available headline
+header, 74 complete risk/model comparison cells, and 46 available contribution and
+tail-episode driver cells. The retained reference derives and reconciles this complete
+inventory. No source cell is removed and no financial calculation, model, horizon,
+cohort, source locator, or report formula changes to satisfy the corrected count.
+
+## D166 fail-closed audit authority correction
+
+The D164 package/report parser closes opaque and wrong-kind audit inputs, but strict
+canonical structure is not independent authority. Adversarial review proved two
+remaining first-unreleased V1 gaps: the pre-audit snapshot self-hashed only the
+expected gate names plus source/version/tag, without reconstructing the exact prior
+eligible gate graph; and the report accepted arbitrary self-hashed auditor identity
+fields without an authenticated verifier.
+
+`RELEASE_AUDIT_AUTHORITY_FAIL_CLOSED_V1` therefore keeps both audit readiness checks
+and `AuditPackage`/milestone-audit eligibility false after structural parsing. Exact
+eight-item order, fixed paths, content digests, owner parsing, source/version/tag,
+package/report identities, actual ordered findings, open-severity counts, and the
+manifest's separate owner-report path still reconcile and fail closed on any mismatch.
+They do not authorize Release 1.
+
+The gate can change only after two real inputs exist: a retained prior-candidate
+archive that reconstructs the exact pre-audit candidate binding, bound-readiness
+identity, ordered gate identities, artifacts, checks, and subjects and proves every
+included gate eligible; and a separately bundled auditor attestation authenticated by
+an independent verifier over the report, audit-package, and pre-audit-snapshot
+identities. The prior-candidate archive is retained by the later candidate, so this
+future shape is acyclic. No signature, credential, authority record, or trust service
+is fabricated in its absence.
+
+## D168 fail-closed full-suite authority correction
+
+The final M7 audit proved that parsing JUnit terminal counts did not prove that the
+caller ran the complete project suite. A caller-selected subset with unique,
+internally consistent passing counts could use the accepted command identifier and
+make `FULL_SUITE` semantically true. The retained audit input repeated those
+self-authored aggregate counts without retaining an independently verifiable exact
+collection or invocation.
+
+`RELEASE_FULL_SUITE_AUTHORITY_FAIL_CLOSED_V1` corrects the first-unreleased internal
+V1. The owner parser now requires bounded JUnit with unique case identities, an exact
+source-bound collection artifact with unique ordered identities and test-source
+inventory digest, and a machine envelope binding the collection, JUnit, source
+commit, command, inventory, and zero exit code. Counts remain reconciliation-only and
+the JUnit identities must equal the collection identities exactly. Subsets,
+duplicates, altered inventory/order, source replay, noncanonical bytes, and digest or
+count mismatches fail closed.
+
+Those caller-authored artifacts still cannot authenticate which collection or command
+actually ran. `FULL_SUITE` therefore remains semantically false until an independent
+qualified runner attestation verifies the exact source-bound collection and
+invocation. The audit-package machine-suite record is structural negative evidence:
+it must bind the exact digests and source while explicitly recording
+`semantic_pass=false`, `eligible=false`, and
+`FULL_SUITE_COLLECTION_AUTHORITY_UNAVAILABLE`. It cannot represent a release pass.
+The successful local M7 campaign remains valid engineering evidence, but it does not
+close the Release 1 full-suite gate.
+
 ## Consequences
 
 - Release evidence can name its source truthfully without a self-hash cycle.
@@ -170,6 +279,8 @@ individual M7 item.
 - M7 can finish all locally authorized engineering and produce a truthful readiness
   result without fabricating unavailable platform, credential, legal, tag, or
   publication evidence.
+- Local suite artifacts remain useful verification but cannot become Release 1
+  authority without independently verified exact collection and invocation evidence.
 
 ## Verification
 

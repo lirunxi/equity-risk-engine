@@ -25,7 +25,7 @@ from hashlib import sha256
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as distribution_version
 from pathlib import Path, PurePosixPath
-from typing import Final, cast
+from typing import Final, TypeVar, cast
 
 from equity_risk_engine.domain.canonical import canonical_json_bytes, canonical_sha256_id
 from equity_risk_engine.release.contracts import EvidenceStatus
@@ -619,6 +619,646 @@ class SupportedMatrixEvidence:
         if not self.eligible:
             raise _error("SUPPORTED_MATRIX_INCOMPLETE", "records")
         return self
+
+
+_EnumT = TypeVar("_EnumT", bound=StrEnum)
+
+_QUALIFIED_FILE_FIELDS: Final = frozenset({"content_digest", "relative_path", "size_bytes"})
+_DISTRIBUTION_METADATA_FIELDS: Final = frozenset(
+    {"name", "requires_dist", "requires_python", "version"}
+)
+_DISTRIBUTION_EVIDENCE_FIELDS: Final = frozenset(
+    {
+        "archive_digest",
+        "archive_filename",
+        "files",
+        "inventory_id",
+        "kind",
+        "metadata",
+        "schema_digests",
+    }
+)
+_PROJECT_LOCK_EVIDENCE_FIELDS: Final = frozenset(
+    {
+        "build_backend",
+        "build_backend_version",
+        "files",
+        "lock_evidence_id",
+        "node_version",
+        "npm_version",
+        "project_name",
+        "project_version",
+        "python_manager_version",
+        "requires_python",
+    }
+)
+_RUNTIME_EVIDENCE_FIELDS: Final = frozenset(
+    {
+        "architecture",
+        "blas",
+        "environment_id",
+        "lapack",
+        "numerical_versions",
+        "operating_system",
+        "operating_system_version",
+        "python_cache_tag",
+        "python_implementation",
+        "python_version",
+        "simd_baseline",
+        "standard_gil",
+    }
+)
+_DASHBOARD_EVIDENCE_FIELDS: Final = frozenset(
+    {"asset_evidence_id", "files", "network_policy", "source_maps"}
+)
+_MATRIX_CELL_EVIDENCE_FIELDS: Final = frozenset(
+    {
+        "cell_evidence_id",
+        "cell_id",
+        "command_id",
+        "duration_seconds",
+        "execution_environment_id",
+        "result_digest",
+        "retained",
+        "status",
+    }
+)
+_SUPPORTED_MATRIX_EVIDENCE_FIELDS: Final = frozenset(
+    {
+        "contract_id",
+        "contract_identity",
+        "eligible",
+        "matrix_evidence_id",
+        "missing_cell_ids",
+        "records",
+    }
+)
+_NUMERICAL_VERSION_NAMES: Final = frozenset({"numpy", "pyarrow", "scipy"})
+_NUMERICAL_BUILD_FIELDS: Final = frozenset(
+    {"detection_method", "found", "name", "openblas_configuration", "version"}
+)
+_PROJECT_LOCK_PATHS: Final = (
+    ".node-version",
+    ".npmrc",
+    ".python-version",
+    ".python-versions",
+    "package-lock.json",
+    "package.json",
+    "pyproject.toml",
+    "uv.lock",
+)
+_PYTHON_VERSION = re.compile(r"^3\.(?:11|12|13|14)\.[0-9]+$", re.ASCII)
+_DASHBOARD_ASSET_PATH = re.compile(
+    r"^assets/[A-Za-z0-9][A-Za-z0-9._-]{0,199}\.(?:css|js|svg|woff2)$",
+    re.ASCII,
+)
+
+
+def _decode_evidence_json(content: bytes, *, field: str) -> object:
+    if type(content) is not bytes:
+        raise _error("QUALIFICATION_JSON_INVALID", field)
+
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate key")
+            result[key] = value
+        return result
+
+    def reject_constant(value: str) -> None:
+        raise ValueError(value)
+
+    def finite_float(value: str) -> float:
+        result = float(value)
+        if not math.isfinite(result):
+            raise ValueError(value)
+        return result
+
+    def bounded_int(value: str) -> int:
+        result = int(value)
+        if not -(2**63) <= result < 2**63:
+            raise ValueError(value)
+        return result
+
+    try:
+        decoded = content.decode("utf-8", errors="strict")
+        result: object = json.loads(
+            decoded,
+            object_pairs_hook=reject_duplicates,
+            parse_constant=reject_constant,
+            parse_float=finite_float,
+            parse_int=bounded_int,
+        )
+    except (UnicodeError, json.JSONDecodeError, ValueError, RecursionError):
+        raise _error("QUALIFICATION_JSON_INVALID", field) from None
+    return result
+
+
+def _closed_evidence_mapping(
+    value: object,
+    fields: frozenset[str],
+    *,
+    field: str,
+) -> dict[str, object]:
+    if type(value) is not dict or set(cast(dict[object, object], value)) != fields:
+        raise _error("QUALIFICATION_EVIDENCE_SCHEMA_INVALID", field)
+    if any(type(key) is not str for key in cast(dict[object, object], value)):
+        raise _error("QUALIFICATION_EVIDENCE_SCHEMA_INVALID", field)
+    return cast(dict[str, object], value)
+
+
+def _evidence_sequence(value: object, *, field: str) -> tuple[object, ...]:
+    if type(value) is not list:
+        raise _error("QUALIFICATION_EVIDENCE_SCHEMA_INVALID", field)
+    return tuple(cast(list[object], value))
+
+
+def _evidence_enum(enum_type: type[_EnumT], value: object, *, field: str) -> _EnumT:
+    if type(value) is not str:
+        raise _error("QUALIFICATION_EVIDENCE_SCHEMA_INVALID", field)
+    try:
+        return enum_type(value)
+    except ValueError:
+        raise _error("QUALIFICATION_EVIDENCE_SCHEMA_INVALID", field) from None
+
+
+def _require_evidence_identity(actual: object, expected: str, *, field: str) -> None:
+    if type(actual) is not str or actual != expected:
+        raise _error("QUALIFICATION_EVIDENCE_IDENTITY_MISMATCH", field)
+
+
+def _require_canonical_evidence(
+    *,
+    row: dict[str, object],
+    payload: dict[str, object],
+    canonical: bytes,
+    content: bytes,
+    field: str,
+) -> None:
+    if row != payload:
+        raise _error("QUALIFICATION_EVIDENCE_IDENTITY_MISMATCH", field)
+    if canonical != content:
+        raise _error("QUALIFICATION_EVIDENCE_NOT_CANONICAL", field)
+
+
+def _parse_qualified_file(value: object, *, field: str) -> QualifiedFile:
+    row = _closed_evidence_mapping(value, _QUALIFIED_FILE_FIELDS, field=field)
+    return QualifiedFile(
+        relative_path=row["relative_path"],
+        size_bytes=row["size_bytes"],
+        content_digest=row["content_digest"],
+    )
+
+
+def _parse_file_inventory(
+    value: object,
+    *,
+    field: str,
+    maximum_count: int,
+) -> tuple[QualifiedFile, ...]:
+    files = tuple(
+        _parse_qualified_file(item, field=field) for item in _evidence_sequence(value, field=field)
+    )
+    paths = tuple(item.relative_path for item in files)
+    if (
+        not files
+        or len(files) > maximum_count
+        or paths != tuple(sorted(paths))
+        or len({path.casefold() for path in paths}) != len(paths)
+        or sum(item.size_bytes for item in files) > MAX_ARCHIVE_TOTAL_BYTES
+    ):
+        raise _error("QUALIFICATION_EVIDENCE_INVENTORY_INVALID", field)
+    return files
+
+
+def _parse_distribution_metadata(value: object) -> PythonDistributionMetadata:
+    row = _closed_evidence_mapping(
+        value,
+        _DISTRIBUTION_METADATA_FIELDS,
+        field="distribution.metadata",
+    )
+    return PythonDistributionMetadata(
+        name=row["name"],
+        version=row["version"],
+        requires_python=row["requires_python"],
+        requires_dist=_evidence_sequence(
+            row["requires_dist"],
+            field="distribution.metadata.requires_dist",
+        ),
+    )
+
+
+def _parse_schema_digests(value: object) -> tuple[tuple[str, str], ...]:
+    rows: list[tuple[str, str]] = []
+    for item in _evidence_sequence(value, field="distribution.schema_digests"):
+        pair = _evidence_sequence(item, field="distribution.schema_digests")
+        if len(pair) != 2 or type(pair[0]) is not str:
+            raise _error(
+                "QUALIFICATION_EVIDENCE_SCHEMA_INVALID",
+                "distribution.schema_digests",
+            )
+        name = pair[0]
+        if PurePosixPath(name).name != name or not name.endswith(".schema.json") or not name:
+            raise _error(
+                "DISTRIBUTION_SCHEMA_INVENTORY_INVALID",
+                "distribution.schema_digests",
+            )
+        rows.append((name, _digest(pair[1], field="schema_digest")))
+    result = tuple(rows)
+    if (
+        not result
+        or result != tuple(sorted(set(result)))
+        or len({name for name, _ in result}) != len(result)
+    ):
+        raise _error(
+            "DISTRIBUTION_SCHEMA_INVENTORY_INVALID",
+            "distribution.schema_digests",
+        )
+    return result
+
+
+def parse_distribution_archive_evidence(content: bytes) -> DistributionArchiveEvidence:
+    """Parse canonical archive inventory evidence without treating it as archive bytes."""
+
+    decoded = _decode_evidence_json(content, field="distribution_evidence")
+    row = _closed_evidence_mapping(
+        decoded,
+        _DISTRIBUTION_EVIDENCE_FIELDS,
+        field="distribution_evidence",
+    )
+    kind = _evidence_enum(DistributionKind, row["kind"], field="distribution.kind")
+    metadata = _parse_distribution_metadata(row["metadata"])
+    if type(row["archive_filename"]) is not str:
+        raise _error("QUALIFICATION_EVIDENCE_SCHEMA_INVALID", "distribution.archive_filename")
+    archive_filename = row["archive_filename"]
+    base = f"equity_risk_engine-{metadata.version}"
+    expected_filename = (
+        f"{base}-py3-none-any.whl" if kind is DistributionKind.WHEEL else f"{base}.tar.gz"
+    )
+    if (
+        archive_filename != expected_filename
+        or PurePosixPath(archive_filename).name != archive_filename
+    ):
+        raise _error("DISTRIBUTION_FILENAME_INVALID", "archive_filename")
+    files = _parse_file_inventory(
+        row["files"],
+        field="distribution.files",
+        maximum_count=MAX_ARCHIVE_FILE_COUNT,
+    )
+    if kind is DistributionKind.WHEEL:
+        allowed_roots = ("equity_risk_engine/", f"{base}.dist-info/")
+        if any(not item.relative_path.startswith(allowed_roots) for item in files):
+            raise _error("DISTRIBUTION_PATH_INVALID", "distribution.files")
+    elif any(not item.relative_path.startswith(f"{base}/") for item in files):
+        raise _error("DISTRIBUTION_PATH_INVALID", "distribution.files")
+    schema_digests = _parse_schema_digests(row["schema_digests"])
+    schema_prefix = (
+        "equity_risk_engine/schemas/" if kind is DistributionKind.WHEEL else f"{base}/schemas/"
+    )
+    file_schema_digests = tuple(
+        sorted(
+            (PurePosixPath(item.relative_path).name, item.content_digest)
+            for item in files
+            if item.relative_path.startswith(schema_prefix)
+            and PurePosixPath(item.relative_path).parent.as_posix() == schema_prefix.rstrip("/")
+            and item.relative_path.endswith(".schema.json")
+        )
+    )
+    if file_schema_digests != schema_digests:
+        raise _error("DISTRIBUTION_SCHEMA_DIGEST_MISMATCH", "schema_digests")
+    inventory_id = canonical_sha256_id([item.canonical_payload() for item in files])
+    _require_evidence_identity(
+        row["inventory_id"],
+        inventory_id,
+        field="distribution.inventory_id",
+    )
+    result = DistributionArchiveEvidence(
+        kind=kind,
+        archive_filename=archive_filename,
+        archive_digest=_digest(row["archive_digest"], field="archive_digest"),
+        metadata=metadata,
+        files=files,
+        schema_digests=schema_digests,
+        inventory_id=inventory_id,
+    )
+    _require_canonical_evidence(
+        row=row,
+        payload=result.canonical_payload(),
+        canonical=result.canonical_bytes(),
+        content=content,
+        field="distribution_evidence",
+    )
+    return result
+
+
+def parse_project_lock_evidence(content: bytes) -> ProjectLockEvidence:
+    """Parse canonical lock evidence and rederive its exact inventory identity."""
+
+    decoded = _decode_evidence_json(content, field="project_lock_evidence")
+    row = _closed_evidence_mapping(
+        decoded,
+        _PROJECT_LOCK_EVIDENCE_FIELDS,
+        field="project_lock_evidence",
+    )
+    files = _parse_file_inventory(
+        row["files"],
+        field="project_lock.files",
+        maximum_count=len(_PROJECT_LOCK_PATHS),
+    )
+    if tuple(item.relative_path for item in files) != _PROJECT_LOCK_PATHS:
+        raise _error("QUALIFICATION_EVIDENCE_INVENTORY_INVALID", "project_lock.files")
+    if (
+        row["project_name"] != "equity-risk-engine"
+        or type(row["project_version"]) is not str
+        or not row["project_version"]
+        or row["python_manager_version"] != PYTHON_MANAGER_VERSION
+        or row["build_backend"] != BUILD_BACKEND
+        or row["build_backend_version"] != BUILD_BACKEND_VERSION
+        or row["node_version"] != NODE_VERSION
+        or row["npm_version"] != NPM_VERSION
+    ):
+        raise _error("QUALIFICATION_EVIDENCE_SCHEMA_INVALID", "project_lock")
+    requires_python = row["requires_python"]
+    if type(requires_python) is not str:
+        raise _error("QUALIFICATION_EVIDENCE_SCHEMA_INVALID", "project_lock.requires_python")
+    _python_specifier(requires_python)
+    payload = {
+        "build_backend": BUILD_BACKEND,
+        "build_backend_version": BUILD_BACKEND_VERSION,
+        "files": [item.canonical_payload() for item in files],
+        "node_version": NODE_VERSION,
+        "npm_version": NPM_VERSION,
+        "project_name": "equity-risk-engine",
+        "project_version": row["project_version"],
+        "python_manager_version": PYTHON_MANAGER_VERSION,
+        "requires_python": requires_python,
+    }
+    lock_evidence_id = canonical_sha256_id(payload)
+    _require_evidence_identity(
+        row["lock_evidence_id"],
+        lock_evidence_id,
+        field="project_lock.lock_evidence_id",
+    )
+    result = ProjectLockEvidence(
+        project_name="equity-risk-engine",
+        project_version=row["project_version"],
+        requires_python=requires_python,
+        python_manager_version=PYTHON_MANAGER_VERSION,
+        build_backend=BUILD_BACKEND,
+        build_backend_version=BUILD_BACKEND_VERSION,
+        node_version=NODE_VERSION,
+        npm_version=NPM_VERSION,
+        files=files,
+        lock_evidence_id=lock_evidence_id,
+    )
+    _require_canonical_evidence(
+        row=row,
+        payload=result.canonical_payload(),
+        canonical=result.canonical_bytes(),
+        content=content,
+        field="project_lock_evidence",
+    )
+    return result
+
+
+def _parse_string_mapping(
+    value: object,
+    *,
+    field: str,
+    allowed_fields: frozenset[str],
+    exact_fields: bool,
+) -> tuple[tuple[str, str], ...]:
+    if type(value) is not dict:
+        raise _error("QUALIFICATION_EVIDENCE_SCHEMA_INVALID", field)
+    row = cast(dict[object, object], value)
+    keys = set(row)
+    if (
+        any(type(key) is not str for key in row)
+        or (keys != allowed_fields if exact_fields else not keys or not keys <= allowed_fields)
+        or any(type(item) is not str or not item or len(item) > 2_000 for item in row.values())
+    ):
+        raise _error("QUALIFICATION_EVIDENCE_SCHEMA_INVALID", field)
+    return tuple(sorted(cast(dict[str, str], value).items()))
+
+
+def parse_runtime_environment_evidence(content: bytes) -> RuntimeEnvironmentEvidence:
+    """Parse one non-sensitive supported-runtime identity without inspecting this host."""
+
+    decoded = _decode_evidence_json(content, field="runtime_environment_evidence")
+    row = _closed_evidence_mapping(
+        decoded,
+        _RUNTIME_EVIDENCE_FIELDS,
+        field="runtime_environment_evidence",
+    )
+    operating_system = row["operating_system"]
+    architecture = row["architecture"]
+    expected_architecture = {"Darwin": "arm64", "Linux": "x86_64"}
+    if (
+        type(operating_system) is not str
+        or operating_system not in expected_architecture
+        or architecture != expected_architecture[operating_system]
+        or row["python_implementation"] != "CPython"
+        or type(row["python_version"]) is not str
+        or _PYTHON_VERSION.fullmatch(row["python_version"]) is None
+        or type(row["operating_system_version"]) is not str
+        or not row["operating_system_version"]
+        or type(row["python_cache_tag"]) is not str
+        or row["python_cache_tag"] != f"cpython-{row['python_version'].replace('.', '')[:3]}"
+        or type(row["standard_gil"]) is not bool
+        or not row["standard_gil"]
+    ):
+        raise _error("RUNTIME_ENVIRONMENT_INVALID", "runtime_environment_evidence")
+    numerical_versions = _parse_string_mapping(
+        row["numerical_versions"],
+        field="runtime.numerical_versions",
+        allowed_fields=_NUMERICAL_VERSION_NAMES,
+        exact_fields=True,
+    )
+    blas = _parse_string_mapping(
+        row["blas"],
+        field="runtime.blas",
+        allowed_fields=_NUMERICAL_BUILD_FIELDS,
+        exact_fields=False,
+    )
+    lapack = _parse_string_mapping(
+        row["lapack"],
+        field="runtime.lapack",
+        allowed_fields=_NUMERICAL_BUILD_FIELDS,
+        exact_fields=False,
+    )
+    simd_values = _evidence_sequence(row["simd_baseline"], field="runtime.simd_baseline")
+    if (
+        not simd_values
+        or any(type(item) is not str or not item for item in simd_values)
+        or len(set(cast(tuple[str, ...], simd_values))) != len(simd_values)
+    ):
+        raise _error("NUMERICAL_BUILD_IDENTITY_INVALID", "simd_baseline")
+    simd_baseline = cast(tuple[str, ...], simd_values)
+    payload = {
+        "architecture": architecture,
+        "blas": dict(blas),
+        "lapack": dict(lapack),
+        "numerical_versions": dict(numerical_versions),
+        "operating_system": operating_system,
+        "operating_system_version": row["operating_system_version"],
+        "python_cache_tag": row["python_cache_tag"],
+        "python_implementation": "CPython",
+        "python_version": row["python_version"],
+        "simd_baseline": list(simd_baseline),
+        "standard_gil": True,
+    }
+    environment_id = canonical_sha256_id(payload)
+    _require_evidence_identity(
+        row["environment_id"],
+        environment_id,
+        field="runtime.environment_id",
+    )
+    result = RuntimeEnvironmentEvidence(
+        operating_system=operating_system,
+        operating_system_version=row["operating_system_version"],
+        architecture=architecture,
+        python_implementation="CPython",
+        python_version=row["python_version"],
+        python_cache_tag=row["python_cache_tag"],
+        standard_gil=True,
+        numerical_versions=numerical_versions,
+        blas=blas,
+        lapack=lapack,
+        simd_baseline=simd_baseline,
+        environment_id=environment_id,
+    )
+    _require_canonical_evidence(
+        row=row,
+        payload=result.canonical_payload(),
+        canonical=result.canonical_bytes(),
+        content=content,
+        field="runtime_environment_evidence",
+    )
+    return result
+
+
+def parse_dashboard_asset_evidence(content: bytes) -> DashboardAssetEvidence:
+    """Parse the closed same-origin dashboard inventory without re-reading assets."""
+
+    from equity_risk_engine.api.dashboard import (
+        MAX_DASHBOARD_ASSET_BYTES,
+        MAX_DASHBOARD_ASSETS,
+        MAX_DASHBOARD_BUNDLE_BYTES,
+        MAX_DASHBOARD_INDEX_BYTES,
+    )
+
+    decoded = _decode_evidence_json(content, field="dashboard_asset_evidence")
+    row = _closed_evidence_mapping(
+        decoded,
+        _DASHBOARD_EVIDENCE_FIELDS,
+        field="dashboard_asset_evidence",
+    )
+    if row["network_policy"] != "BUNDLED_SAME_ORIGIN_ONLY" or row["source_maps"] != "PROHIBITED":
+        raise _error("DASHBOARD_BUILD_INVALID", "dashboard_asset_evidence")
+    files = _parse_file_inventory(
+        row["files"],
+        field="dashboard.files",
+        maximum_count=MAX_DASHBOARD_ASSETS + 1,
+    )
+    index_files = tuple(item for item in files if item.relative_path == "index.html")
+    assets = tuple(item for item in files if item.relative_path != "index.html")
+    if (
+        len(index_files) != 1
+        or not assets
+        or any(
+            _DASHBOARD_ASSET_PATH.fullmatch(item.relative_path) is None
+            or item.size_bytes == 0
+            or item.size_bytes > MAX_DASHBOARD_ASSET_BYTES
+            for item in assets
+        )
+        or index_files[0].size_bytes == 0
+        or index_files[0].size_bytes > MAX_DASHBOARD_INDEX_BYTES
+        or sum(item.size_bytes for item in files) > MAX_DASHBOARD_BUNDLE_BYTES
+    ):
+        raise _error("DASHBOARD_BUILD_INVALID", "dashboard.files")
+    payload = {
+        "files": [item.canonical_payload() for item in files],
+        "network_policy": "BUNDLED_SAME_ORIGIN_ONLY",
+        "source_maps": "PROHIBITED",
+    }
+    asset_evidence_id = canonical_sha256_id(payload)
+    _require_evidence_identity(
+        row["asset_evidence_id"],
+        asset_evidence_id,
+        field="dashboard.asset_evidence_id",
+    )
+    result = DashboardAssetEvidence(files=files, asset_evidence_id=asset_evidence_id)
+    _require_canonical_evidence(
+        row=row,
+        payload=result.canonical_payload(),
+        canonical=result.canonical_bytes(),
+        content=content,
+        field="dashboard_asset_evidence",
+    )
+    return result
+
+
+def _parse_matrix_cell_evidence(value: object) -> MatrixCellEvidence:
+    row = _closed_evidence_mapping(
+        value,
+        _MATRIX_CELL_EVIDENCE_FIELDS,
+        field="supported_matrix.records",
+    )
+    result = MatrixCellEvidence(
+        cell_id=row["cell_id"],
+        status=_evidence_enum(
+            EvidenceStatus,
+            row["status"],
+            field="supported_matrix.records.status",
+        ),
+        result_digest=row["result_digest"],
+        execution_environment_id=row["execution_environment_id"],
+        command_id=row["command_id"],
+        duration_seconds=row["duration_seconds"],
+        retained=row["retained"],
+    )
+    _require_evidence_identity(
+        row["cell_evidence_id"],
+        result.cell_evidence_id,
+        field="supported_matrix.records.cell_evidence_id",
+    )
+    return result
+
+
+def parse_supported_matrix_evidence(content: bytes) -> SupportedMatrixEvidence:
+    """Parse a complete retained matrix; this does not attest external CI execution."""
+
+    decoded = _decode_evidence_json(content, field="supported_matrix_evidence")
+    row = _closed_evidence_mapping(
+        decoded,
+        _SUPPORTED_MATRIX_EVIDENCE_FIELDS,
+        field="supported_matrix_evidence",
+    )
+    if (
+        row["contract_id"] != SUPPORTED_MATRIX_CONTRACT_V1
+        or row["contract_identity"] != SUPPORTED_MATRIX_CONTRACT_ID
+    ):
+        raise _error("SUPPORTED_MATRIX_CONTRACT_MISMATCH", "contract_identity")
+    result = SupportedMatrixEvidence(
+        tuple(
+            _parse_matrix_cell_evidence(item)
+            for item in _evidence_sequence(row["records"], field="supported_matrix.records")
+        )
+    ).require_eligible()
+    _require_evidence_identity(
+        row["matrix_evidence_id"],
+        result.matrix_evidence_id,
+        field="supported_matrix.matrix_evidence_id",
+    )
+    _require_canonical_evidence(
+        row=row,
+        payload=result.canonical_payload(),
+        canonical=result.canonical_bytes(),
+        content=content,
+        field="supported_matrix_evidence",
+    )
+    return result
 
 
 def _normalize_name(value: str) -> str:
@@ -1475,7 +2115,9 @@ def _main(argv: Sequence[str] | None = None) -> int:
         )
     else:
         content = assemble_supported_matrix_evidence(arguments.cell).canonical_bytes()
-    _write_new(arguments.output, content + b"\n")
+    # Retained qualification evidence is consumed byte-for-byte by the strict owner
+    # parsers.  Do not add presentation whitespace to the canonical payload.
+    _write_new(arguments.output, content)
     return 0
 
 
@@ -1512,6 +2154,11 @@ __all__ = [
     "distribution_qualification_bytes",
     "inspect_dashboard_assets",
     "inspect_distribution_archive",
+    "parse_dashboard_asset_evidence",
+    "parse_distribution_archive_evidence",
+    "parse_project_lock_evidence",
+    "parse_runtime_environment_evidence",
+    "parse_supported_matrix_evidence",
     "qualify_distribution_pair",
     "qualify_project_locks",
     "retain_matrix_cell_evidence",

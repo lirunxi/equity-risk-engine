@@ -13,7 +13,7 @@ from typing import Any, cast
 import pytest
 
 import equity_risk_engine.release.statistics as release_statistics
-from equity_risk_engine.domain.canonical import canonical_sha256_id
+from equity_risk_engine.domain.canonical import canonical_json_bytes, canonical_sha256_id
 from equity_risk_engine.models.contracts import (
     EvaluationMethod,
     FilteredHistoricalState,
@@ -335,6 +335,13 @@ def _package(
     )
 
 
+def _rebind_package_payload(payload: dict[str, Any]) -> bytes:
+    payload["statistical_evidence_id"] = canonical_sha256_id(
+        {key: value for key, value in payload.items() if key != "statistical_evidence_id"}
+    )
+    return canonical_json_bytes(payload)
+
+
 def test_existing_financial_references_supply_exact_values_without_release_recalculation() -> None:
     outputs = _reference_outputs()
     fhs_one = _enumeration(StatisticalReferenceCase.FHS_1D_EXACT_ENUMERATION)
@@ -444,6 +451,146 @@ def test_complete_package_is_canonical_closed_and_fhs_has_no_stochastic_concepts
             assert all(token not in rendered for token in ("seed", "rng", "random", "resampl"))
 
 
+def test_strict_parser_round_trips_the_exact_complete_canonical_package() -> None:
+    package = _package()
+    content = package.canonical_bytes()
+    parsed = release_statistics.parse_statistical_evidence_package(content)
+
+    assert parsed == package
+    assert parsed.require_complete() is parsed
+    assert parsed.canonical_payload() == package.canonical_payload()
+    assert parsed.canonical_bytes() == content
+
+
+@pytest.mark.parametrize(
+    "content",
+    (
+        b'{"contract_id":"one","contract_id":"two"}',
+        b'{"value":NaN}',
+        b'{"value":Infinity}',
+        b'{"value":-Infinity}',
+        b'{"value":1e999}',
+        b"\xff",
+        cast(bytes, bytearray(b"{}")),
+    ),
+)
+def test_strict_parser_rejects_duplicate_nonfinite_invalid_utf8_and_nonbytes(
+    content: bytes,
+) -> None:
+    with pytest.raises(StatisticalEvidenceError, match="STATISTICAL_PACKAGE_JSON_INVALID"):
+        release_statistics.parse_statistical_evidence_package(content)
+
+
+def test_strict_parser_rejects_noncanonical_bytes_and_inventory_order() -> None:
+    package = _package()
+    content = package.canonical_bytes()
+    with pytest.raises(StatisticalEvidenceError, match="STATISTICAL_PACKAGE_NOT_CANONICAL"):
+        release_statistics.parse_statistical_evidence_package(content + b"\n")
+
+    payload = cast(dict[str, Any], json.loads(content))
+    payload["references"] = list(reversed(payload["references"]))
+    with pytest.raises(
+        StatisticalEvidenceError,
+        match="STATISTICAL_PACKAGE_IDENTITY_MISMATCH",
+    ):
+        release_statistics.parse_statistical_evidence_package(_rebind_package_payload(payload))
+
+
+def test_strict_parser_rejects_unknown_missing_contract_enum_and_state_fields() -> None:
+    content = _package().canonical_bytes()
+
+    unknown = cast(dict[str, Any], json.loads(content))
+    unknown["unknown"] = True
+    missing = cast(dict[str, Any], json.loads(content))
+    missing.pop("worker_executions")
+    nested_unknown = cast(dict[str, Any], json.loads(content))
+    nested_unknown["worker_executions"][0]["unknown"] = True
+    nested_missing = cast(dict[str, Any], json.loads(content))
+    nested_missing["references"][0].pop("attempt_id")
+    for payload in (unknown, missing, nested_unknown, nested_missing):
+        with pytest.raises(
+            StatisticalEvidenceError,
+            match="STATISTICAL_PACKAGE_SCHEMA_INVALID",
+        ):
+            release_statistics.parse_statistical_evidence_package(_rebind_package_payload(payload))
+
+    contract = cast(dict[str, Any], json.loads(content))
+    contract["contract_id"] = "STATISTICAL_EVIDENCE_CONTRACT_V2"
+    with pytest.raises(
+        StatisticalEvidenceError,
+        match="STATISTICAL_PACKAGE_CONTRACT_INVALID",
+    ):
+        release_statistics.parse_statistical_evidence_package(_rebind_package_payload(contract))
+
+    unknown_enum = cast(dict[str, Any], json.loads(content))
+    unknown_enum["references"][0]["status"] = "UNKNOWN"
+    with pytest.raises(
+        StatisticalEvidenceError,
+        match="STATISTICAL_PACKAGE_SCHEMA_INVALID",
+    ):
+        release_statistics.parse_statistical_evidence_package(_rebind_package_payload(unknown_enum))
+
+    failed_state = cast(dict[str, Any], json.loads(content))
+    failed_state["references"][0]["status"] = EvidenceStatus.FAILED.value
+    with pytest.raises(
+        StatisticalEvidenceError,
+        match="STATISTICAL_EVIDENCE_NOT_PASSED",
+    ):
+        release_statistics.parse_statistical_evidence_package(_rebind_package_payload(failed_state))
+
+
+def test_strict_parser_rejects_duplicate_and_incomplete_inventories() -> None:
+    content = _package().canonical_bytes()
+    duplicate_reference = cast(dict[str, Any], json.loads(content))
+    duplicate_reference["references"][-1] = duplicate_reference["references"][0]
+    incomplete_reference = cast(dict[str, Any], json.loads(content))
+    incomplete_reference["references"].pop()
+    duplicate_worker = cast(dict[str, Any], json.loads(content))
+    duplicate_worker["worker_executions"][-1] = duplicate_worker["worker_executions"][0]
+    incomplete_worker = cast(dict[str, Any], json.loads(content))
+    incomplete_worker["worker_executions"].pop()
+
+    for payload, code in (
+        (duplicate_reference, "STATISTICAL_REFERENCE_DUPLICATE"),
+        (incomplete_reference, "STATISTICAL_REFERENCE_INCOMPLETE"),
+        (duplicate_worker, "WORKER_EVIDENCE_DUPLICATE"),
+        (incomplete_worker, "WORKER_EVIDENCE_INCOMPLETE"),
+    ):
+        with pytest.raises(StatisticalEvidenceError, match=code):
+            release_statistics.parse_statistical_evidence_package(_rebind_package_payload(payload))
+
+
+def test_strict_parser_rejects_nested_identity_digest_and_content_tampering() -> None:
+    content = _package().canonical_bytes()
+    enumeration_id = cast(dict[str, Any], json.loads(content))
+    enumeration_id_row = next(row for row in enumeration_id["references"] if "enumeration" in row)
+    enumeration_id_row["enumeration"]["enumeration_id"] = "sha256-" + "0" * 64
+    enumeration_digest = cast(dict[str, Any], json.loads(content))
+    enumeration_digest_row = next(
+        row for row in enumeration_digest["references"] if "enumeration" in row
+    )
+    enumeration_digest_row["enumeration"]["ordered_session_digest"] = "sha256-" + "1" * 64
+    reference_digest = cast(dict[str, Any], json.loads(content))
+    reference_digest["references"][0]["fixture_digest"] = "sha256-" + "2" * 64
+    worker_id = cast(dict[str, Any], json.loads(content))
+    worker_id["worker_executions"][0]["worker_evidence_id"] = "sha256-" + "3" * 64
+    altered_content = cast(dict[str, Any], json.loads(content))
+    altered_content["worker_executions"][0]["duration_seconds"] = 7.0
+
+    for payload in (
+        enumeration_id,
+        enumeration_digest,
+        reference_digest,
+        worker_id,
+        altered_content,
+    ):
+        with pytest.raises(
+            StatisticalEvidenceError,
+            match="STATISTICAL_PACKAGE_IDENTITY_MISMATCH",
+        ):
+            release_statistics.parse_statistical_evidence_package(_rebind_package_payload(payload))
+
+
 def test_release_composer_has_no_financial_or_heavy_reference_dependency() -> None:
     source_path = Path(release_statistics.__file__)
     tree = ast.parse(source_path.read_text(encoding="utf-8"))
@@ -482,6 +629,7 @@ def test_release_composer_has_no_financial_or_heavy_reference_dependency() -> No
         ),
         ({"duration_seconds": float("nan")}, "STATISTICAL_DURATION_INVALID"),
         ({"duration_seconds": float("inf")}, "STATISTICAL_DURATION_INVALID"),
+        ({"duration_seconds": 10**400}, "STATISTICAL_DURATION_INVALID"),
     ),
 )
 def test_reference_rejects_nonexecution_incomplete_and_nonfinite_duration(

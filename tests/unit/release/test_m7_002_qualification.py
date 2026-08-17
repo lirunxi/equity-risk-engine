@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import csv
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -14,6 +15,7 @@ import tomllib
 import zipfile
 from hashlib import sha256
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -32,8 +34,29 @@ from equity_risk_engine.release import (
     qualify_distribution_pair,
     qualify_project_locks,
 )
+from equity_risk_engine.release.qualification import (
+    parse_dashboard_asset_evidence,
+    parse_distribution_archive_evidence,
+    parse_project_lock_evidence,
+    parse_runtime_environment_evidence,
+    parse_supported_matrix_evidence,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _decoded_evidence(content: bytes) -> dict[str, object]:
+    return cast(dict[str, object], json.loads(content))
+
+
+def _canonical_test_bytes(value: object) -> bytes:
+    return json.dumps(
+        value,
+        allow_nan=False,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
 
 
 def _metadata() -> bytes:
@@ -171,6 +194,32 @@ def test_lock_and_runtime_evidence_is_canonical_exact_and_non_sensitive() -> Non
     assert str(Path.home()) not in rendered
     assert os.environ.get("USER", "value-not-present") not in rendered
     assert "hostname" not in rendered.casefold()
+    assert parse_project_lock_evidence(locks.canonical_bytes()) == locks
+    assert parse_runtime_environment_evidence(runtime.canonical_bytes()) == runtime
+
+
+def test_qualification_cli_writes_exact_parser_consumable_canonical_bytes(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "runtime.json"
+    completed = subprocess.run(
+        (
+            sys.executable,
+            "-m",
+            "equity_risk_engine.release.qualification",
+            "runtime",
+            "--output",
+            str(output),
+        ),
+        cwd=PROJECT_ROOT,
+        check=False,
+        capture_output=True,
+        timeout=60,
+    )
+
+    assert completed.returncode == 0, completed.stderr.decode("utf-8", errors="replace")
+    content = output.read_bytes()
+    assert content == parse_runtime_environment_evidence(content).canonical_bytes()
 
 
 def test_lock_metadata_mismatch_fails_closed_without_mutating_source(tmp_path: Path) -> None:
@@ -216,6 +265,39 @@ def test_synthetic_distribution_pair_has_exact_deterministic_inventory(tmp_path:
     assert any(
         item.relative_path.endswith("release/qualification.py") for item in wheel_evidence.files
     )
+    assert parse_distribution_archive_evidence(wheel_evidence.canonical_bytes()) == wheel_evidence
+    assert parse_distribution_archive_evidence(sdist_evidence.canonical_bytes()) == sdist_evidence
+
+    extra_field = _decoded_evidence(wheel_evidence.canonical_bytes())
+    extra_field["configured_pass"] = True
+
+    unknown_kind = _decoded_evidence(wheel_evidence.canonical_bytes())
+    unknown_kind["kind"] = "CONFIGURED_WHEEL"
+
+    unordered_files = _decoded_evidence(wheel_evidence.canonical_bytes())
+    cast(list[object], unordered_files["files"]).reverse()
+
+    inventory_tamper = _decoded_evidence(wheel_evidence.canonical_bytes())
+    inventory_tamper["inventory_id"] = "sha256-" + "f" * 64
+
+    schema_tamper = _decoded_evidence(wheel_evidence.canonical_bytes())
+    schema_rows = cast(list[list[object]], schema_tamper["schema_digests"])
+    schema_rows[0][1] = "sha256-" + "f" * 64
+
+    duplicate_schema_name = _decoded_evidence(wheel_evidence.canonical_bytes())
+    duplicate_schema_rows = cast(list[list[object]], duplicate_schema_name["schema_digests"])
+    duplicate_schema_rows.insert(1, [duplicate_schema_rows[0][0], "sha256-" + "f" * 64])
+
+    for payload in (
+        extra_field,
+        unknown_kind,
+        unordered_files,
+        inventory_tamper,
+        schema_tamper,
+        duplicate_schema_name,
+    ):
+        with pytest.raises(QualificationError):
+            parse_distribution_archive_evidence(_canonical_test_bytes(payload))
 
 
 def test_synthetic_wheel_installs_to_an_explicit_temporary_target(tmp_path: Path) -> None:
@@ -317,6 +399,7 @@ def test_dashboard_assets_are_exact_offline_and_source_map_free(tmp_path: Path) 
         "assets/index-hUfYHGQr.css",
         "index.html",
     }
+    assert parse_dashboard_asset_evidence(evidence.canonical_bytes()) == evidence
 
     copied = tmp_path / "dist"
     shutil.copytree(PROJECT_ROOT / "web/dist", copied)
@@ -338,6 +421,13 @@ def _cell_record(
         command_id="release-quality-gates-v1",
         duration_seconds=1,
         retained=True,
+    )
+
+
+def _passed_matrix() -> SupportedMatrixEvidence:
+    return SupportedMatrixEvidence(
+        tuple(_cell_record(cell.cell_id) for cell in SUPPORTED_PYTHON_MATRIX)
+        + (_cell_record(NODE_BROWSER_MATRIX_CELL.cell_id),)
     )
 
 
@@ -372,6 +462,7 @@ def test_matrix_contract_is_exact_and_configuration_is_never_execution_evidence(
         passed.canonical_bytes()
         == SupportedMatrixEvidence(tuple(reversed(records))).canonical_bytes()
     )
+    assert parse_supported_matrix_evidence(passed.canonical_bytes()) == passed
 
     failed = SupportedMatrixEvidence(
         tuple(
@@ -398,6 +489,150 @@ def test_matrix_rejects_duplicate_and_unknown_cells() -> None:
             duration_seconds=0,
             retained=True,
         )
+
+
+def test_strict_parsers_reject_non_bytes_duplicate_nonfinite_and_noncanonical_json() -> None:
+    locks = qualify_project_locks(PROJECT_ROOT).canonical_bytes()
+    matrix = _passed_matrix().canonical_bytes()
+    duplicate = locks.replace(
+        b"{",
+        b'{"project_name":"equity-risk-engine",',
+        1,
+    )
+    nonfinite = matrix.replace(b'"duration_seconds":1.0', b'"duration_seconds":NaN', 1)
+    overflowing = matrix.replace(b'"duration_seconds":1.0', b'"duration_seconds":1e400', 1)
+    assert duplicate != locks
+    assert nonfinite != matrix
+    assert overflowing != matrix
+
+    with pytest.raises(QualificationError, match="QUALIFICATION_JSON_INVALID"):
+        parse_project_lock_evidence(cast(bytes, bytearray(locks)))
+    for content in (b"\xff", locks.decode("utf-8").encode("utf-16"), duplicate):
+        with pytest.raises(QualificationError, match="QUALIFICATION_JSON_INVALID"):
+            parse_project_lock_evidence(content)
+    for content in (nonfinite, overflowing):
+        with pytest.raises(QualificationError, match="QUALIFICATION_JSON_INVALID"):
+            parse_supported_matrix_evidence(content)
+    for parser, content in (
+        (parse_project_lock_evidence, locks),
+        (parse_supported_matrix_evidence, matrix),
+    ):
+        with pytest.raises(QualificationError, match="NOT_CANONICAL"):
+            parser(content + b"\n")
+
+
+def test_lock_runtime_and_dashboard_parsers_reject_closed_shape_and_identity_attacks() -> None:
+    locks = qualify_project_locks(PROJECT_ROOT)
+    runtime = capture_runtime_environment()
+    dashboard = inspect_dashboard_assets((PROJECT_ROOT / "web/dist").resolve())
+
+    lock_extra = _decoded_evidence(locks.canonical_bytes())
+    lock_extra["self_declared_pass"] = True
+
+    lock_duplicate_file = _decoded_evidence(locks.canonical_bytes())
+    lock_files = cast(list[object], lock_duplicate_file["files"])
+    lock_files.append(lock_files[0])
+
+    lock_id = _decoded_evidence(locks.canonical_bytes())
+    lock_id["lock_evidence_id"] = "sha256-" + "f" * 64
+
+    for payload in (lock_extra, lock_duplicate_file, lock_id):
+        with pytest.raises(QualificationError):
+            parse_project_lock_evidence(_canonical_test_bytes(payload))
+
+    runtime_private_field = _decoded_evidence(runtime.canonical_bytes())
+    runtime_blas = cast(dict[str, object], runtime_private_field["blas"])
+    runtime_blas["hostname"] = "configured-runner"
+
+    runtime_gil = _decoded_evidence(runtime.canonical_bytes())
+    runtime_gil["standard_gil"] = False
+
+    runtime_id = _decoded_evidence(runtime.canonical_bytes())
+    runtime_id["environment_id"] = "sha256-" + "f" * 64
+
+    runtime_cache_tag = _decoded_evidence(runtime.canonical_bytes())
+    runtime_cache_tag["python_cache_tag"] = "cpython-999"
+
+    for payload in (runtime_private_field, runtime_gil, runtime_id, runtime_cache_tag):
+        with pytest.raises(QualificationError):
+            parse_runtime_environment_evidence(_canonical_test_bytes(payload))
+
+    dashboard_policy = _decoded_evidence(dashboard.canonical_bytes())
+    dashboard_policy["network_policy"] = "REMOTE_RESOURCES_ALLOWED"
+
+    dashboard_duplicate = _decoded_evidence(dashboard.canonical_bytes())
+    dashboard_files = cast(list[object], dashboard_duplicate["files"])
+    dashboard_files.append(dashboard_files[0])
+
+    dashboard_id = _decoded_evidence(dashboard.canonical_bytes())
+    dashboard_id["asset_evidence_id"] = "sha256-" + "f" * 64
+
+    dashboard_nested_asset = _decoded_evidence(dashboard.canonical_bytes())
+    nested_files = cast(list[dict[str, object]], dashboard_nested_asset["files"])
+    asset = next(item for item in nested_files if item["relative_path"] != "index.html")
+    asset["relative_path"] = "assets/nested/app.js"
+
+    for payload in (
+        dashboard_policy,
+        dashboard_duplicate,
+        dashboard_id,
+        dashboard_nested_asset,
+    ):
+        with pytest.raises(QualificationError):
+            parse_dashboard_asset_evidence(_canonical_test_bytes(payload))
+
+
+def test_matrix_parser_requires_exact_complete_retained_passed_inventory() -> None:
+    passed = _passed_matrix()
+
+    missing = _decoded_evidence(passed.canonical_bytes())
+    cast(list[object], missing["records"]).pop()
+
+    failed = _decoded_evidence(passed.canonical_bytes())
+    failed_rows = cast(list[dict[str, object]], failed["records"])
+    failed_rows[0] = _cell_record(
+        cast(str, failed_rows[0]["cell_id"]),
+        EvidenceStatus.FAILED,
+    ).canonical_payload()
+
+    unretained = _decoded_evidence(passed.canonical_bytes())
+    unretained_rows = cast(list[dict[str, object]], unretained["records"])
+    original = unretained_rows[0]
+    unretained_rows[0] = MatrixCellEvidence(
+        cell_id=original["cell_id"],
+        status=EvidenceStatus.PASSED,
+        result_digest=original["result_digest"],
+        execution_environment_id=original["execution_environment_id"],
+        command_id=original["command_id"],
+        duration_seconds=original["duration_seconds"],
+        retained=False,
+    ).canonical_payload()
+
+    unknown_status = _decoded_evidence(passed.canonical_bytes())
+    unknown_rows = cast(list[dict[str, object]], unknown_status["records"])
+    unknown_rows[0]["status"] = "CONFIGURED_ONLY"
+
+    nested_id = _decoded_evidence(passed.canonical_bytes())
+    nested_rows = cast(list[dict[str, object]], nested_id["records"])
+    nested_rows[0]["cell_evidence_id"] = "sha256-" + "f" * 64
+
+    wrong_contract = _decoded_evidence(passed.canonical_bytes())
+    wrong_contract["contract_identity"] = "sha256-" + "f" * 64
+
+    reordered = _decoded_evidence(passed.canonical_bytes())
+    cast(list[object], reordered["records"]).reverse()
+
+    for payload in (
+        missing,
+        failed,
+        unretained,
+        unknown_status,
+        nested_id,
+        wrong_contract,
+        reordered,
+    ):
+        with pytest.raises(QualificationError):
+            parse_supported_matrix_evidence(_canonical_test_bytes(payload))
 
 
 def test_public_exports_remain_typed() -> None:

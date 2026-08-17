@@ -8,6 +8,8 @@ reporting implementations.
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import math
 from collections.abc import Mapping, Sequence
@@ -20,12 +22,36 @@ from pathlib import PurePosixPath
 from types import SimpleNamespace
 from typing import Any, Final, cast
 
-from equity_risk_engine.acquisition.contracts import ProviderResolutionRecord
+from equity_risk_engine.acquisition.contracts import (
+    TIINGO_EOD_FINALIZED_SESSION_POLICY_ID,
+    ProviderResolutionRecord,
+    ResolutionEndpointEvidence,
+    ResolutionSourceEvidence,
+)
+from equity_risk_engine.acquisition.freshness import (
+    SealedSnapshotCacheEntry,
+    acquisition_security_scope_id,
+)
+from equity_risk_engine.acquisition.providers import OpenFigiTiingoResolver
 from equity_risk_engine.api.contracts import ExactAttemptReader
+from equity_risk_engine.application.local_mvp_analysis import (
+    LOCAL_MVP_COMPLETE_ORIGIN_COUNT,
+    LOCAL_MVP_ESTIMATION_RETURN_COUNT,
+    LOCAL_MVP_INTEGRATION_ID,
+    LOCAL_MVP_PRICE_SESSION_COUNT,
+    LOCAL_MVP_ROOT_SEED,
+    LocalMvpAcquisition,
+    LocalMvpFullRiskBuild,
+    _snapshot_subset,
+    build_local_mvp_current_risk,
+    plan_local_mvp_market_data,
+    provider_policy,
+)
 from equity_risk_engine.application.retail_results import (
     RetailResultContextInput,
     calculate_and_seal_retail_results,
 )
+from equity_risk_engine.application.vertical_slice import ResolvedPortfolioIntent
 from equity_risk_engine.backtesting.contracts import (
     HISTORICAL_REPLAY_REASON_CODE,
     ONE_SESSION_CONFIDENCE_LEVELS,
@@ -71,6 +97,7 @@ from equity_risk_engine.backtesting.governance import (
     lock_holdout,
     open_and_spend_holdout,
 )
+from equity_risk_engine.backtesting.local_mvp import build_local_mvp_backtest
 from equity_risk_engine.backtesting.one_session import (
     ExpectedTargetSession,
     OneSessionRowInput,
@@ -111,16 +138,18 @@ from equity_risk_engine.data.snapshots import (
     SourceVintage,
 )
 from equity_risk_engine.domain.calculation import (
+    AttemptEvent,
     AttemptRecord,
     CalculationIdentity,
     FinancialResultEnvelope,
     RunType,
 )
-from equity_risk_engine.domain.canonical import canonical_sha256_id
+from equity_risk_engine.domain.canonical import canonical_json_bytes, canonical_sha256_id
 from equity_risk_engine.domain.market_time import (
     US_EQUITIES_CALENDAR_ID,
     US_EQUITIES_CALENDAR_VERSION,
     USEquitiesCalendar,
+    parse_aware_instant,
 )
 from equity_risk_engine.domain.portfolio_intent import RetailPortfolioIntent, RetailWeightRow
 from equity_risk_engine.domain.provenance import HistoryOrigin, HistoryProvenance
@@ -166,8 +195,13 @@ from equity_risk_engine.persistence.backtest_artifacts import (
     validated_backtest_package_reference,
 )
 from equity_risk_engine.persistence.contracts import (
+    ATTEMPT_MANIFEST_PATH,
+    CALCULATION_MANIFEST_PATH,
+    CHECKSUM_MANIFEST_PATH,
     SEAL_PATH,
+    ArtifactFile,
     SealedPackage,
+    build_sealed_package,
     read_sealed_artifact,
     read_sealed_calculation,
     validate_sealed_package,
@@ -195,6 +229,7 @@ from equity_risk_engine.valuation.retail import (
 
 RELEASE_REFERENCE_EVIDENCE_V1: Final = "RELEASE_REFERENCE_EVIDENCE_V1"
 RELEASE_REFERENCE_FIXTURE_V1: Final = "RELEASE_REFERENCE_FIXTURE_V1"
+RELEASE_REFERENCE_ARCHIVE_V1: Final = "RELEASE_REFERENCE_ARCHIVE_V1"
 
 _PROTOCOL_AT: Final = datetime(2026, 8, 14, 20, 0, tzinfo=UTC)
 _FORECAST_AT: Final = datetime(2026, 7, 30, 20, 0, tzinfo=UTC)
@@ -217,6 +252,42 @@ _PACKAGE_ROLES: Final = (
     "TERMINAL_EVIDENCE",
     "PROMOTION_ASSESSMENT_INPUT",
     "JOINED_V2_REPORT",
+)
+_REFERENCE_ROLE_COUNTS: Final = {
+    "CURRENT_RISK": 1,
+    "PROTOCOL": 1,
+    "FORECAST": 246,
+    "REALIZATION": 82,
+    "EVALUATION": 1,
+    "TERMINAL_EVIDENCE": 1,
+    "PROMOTION_ASSESSMENT_INPUT": 1,
+    "JOINED_V2_REPORT": 1,
+}
+_REFERENCE_CARDINALITIES: Final = {
+    "origin_count": 41,
+    "schedule_row_count": 82,
+    "forecast_package_count": 246,
+    "realization_package_count": 82,
+    "included_observation_count": 656,
+    "complete_ten_session_origin_count": 41,
+    "short_segment_exclusion_count": 0,
+    "current_risk_source_cell_count": 174,
+    "backtest_source_cell_count": 256,
+    "package_record_count": 334,
+    "promotion_state_count": 6,
+    "source_cell_count": 430,
+}
+_REFERENCE_ARCHIVE_MAX_BYTES: Final = 256 * 1024 * 1024
+_REFERENCE_ARCHIVE_MAX_DECODED_BYTES: Final = 192 * 1024 * 1024
+_REFERENCE_ARCHIVE_MAX_ARTIFACT_BYTES: Final = 64 * 1024 * 1024
+_REFERENCE_ARCHIVE_MAX_FILES_PER_PACKAGE: Final = 8192
+_REFERENCE_ARCHIVE_RESERVED_PATHS: Final = frozenset(
+    {
+        CALCULATION_MANIFEST_PATH,
+        ATTEMPT_MANIFEST_PATH,
+        CHECKSUM_MANIFEST_PATH,
+        SEAL_PATH,
+    }
 )
 
 
@@ -612,6 +683,422 @@ _HOLDING_RETURN_PATTERNS: Final = (
     (0.005, -0.007, 0.003, -0.001, 0.008, -0.004, 0.002),
 )
 _BENCHMARK_RETURN_PATTERN: Final = (-0.004, -0.002, 0.001, 0.004, 0.003, -0.003, 0.002)
+
+_PRODUCTION_FIXTURE_AVAILABLE_AT: Final = datetime(2026, 8, 15, 0, 16, tzinfo=UTC)
+_PRODUCTION_FIXTURE_ISSUED_AT: Final = datetime(2026, 8, 15, 0, 17, tzinfo=UTC)
+_PRODUCTION_FIXTURE_EFFECTIVE_FROM: Final = date(2000, 1, 3)
+_PRODUCTION_FIXTURE_EFFECTIVE_TO: Final = date(2100, 12, 31)
+_PRODUCTION_FIXTURE_SELECTION_POLICY_ID: Final = "SYNTHETIC_RELEASE_REFERENCE_SELECTION_V2"
+_PRODUCTION_FIXTURE_ENDPOINT_SCHEMA_VERSION: Final = "TIINGO_OPENFIGI_WIRE_V1"
+_PRODUCTION_FIXTURE_SECURITIES: Final = (
+    (
+        "AAPL",
+        "Synthetic Apple Common Stock",
+        "NASDAQ",
+        QuantityInstrumentType.EQUITY,
+        "FIG000000001",
+        "CMP000000001",
+        "SHR000000001",
+    ),
+    (
+        "MSFT",
+        "Synthetic Microsoft Common Stock",
+        "NASDAQ",
+        QuantityInstrumentType.EQUITY,
+        "FIG000000002",
+        "CMP000000002",
+        "SHR000000002",
+    ),
+)
+_PRODUCTION_FIXTURE_BENCHMARK: Final = (
+    "SPY",
+    "Synthetic Broad Market Benchmark",
+    "NYSE ARCA",
+    QuantityInstrumentType.ETF,
+    "BBG000BDTBL9",
+    "BBG000BDTBL9",
+    "BBG001S5N8V8",
+)
+
+
+class _ReferenceNoNetworkClient:
+    """Fail if the directly constructed synthetic fixture reaches a provider."""
+
+    def call(self, *_args: object, **_kwargs: object) -> Any:
+        raise AssertionError("release reference fixture must not perform provider calls")
+
+
+def _unavailable_reference_provider_token() -> str:
+    raise AssertionError("release reference fixture must not request provider credentials")
+
+
+def _production_resolution_record(
+    *,
+    source_intent_id: str,
+    ticker: str,
+    security_name: str,
+    exchange: str,
+    instrument_type: QuantityInstrumentType,
+    figi: str,
+    composite_figi: str,
+    share_class_figi: str,
+) -> ProviderResolutionRecord:
+    endpoint_specs = (
+        (
+            "OPENFIGI_V3_MAPPING",
+            (
+                ("composite_figi", composite_figi),
+                ("figi", figi),
+                ("share_class_figi", share_class_figi),
+            ),
+        ),
+        (
+            "TIINGO_EOD_V1_CATALOG",
+            (
+                ("currency", "USD"),
+                ("effective_from", _PRODUCTION_FIXTURE_EFFECTIVE_FROM.isoformat()),
+                ("effective_to", _PRODUCTION_FIXTURE_EFFECTIVE_TO.isoformat()),
+                ("exchange", exchange),
+                ("ticker", ticker),
+            ),
+        ),
+        (
+            "TIINGO_EOD_V1_METADATA",
+            (
+                ("effective_from", _PRODUCTION_FIXTURE_EFFECTIVE_FROM.isoformat()),
+                ("effective_to", _PRODUCTION_FIXTURE_EFFECTIVE_TO.isoformat()),
+                ("exchange", exchange),
+                ("name", security_name),
+                ("ticker", ticker),
+            ),
+        ),
+    )
+    endpoints = tuple(
+        ResolutionEndpointEvidence(
+            endpoint_id=endpoint_id,
+            endpoint_schema_version=_PRODUCTION_FIXTURE_ENDPOINT_SCHEMA_VERSION,
+            retrieval_instant=_PRODUCTION_FIXTURE_AVAILABLE_AT,
+            response_digest=canonical_sha256_id(
+                {
+                    "endpoint_id": endpoint_id,
+                    "fixture_id": RELEASE_REFERENCE_FIXTURE_V1,
+                    "ticker": ticker,
+                }
+            ),
+            accepted_values=accepted_values,
+        )
+        for endpoint_id, accepted_values in endpoint_specs
+    )
+    sources = (
+        ResolutionSourceEvidence(
+            source_id="OPENFIGI_V3_MAPPING",
+            source_version="OPENFIGI_V3",
+            endpoint_schema_version=_PRODUCTION_FIXTURE_ENDPOINT_SCHEMA_VERSION,
+            retrieval_instant=_PRODUCTION_FIXTURE_AVAILABLE_AT,
+            response_digest=endpoints[0].response_digest,
+            endpoint_evidence=(endpoints[0],),
+        ),
+        ResolutionSourceEvidence(
+            source_id="TIINGO_EOD_V1_METADATA_CATALOG",
+            source_version="TIINGO_EOD_V1",
+            endpoint_schema_version=_PRODUCTION_FIXTURE_ENDPOINT_SCHEMA_VERSION,
+            retrieval_instant=_PRODUCTION_FIXTURE_AVAILABLE_AT,
+            response_digest=canonical_sha256_id([row.canonical_payload() for row in endpoints[1:]]),
+            endpoint_evidence=endpoints[1:],
+        ),
+    )
+    return ProviderResolutionRecord(
+        provider="TIINGO_EOD_V1",
+        provider_policy_id="TIINGO_EOD_V1",
+        resolution_policy_version=provider_policy().resolution_policy_version,
+        user_ticker=ticker,
+        lookup_ticker=ticker,
+        provider_symbol=ticker,
+        stable_provider_identifier=composite_figi,
+        exchange=exchange,
+        currency="USD",
+        instrument_type=instrument_type,
+        active=True,
+        security_name=security_name,
+        effective_from=_PRODUCTION_FIXTURE_EFFECTIVE_FROM,
+        effective_to=_PRODUCTION_FIXTURE_EFFECTIVE_TO,
+        retrieval_instant=_PRODUCTION_FIXTURE_AVAILABLE_AT,
+        response_digest=canonical_sha256_id([row.canonical_payload() for row in sources]),
+        security_id=f"OPENFIGI:{composite_figi}",
+        provider_resolution_id=f"release-reference-{ticker.lower()}-v2",
+        source_intent_id=source_intent_id,
+        finding_codes=(),
+        source_evidence=sources,
+        figi=figi,
+        composite_figi=composite_figi,
+        share_class_figi=share_class_figi,
+    )
+
+
+def _production_fixture_normal(key: str) -> float:
+    digest = sha256(key.encode("ascii")).digest()
+    denominator = float(2**64 + 1)
+    first = (int.from_bytes(digest[:8], "big") + 1) / denominator
+    second = (int.from_bytes(digest[8:16], "big") + 1) / denominator
+    return math.sqrt(-2.0 * math.log(first)) * math.cos(2.0 * math.pi * second)
+
+
+def _production_fixture_daily_log_return(ticker: str, session: date) -> float:
+    ordinal = session.toordinal()
+    common = _production_fixture_normal(f"COMMON|{session.isoformat()}")
+    specific = _production_fixture_normal(f"{ticker}|{session.isoformat()}")
+    volatility = 0.006 + 0.004 * (1.0 + math.sin(ordinal * 0.031))
+    beta = 0.72 if ticker == "SPY" else 0.58
+    return 0.0002 + volatility * (beta * common + math.sqrt(1.0 - beta**2) * specific)
+
+
+def _production_market_snapshot(
+    records: tuple[ProviderResolutionRecord, ...],
+    *,
+    sessions: tuple[date, ...],
+    vintage_id: str,
+) -> MarketSnapshot:
+    prices: list[MarketPriceObservation] = []
+    for record in records:
+        prior = 80.0 + float(sum(ord(character) for character in record.provider_symbol) % 40)
+        for index, session in enumerate(sessions):
+            if index > 0:
+                prior *= math.exp(
+                    _production_fixture_daily_log_return(record.provider_symbol, session)
+                )
+            close = Decimal(f"{prior:.8f}")
+            prices.append(
+                MarketPriceObservation(
+                    security_id=record.security_id,
+                    trading_date=session,
+                    close=close,
+                    adjusted_close=close,
+                    currency="USD",
+                    source="TIINGO_EOD_V1",
+                    ingestion_timestamp=_PRODUCTION_FIXTURE_AVAILABLE_AT,
+                    available_at=_PRODUCTION_FIXTURE_AVAILABLE_AT,
+                    data_vintage_id=vintage_id,
+                    source_revision_id=canonical_sha256_id(
+                        {
+                            "fixture_id": RELEASE_REFERENCE_FIXTURE_V1,
+                            "security_id": record.security_id,
+                            "session": session,
+                            "vintage_id": vintage_id,
+                        }
+                    ),
+                )
+            )
+    provenance = HistoryProvenance(
+        historical_mode=HistoricalMode.RECONSTRUCTED_RESEARCH,
+        history_origin=HistoryOrigin.PROVIDER_CURRENT_RECONSTRUCTION,
+        vintage_available_at=_PRODUCTION_FIXTURE_AVAILABLE_AT,
+        forecast_issued_at=_PRODUCTION_FIXTURE_ISSUED_AT,
+    )
+    return MarketSnapshot(
+        market_data_cutoff=USEquitiesCalendar().session(sessions[-1]).close_at,
+        provenance=provenance,
+        calendar_id=US_EQUITIES_CALENDAR_ID,
+        calendar_version=US_EQUITIES_CALENDAR_VERSION,
+        selection_policy_version=_PRODUCTION_FIXTURE_SELECTION_POLICY_ID,
+        price_observations=tuple(prices),
+        corporate_actions=(),
+        source_vintages=(
+            SourceVintage(
+                data_vintage_id=vintage_id,
+                source="TIINGO_EOD_V1",
+                history_origin=HistoryOrigin.PROVIDER_CURRENT_RECONSTRUCTION,
+                available_at=_PRODUCTION_FIXTURE_AVAILABLE_AT,
+                canonical_table_digest=canonical_sha256_id(
+                    [row.canonical_payload() for row in prices]
+                ),
+            ),
+        ),
+    )
+
+
+def _production_cache_entry(
+    *,
+    acquisition_request_id: str,
+    security_scope_id: str,
+    snapshot_id: str,
+    snapshot_session_date: date,
+    market_data_cutoff: datetime,
+    cache_manifest_digest: str,
+) -> SealedSnapshotCacheEntry:
+    return SealedSnapshotCacheEntry(
+        snapshot_id=snapshot_id,
+        acquisition_request_id=acquisition_request_id,
+        acquisition_attempt_id="release-reference-acquisition-v2",
+        provider_policy_id="TIINGO_EOD_V1",
+        provider="TIINGO_EOD_V1",
+        freshness_policy_version=TIINGO_EOD_FINALIZED_SESSION_POLICY_ID,
+        cutoff_policy_id=TIINGO_EOD_FINALIZED_SESSION_POLICY_ID,
+        calendar_id=US_EQUITIES_CALENDAR_ID,
+        calendar_version=US_EQUITIES_CALENDAR_VERSION,
+        security_scope_id=security_scope_id,
+        snapshot_session_date=snapshot_session_date,
+        market_data_cutoff=market_data_cutoff,
+        retrieval_instant=_PRODUCTION_FIXTURE_AVAILABLE_AT,
+        price_provider="TIINGO_EOD_V1",
+        corporate_action_provider="TIINGO_EOD_V1",
+        complete=True,
+        valid=True,
+        sealed=True,
+        cache_manifest_digest=cache_manifest_digest,
+    )
+
+
+@cache
+def _build_production_acquisition_fixture() -> tuple[
+    ResolvedPortfolioIntent,
+    LocalMvpAcquisition,
+]:
+    """Build D165's provider-free 1,301-session production-composer input."""
+
+    intent = RetailPortfolioIntent(
+        _PORTFOLIO_AMOUNT,
+        (RetailWeightRow("AAPL", "0.6"), RetailWeightRow("MSFT", "0.4")),
+    )
+    user_records = tuple(
+        _production_resolution_record(
+            source_intent_id=intent.source_intent_id,
+            ticker=ticker,
+            security_name=security_name,
+            exchange=exchange,
+            instrument_type=instrument_type,
+            figi=figi,
+            composite_figi=composite_figi,
+            share_class_figi=share_class_figi,
+        )
+        for (
+            ticker,
+            security_name,
+            exchange,
+            instrument_type,
+            figi,
+            composite_figi,
+            share_class_figi,
+        ) in _PRODUCTION_FIXTURE_SECURITIES
+    )
+    resolved = ResolvedPortfolioIntent(intent, user_records)
+    benchmark = _production_resolution_record(
+        source_intent_id=intent.source_intent_id,
+        ticker=_PRODUCTION_FIXTURE_BENCHMARK[0],
+        security_name=_PRODUCTION_FIXTURE_BENCHMARK[1],
+        exchange=_PRODUCTION_FIXTURE_BENCHMARK[2],
+        instrument_type=_PRODUCTION_FIXTURE_BENCHMARK[3],
+        figi=_PRODUCTION_FIXTURE_BENCHMARK[4],
+        composite_figi=_PRODUCTION_FIXTURE_BENCHMARK[5],
+        share_class_figi=_PRODUCTION_FIXTURE_BENCHMARK[6],
+    )
+    resolver = OpenFigiTiingoResolver(
+        provider_policy(),
+        cast(Any, _ReferenceNoNetworkClient()),
+        _unavailable_reference_provider_token,
+    )
+    plan = plan_local_mvp_market_data(
+        resolved=resolved,
+        resolver=resolver,
+        observed_at=_PRODUCTION_FIXTURE_AVAILABLE_AT,
+        benchmark_resolution=benchmark,
+    )
+    calendar = USEquitiesCalendar()
+    sessions = tuple(
+        row.session_date
+        for row in calendar.sessions_in_range(plan.request.start_date, plan.finalized_session)
+    )
+    if (
+        len(sessions) != LOCAL_MVP_PRICE_SESSION_COUNT
+        or len(plan.backtest_origin_sessions) != LOCAL_MVP_COMPLETE_ORIGIN_COUNT
+        or sessions[LOCAL_MVP_ESTIMATION_RETURN_COUNT] != plan.backtest_origin_sessions[0]
+    ):
+        raise _error("RELEASE_REFERENCE_FIXTURE_INVALID", "schedule")
+    user_snapshot = _production_market_snapshot(
+        user_records,
+        sessions=sessions,
+        vintage_id="release-reference-user-prices-v2",
+    )
+    benchmark_snapshot = _production_market_snapshot(
+        (benchmark,),
+        sessions=sessions,
+        vintage_id="release-reference-benchmark-prices-v2",
+    )
+    provider_vintage_id = canonical_sha256_id(
+        {
+            "benchmark_market_snapshot_id": benchmark_snapshot.market_snapshot_id,
+            "fixture_id": RELEASE_REFERENCE_FIXTURE_V1,
+            "user_market_snapshot_id": user_snapshot.market_snapshot_id,
+        }
+    )
+    snapshot_payload = canonical_json_bytes(
+        {
+            "acquisition_request_id": plan.request.acquisition_request_id,
+            "benchmark_market_snapshot_id": benchmark_snapshot.market_snapshot_id,
+            "provider_vintage_id": provider_vintage_id,
+            "user_market_snapshot_id": user_snapshot.market_snapshot_id,
+        }
+    )
+    snapshot_id = _digest_bytes(snapshot_payload)
+    security_scope_id = acquisition_security_scope_id(plan.request)
+    draft_cache = _production_cache_entry(
+        acquisition_request_id=plan.request.acquisition_request_id,
+        security_scope_id=security_scope_id,
+        snapshot_id=snapshot_id,
+        snapshot_session_date=plan.finalized_session,
+        market_data_cutoff=user_snapshot.market_data_cutoff,
+        cache_manifest_digest=canonical_sha256_id(
+            {"fixture_id": RELEASE_REFERENCE_FIXTURE_V1, "state": "DRAFT"}
+        ),
+    )
+    cache_entry = _production_cache_entry(
+        acquisition_request_id=plan.request.acquisition_request_id,
+        security_scope_id=security_scope_id,
+        snapshot_id=snapshot_id,
+        snapshot_session_date=plan.finalized_session,
+        market_data_cutoff=user_snapshot.market_data_cutoff,
+        cache_manifest_digest=canonical_sha256_id(draft_cache._manifest_payload()),
+    )
+    user_ids = tuple(row.security_id for row in user_records)
+    benchmark_ids = (benchmark.security_id,)
+    acquisition = LocalMvpAcquisition(
+        finalized_session=plan.finalized_session,
+        origin_session=plan.origin_session,
+        one_session_target=plan.one_session_target,
+        backtest_origin_sessions=plan.backtest_origin_sessions,
+        backtest_one_session_targets=plan.backtest_one_session_targets,
+        backtest_ten_session_targets=plan.backtest_ten_session_targets,
+        user_resolution_records=user_records,
+        benchmark_resolution=benchmark,
+        user_current_snapshot=user_snapshot,
+        benchmark_current_snapshot=benchmark_snapshot,
+        user_origin_snapshot=_snapshot_subset(
+            user_snapshot,
+            security_ids=user_ids,
+            cutoff_session=plan.origin_session,
+        ),
+        benchmark_origin_snapshot=_snapshot_subset(
+            benchmark_snapshot,
+            security_ids=benchmark_ids,
+            cutoff_session=plan.origin_session,
+        ),
+        user_one_session_snapshot=_snapshot_subset(
+            user_snapshot,
+            security_ids=user_ids,
+            cutoff_session=plan.one_session_target,
+        ),
+        user_ten_session_snapshot=_snapshot_subset(
+            user_snapshot,
+            security_ids=user_ids,
+            cutoff_session=plan.backtest_ten_session_targets[-1],
+        ),
+        provider_vintage_id=provider_vintage_id,
+        request=plan.request,
+        cache_entry=cache_entry,
+        snapshot_payload=snapshot_payload,
+        freshness_state="FRESH_PROVIDER",
+    )
+    cache_entry.require_valid(snapshot_payload)
+    return resolved, acquisition
 
 
 @dataclass(frozen=True, slots=True)
@@ -2287,7 +2774,7 @@ class _ReferenceGraphState:
     packages: dict[str, SealedPackage]
 
 
-def _build_reference_graph_state(
+def _build_legacy_reference_graph_state(
     *, join_overrides: Mapping[str, object] | None = None
 ) -> _ReferenceGraphState:
 
@@ -2396,12 +2883,65 @@ def _build_reference_graph_state(
     )
 
 
+_PRODUCTION_REFERENCE_BUILD_AT: Final = datetime(2026, 8, 15, 1, 0, tzinfo=UTC)
+
+
+@cache
+def _build_production_reference_graph_state() -> _ReferenceGraphState:
+    """Run the unchanged D161/M6 production composition over the D165 fixture."""
+
+    resolved, acquisition = _build_production_acquisition_fixture()
+    attempt_ordinal = 0
+
+    def next_attempt_id() -> str:
+        nonlocal attempt_ordinal
+        attempt_ordinal += 1
+        return f"73000000-0000-4000-8000-{attempt_ordinal:012x}"
+
+    risk = build_local_mvp_current_risk(
+        resolved=resolved,
+        acquisition=acquisition,
+        clock=lambda: _PRODUCTION_REFERENCE_BUILD_AT,
+        attempt_id_factory=next_attempt_id,
+    )
+    if type(risk) is not LocalMvpFullRiskBuild:
+        raise _error("RELEASE_REFERENCE_SOURCE_NOT_FULL", "current_risk")
+    full_risk = risk
+    backtest = build_local_mvp_backtest(
+        full_risk,
+        clock=lambda: _PRODUCTION_REFERENCE_BUILD_AT,
+        attempt_id_factory=next_attempt_id,
+    )
+    packages = {package.attempt_id: package for package in backtest.packages}
+    if (
+        full_risk.current.attempt_status is AttemptStatus.PARTIAL
+        or len(backtest.forecasts) != 246
+        or len(backtest.realizations) != 82
+        or len(backtest.packages) != 332
+        or len(packages) != len(backtest.packages)
+        or packages.get(full_risk.current.attempt_id) != full_risk.current
+        or packages.get(backtest.evidence.attempt_id) != backtest.evidence
+    ):
+        raise _error("RELEASE_REFERENCE_PRODUCTION_GRAPH_INVALID", "package_counts")
+    return _ReferenceGraphState(
+        protocol_graph=backtest.protocol_graph,
+        terminal_evidence=backtest.terminal_evidence,
+        current=full_risk.current,
+        protocol=backtest.protocol,
+        forecasts=backtest.forecasts,
+        realizations=backtest.realizations,
+        evaluation=backtest.evaluation,
+        evidence=backtest.evidence,
+        packages=packages,
+    )
+
+
 def build_real_joined_graph(
     *, join_overrides: Mapping[str, object] | None = None
 ) -> tuple[SealedPackage, SealedPackage, dict[str, SealedPackage]]:
     """Return evidence, partial current risk, and every exact dependency by attempt ID."""
 
-    state = _build_reference_graph_state(join_overrides=join_overrides)
+    state = _build_legacy_reference_graph_state(join_overrides=join_overrides)
     return state.evidence, state.current, state.packages
 
 
@@ -2433,6 +2973,7 @@ _CONTROL_ISSUERS: Final = {
 
 def _build_promotion_assessment_input(state: _ReferenceGraphState) -> SealedPackage:
     graph = state.protocol_graph
+    protocol_at = graph.calculation.as_of_timestamp
     draft = draft_backtest_protocol(
         start_date=graph.start_date,
         end_date=graph.end_date,
@@ -2444,13 +2985,13 @@ def _build_promotion_assessment_input(state: _ReferenceGraphState) -> SealedPack
     )
     holdout = create_holdout_draft(
         draft,
-        created_at=_PROTOCOL_AT - timedelta(minutes=2),
+        created_at=protocol_at - timedelta(microseconds=1),
     )
     holdout = lock_holdout(holdout, draft, graph)
     holdout = open_and_spend_holdout(
         holdout,
         graph,
-        opened_at=_PROTOCOL_AT + timedelta(minutes=1),
+        opened_at=protocol_at + timedelta(microseconds=1),
     )
     evidence_reference = validated_backtest_package_reference(state.evidence)
     baseline = SourceBaselineAttestation(
@@ -2561,6 +3102,15 @@ class ReleaseReferenceEvidence:
     lineage: ReferenceLineage
     package_records: tuple[ReferencePackageRecord, ...]
     source_cells: tuple[ReferenceSourceCell, ...]
+    origin_count: int
+    schedule_row_count: int
+    forecast_package_count: int
+    realization_package_count: int
+    included_observation_count: int
+    complete_ten_session_origin_count: int
+    short_segment_exclusion_count: int
+    current_risk_source_cell_count: int
+    backtest_source_cell_count: int
     terminal_evidence_digest: str
     report_html_digest: str
     report_context_digest: str
@@ -2576,6 +3126,15 @@ class ReleaseReferenceEvidence:
         lineage: object,
         package_records: object,
         source_cells: object,
+        origin_count: object,
+        schedule_row_count: object,
+        forecast_package_count: object,
+        realization_package_count: object,
+        included_observation_count: object,
+        complete_ten_session_origin_count: object,
+        short_segment_exclusion_count: object,
+        current_risk_source_cell_count: object,
+        backtest_source_cell_count: object,
         terminal_evidence_digest: object,
         report_html_digest: object,
         report_context_digest: object,
@@ -2594,7 +3153,12 @@ class ReleaseReferenceEvidence:
         package_order = tuple(
             sorted(packages, key=lambda row: (row.role, row.calculation_id, row.attempt_id))
         )
-        if packages != package_order or {row.role for row in packages} != set(_PACKAGE_ROLES):
+        role_counts = {role: sum(row.role == role for row in packages) for role in _PACKAGE_ROLES}
+        if (
+            packages != package_order
+            or role_counts != _REFERENCE_ROLE_COUNTS
+            or len(packages) != _REFERENCE_CARDINALITIES["package_record_count"]
+        ):
             raise _error("RELEASE_REFERENCE_EVIDENCE_INVALID", "package_records")
         if (
             type(source_cells) is not tuple
@@ -2607,6 +3171,15 @@ class ReleaseReferenceEvidence:
             sorted(cells, key=lambda row: (row.report_element_id, row.source_cell_id))
         )
         if cells != cell_order or len({row.source_cell_id for row in cells}) != len(cells):
+            raise _error("RELEASE_REFERENCE_EVIDENCE_INVALID", "source_cells")
+        alias_counts = {
+            alias: sum(row.source_alias == alias for row in cells)
+            for alias in ("CURRENT_RISK", "BACKTEST")
+        }
+        if len(cells) != _REFERENCE_CARDINALITIES["source_cell_count"] or alias_counts != {
+            "CURRENT_RISK": _REFERENCE_CARDINALITIES["current_risk_source_cell_count"],
+            "BACKTEST": _REFERENCE_CARDINALITIES["backtest_source_cell_count"],
+        }:
             raise _error("RELEASE_REFERENCE_EVIDENCE_INVALID", "source_cells")
         if type(promotion_states) is not tuple or not promotion_states:
             raise _error("RELEASE_REFERENCE_EVIDENCE_INVALID", "promotion_states")
@@ -2624,11 +3197,27 @@ class ReleaseReferenceEvidence:
         ):
             raise _error("RELEASE_REFERENCE_EVIDENCE_INVALID", "promotion_states")
         limitations = (
-            "CURRENT_RISK_PARTIAL",
             "RECONSTRUCTED_RESEARCH_NOT_PROMOTION_ELIGIBLE",
             "SYNTHETIC_REFERENCE_ONLY",
         )
+        cardinalities = {
+            "origin_count": origin_count,
+            "schedule_row_count": schedule_row_count,
+            "forecast_package_count": forecast_package_count,
+            "realization_package_count": realization_package_count,
+            "included_observation_count": included_observation_count,
+            "complete_ten_session_origin_count": complete_ten_session_origin_count,
+            "short_segment_exclusion_count": short_segment_exclusion_count,
+            "current_risk_source_cell_count": current_risk_source_cell_count,
+            "backtest_source_cell_count": backtest_source_cell_count,
+        }
+        if any(
+            type(value) is not int or value != _REFERENCE_CARDINALITIES[field]
+            for field, value in cardinalities.items()
+        ):
+            raise _error("RELEASE_REFERENCE_EVIDENCE_INVALID", "cardinalities")
         values = {
+            **cardinalities,
             "lineage": lineage.canonical_payload(),
             "limitation_codes": list(limitations),
             "package_record_ids": [row.package_record_id for row in packages],
@@ -2660,6 +3249,8 @@ class ReleaseReferenceEvidence:
         object.__setattr__(self, "lineage", lineage)
         object.__setattr__(self, "package_records", packages)
         object.__setattr__(self, "source_cells", cells)
+        for field, item in cardinalities.items():
+            object.__setattr__(self, field, item)
         object.__setattr__(self, "promotion_states", states)
         object.__setattr__(self, "release_eligible", False)
         object.__setattr__(self, "limitation_codes", limitations)
@@ -2674,6 +3265,11 @@ class ReleaseReferenceEvidence:
 
     def canonical_payload(self) -> dict[str, object]:
         payload = {
+            "backtest_source_cell_count": self.backtest_source_cell_count,
+            "complete_ten_session_origin_count": self.complete_ten_session_origin_count,
+            "current_risk_source_cell_count": self.current_risk_source_cell_count,
+            "forecast_package_count": self.forecast_package_count,
+            "included_observation_count": self.included_observation_count,
             "lineage": self.lineage.canonical_payload(),
             "limitation_codes": list(self.limitation_codes),
             "package_record_ids": [row.package_record_id for row in self.package_records],
@@ -2686,11 +3282,15 @@ class ReleaseReferenceEvidence:
                 }
                 for horizon, model_id, method, state in self.promotion_states
             ],
+            "origin_count": self.origin_count,
+            "realization_package_count": self.realization_package_count,
             "release_eligible": self.release_eligible,
             "report_context_digest": self.report_context_digest,
             "report_html_digest": self.report_html_digest,
             "report_reconciliation_digest": self.report_reconciliation_digest,
             "source_cell_ids": [row.source_cell_id for row in self.source_cells],
+            "schedule_row_count": self.schedule_row_count,
+            "short_segment_exclusion_count": self.short_segment_exclusion_count,
             "terminal_evidence_digest": self.terminal_evidence_digest,
         }
         if canonical_sha256_id(payload) != self.evidence_id:
@@ -2719,6 +3319,11 @@ class ReleaseReferenceBuild:
     def package_map(self) -> dict[str, SealedPackage]:
         return dict(self.packages)
 
+    def canonical_bytes(self) -> bytes:
+        """Return the strict retained archive without rebuilding the reference."""
+
+        return serialize_release_reference_archive(self)
+
 
 def _package_role(package: SealedPackage) -> str:
     run_type = read_sealed_calculation(package).run_type
@@ -2736,6 +3341,211 @@ def _package_role(package: SealedPackage) -> str:
         }[run_type]
     except KeyError:
         raise _error("RELEASE_REFERENCE_PACKAGE_INVALID", "run_type") from None
+
+
+def _packages_by_role_exact(
+    packages: Mapping[str, SealedPackage],
+) -> dict[str, tuple[SealedPackage, ...]]:
+    if len(packages) != _REFERENCE_CARDINALITIES["package_record_count"]:
+        raise _error("RELEASE_REFERENCE_PACKAGE_MISMATCH", "package_count")
+    grouped: dict[str, list[SealedPackage]] = {role: [] for role in _PACKAGE_ROLES}
+    for attempt_id, package in packages.items():
+        if type(attempt_id) is not str or package.attempt_id != attempt_id:
+            raise _error("RELEASE_REFERENCE_PACKAGE_MISMATCH", "attempt_id")
+        grouped[_package_role(package)].append(package)
+    observed = {role: len(rows) for role, rows in grouped.items()}
+    if observed != _REFERENCE_ROLE_COUNTS:
+        raise _error("RELEASE_REFERENCE_PACKAGE_MISMATCH", "role_counts")
+    return {
+        role: tuple(sorted(rows, key=lambda package: package.attempt_id))
+        for role, rows in grouped.items()
+    }
+
+
+def _current_risk_result_payload(package: SealedPackage) -> dict[str, object]:
+    calculation = read_sealed_calculation(package)
+    parameters = cast(dict[str, object], json.loads(calculation.calculation_parameters_json))
+    return_snapshot_id = parameters.get("return_snapshot_id")
+    if (
+        calculation.run_type is not RunType.DAILY_RISK
+        or calculation.market_snapshot_id is None
+        or calculation.portfolio_snapshot_id is None
+        or type(return_snapshot_id) is not str
+    ):
+        raise _error("RELEASE_REFERENCE_RESULT_ENVELOPE_MISMATCH", "CURRENT_RISK")
+    fixture_id = canonical_sha256_id(
+        {
+            "integration_id": LOCAL_MVP_INTEGRATION_ID,
+            "market_snapshot_id": calculation.market_snapshot_id,
+            "portfolio_snapshot_id": calculation.portfolio_snapshot_id,
+            "return_snapshot_id": return_snapshot_id,
+            "root_seed": LOCAL_MVP_ROOT_SEED,
+        }
+    )
+    extension = validate_retail_result_package(package)
+    fit_order = {
+        "delta-normal": 0,
+        "historical-simulation": 1,
+        "filtered-historical-simulation": 2,
+        "student-t": 3,
+    }
+    fit_payloads = tuple(fit.payload() for fit in extension.advanced_risk.fits)
+    if len(fit_payloads) != len(fit_order) or {
+        row.get("registered_model_slug") for row in fit_payloads
+    } != set(fit_order):
+        raise _error("RELEASE_REFERENCE_RESULT_ENVELOPE_MISMATCH", "CURRENT_RISK")
+    ordered = sorted(
+        fit_payloads,
+        key=lambda row: fit_order[cast(str, row["registered_model_slug"])],
+    )
+    fitted_model_ids = [row.get("fitted_model_id") for row in ordered]
+    if any(type(value) is not str for value in fitted_model_ids):
+        raise _error("RELEASE_REFERENCE_RESULT_ENVELOPE_MISMATCH", "CURRENT_RISK")
+    return {
+        "local_mvp_result_id": canonical_sha256_id(
+            {
+                "fixture_id": fixture_id,
+                "fitted_model_ids": fitted_model_ids,
+                "integration_id": LOCAL_MVP_INTEGRATION_ID,
+            }
+        )
+    }
+
+
+def _validate_reference_result_envelopes(
+    by_role: Mapping[str, tuple[SealedPackage, ...]],
+) -> None:
+    fixed: dict[str, dict[str, object]] = {
+        "PROTOCOL": {"protocol_available": True},
+        "FORECAST": {"forecast_available": True},
+        "REALIZATION": {"realization_available": True},
+        "EVALUATION": {"evaluation_complete": True},
+        "TERMINAL_EVIDENCE": {"evidence_available": True},
+        "PROMOTION_ASSESSMENT_INPUT": {"assessment_available": True},
+    }
+    expected: dict[str, dict[str, object]] = {
+        "CURRENT_RISK": _current_risk_result_payload(by_role["CURRENT_RISK"][0]),
+        **fixed,
+        "JOINED_V2_REPORT": {
+            "report_artifacts": sorted(
+                (
+                    JOINED_REPORT_CONTEXT_PATH,
+                    JOINED_REPORT_HTML_PATH,
+                    JOINED_REPORT_RECONCILIATION_PATH,
+                )
+            ),
+            "source_attempt_id": by_role["TERMINAL_EVIDENCE"][0].attempt_id,
+        },
+    }
+    for role, packages in by_role.items():
+        expected_payload = expected[role]
+        for package in packages:
+            try:
+                observed = json.loads(package.result_envelope.financial_payload_json)
+            except json.JSONDecodeError:
+                raise _error("RELEASE_REFERENCE_RESULT_ENVELOPE_MISMATCH", role) from None
+            if observed != expected_payload:
+                raise _error("RELEASE_REFERENCE_RESULT_ENVELOPE_MISMATCH", role)
+
+
+def _promotion_states_from_package(
+    package: SealedPackage,
+) -> tuple[tuple[int, str, str, str], ...]:
+    document = validate_backtest_package(package).document("promotion-assessment")
+    if type(document) is not dict or type(document.get("assessments")) is not list:
+        raise _error("RELEASE_REFERENCE_EVIDENCE_MISMATCH", "promotion_assessment")
+    try:
+        states = tuple(
+            sorted(
+                (
+                    cast(int, row["horizon_sessions"]),
+                    cast(str, row["model_id"]),
+                    cast(str, row["evaluation_method"]),
+                    cast(str, row["candidate_state"]),
+                )
+                for row in cast(list[dict[str, object]], document["assessments"])
+            )
+        )
+    except (KeyError, TypeError):
+        raise _error("RELEASE_REFERENCE_EVIDENCE_MISMATCH", "promotion_assessment") from None
+    return states
+
+
+def _derive_reference_cardinalities(
+    by_role: Mapping[str, tuple[SealedPackage, ...]],
+) -> dict[str, int]:
+    protocol = validate_backtest_package(by_role["PROTOCOL"][0])
+    schedule = protocol.table("schedule").rows
+    schedule_keys = tuple(
+        (cast(int, row["horizon_sessions"]), cast(int, row["expected_schedule_index"]))
+        for row in schedule
+    )
+    expected_schedule = tuple((horizon, index) for horizon in (1, 10) for index in range(41))
+    calendar = USEquitiesCalendar()
+    if schedule_keys != expected_schedule or any(
+        row["forecast_information_cutoff_at"]
+        != calendar.session(cast(date, row["forecast_origin_session"])).close_at
+        or cast(date, row["target_session"]) <= cast(date, row["forecast_origin_session"])
+        for row in schedule
+    ):
+        raise _error("RELEASE_REFERENCE_EVIDENCE_MISMATCH", "schedule")
+
+    evaluation = validate_backtest_package(by_role["EVALUATION"][0]).document("backtest-evaluation")
+    evidence = validate_backtest_package(by_role["TERMINAL_EVIDENCE"][0]).document(
+        "backtest-evidence"
+    )
+    if type(evaluation) is not dict or type(evidence) is not dict:
+        raise _error("RELEASE_REFERENCE_EVIDENCE_MISMATCH", "backtest_documents")
+    ten_session = evidence.get("ten_session_evidence")
+    if (
+        type(ten_session) is not list
+        or len(ten_session) != 2
+        or any(type(row) is not dict for row in ten_session)
+    ):
+        raise _error("RELEASE_REFERENCE_EVIDENCE_MISMATCH", "ten_session_evidence")
+    ten_rows = cast(list[dict[str, object]], ten_session)
+    complete_counts = {row.get("complete_origin_count") for row in ten_rows}
+    exclusion_counts = {row.get("short_segment_exclusion_count") for row in ten_rows}
+    observed = {
+        "origin_count": len({index for _horizon, index in schedule_keys}),
+        "schedule_row_count": len(schedule),
+        "forecast_package_count": len(by_role["FORECAST"]),
+        "realization_package_count": len(by_role["REALIZATION"]),
+        "included_observation_count": evaluation.get("included_row_count"),
+        "complete_ten_session_origin_count": (
+            next(iter(complete_counts)) if len(complete_counts) == 1 else None
+        ),
+        "short_segment_exclusion_count": (
+            next(iter(exclusion_counts)) if len(exclusion_counts) == 1 else None
+        ),
+    }
+    if any(
+        type(value) is not int or value != _REFERENCE_CARDINALITIES[field]
+        for field, value in observed.items()
+    ):
+        raise _error("RELEASE_REFERENCE_EVIDENCE_MISMATCH", "cardinalities")
+    return cast(dict[str, int], observed)
+
+
+def _reference_lineage(
+    records: tuple[ReferencePackageRecord, ...],
+) -> ReferenceLineage:
+    return ReferenceLineage(
+        code_source_id=_CODE_SOURCE_ID,
+        code_source_digest=canonical_sha256_id({"code_source_id": _CODE_SOURCE_ID}),
+        dependency_lock_id="uv-lock-2026-08-08-v1",
+        dependency_lock_digest=canonical_sha256_id({"dependency_lock_id": "uv-lock-2026-08-08-v1"}),
+        configuration_id=_CONFIGURATION_ID,
+        configuration_digest=canonical_sha256_id({"configuration_id": _CONFIGURATION_ID}),
+        fixture_id=RELEASE_REFERENCE_FIXTURE_V1,
+        fixture_digest=canonical_sha256_id(
+            {"package_record_ids": [row.package_record_id for row in records]}
+        ),
+        command_id="BUILD_RELEASE_REFERENCE_EVIDENCE_V1",
+        command_digest=canonical_sha256_id({"command": "BUILD_RELEASE_REFERENCE_EVIDENCE_V1"}),
+        environment_class="SYNTHETIC_SHAREABLE_REFERENCE",
+        numerical_profile_id="NUMERICAL_V1",
+    )
 
 
 def validate_reference_shareability(files: object) -> None:
@@ -2775,6 +3585,10 @@ def _render_reference_report(
 ) -> tuple[SealedPackage, dict[str, object], tuple[dict[str, object], ...], bytes]:
     attempt_reader = ExactAttemptReader(packages)
     backtest_reader = PersistenceJoinedBacktestReader(attempt_reader)
+    report_at = max(
+        _EVIDENCE_AT + timedelta(minutes=1),
+        state.terminal_evidence.calculation.as_of_timestamp + timedelta(minutes=1),
+    )
     attempt_ids = iter(
         (
             "72000000-0000-4000-8000-000000000001",
@@ -2788,7 +3602,7 @@ def _render_reference_report(
         dependency_lock_id="uv-lock-2026-08-08-v1",
         numerical_execution_profile_id="SYNTHETIC_SHAREABLE_REFERENCE_V1",
         attempt_id_factory=lambda: next(attempt_ids),
-        clock=lambda: _EVIDENCE_AT + timedelta(minutes=1),
+        clock=lambda: report_at,
     )
     report = renderer.render(state.evidence)
     retry = renderer.render(state.evidence)
@@ -2835,7 +3649,7 @@ def _render_reference_report(
 def build_release_reference_evidence() -> ReleaseReferenceBuild:
     """Build and validate the stable synthetic M7 walk-forward/report evidence."""
 
-    state = _build_reference_graph_state()
+    state = _build_production_reference_graph_state()
     promotion = _build_promotion_assessment_input(state)
     packages = {**state.packages, promotion.attempt_id: promotion}
     report, context, reconciliation, html = _render_reference_report(state, packages)
@@ -2856,35 +3670,10 @@ def build_release_reference_evidence() -> ReleaseReferenceBuild:
             key=lambda row: (row.report_element_id, row.source_cell_id),
         )
     )
-    assessment_document = validate_backtest_package(promotion).document("promotion-assessment")
-    assessment_rows = cast(list[dict[str, object]], assessment_document["assessments"])
-    states = tuple(
-        sorted(
-            (
-                cast(int, row["horizon_sessions"]),
-                cast(str, row["model_id"]),
-                cast(str, row["evaluation_method"]),
-                cast(str, row["candidate_state"]),
-            )
-            for row in assessment_rows
-        )
-    )
-    lineage = ReferenceLineage(
-        code_source_id=_CODE_SOURCE_ID,
-        code_source_digest=canonical_sha256_id({"code_source_id": _CODE_SOURCE_ID}),
-        dependency_lock_id="uv-lock-2026-08-08-v1",
-        dependency_lock_digest=canonical_sha256_id({"dependency_lock_id": "uv-lock-2026-08-08-v1"}),
-        configuration_id=_CONFIGURATION_ID,
-        configuration_digest=canonical_sha256_id({"configuration_id": _CONFIGURATION_ID}),
-        fixture_id=RELEASE_REFERENCE_FIXTURE_V1,
-        fixture_digest=canonical_sha256_id(
-            {"package_record_ids": [row.package_record_id for row in records]}
-        ),
-        command_id="BUILD_RELEASE_REFERENCE_EVIDENCE_V1",
-        command_digest=canonical_sha256_id({"command": "BUILD_RELEASE_REFERENCE_EVIDENCE_V1"}),
-        environment_class="SYNTHETIC_SHAREABLE_REFERENCE",
-        numerical_profile_id="NUMERICAL_V1",
-    )
+    by_role = _packages_by_role_exact(packages)
+    cardinalities = _derive_reference_cardinalities(by_role)
+    states = _promotion_states_from_package(promotion)
+    lineage = _reference_lineage(records)
     terminal_parameters = cast(
         dict[str, object],
         json.loads(read_sealed_calculation(state.evidence).calculation_parameters_json),
@@ -2893,6 +3682,9 @@ def build_release_reference_evidence() -> ReleaseReferenceBuild:
         lineage=lineage,
         package_records=records,
         source_cells=cells,
+        **cardinalities,
+        current_risk_source_cell_count=sum(row.source_alias == "CURRENT_RISK" for row in cells),
+        backtest_source_cell_count=sum(row.source_alias == "BACKTEST" for row in cells),
         terminal_evidence_digest=canonical_sha256_id(terminal_parameters),
         report_html_digest=_digest_bytes(html),
         report_context_digest=canonical_sha256_id(context),
@@ -2918,6 +3710,12 @@ def validate_release_reference_evidence(
         raise _error("RELEASE_REFERENCE_EVIDENCE_INVALID", "build")
     build = value
     packages = build.package_map()
+    if (
+        len(packages) != len(build.packages)
+        or build.packages != tuple(sorted(build.packages))
+        or any(attempt_id != package.attempt_id for attempt_id, package in build.packages)
+    ):
+        raise _error("RELEASE_REFERENCE_PACKAGE_MISMATCH", "package_order")
     _assert_shareable_packages(packages)
     if (
         packages.get(build.terminal_evidence_package.attempt_id) != build.terminal_evidence_package
@@ -2926,14 +3724,13 @@ def validate_release_reference_evidence(
         or packages.get(build.report_package.attempt_id) != build.report_package
     ):
         raise _error("RELEASE_REFERENCE_PACKAGE_MISMATCH", "package_inventory")
-    by_role: dict[str, list[SealedPackage]] = {}
-    for package in packages.values():
-        by_role.setdefault(_package_role(package), []).append(package)
+    by_role = _packages_by_role_exact(packages)
+    _validate_reference_result_envelopes(by_role)
     validate_backtest_graph(
         BacktestPackageDependencies(
             protocol=by_role["PROTOCOL"][0],
-            forecasts=tuple(by_role["FORECAST"]),
-            realizations=tuple(by_role["REALIZATION"]),
+            forecasts=by_role["FORECAST"],
+            realizations=by_role["REALIZATION"],
             evaluation=by_role["EVALUATION"][0],
             evidence=by_role["TERMINAL_EVIDENCE"][0],
             promotion_assessment=by_role["PROMOTION_ASSESSMENT_INPUT"][0],
@@ -2962,9 +3759,27 @@ def validate_release_reference_evidence(
             key=lambda row: (row.role, row.calculation_id, row.attempt_id),
         )
     )
+    cardinalities = _derive_reference_cardinalities(by_role)
+    terminal_parameters = cast(
+        dict[str, object],
+        json.loads(
+            read_sealed_calculation(build.terminal_evidence_package).calculation_parameters_json
+        ),
+    )
     if (
         observed_cells != build.evidence.source_cells
         or observed_records != build.evidence.package_records
+        or build.evidence.lineage != _reference_lineage(observed_records)
+        or _promotion_states_from_package(build.promotion_assessment_package)
+        != build.evidence.promotion_states
+        or any(
+            getattr(build.evidence, field) != observed for field, observed in cardinalities.items()
+        )
+        or build.evidence.current_risk_source_cell_count
+        != sum(row.source_alias == "CURRENT_RISK" for row in observed_cells)
+        or build.evidence.backtest_source_cell_count
+        != sum(row.source_alias == "BACKTEST" for row in observed_cells)
+        or canonical_sha256_id(terminal_parameters) != build.evidence.terminal_evidence_digest
         or _digest_bytes(validated.html) != build.evidence.report_html_digest
         or canonical_sha256_id(validated.context) != build.evidence.report_context_digest
         or canonical_sha256_id(list(validated.reconciliation))
@@ -2976,7 +3791,716 @@ def validate_release_reference_evidence(
     return build
 
 
+def _archive_duplicate_checked_object(
+    pairs: list[tuple[str, object]],
+) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate object key")
+        result[key] = value
+    return result
+
+
+def _archive_bounded_int(token: str) -> int:
+    digits = token[1:] if token.startswith("-") else token
+    if len(digits) > 155:
+        raise ValueError("integer exceeds archive bound")
+    value = int(token)
+    if abs(value) >= 2**512:
+        raise ValueError("integer exceeds archive bound")
+    return value
+
+
+def _archive_finite_float(token: str) -> float:
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError("non-finite archive float")
+    return value
+
+
+def _archive_reject_constant(_token: str) -> object:
+    raise ValueError("non-finite archive constant")
+
+
+def _parse_canonical_archive_json(
+    content: object,
+    *,
+    field: str,
+    maximum_bytes: int,
+) -> object:
+    if type(content) is not bytes or not content or len(content) > maximum_bytes:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", field)
+    try:
+        parsed = json.loads(
+            content,
+            object_pairs_hook=_archive_duplicate_checked_object,
+            parse_constant=_archive_reject_constant,
+            parse_float=_archive_finite_float,
+            parse_int=_archive_bounded_int,
+        )
+        if canonical_json_bytes(parsed) != content:
+            raise ValueError("archive JSON is not canonical")
+    except (
+        UnicodeError,
+        json.JSONDecodeError,
+        TypeError,
+        ValueError,
+        OverflowError,
+        RecursionError,
+    ):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", field) from None
+    return parsed
+
+
+def _archive_object(value: object, *, field: str) -> dict[str, object]:
+    if type(value) is not dict:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", field)
+    return cast(dict[str, object], value)
+
+
+def _archive_list(value: object, *, field: str) -> list[object]:
+    if type(value) is not list:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", field)
+    return cast(list[object], value)
+
+
+def _archive_exact_keys(
+    row: Mapping[str, object],
+    expected: set[str],
+    *,
+    field: str,
+) -> None:
+    if set(row) != expected:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", field)
+
+
+def _archive_lineage(value: object) -> ReferenceLineage:
+    row = _archive_object(value, field="evidence.lineage")
+    _archive_exact_keys(
+        row,
+        {
+            "code_source_digest",
+            "code_source_id",
+            "command_digest",
+            "command_id",
+            "configuration_digest",
+            "configuration_id",
+            "dependency_lock_digest",
+            "dependency_lock_id",
+            "environment_class",
+            "fixture_digest",
+            "fixture_id",
+            "lineage_id",
+            "numerical_profile_id",
+        },
+        field="evidence.lineage",
+    )
+    lineage = ReferenceLineage(
+        code_source_id=row["code_source_id"],
+        code_source_digest=row["code_source_digest"],
+        dependency_lock_id=row["dependency_lock_id"],
+        dependency_lock_digest=row["dependency_lock_digest"],
+        configuration_id=row["configuration_id"],
+        configuration_digest=row["configuration_digest"],
+        fixture_id=row["fixture_id"],
+        fixture_digest=row["fixture_digest"],
+        command_id=row["command_id"],
+        command_digest=row["command_digest"],
+        environment_class=row["environment_class"],
+        numerical_profile_id=row["numerical_profile_id"],
+    )
+    if lineage.canonical_payload() != row:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "evidence.lineage")
+    return lineage
+
+
+_ARCHIVE_EVIDENCE_KEYS: Final = {
+    "backtest_source_cell_count",
+    "complete_ten_session_origin_count",
+    "contract_id",
+    "current_risk_source_cell_count",
+    "evidence_id",
+    "forecast_package_count",
+    "included_observation_count",
+    "limitation_codes",
+    "lineage",
+    "origin_count",
+    "package_record_ids",
+    "promotion_states",
+    "realization_package_count",
+    "release_eligible",
+    "report_context_digest",
+    "report_html_digest",
+    "report_reconciliation_digest",
+    "schedule_row_count",
+    "short_segment_exclusion_count",
+    "source_cell_ids",
+    "terminal_evidence_digest",
+}
+
+
+def _archive_digest_list(
+    value: object,
+    *,
+    expected_length: int,
+    field: str,
+) -> tuple[str, ...]:
+    rows = _archive_list(value, field=field)
+    if len(rows) != expected_length:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", field)
+    digests = tuple(_digest(item, field=field) for item in rows)
+    if len(set(digests)) != len(digests):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", field)
+    return digests
+
+
+def _parse_archive_evidence(
+    value: object,
+) -> tuple[dict[str, object], ReferenceLineage, tuple[str, ...]]:
+    row = _archive_object(value, field="evidence")
+    _archive_exact_keys(row, _ARCHIVE_EVIDENCE_KEYS, field="evidence")
+    if (
+        row["contract_id"] != RELEASE_REFERENCE_EVIDENCE_V1
+        or row["release_eligible"] is not False
+        or row["limitation_codes"]
+        != [
+            "RECONSTRUCTED_RESEARCH_NOT_PROMOTION_ELIGIBLE",
+            "SYNTHETIC_REFERENCE_ONLY",
+        ]
+    ):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "evidence.contract")
+    for field in (
+        "origin_count",
+        "schedule_row_count",
+        "forecast_package_count",
+        "realization_package_count",
+        "included_observation_count",
+        "complete_ten_session_origin_count",
+        "short_segment_exclusion_count",
+        "current_risk_source_cell_count",
+        "backtest_source_cell_count",
+    ):
+        if type(row[field]) is not int or row[field] != _REFERENCE_CARDINALITIES[field]:
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", f"evidence.{field}")
+    for field in (
+        "evidence_id",
+        "report_context_digest",
+        "report_html_digest",
+        "report_reconciliation_digest",
+        "terminal_evidence_digest",
+    ):
+        _digest(row[field], field=f"evidence.{field}")
+    package_record_ids = _archive_digest_list(
+        row["package_record_ids"],
+        expected_length=_REFERENCE_CARDINALITIES["package_record_count"],
+        field="evidence.package_record_ids",
+    )
+    _archive_digest_list(
+        row["source_cell_ids"],
+        expected_length=_REFERENCE_CARDINALITIES["source_cell_count"],
+        field="evidence.source_cell_ids",
+    )
+    raw_states = _archive_list(row["promotion_states"], field="evidence.promotion_states")
+    if len(raw_states) != _REFERENCE_CARDINALITIES["promotion_state_count"]:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "evidence.promotion_states")
+    states: list[tuple[int, str, str, str]] = []
+    for index, value_row in enumerate(raw_states):
+        state = _archive_object(value_row, field=f"evidence.promotion_states[{index}]")
+        _archive_exact_keys(
+            state,
+            {"candidate_state", "evaluation_method", "horizon_sessions", "model_id"},
+            field=f"evidence.promotion_states[{index}]",
+        )
+        if (
+            type(state["horizon_sessions"]) is not int
+            or state["horizon_sessions"] not in {1, 10}
+            or state["candidate_state"] != "INELIGIBLE_EVIDENCE_MODE"
+        ):
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "evidence.promotion_states")
+        states.append(
+            (
+                state["horizon_sessions"],
+                _text(state["model_id"], field="evidence.promotion_states.model_id"),
+                _text(
+                    state["evaluation_method"],
+                    field="evidence.promotion_states.evaluation_method",
+                ),
+                _text(
+                    state["candidate_state"],
+                    field="evidence.promotion_states.candidate_state",
+                ),
+            )
+        )
+    if tuple(states) != tuple(sorted(states)):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "evidence.promotion_states")
+    lineage = _archive_lineage(row["lineage"])
+    identity_payload = {
+        key: item for key, item in row.items() if key not in {"contract_id", "evidence_id"}
+    }
+    if canonical_sha256_id(identity_payload) != row["evidence_id"]:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "evidence.evidence_id")
+    return row, lineage, package_record_ids
+
+
+def _archive_file_payload(file: ArtifactFile) -> dict[str, object]:
+    if len(file.content) > _REFERENCE_ARCHIVE_MAX_ARTIFACT_BYTES:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_SIZE_EXCEEDED", file.relative_path)
+    return {
+        "content_base64": base64.b64encode(file.content).decode("ascii"),
+        "digest": _digest_bytes(file.content),
+        "path": file.relative_path,
+        "size_bytes": len(file.content),
+    }
+
+
+def _archive_package_payload(
+    record: ReferencePackageRecord,
+    package: SealedPackage,
+) -> dict[str, object]:
+    record.validate_package(package)
+    if len(package.files) > _REFERENCE_ARCHIVE_MAX_FILES_PER_PACKAGE:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_SIZE_EXCEEDED", package.attempt_id)
+    failure = package.result_envelope.failure_code
+    return {
+        "attempt_id": package.attempt_id,
+        "calculation_id": package.calculation_id,
+        "failure_code": None if failure is None else str(failure),
+        "files": [_archive_file_payload(file) for file in package.files],
+        "financial_payload": json.loads(package.result_envelope.financial_payload_json),
+        "package_record_id": record.package_record_id,
+        "role": record.role,
+    }
+
+
+def serialize_release_reference_archive(value: object) -> bytes:
+    """Serialize one validated reference into its canonical retained archive bytes."""
+
+    build = validate_release_reference_evidence(value)
+    package_map = build.package_map()
+    decoded_size = sum(
+        len(file.content) for package in package_map.values() for file in package.files
+    )
+    if decoded_size > _REFERENCE_ARCHIVE_MAX_DECODED_BYTES:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_SIZE_EXCEEDED", "decoded_content")
+    body = {
+        "contract_id": RELEASE_REFERENCE_ARCHIVE_V1,
+        "evidence": build.evidence.canonical_payload(),
+        "packages": [
+            _archive_package_payload(record, package_map[record.attempt_id])
+            for record in build.evidence.package_records
+        ],
+    }
+    payload = {"archive_id": canonical_sha256_id(body), **body}
+    content = canonical_json_bytes(payload)
+    if len(content) > _REFERENCE_ARCHIVE_MAX_BYTES:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_SIZE_EXCEEDED", "archive")
+    validate_reference_shareability({"release-reference-archive.v1.json": content})
+    return content
+
+
+def _parse_calculation_manifest(content: bytes) -> CalculationIdentity:
+    manifest = _archive_object(
+        _parse_canonical_archive_json(
+            content,
+            field="package.calculation_manifest",
+            maximum_bytes=_REFERENCE_ARCHIVE_MAX_ARTIFACT_BYTES,
+        ),
+        field="package.calculation_manifest",
+    )
+    _archive_exact_keys(
+        manifest,
+        {"calculation_id", "calculation_identity_payload"},
+        field="package.calculation_manifest",
+    )
+    payload = _archive_object(
+        manifest["calculation_identity_payload"],
+        field="package.calculation_identity_payload",
+    )
+    raw_run_type = payload.get("run_type")
+    if type(raw_run_type) is not str:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.run_type")
+    try:
+        calculation = CalculationIdentity(
+            run_type=RunType(raw_run_type),
+            as_of_timestamp=parse_aware_instant(payload.get("as_of_timestamp")),
+            calculation_parameters=payload.get("calculation_parameters"),
+            code_source_id=payload.get("code_source_id"),
+            configuration_id=payload.get("configuration_id"),
+            market_snapshot_id=payload.get("market_snapshot_id"),
+            portfolio_snapshot_id=payload.get("portfolio_snapshot_id"),
+        )
+    except ValueError:
+        raise _error(
+            "RELEASE_REFERENCE_ARCHIVE_INVALID", "package.calculation_identity_payload"
+        ) from None
+    if content != canonical_json_bytes(
+        {
+            "calculation_id": calculation.calculation_id,
+            "calculation_identity_payload": calculation.canonical_payload(),
+        }
+    ):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.calculation_manifest")
+    return calculation
+
+
+def _parse_attempt_manifest(content: bytes, calculation: CalculationIdentity) -> AttemptRecord:
+    manifest = _archive_object(
+        _parse_canonical_archive_json(
+            content,
+            field="package.attempt_manifest",
+            maximum_bytes=_REFERENCE_ARCHIVE_MAX_ARTIFACT_BYTES,
+        ),
+        field="package.attempt_manifest",
+    )
+    _archive_exact_keys(
+        manifest,
+        {
+            "attempt_id",
+            "calculation_id",
+            "comparison_availability",
+            "comparison_reason",
+            "events",
+            "failure_code",
+            "status",
+        },
+        field="package.attempt_manifest",
+    )
+    events: list[AttemptEvent] = []
+    for index, raw_event in enumerate(
+        _archive_list(manifest["events"], field="package.attempt_manifest.events")
+    ):
+        event = _archive_object(raw_event, field=f"package.attempt_manifest.events[{index}]")
+        _archive_exact_keys(
+            event,
+            {"event_at", "sequence_number", "status"},
+            field=f"package.attempt_manifest.events[{index}]",
+        )
+        raw_status = event["status"]
+        if type(raw_status) is not str:
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.attempt_status")
+        try:
+            events.append(
+                AttemptEvent(
+                    event["sequence_number"],
+                    AttemptStatus(raw_status),
+                    parse_aware_instant(event["event_at"]),
+                )
+            )
+        except ValueError:
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.attempt_event") from None
+    try:
+        attempt = AttemptRecord(manifest["calculation_id"], manifest["attempt_id"], events)
+    except ValueError:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.attempt_manifest") from None
+    if (
+        not attempt.is_terminal
+        or attempt.calculation_id != calculation.calculation_id
+        or manifest["status"] != attempt.status.value
+    ):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.attempt_manifest")
+    return attempt
+
+
+def _parse_archive_schema_catalog(content: bytes) -> dict[str, str]:
+    seal = _archive_object(
+        _parse_canonical_archive_json(
+            content,
+            field="package.seal",
+            maximum_bytes=_REFERENCE_ARCHIVE_MAX_ARTIFACT_BYTES,
+        ),
+        field="package.seal",
+    )
+    _archive_exact_keys(
+        seal,
+        {
+            "attempt_id",
+            "attempt_manifest_hash",
+            "attempt_status",
+            "calculation_id",
+            "calculation_manifest_hash",
+            "checksum_manifest_hash",
+            "schema_catalog",
+            "seal_version",
+        },
+        field="package.seal",
+    )
+    rows = _archive_list(seal["schema_catalog"], field="package.schema_catalog")
+    catalog: dict[str, str] = {}
+    ordered: list[tuple[str, str]] = []
+    for index, raw_row in enumerate(rows):
+        row = _archive_object(raw_row, field=f"package.schema_catalog[{index}]")
+        _archive_exact_keys(
+            row,
+            {"schema_name", "schema_version"},
+            field=f"package.schema_catalog[{index}]",
+        )
+        name = _text(row["schema_name"], field="package.schema_name")
+        version = _text(row["schema_version"], field="package.schema_version")
+        if name in catalog:
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.schema_catalog")
+        catalog[name] = version
+        ordered.append((name, version))
+    if tuple(ordered) != tuple(sorted(ordered)):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.schema_catalog")
+    return catalog
+
+
+def _decode_archive_files(value: object) -> tuple[tuple[ArtifactFile, ...], int]:
+    rows = _archive_list(value, field="package.files")
+    if not rows or len(rows) > _REFERENCE_ARCHIVE_MAX_FILES_PER_PACKAGE:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.files")
+    files: list[ArtifactFile] = []
+    total = 0
+    for index, raw_row in enumerate(rows):
+        row = _archive_object(raw_row, field=f"package.files[{index}]")
+        _archive_exact_keys(
+            row,
+            {"content_base64", "digest", "path", "size_bytes"},
+            field=f"package.files[{index}]",
+        )
+        path = _safe_path(row["path"], field="package.file_path")
+        size = row["size_bytes"]
+        encoded = row["content_base64"]
+        if (
+            type(size) is not int
+            or size < 0
+            or size > _REFERENCE_ARCHIVE_MAX_ARTIFACT_BYTES
+            or type(encoded) is not str
+            or len(encoded) > 4 * ((_REFERENCE_ARCHIVE_MAX_ARTIFACT_BYTES + 2) // 3)
+        ):
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.file_content")
+        try:
+            content = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, ValueError):
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.file_base64") from None
+        if (
+            len(content) != size
+            or base64.b64encode(content).decode("ascii") != encoded
+            or _digest_bytes(content) != _digest(row["digest"], field="package.file_digest")
+        ):
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.file_content")
+        files.append(ArtifactFile(path, content))
+        total += len(content)
+    if tuple(file.relative_path for file in files) != tuple(
+        sorted(file.relative_path for file in files)
+    ) or len({file.relative_path for file in files}) != len(files):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.file_order")
+    if not _REFERENCE_ARCHIVE_RESERVED_PATHS.issubset({file.relative_path for file in files}):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.reserved_files")
+    return tuple(files), total
+
+
+def _parse_archive_package(
+    value: object,
+) -> tuple[SealedPackage, ReferencePackageRecord, int]:
+    row = _archive_object(value, field="package")
+    _archive_exact_keys(
+        row,
+        {
+            "attempt_id",
+            "calculation_id",
+            "failure_code",
+            "files",
+            "financial_payload",
+            "package_record_id",
+            "role",
+        },
+        field="package",
+    )
+    role = _text(row["role"], field="package.role")
+    if role not in _PACKAGE_ROLES:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.role")
+    files, decoded_size = _decode_archive_files(row["files"])
+    file_map = {file.relative_path: file.content for file in files}
+    calculation = _parse_calculation_manifest(file_map[CALCULATION_MANIFEST_PATH])
+    attempt = _parse_attempt_manifest(file_map[ATTEMPT_MANIFEST_PATH], calculation)
+    financial_payload = _archive_object(row["financial_payload"], field="package.financial_payload")
+    raw_failure = row["failure_code"]
+    if raw_failure is not None and type(raw_failure) is not str:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.failure_code")
+    try:
+        envelope = FinancialResultEnvelope(
+            attempt,
+            financial_payload,
+            failure_code=(None if raw_failure is None else FailureCode(raw_failure)),
+        )
+        package = build_sealed_package(
+            calculation,
+            attempt,
+            envelope,
+            {
+                path: content
+                for path, content in file_map.items()
+                if path not in _REFERENCE_ARCHIVE_RESERVED_PATHS
+            },
+            _parse_archive_schema_catalog(file_map[SEAL_PATH]),
+        )
+    except ValueError:
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.reconstruction") from None
+    if (
+        package.files != files
+        or package.calculation_id != row["calculation_id"]
+        or package.attempt_id != row["attempt_id"]
+        or _package_role(package) != role
+    ):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.identity")
+    record = ReferencePackageRecord(role, package)
+    if record.package_record_id != _digest(
+        row["package_record_id"], field="package.package_record_id"
+    ):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.package_record_id")
+    return package, record, decoded_size
+
+
+def _reference_evidence_from_archive_packages(
+    *,
+    lineage: ReferenceLineage,
+    packages: Mapping[str, SealedPackage],
+) -> ReleaseReferenceBuild:
+    by_role = _packages_by_role_exact(packages)
+    records = tuple(
+        sorted(
+            (
+                ReferencePackageRecord(_package_role(package), package)
+                for package in packages.values()
+            ),
+            key=lambda row: (row.role, row.calculation_id, row.attempt_id),
+        )
+    )
+    if lineage != _reference_lineage(records):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "evidence.lineage")
+    report = by_role["JOINED_V2_REPORT"][0]
+    terminal = by_role["TERMINAL_EVIDENCE"][0]
+    promotion = by_role["PROMOTION_ASSESSMENT_INPUT"][0]
+    context = _archive_object(
+        _parse_canonical_archive_json(
+            read_sealed_artifact(report, JOINED_REPORT_CONTEXT_PATH),
+            field="report.context",
+            maximum_bytes=_REFERENCE_ARCHIVE_MAX_ARTIFACT_BYTES,
+        ),
+        field="report.context",
+    )
+    raw_reconciliation = _archive_list(
+        _parse_canonical_archive_json(
+            read_sealed_artifact(report, JOINED_REPORT_RECONCILIATION_PATH),
+            field="report.reconciliation",
+            maximum_bytes=_REFERENCE_ARCHIVE_MAX_ARTIFACT_BYTES,
+        ),
+        field="report.reconciliation",
+    )
+    reconciliation = tuple(
+        _archive_object(row, field="report.reconciliation.row") for row in raw_reconciliation
+    )
+    cells = tuple(
+        sorted(
+            (ReferenceSourceCell(row) for row in reconciliation),
+            key=lambda row: (row.report_element_id, row.source_cell_id),
+        )
+    )
+    terminal_parameters = cast(
+        dict[str, object],
+        json.loads(read_sealed_calculation(terminal).calculation_parameters_json),
+    )
+    cardinalities = _derive_reference_cardinalities(by_role)
+    evidence = ReleaseReferenceEvidence(
+        lineage=lineage,
+        package_records=records,
+        source_cells=cells,
+        **cardinalities,
+        current_risk_source_cell_count=sum(row.source_alias == "CURRENT_RISK" for row in cells),
+        backtest_source_cell_count=sum(row.source_alias == "BACKTEST" for row in cells),
+        terminal_evidence_digest=canonical_sha256_id(terminal_parameters),
+        report_html_digest=_digest_bytes(read_sealed_artifact(report, JOINED_REPORT_HTML_PATH)),
+        report_context_digest=canonical_sha256_id(context),
+        report_reconciliation_digest=canonical_sha256_id(list(reconciliation)),
+        promotion_states=_promotion_states_from_package(promotion),
+    )
+    build = ReleaseReferenceBuild(
+        evidence=evidence,
+        terminal_evidence_package=terminal,
+        promotion_assessment_package=promotion,
+        report_package=report,
+        packages=tuple(sorted(packages.items())),
+    )
+    return validate_release_reference_evidence(build)
+
+
+def parse_release_reference_archive(content: bytes) -> ReleaseReferenceBuild:
+    """Strictly reconstruct and revalidate a retained reference without generation."""
+
+    try:
+        payload = _archive_object(
+            _parse_canonical_archive_json(
+                content,
+                field="archive",
+                maximum_bytes=_REFERENCE_ARCHIVE_MAX_BYTES,
+            ),
+            field="archive",
+        )
+        _archive_exact_keys(
+            payload,
+            {"archive_id", "contract_id", "evidence", "packages"},
+            field="archive",
+        )
+        if payload["contract_id"] != RELEASE_REFERENCE_ARCHIVE_V1:
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "archive.contract_id")
+        body = {key: value for key, value in payload.items() if key != "archive_id"}
+        if canonical_sha256_id(body) != _digest(payload["archive_id"], field="archive.archive_id"):
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "archive.archive_id")
+        evidence_payload, lineage, expected_record_ids = _parse_archive_evidence(
+            payload["evidence"]
+        )
+        raw_packages = _archive_list(payload["packages"], field="packages")
+        if len(raw_packages) != _REFERENCE_CARDINALITIES["package_record_count"]:
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "packages")
+        entry_ids = tuple(
+            _digest(
+                _archive_object(row, field="package").get("package_record_id"),
+                field="package.package_record_id",
+            )
+            for row in raw_packages
+        )
+        if entry_ids != expected_record_ids:
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.order")
+        packages: dict[str, SealedPackage] = {}
+        records: list[ReferencePackageRecord] = []
+        decoded_size = 0
+        for raw_package in raw_packages:
+            package, record, package_size = _parse_archive_package(raw_package)
+            if package.attempt_id in packages:
+                raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.duplicate")
+            packages[package.attempt_id] = package
+            records.append(record)
+            decoded_size += package_size
+            if decoded_size > _REFERENCE_ARCHIVE_MAX_DECODED_BYTES:
+                raise _error("RELEASE_REFERENCE_ARCHIVE_SIZE_EXCEEDED", "decoded_content")
+        if tuple(record.package_record_id for record in records) != expected_record_ids or tuple(
+            (record.role, record.calculation_id, record.attempt_id) for record in records
+        ) != tuple(
+            sorted((record.role, record.calculation_id, record.attempt_id) for record in records)
+        ):
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "package.records")
+        build = _reference_evidence_from_archive_packages(
+            lineage=lineage,
+            packages=packages,
+        )
+        if build.evidence.canonical_payload() != evidence_payload:
+            raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "evidence.reconciliation")
+        validate_reference_shareability({"release-reference-archive.v1.json": content})
+        return build
+    except ReleaseReferenceError as error:
+        if error.code.startswith("RELEASE_REFERENCE_ARCHIVE") or error.code == (
+            "RELEASE_REFERENCE_RESULT_ENVELOPE_MISMATCH"
+        ):
+            raise
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", error.field) from None
+    except (KeyError, TypeError, ValueError, OverflowError, UnicodeError, RecursionError):
+        raise _error("RELEASE_REFERENCE_ARCHIVE_INVALID", "archive") from None
+
+
 __all__ = [
+    "RELEASE_REFERENCE_ARCHIVE_V1",
     "RELEASE_REFERENCE_EVIDENCE_V1",
     "RELEASE_REFERENCE_FIXTURE_V1",
     "ReferenceLineage",
@@ -2987,6 +4511,8 @@ __all__ = [
     "ReleaseReferenceEvidence",
     "build_real_joined_graph",
     "build_release_reference_evidence",
+    "parse_release_reference_archive",
+    "serialize_release_reference_archive",
     "validate_release_reference_evidence",
     "validate_reference_shareability",
 ]

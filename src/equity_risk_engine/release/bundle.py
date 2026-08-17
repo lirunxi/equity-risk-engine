@@ -21,6 +21,7 @@ import sys
 import tarfile
 import tempfile
 import tomllib
+import xml.etree.ElementTree as ET
 import zipfile
 from collections.abc import Mapping, Sequence
 from contextlib import suppress
@@ -65,9 +66,14 @@ RELEASE_GATE_AUTHORITY_CONTRACT_V1: Final = "RELEASE_GATE_AUTHORITY_V1"
 RELEASE_CANDIDATE_SCOPE_CONTRACT_V1: Final = "RELEASE_CANDIDATE_SCOPE_V1"
 RELEASE_CANDIDATE_BINDING_CONTRACT_V1: Final = "RELEASE_CANDIDATE_BINDING_V1"
 RELEASE_BOUND_READINESS_CONTRACT_V1: Final = "RELEASE_BOUND_READINESS_V1"
+FULL_SUITE_COLLECTION_EVIDENCE_V1: Final = "FULL_SUITE_COLLECTION_EVIDENCE_V1"
+FULL_SUITE_MACHINE_EVIDENCE_V1: Final = "FULL_SUITE_MACHINE_EVIDENCE_V1"
+FULL_SUITE_COLLECTION_COMMAND_V1: Final = "PYTEST_EXACT_PROJECT_COLLECTION_V1"
+FULL_SUITE_COMMAND_V1: Final = "PYTEST_FULL_PROJECT_SUITE_V1"
 RELEASE_READINESS_EVIDENCE_PATH: Final = "quality-gates/release-readiness-evidence.v1.json"
 MAX_BUNDLE_FILE_BYTES: Final = 256 * 1024 * 1024
 MAX_BUNDLE_FILE_COUNT: Final = 100_000
+MAX_FULL_SUITE_CASE_COUNT: Final = 100_000
 
 _SAFE_PATH = re.compile(
     r"^(?:"
@@ -1021,6 +1027,11 @@ _REQUIRED_GATE_CHECKS: Final[Mapping[ReleaseReadinessGate, tuple[str, ...]]] = {
         "SCHEMA_VALIDATION",
         "SECURITY_SCRUB",
         "FRONTEND",
+        "STATISTICAL_EVIDENCE",
+        "SECURITY_QUALIFICATION",
+        "PERFORMANCE_CAMPAIGN",
+        "WALK_FORWARD_EVIDENCE",
+        "REFERENCE_REPORT",
     ),
     ReleaseReadinessGate.SUPPORTED_MATRIX: SUPPORTED_RELEASE_MATRIX_CELLS,
     ReleaseReadinessGate.PROVIDER: (
@@ -1222,6 +1233,7 @@ _CHECK_FACT_FIELDS: Final[Mapping[str, frozenset[str]]] = {
         {
             "collected_count",
             "passed_count",
+            "skipped_count",
             "failed_count",
             "error_count",
             "exit_code",
@@ -1243,6 +1255,53 @@ _CHECK_FACT_FIELDS: Final[Mapping[str, frozenset[str]]] = {
             "build_exit_code",
             "browser_engine_count",
             "accessibility_violation_count",
+        }
+    ),
+    "STATISTICAL_EVIDENCE": frozenset(
+        {
+            "content_digest",
+            "statistical_evidence_id",
+            "reference_case_count",
+            "worker_execution_count",
+        }
+    ),
+    "SECURITY_QUALIFICATION": frozenset(
+        {
+            "content_digest",
+            "security_qualification_id",
+            "provider_control_count",
+            "loopback_control_count",
+            "network_phase_count",
+            "browser_engine_count",
+            "browser_control_count",
+            "inventory_scrub_count",
+        }
+    ),
+    "PERFORMANCE_CAMPAIGN": frozenset(
+        {"content_digest", "campaign_id", "measurement_count", "workflow_pair_count"}
+    ),
+    "WALK_FORWARD_EVIDENCE": frozenset(
+        {
+            "content_digest",
+            "reference_evidence_id",
+            "origin_count",
+            "schedule_row_count",
+            "forecast_package_count",
+            "realization_package_count",
+            "included_observation_count",
+            "complete_ten_session_origin_count",
+            "short_segment_exclusion_count",
+            "package_record_count",
+            "promotion_state_count",
+        }
+    ),
+    "REFERENCE_REPORT": frozenset(
+        {
+            "content_digest",
+            "report_html_digest",
+            "report_context_digest",
+            "report_reconciliation_digest",
+            "source_cell_count",
         }
     ),
     "PROVIDER_CONTRACT": frozenset({"control_count", "unresolved_control_count", "endpoint_count"}),
@@ -1311,6 +1370,7 @@ _CHECK_INTEGER_FACTS: Final = frozenset(
         "completed_item_count",
         "collected_count",
         "passed_count",
+        "skipped_count",
         "failed_count",
         "error_count",
         "exit_code",
@@ -1327,9 +1387,18 @@ _CHECK_INTEGER_FACTS: Final = frozenset(
         "accessibility_violation_count",
         "reference_case_count",
         "worker_execution_count",
+        "provider_control_count",
         "loopback_control_count",
         "network_phase_count",
         "browser_control_count",
+        "inventory_scrub_count",
+        "origin_count",
+        "schedule_row_count",
+        "forecast_package_count",
+        "realization_package_count",
+        "included_observation_count",
+        "complete_ten_session_origin_count",
+        "short_segment_exclusion_count",
         "horizon_sessions",
         "promotion_state_count",
         "package_record_count",
@@ -1375,6 +1444,8 @@ _CHECK_DIGEST_FACTS: Final = frozenset(
         "statistical_evidence_id",
         "terminal_evidence_digest",
         "campaign_id",
+        "security_qualification_id",
+        "reference_evidence_id",
         "report_html_digest",
         "report_context_digest",
         "report_reconciliation_digest",
@@ -2238,6 +2309,516 @@ def _valid_sdist_bytes(content: bytes, *, python_version: str) -> bool:
         return False
 
 
+def _single_subject_content(
+    evidence: ReleaseGateCheckEvidence,
+    supports: tuple[BundlePayload, ...],
+) -> bytes | None:
+    if len(evidence.subjects) != 1 or len(supports) != 1:
+        return None
+    return supports[0].content
+
+
+def _xml_local_name(tag: object) -> str:
+    if type(tag) is not str:
+        raise _error("RELEASE_FULL_SUITE_INVALID", "junit.tag")
+    return tag.rsplit("}", maxsplit=1)[-1]
+
+
+def _xml_count(value: object, *, field: str) -> int:
+    if type(value) is not str or re.fullmatch(r"0|[1-9][0-9]*", value) is None:
+        raise _error("RELEASE_FULL_SUITE_INVALID", field)
+    return int(value)
+
+
+def _junit_case_id(case: ET.Element[str]) -> str:
+    classname = case.attrib.get("classname")
+    name = case.attrib.get("name")
+    if (
+        type(classname) is not str
+        or type(name) is not str
+        or not classname
+        or not name
+        or len(classname) > 1_000
+        or len(name) > 1_000
+        or any(ord(character) < 32 or ord(character) == 127 for character in classname + name)
+    ):
+        raise _error("RELEASE_FULL_SUITE_INVALID", "junit.node_id")
+    return f"{classname}::{name}"
+
+
+def _junit_summary(content: bytes) -> tuple[int, int, int, int, int, tuple[str, ...]]:
+    """Parse bounded pytest JUnit output and derive terminal counts and case identities."""
+
+    if (
+        type(content) is not bytes
+        or not content
+        or len(content) > 32 * 1024 * 1024
+        or b"<!DOCTYPE" in content.upper()
+        or b"<!ENTITY" in content.upper()
+    ):
+        raise _error("RELEASE_FULL_SUITE_INVALID", "junit")
+    try:
+        root = ET.fromstring(content)
+    except (ET.ParseError, UnicodeError):
+        raise _error("RELEASE_FULL_SUITE_INVALID", "junit") from None
+    root_name = _xml_local_name(root.tag)
+    suites: tuple[ET.Element[str], ...]
+    if root_name == "testsuite":
+        suites = (root,)
+    elif root_name == "testsuites":
+        suites = tuple(child for child in root if _xml_local_name(child.tag) == "testsuite")
+        if not suites or any(
+            _xml_local_name(child.tag) not in {"testsuite", "properties"} for child in root
+        ):
+            raise _error("RELEASE_FULL_SUITE_INVALID", "junit.suites")
+    else:
+        raise _error("RELEASE_FULL_SUITE_INVALID", "junit.root")
+
+    collected = passed = skipped = failed = errors = 0
+    node_ids: list[str] = []
+    seen_node_ids: set[str] = set()
+    for suite in suites:
+        cases = tuple(child for child in suite if _xml_local_name(child.tag) == "testcase")
+        if any(
+            _xml_local_name(child.tag) not in {"testcase", "properties", "system-out", "system-err"}
+            for child in suite
+        ):
+            raise _error("RELEASE_FULL_SUITE_INVALID", "junit.suite")
+        suite_skipped = suite_failed = suite_errors = 0
+        for case in cases:
+            node_id = _junit_case_id(case)
+            if node_id in seen_node_ids or collected >= MAX_FULL_SUITE_CASE_COUNT:
+                raise _error("RELEASE_FULL_SUITE_INVALID", "junit.node_ids")
+            seen_node_ids.add(node_id)
+            node_ids.append(node_id)
+            outcomes = tuple(
+                _xml_local_name(child.tag)
+                for child in case
+                if _xml_local_name(child.tag) in {"skipped", "failure", "error"}
+            )
+            if len(outcomes) > 1 or any(
+                _xml_local_name(child.tag)
+                not in {"skipped", "failure", "error", "system-out", "system-err", "properties"}
+                for child in case
+            ):
+                raise _error("RELEASE_FULL_SUITE_INVALID", "junit.testcase")
+            collected += 1
+            if not outcomes:
+                passed += 1
+            elif outcomes[0] == "skipped":
+                skipped += 1
+                suite_skipped += 1
+            elif outcomes[0] == "failure":
+                failed += 1
+                suite_failed += 1
+            else:
+                errors += 1
+                suite_errors += 1
+        expected = {
+            "tests": len(cases),
+            "skipped": suite_skipped,
+            "failures": suite_failed,
+            "errors": suite_errors,
+        }
+        for field, value in expected.items():
+            if (
+                field in suite.attrib
+                and _xml_count(suite.attrib[field], field=f"junit.{field}") != value
+            ):
+                raise _error("RELEASE_FULL_SUITE_INVALID", f"junit.{field}")
+    if root_name == "testsuites":
+        expected_root = {
+            "tests": collected,
+            "skipped": skipped,
+            "failures": failed,
+            "errors": errors,
+        }
+        for field, value in expected_root.items():
+            if (
+                field in root.attrib
+                and _xml_count(root.attrib[field], field=f"junit.root.{field}") != value
+            ):
+                raise _error("RELEASE_FULL_SUITE_INVALID", f"junit.root.{field}")
+    if collected == 0:
+        raise _error("RELEASE_FULL_SUITE_INVALID", "junit.tests")
+    return collected, passed, skipped, failed, errors, tuple(node_ids)
+
+
+def _full_suite_collection(
+    content: bytes,
+    *,
+    binding: ReleaseCandidateBinding,
+) -> tuple[tuple[str, ...], str]:
+    row = _check_mapping(
+        _strict_json(content, field="full_suite_collection"),
+        {
+            "collection_command_id",
+            "collection_id",
+            "contract_id",
+            "node_ids",
+            "source_commit",
+            "test_source_inventory_digest",
+        },
+        field="full_suite_collection",
+    )
+    if canonical_json_bytes(row) != content:
+        raise _error("RELEASE_FULL_SUITE_INVALID", "collection.canonical")
+    raw_node_ids = row["node_ids"]
+    if type(raw_node_ids) is not list:
+        raise _error("RELEASE_FULL_SUITE_INVALID", "collection.node_ids")
+    node_ids = tuple(cast(list[object], raw_node_ids))
+    if (
+        not node_ids
+        or len(node_ids) > MAX_FULL_SUITE_CASE_COUNT
+        or any(
+            type(item) is not str
+            or not item
+            or len(item) > 2_002
+            or "::" not in item
+            or any(ord(character) < 32 or ord(character) == 127 for character in item)
+            for item in node_ids
+        )
+        or len(set(node_ids)) != len(node_ids)
+        or row["contract_id"] != FULL_SUITE_COLLECTION_EVIDENCE_V1
+        or row["collection_command_id"] != FULL_SUITE_COLLECTION_COMMAND_V1
+        or row["source_commit"] != binding.source_commit
+    ):
+        raise _error("RELEASE_FULL_SUITE_INVALID", "collection")
+    inventory_digest = _readiness_digest(
+        row["test_source_inventory_digest"],
+        field="collection.test_source_inventory_digest",
+    )
+    identity = {key: value for key, value in row.items() if key != "collection_id"}
+    if row["collection_id"] != canonical_sha256_id(identity):
+        raise _error("RELEASE_FULL_SUITE_INVALID", "collection.collection_id")
+    return cast(tuple[str, ...], node_ids), inventory_digest
+
+
+def _full_suite_semantic_pass(
+    evidence: ReleaseGateCheckEvidence,
+    *,
+    supports: tuple[BundlePayload, ...],
+    binding: ReleaseCandidateBinding,
+) -> bool:
+    if len(supports) != 3:
+        return False
+    collections = tuple(
+        item for item in supports if item.relative_path.endswith("-collection.v1.json")
+    )
+    envelopes = tuple(item for item in supports if item.relative_path.endswith("-machine.v1.json"))
+    junit = tuple(item for item in supports if item.relative_path.endswith(".xml"))
+    if len(collections) != 1 or len(envelopes) != 1 or len(junit) != 1:
+        return False
+    collection_node_ids, test_source_inventory_digest = _full_suite_collection(
+        collections[0].content,
+        binding=binding,
+    )
+    envelope = _check_mapping(
+        _strict_json(envelopes[0].content, field="full_suite_envelope"),
+        {
+            "collection_digest",
+            "command_id",
+            "contract_id",
+            "exit_code",
+            "junit_digest",
+            "source_commit",
+            "test_source_inventory_digest",
+        },
+        field="full_suite_envelope",
+    )
+    if canonical_json_bytes(envelope) != envelopes[0].content:
+        return False
+    if (
+        envelope["contract_id"] != FULL_SUITE_MACHINE_EVIDENCE_V1
+        or envelope["command_id"] != FULL_SUITE_COMMAND_V1
+        or envelope["source_commit"] != binding.source_commit
+        or type(envelope["exit_code"]) is not int
+        or envelope["exit_code"] != 0
+        or envelope["collection_digest"] != _sha256_id(collections[0].content)
+        or envelope["junit_digest"] != _sha256_id(junit[0].content)
+        or envelope["test_source_inventory_digest"] != test_source_inventory_digest
+    ):
+        return False
+    collected, passed, skipped, failed, errors, junit_node_ids = _junit_summary(junit[0].content)
+    facts = evidence.facts
+    if not (
+        junit_node_ids == collection_node_ids
+        and _fact_int(facts, "collected_count") == collected
+        and _fact_int(facts, "passed_count") == passed
+        and _fact_int(facts, "skipped_count") == skipped
+        and _fact_int(facts, "failed_count") == failed == 0
+        and _fact_int(facts, "error_count") == errors == 0
+        and _fact_int(facts, "exit_code") == envelope["exit_code"] == 0
+        and passed + skipped == collected
+    ):
+        return False
+    # D168: exact caller-authored bytes can be internally reconciled but cannot
+    # authenticate that this was the complete collection or the command that ran.
+    # Keep the release check false until an independent runner attestation verifies
+    # both the source-bound collection and invocation.
+    return False
+
+
+def _parsed_component_semantic_pass(
+    evidence: ReleaseGateCheckEvidence,
+    *,
+    supports: tuple[BundlePayload, ...],
+    binding: ReleaseCandidateBinding,
+    manifest: ReleaseManifest,
+) -> bool | None:
+    """Derive D164 component truth from owner-parsed subject bytes.
+
+    ``None`` means that this function does not own the check code.  Every owned
+    result is reconciled against the wrapper facts; those facts never create truth.
+    """
+
+    code = evidence.check_code
+    facts = evidence.facts
+    content = _single_subject_content(evidence, supports)
+    try:
+        if code == "FULL_SUITE":
+            return _full_suite_semantic_pass(evidence, supports=supports, binding=binding)
+        if code == "SCHEMA_VALIDATION":
+            from equity_risk_engine.release.compatibility import (
+                ARTIFACT_FORMAT_REGISTRY,
+                PACKAGED_SCHEMA_PATHS,
+            )
+
+            expected = {
+                descriptor.packaged_schema_path: descriptor.packaged_schema_digest
+                for descriptor in ARTIFACT_FORMAT_REGISTRY.values()
+                if descriptor.packaged_schema_path is not None
+            }
+            support_by_name = {
+                PurePosixPath(item.relative_path).name: item.content for item in supports
+            }
+            if (
+                not supports
+                or len(support_by_name) != len(supports)
+                or set(support_by_name) != set(PACKAGED_SCHEMA_PATHS)
+                or set(expected) != set(PACKAGED_SCHEMA_PATHS)
+                or any(not item.relative_path.startswith("schema-catalog/") for item in supports)
+            ):
+                return False
+            for name, raw in support_by_name.items():
+                _strict_json(raw, field=f"schema.{name}")
+                if _sha256_id(raw) != expected[name]:
+                    return False
+            count = len(PACKAGED_SCHEMA_PATHS)
+            return (
+                len(manifest.schema_ids) == count
+                and _fact_int(facts, "schema_catalog_count") == count
+                and _fact_int(facts, "validated_schema_count") == count
+                and _fact_int(facts, "invalid_schema_count") == 0
+                and _fact_int(facts, "missing_schema_count") == 0
+            )
+        if code in {
+            "SECURITY_SCRUB",
+            "SECURITY_QUALIFICATION",
+            "PROVIDER_CONTRACT",
+            "CREDENTIAL_CUSTODY",
+        }:
+            if content is None:
+                return False
+            from equity_risk_engine.release.security import (
+                ALLOWED_ACQUISITION_ENDPOINT_IDS,
+                parse_security_qualification_evidence,
+            )
+
+            qualification = parse_security_qualification_evidence(content)
+            if code == "SECURITY_SCRUB":
+                return (
+                    _fact_int(facts, "scanned_file_count")
+                    == sum(len(item.files) for item in qualification.inventory_scrubs)
+                    and _fact_int(facts, "finding_count") == 0
+                    and _fact_str(facts, "scanner_contract")
+                    == "RELEASE_CANDIDATE_INVENTORY_SCRUB_V1"
+                )
+            if code == "PROVIDER_CONTRACT":
+                return (
+                    _fact_int(facts, "control_count") == len(qualification.provider_controls)
+                    and _fact_int(facts, "unresolved_control_count") == 0
+                    and _fact_int(facts, "endpoint_count") == len(ALLOWED_ACQUISITION_ENDPOINT_IDS)
+                )
+            if code == "CREDENTIAL_CUSTODY":
+                custody = qualification.credential_custody
+                return (
+                    _fact_int(facts, "secret_store_backend_count") == 1
+                    and _fact_int(facts, "token_exposure_count") == 0
+                    and _fact_int(facts, "raw_credential_value_count") == 0
+                    and custody.synthetic_backend
+                    and not custody.credential_value_retained
+                    and not custody.real_credential_accessed
+                )
+            return (
+                _fact_str(facts, "content_digest") == _sha256_id(content)
+                and _fact_str(facts, "security_qualification_id")
+                == qualification.security_qualification_id
+                and _fact_int(facts, "provider_control_count")
+                == len(qualification.provider_controls)
+                and _fact_int(facts, "loopback_control_count")
+                == len(qualification.loopback_controls)
+                and _fact_int(facts, "network_phase_count") == len(qualification.network_phases)
+                and _fact_int(facts, "browser_engine_count") == len(qualification.browser_engines)
+                and _fact_int(facts, "browser_control_count")
+                == sum(len(item.controls) for item in qualification.browser_engines)
+                and _fact_int(facts, "inventory_scrub_count") == len(qualification.inventory_scrubs)
+            )
+        if code == "STATISTICAL_EVIDENCE":
+            if content is None:
+                return False
+            from equity_risk_engine.release.statistics import (
+                parse_statistical_evidence_package,
+            )
+
+            package = parse_statistical_evidence_package(content)
+            return (
+                _fact_str(facts, "content_digest") == _sha256_id(content)
+                and _fact_str(facts, "statistical_evidence_id") == package.statistical_evidence_id
+                and _fact_int(facts, "reference_case_count") == len(package.references)
+                and _fact_int(facts, "worker_execution_count") == len(package.worker_executions)
+            )
+        if code == "PERFORMANCE_CAMPAIGN":
+            if content is None:
+                return False
+            from equity_risk_engine.release.performance import parse_performance_campaign
+
+            campaign = parse_performance_campaign(content)
+            return (
+                _fact_str(facts, "content_digest") == _sha256_id(content)
+                and _fact_str(facts, "campaign_id") == campaign.campaign_id
+                and _fact_int(facts, "measurement_count") == len(campaign.measurements)
+                and _fact_int(facts, "workflow_pair_count") == len(campaign.workflow_pairs)
+            )
+        if code in {"WALK_FORWARD_EVIDENCE", "REFERENCE_REPORT"}:
+            if content is None:
+                return False
+            from equity_risk_engine.release import reference as reference_module
+
+            parser = getattr(reference_module, "parse_release_reference_archive", None)
+            if not callable(parser):
+                return False
+            build = parser(content)
+            reference = build.evidence
+            if code == "REFERENCE_REPORT":
+                return (
+                    _fact_str(facts, "content_digest") == _sha256_id(content)
+                    and _fact_str(facts, "report_html_digest") == reference.report_html_digest
+                    and _fact_str(facts, "report_context_digest") == reference.report_context_digest
+                    and _fact_str(facts, "report_reconciliation_digest")
+                    == reference.report_reconciliation_digest
+                    and _fact_int(facts, "source_cell_count") == len(reference.source_cells)
+                )
+            return (
+                _fact_str(facts, "content_digest") == _sha256_id(content)
+                and _fact_str(facts, "reference_evidence_id") == reference.evidence_id
+                and _fact_int(facts, "origin_count") == reference.origin_count
+                and _fact_int(facts, "schedule_row_count") == reference.schedule_row_count
+                and _fact_int(facts, "forecast_package_count") == reference.forecast_package_count
+                and _fact_int(facts, "realization_package_count")
+                == reference.realization_package_count
+                and _fact_int(facts, "included_observation_count")
+                == reference.included_observation_count
+                and _fact_int(facts, "complete_ten_session_origin_count")
+                == reference.complete_ten_session_origin_count
+                and _fact_int(facts, "short_segment_exclusion_count")
+                == reference.short_segment_exclusion_count
+                and _fact_int(facts, "package_record_count") == len(reference.package_records)
+                and _fact_int(facts, "promotion_state_count") == len(reference.promotion_states)
+            )
+        if code in {"AUDIT_PACKAGE", "AUDIT_REPORT"}:
+            from equity_risk_engine.release.drills import (
+                MILESTONE_AUDIT_REPORT_PATH,
+                RETAINED_AUDIT_PACKAGE_PATH,
+                parse_milestone_audit_report,
+                parse_retained_audit_package,
+            )
+
+            support_by_path = {item.relative_path: item.content for item in supports}
+            input_content = {
+                path: value
+                for path, value in support_by_path.items()
+                if path.startswith("audit/input/")
+            }
+            expected_paths = {
+                RETAINED_AUDIT_PACKAGE_PATH,
+                *input_content,
+            }
+            if code == "AUDIT_REPORT":
+                expected_paths.add(MILESTONE_AUDIT_REPORT_PATH)
+            if set(support_by_path) != expected_paths:
+                return False
+            retained = parse_retained_audit_package(
+                support_by_path[RETAINED_AUDIT_PACKAGE_PATH],
+                content_by_reference=input_content,
+                candidate_binding=binding,
+            )
+            if code == "AUDIT_PACKAGE":
+                if not (
+                    _fact_int(facts, "required_item_count") == len(retained.items) == 8
+                    and _fact_int(facts, "retained_item_count") == len(retained.items)
+                    and _fact_int(facts, "missing_item_count") == 0
+                ):
+                    return False
+                # D166: these bytes are structurally exact, but the retained snapshot
+                # does not reconstruct an eligible prior-candidate readiness graph.
+                return False
+            report_bytes = support_by_path[MILESTONE_AUDIT_REPORT_PATH]
+            report = parse_milestone_audit_report(report_bytes)
+            if not (
+                report.candidate_binding_id == retained.candidate_binding_id
+                and report.audit_package_id == retained.audit_package_id
+                and manifest.audit.report_path == MILESTONE_AUDIT_REPORT_PATH
+                and manifest.audit.report_digest == _sha256_id(report_bytes)
+                and manifest.audit.recommendation is report.recommendation
+                and manifest.audit.critical_finding_count == report.open_critical_finding_count
+                and manifest.audit.high_finding_count == report.open_high_finding_count
+                and _fact_str(facts, "recommendation") == report.recommendation.value
+                and _fact_int(facts, "critical_finding_count") == report.open_critical_finding_count
+                and _fact_int(facts, "high_finding_count") == report.open_high_finding_count
+            ):
+                return False
+            # Self-hashed auditor fields are not authenticated authority.  Keep this
+            # gate false until an independent attestation verifier is registered.
+            return False
+        if code == "LIMITATION_REVIEW":
+            if content is None:
+                return False
+            from equity_risk_engine.release.drills import (
+                RISK_LIMITATIONS_REVIEW_PATH,
+                parse_risk_limitations_review,
+            )
+
+            if supports[0].relative_path != RISK_LIMITATIONS_REVIEW_PATH:
+                return False
+            review = parse_risk_limitations_review(content)
+            accepted = sum(
+                item.disposition is LimitationDisposition.ACCEPTED_UNDER_D123
+                for item in manifest.limitations
+            )
+            unresolved = sum(
+                item.disposition is LimitationDisposition.UNRESOLVED
+                for item in manifest.limitations
+            )
+            blocking = sum(item.release_blocking for item in manifest.limitations)
+            return (
+                review.limitation_ids
+                == tuple(sorted(item.limitation_id for item in manifest.limitations))
+                and review.complete
+                and review.no_unresolved_critical_or_high
+                and accepted == len(manifest.limitations)
+                and unresolved == 0
+                and blocking == 0
+                and _fact_int(facts, "manifest_limitation_count") == len(manifest.limitations)
+                and _fact_int(facts, "dispositioned_count") == accepted
+                and _fact_int(facts, "unresolved_count") == unresolved
+                and _fact_int(facts, "blocking_count") == blocking
+            )
+    except (AttributeError, ImportError, KeyError, TypeError, ValueError):
+        return False
+    return None
+
+
 def _check_semantic_pass(
     evidence: ReleaseGateCheckEvidence,
     *,
@@ -2257,6 +2838,18 @@ def _check_semantic_pass(
         raise _error("RELEASE_GATE_CHECK_SUBJECT_MISMATCH", code)
     support_by_path = {item.relative_path: item.content for item in supports}
     subject_digests = {_sha256_id(item.content) for item in supports}
+    if not evidence.subjects:
+        # D164: a canonical wrapper proves only that the wrapper bytes are stable.
+        # Semantic truth must be derived from at least one exact bundled subject.
+        return False
+    parsed_component = _parsed_component_semantic_pass(
+        evidence,
+        supports=supports,
+        binding=binding,
+        manifest=manifest,
+    )
+    if parsed_component is not None:
+        return parsed_component
     raw_support_codes = {
         "WHEEL_PRESENT",
         "SDIST_PRESENT",
@@ -2265,9 +2858,8 @@ def _check_semantic_pass(
         "SDIST_PUBLICATION",
         *SUPPORTED_RELEASE_MATRIX_CELLS,
     }
-    if code not in raw_support_codes and evidence.subjects:
-        # Closed result records are themselves the evidence for these checks.  Extra
-        # opaque bytes cannot strengthen, or contradict, their parsed result.
+    if code not in raw_support_codes:
+        # A check without an owner parser cannot become true from its wrapper facts.
         return False
     if code == "LOCK_CONSISTENCY":
         return (
@@ -2364,7 +2956,7 @@ def _check_semantic_pass(
         collected = _fact_int(facts, "collected_count")
         return (
             collected > 0
-            and _fact_int(facts, "passed_count") == collected
+            and _fact_int(facts, "passed_count") + _fact_int(facts, "skipped_count") == collected
             and _fact_int(facts, "failed_count") == 0
             and _fact_int(facts, "error_count") == 0
             and _fact_int(facts, "exit_code") == 0
@@ -2606,19 +3198,31 @@ def _validate_artifact_binding(
             raise _error("RELEASE_GATE_DISTRIBUTION_INVALID", "distribution_pair")
     elif artifact.gate is ReleaseReadinessGate.INDEPENDENT_AUDIT:
         report = {item.check_code: item for item in checks}["AUDIT_REPORT"]
-        report_pointer = {item.code: item for item in parsed.checks}["AUDIT_REPORT"]
+        from equity_risk_engine.release.drills import MILESTONE_AUDIT_REPORT_PATH
+
+        report_supports = {
+            evidence.check_code: item_supports
+            for evidence, item_supports in zip(checks, supports, strict=True)
+        }["AUDIT_REPORT"]
+        report_subjects = tuple(
+            item for item in report_supports if item.relative_path == MILESTONE_AUDIT_REPORT_PATH
+        )
         if (
             parsed.recommendation is not manifest.audit.recommendation
             or parsed.critical_finding_count != manifest.audit.critical_finding_count
             or parsed.high_finding_count != manifest.audit.high_finding_count
-            or report_pointer.evidence_reference != manifest.audit.report_path
-            or report_pointer.evidence_digest != manifest.audit.report_digest
+            or manifest.audit.report_path != MILESTONE_AUDIT_REPORT_PATH
             or _fact_str(report.facts, "recommendation") != manifest.audit.recommendation.value
             or _fact_int(report.facts, "critical_finding_count")
             != manifest.audit.critical_finding_count
             or _fact_int(report.facts, "high_finding_count") != manifest.audit.high_finding_count
         ):
             raise _error("RELEASE_GATE_AUDIT_INVALID", "manifest_audit")
+        if report_subjects and (
+            len(report_subjects) != 1
+            or manifest.audit.report_digest != _sha256_id(report_subjects[0].content)
+        ):
+            raise _error("RELEASE_GATE_AUDIT_INVALID", "manifest_audit_report")
     elif artifact.gate is ReleaseReadinessGate.LIMITATIONS:
         expected = tuple(
             (

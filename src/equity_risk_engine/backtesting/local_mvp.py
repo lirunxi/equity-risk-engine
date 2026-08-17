@@ -142,6 +142,8 @@ class LocalMvpBacktestBuild:
     evaluation: SealedPackage
     evidence_attempt: AttemptRecord
     packages: tuple[SealedPackage, ...]
+    protocol_graph: BacktestProtocolGraph
+    terminal_evidence: BacktestTerminalEvidence
 
 
 def _utc_now() -> datetime:
@@ -1480,6 +1482,8 @@ def build_local_mvp_backtest(
         evaluation=evaluation,
         evidence_attempt=attempt,
         packages=packages,
+        protocol_graph=protocol_graph,
+        terminal_evidence=terminal,
     )
 
 

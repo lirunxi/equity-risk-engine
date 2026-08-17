@@ -6,6 +6,7 @@ network, deletion, branch, tag, or publication capability.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -13,7 +14,8 @@ from dataclasses import field as dataclass_field
 from enum import StrEnum
 from hashlib import sha256
 from pathlib import PurePosixPath
-from typing import Final, cast
+from types import MappingProxyType
+from typing import Any, Final, cast
 
 from equity_risk_engine.domain.canonical import canonical_json_bytes, canonical_sha256_id
 from equity_risk_engine.release.bundle import (
@@ -35,11 +37,23 @@ IMMUTABLE_PRESERVATION_CONTRACT_V1: Final = "IMMUTABLE_PRESERVATION_CONTRACT_V1"
 ROLLBACK_PLAN_CONTRACT_V1: Final = "ROLLBACK_PLAN_CONTRACT_V1"
 HOTFIX_PLAN_CONTRACT_V1: Final = "HOTFIX_PLAN_CONTRACT_V1"
 M7_DISPOSITION_CONTRACT_V1: Final = "M7_DISPOSITION_CONTRACT_V1"
+RISK_LIMITATIONS_REVIEW_V1: Final = "RISK_LIMITATIONS_REVIEW_V1"
+MILESTONE_AUDIT_REPORT_V1: Final = "MILESTONE_AUDIT_REPORT_V1"
+AUDIT_ORIGINAL_REQUEST_V1: Final = "AUDIT_ORIGINAL_REQUEST_V1"
+AUDIT_FOUNDATION_DECISIONS_V1: Final = "AUDIT_FOUNDATION_DECISIONS_V1"
+AUDIT_FINAL_DIFF_V1: Final = "AUDIT_FINAL_DIFF_V1"
+AUDIT_MACHINE_SUITE_V1: Final = "AUDIT_MACHINE_SUITE_V1"
+FULL_SUITE_COLLECTION_AUTHORITY_UNAVAILABLE: Final = "FULL_SUITE_COLLECTION_AUTHORITY_UNAVAILABLE"
+PRE_AUDIT_READINESS_SNAPSHOT_V1: Final = "PRE_AUDIT_READINESS_SNAPSHOT_V1"
+RETAINED_AUDIT_PACKAGE_PATH: Final = "audit/retained-audit-package.v1.json"
+MILESTONE_AUDIT_REPORT_PATH: Final = "audit/milestone-audit-report.v1.json"
+RISK_LIMITATIONS_REVIEW_PATH: Final = "limitations/risk-limitations-review.v1.json"
 
 _IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,299}$", re.ASCII)
 _DIGEST = re.compile(r"^sha256-[0-9a-f]{64}$", re.ASCII)
 _VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:rc[1-9][0-9]*)?$", re.ASCII)
 _TAG = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[1-9][0-9]*)?$", re.ASCII)
+_COMMIT = re.compile(r"^[0-9a-f]{40}$", re.ASCII)
 
 
 class ReleaseDrillError(ValueError):
@@ -55,6 +69,53 @@ class ReleaseDrillError(ValueError):
 
 def _error(code: str, field: str) -> ReleaseDrillError:
     return ReleaseDrillError(code, field=field)
+
+
+def _reject_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def _reject_nonfinite_json(value: str) -> None:
+    raise ValueError(value)
+
+
+def _strict_canonical_mapping(
+    content: object,
+    fields: frozenset[str] | set[str],
+    *,
+    code: str,
+    field: str,
+) -> dict[str, Any]:
+    if type(content) is not bytes or not content:
+        raise _error(code, field)
+    try:
+        decoded = json.loads(
+            content,
+            object_pairs_hook=_reject_duplicate_json_keys,
+            parse_constant=_reject_nonfinite_json,
+        )
+        if type(decoded) is not dict or set(cast(dict[object, object], decoded)) != set(fields):
+            raise ValueError("closed field set mismatch")
+        row = cast(dict[str, Any], decoded)
+        if canonical_json_bytes(row) != content:
+            raise ValueError("non-canonical JSON")
+    except (UnicodeError, json.JSONDecodeError, TypeError, ValueError):
+        raise _error(code, field) from None
+    return row
+
+
+def _closed_enum(enum_type: type[StrEnum], value: object, *, code: str, field: str) -> StrEnum:
+    if type(value) is not str:
+        raise _error(code, field)
+    try:
+        return enum_type(value)
+    except ValueError:
+        raise _error(code, field) from None
 
 
 def _identifier(value: object, *, field: str) -> str:
@@ -1019,6 +1080,7 @@ class RiskLimitationsReview:
 
     def identity_payload(self) -> dict[str, object]:
         return {
+            "contract_id": RISK_LIMITATIONS_REVIEW_V1,
             "limitation_ids": list(self.limitation_ids),
             "records": [item.canonical_payload() for item in self.records],
         }
@@ -1026,6 +1088,9 @@ class RiskLimitationsReview:
     def canonical_payload(self) -> dict[str, object]:
         self.validate()
         return {"review_id": self.review_id, **self.identity_payload()}
+
+    def canonical_bytes(self) -> bytes:
+        return canonical_json_bytes(self.canonical_payload())
 
     def validate(self) -> None:
         if not self.records or tuple(item.risk_id for item in self.records) != tuple(
@@ -1043,6 +1108,312 @@ class RiskLimitationsReview:
         _sorted_identifiers(self.limitation_ids, field="limitation_ids", allow_empty=True)
         if self.review_id != canonical_sha256_id(self.identity_payload()):
             raise _error("RELEASE_RISK_REVIEW_IDENTITY_INVALID", "review_id")
+
+
+def parse_risk_limitations_review(content: bytes) -> RiskLimitationsReview:
+    """Strictly reconstruct one exact canonical risk/limitations review."""
+
+    row = _strict_canonical_mapping(
+        content,
+        {"contract_id", "limitation_ids", "records", "review_id"},
+        code="RELEASE_RISK_REVIEW_PARSE_INVALID",
+        field="content",
+    )
+    if row["contract_id"] != RISK_LIMITATIONS_REVIEW_V1 or type(row["records"]) is not list:
+        raise _error("RELEASE_RISK_REVIEW_PARSE_INVALID", "content")
+    records: list[RiskRecord] = []
+    for index, value in enumerate(cast(list[object], row["records"])):
+        if type(value) is not dict or set(cast(dict[object, object], value)) != {
+            "disposition",
+            "evidence_digest",
+            "risk_id",
+            "severity",
+        }:
+            raise _error("RELEASE_RISK_REVIEW_PARSE_INVALID", f"records[{index}]")
+        item = cast(dict[str, object], value)
+        records.append(
+            RiskRecord(
+                risk_id=item["risk_id"],
+                severity=_closed_enum(
+                    RiskSeverity,
+                    item["severity"],
+                    code="RELEASE_RISK_REVIEW_PARSE_INVALID",
+                    field=f"records[{index}].severity",
+                ),
+                disposition=_closed_enum(
+                    RiskDisposition,
+                    item["disposition"],
+                    code="RELEASE_RISK_REVIEW_PARSE_INVALID",
+                    field=f"records[{index}].disposition",
+                ),
+                evidence_digest=item["evidence_digest"],
+            )
+        )
+    try:
+        result = RiskLimitationsReview(
+            records=tuple(records),
+            limitation_ids=row["limitation_ids"],
+        )
+    except ReleaseDrillError:
+        raise
+    if row["review_id"] != result.review_id or result.canonical_bytes() != content:
+        raise _error("RELEASE_RISK_REVIEW_IDENTITY_INVALID", "review_id")
+    return result
+
+
+class AuditFindingDisposition(StrEnum):
+    """Closed disposition for one actual independent-audit finding."""
+
+    OPEN = "OPEN"
+    RESOLVED = "RESOLVED"
+    ACCEPTED_UNDER_D123 = "ACCEPTED_UNDER_D123"
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class MilestoneAuditFinding:
+    """One ordered finding retained by the independent auditor."""
+
+    sequence_number: int
+    finding_id: str
+    severity: RiskSeverity
+    disposition: AuditFindingDisposition
+    evidence_digest: str
+
+    def __init__(
+        self,
+        *,
+        sequence_number: object,
+        finding_id: object,
+        severity: object,
+        disposition: object,
+        evidence_digest: object,
+    ) -> None:
+        if type(sequence_number) is not int or sequence_number < 1:
+            raise _error("RELEASE_MILESTONE_AUDIT_FINDING_INVALID", "sequence_number")
+        if type(severity) is not RiskSeverity or type(disposition) is not AuditFindingDisposition:
+            raise _error("RELEASE_MILESTONE_AUDIT_FINDING_INVALID", "finding")
+        object.__setattr__(self, "sequence_number", sequence_number)
+        object.__setattr__(self, "finding_id", _identifier(finding_id, field="finding_id"))
+        object.__setattr__(self, "severity", severity)
+        object.__setattr__(self, "disposition", disposition)
+        object.__setattr__(
+            self,
+            "evidence_digest",
+            _digest(evidence_digest, field="finding.evidence_digest"),
+        )
+
+    def canonical_payload(self) -> dict[str, object]:
+        return {
+            "disposition": self.disposition.value,
+            "evidence_digest": self.evidence_digest,
+            "finding_id": self.finding_id,
+            "sequence_number": self.sequence_number,
+            "severity": self.severity.value,
+        }
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class MilestoneAuditReport:
+    """Closed canonical independent-audit report over one exact pre-audit package."""
+
+    candidate_binding_id: str
+    audit_package_id: str
+    auditor_id: str
+    auditor_identity_digest: str
+    recommendation: AuditRecommendation
+    findings: tuple[MilestoneAuditFinding, ...]
+    report_id: str
+
+    def __init__(
+        self,
+        *,
+        candidate_binding_id: object,
+        audit_package_id: object,
+        auditor_id: object,
+        auditor_identity_digest: object,
+        recommendation: object,
+        findings: object,
+    ) -> None:
+        if type(recommendation) is not AuditRecommendation or type(findings) not in {tuple, list}:
+            raise _error("RELEASE_MILESTONE_AUDIT_REPORT_INVALID", "report")
+        raw_findings = tuple(cast(Sequence[object], findings))
+        if any(type(item) is not MilestoneAuditFinding for item in raw_findings):
+            raise _error("RELEASE_MILESTONE_AUDIT_REPORT_INVALID", "findings")
+        typed = cast(tuple[MilestoneAuditFinding, ...], raw_findings)
+        if tuple(item.sequence_number for item in typed) != tuple(range(1, len(typed) + 1)) or len(
+            {item.finding_id for item in typed}
+        ) != len(typed):
+            raise _error("RELEASE_MILESTONE_AUDIT_REPORT_INVALID", "findings")
+        if recommendation is AuditRecommendation.PASS and any(
+            item.disposition is not AuditFindingDisposition.RESOLVED for item in typed
+        ):
+            raise _error("RELEASE_MILESTONE_AUDIT_RECOMMENDATION_INVALID", "recommendation")
+        if recommendation is AuditRecommendation.PASS_WITH_LIMITATIONS and (
+            not typed
+            or any(item.disposition is AuditFindingDisposition.OPEN for item in typed)
+            or not any(
+                item.disposition is AuditFindingDisposition.ACCEPTED_UNDER_D123 for item in typed
+            )
+        ):
+            raise _error("RELEASE_MILESTONE_AUDIT_RECOMMENDATION_INVALID", "recommendation")
+        if recommendation is AuditRecommendation.FAIL and not any(
+            item.disposition is AuditFindingDisposition.OPEN for item in typed
+        ):
+            raise _error("RELEASE_MILESTONE_AUDIT_RECOMMENDATION_INVALID", "recommendation")
+        object.__setattr__(
+            self,
+            "candidate_binding_id",
+            _digest(candidate_binding_id, field="candidate_binding_id"),
+        )
+        object.__setattr__(
+            self,
+            "audit_package_id",
+            _digest(audit_package_id, field="audit_package_id"),
+        )
+        object.__setattr__(self, "auditor_id", _identifier(auditor_id, field="auditor_id"))
+        object.__setattr__(
+            self,
+            "auditor_identity_digest",
+            _digest(auditor_identity_digest, field="auditor_identity_digest"),
+        )
+        object.__setattr__(self, "recommendation", recommendation)
+        object.__setattr__(self, "findings", typed)
+        object.__setattr__(self, "report_id", canonical_sha256_id(self.identity_payload()))
+
+    @property
+    def open_critical_finding_count(self) -> int:
+        self.validate()
+        return sum(
+            item.severity is RiskSeverity.CRITICAL
+            and item.disposition is AuditFindingDisposition.OPEN
+            for item in self.findings
+        )
+
+    @property
+    def open_high_finding_count(self) -> int:
+        self.validate()
+        return sum(
+            item.severity is RiskSeverity.HIGH and item.disposition is AuditFindingDisposition.OPEN
+            for item in self.findings
+        )
+
+    def identity_payload(self) -> dict[str, object]:
+        return {
+            "audit_package_id": self.audit_package_id,
+            "auditor_id": self.auditor_id,
+            "auditor_identity_digest": self.auditor_identity_digest,
+            "candidate_binding_id": self.candidate_binding_id,
+            "contract_id": MILESTONE_AUDIT_REPORT_V1,
+            "findings": [item.canonical_payload() for item in self.findings],
+            "recommendation": self.recommendation.value,
+        }
+
+    def canonical_payload(self) -> dict[str, object]:
+        self.validate()
+        return {"report_id": self.report_id, **self.identity_payload()}
+
+    def canonical_bytes(self) -> bytes:
+        return canonical_json_bytes(self.canonical_payload())
+
+    def validate(self) -> None:
+        if (
+            type(self.recommendation) is not AuditRecommendation
+            or any(type(item) is not MilestoneAuditFinding for item in self.findings)
+            or tuple(item.sequence_number for item in self.findings)
+            != tuple(range(1, len(self.findings) + 1))
+            or len({item.finding_id for item in self.findings}) != len(self.findings)
+        ):
+            raise _error("RELEASE_MILESTONE_AUDIT_REPORT_INVALID", "findings")
+        for item in self.findings:
+            _identifier(item.finding_id, field="finding_id")
+            _digest(item.evidence_digest, field="finding.evidence_digest")
+            if (
+                type(item.severity) is not RiskSeverity
+                or type(item.disposition) is not AuditFindingDisposition
+            ):
+                raise _error("RELEASE_MILESTONE_AUDIT_FINDING_INVALID", "finding")
+        if self.recommendation is AuditRecommendation.PASS and any(
+            item.disposition is not AuditFindingDisposition.RESOLVED for item in self.findings
+        ):
+            raise _error("RELEASE_MILESTONE_AUDIT_RECOMMENDATION_INVALID", "recommendation")
+        if self.recommendation is AuditRecommendation.PASS_WITH_LIMITATIONS and (
+            not self.findings
+            or any(item.disposition is AuditFindingDisposition.OPEN for item in self.findings)
+            or not any(
+                item.disposition is AuditFindingDisposition.ACCEPTED_UNDER_D123
+                for item in self.findings
+            )
+        ):
+            raise _error("RELEASE_MILESTONE_AUDIT_RECOMMENDATION_INVALID", "recommendation")
+        if self.recommendation is AuditRecommendation.FAIL and not any(
+            item.disposition is AuditFindingDisposition.OPEN for item in self.findings
+        ):
+            raise _error("RELEASE_MILESTONE_AUDIT_RECOMMENDATION_INVALID", "recommendation")
+        if self.report_id != canonical_sha256_id(self.identity_payload()):
+            raise _error("RELEASE_MILESTONE_AUDIT_REPORT_IDENTITY_INVALID", "report_id")
+
+
+def parse_milestone_audit_report(content: bytes) -> MilestoneAuditReport:
+    """Strictly parse actual ordered findings; count fields are not accepted."""
+
+    row = _strict_canonical_mapping(
+        content,
+        {
+            "audit_package_id",
+            "auditor_id",
+            "auditor_identity_digest",
+            "candidate_binding_id",
+            "contract_id",
+            "findings",
+            "recommendation",
+            "report_id",
+        },
+        code="RELEASE_MILESTONE_AUDIT_REPORT_PARSE_INVALID",
+        field="content",
+    )
+    if row["contract_id"] != MILESTONE_AUDIT_REPORT_V1 or type(row["findings"]) is not list:
+        raise _error("RELEASE_MILESTONE_AUDIT_REPORT_PARSE_INVALID", "content")
+    findings: list[MilestoneAuditFinding] = []
+    fields = {"disposition", "evidence_digest", "finding_id", "sequence_number", "severity"}
+    for index, value in enumerate(cast(list[object], row["findings"])):
+        if type(value) is not dict or set(cast(dict[object, object], value)) != fields:
+            raise _error("RELEASE_MILESTONE_AUDIT_REPORT_PARSE_INVALID", f"findings[{index}]")
+        item = cast(dict[str, object], value)
+        findings.append(
+            MilestoneAuditFinding(
+                sequence_number=item["sequence_number"],
+                finding_id=item["finding_id"],
+                severity=_closed_enum(
+                    RiskSeverity,
+                    item["severity"],
+                    code="RELEASE_MILESTONE_AUDIT_REPORT_PARSE_INVALID",
+                    field=f"findings[{index}].severity",
+                ),
+                disposition=_closed_enum(
+                    AuditFindingDisposition,
+                    item["disposition"],
+                    code="RELEASE_MILESTONE_AUDIT_REPORT_PARSE_INVALID",
+                    field=f"findings[{index}].disposition",
+                ),
+                evidence_digest=item["evidence_digest"],
+            )
+        )
+    report = MilestoneAuditReport(
+        candidate_binding_id=row["candidate_binding_id"],
+        audit_package_id=row["audit_package_id"],
+        auditor_id=row["auditor_id"],
+        auditor_identity_digest=row["auditor_identity_digest"],
+        recommendation=_closed_enum(
+            AuditRecommendation,
+            row["recommendation"],
+            code="RELEASE_MILESTONE_AUDIT_REPORT_PARSE_INVALID",
+            field="recommendation",
+        ),
+        findings=tuple(findings),
+    )
+    if row["report_id"] != report.report_id or report.canonical_bytes() != content:
+        raise _error("RELEASE_MILESTONE_AUDIT_REPORT_IDENTITY_INVALID", "report_id")
+    return report
 
 
 class AuditPackageKind(StrEnum):
@@ -1103,28 +1474,280 @@ class AuditPackageItem:
 
 
 _AUDIT_PACKAGE_PATH: Final[Mapping[AuditPackageKind, str]] = {
-    AuditPackageKind.ORIGINAL_REQUEST: "source-and-lock/evidence.json",
-    AuditPackageKind.FOUNDATION_AND_DECISIONS: "source-and-lock/lock-consistency.json",
-    AuditPackageKind.FINAL_DIFF: "source-and-lock/frozen-install.json",
-    AuditPackageKind.FULL_SUITE_OUTPUT: "quality-gates/full-suite.json",
-    AuditPackageKind.RELEASE_EVIDENCE: "quality-gates/release-readiness-evidence.v1.json",
-    AuditPackageKind.BENCHMARK: "benchmark/evidence.json",
-    AuditPackageKind.REFERENCE_REPORT: "reference-report/evidence.json",
-    AuditPackageKind.RISK_AND_LIMITATIONS: "limitations/evidence.json",
+    AuditPackageKind.ORIGINAL_REQUEST: "audit/input/original-request.v1.json",
+    AuditPackageKind.FOUNDATION_AND_DECISIONS: "audit/input/foundation-decisions.v1.json",
+    AuditPackageKind.FINAL_DIFF: "audit/input/final-diff.v1.json",
+    AuditPackageKind.FULL_SUITE_OUTPUT: "audit/input/full-suite-output.v1.json",
+    AuditPackageKind.RELEASE_EVIDENCE: "audit/input/pre-audit-readiness.v1.json",
+    AuditPackageKind.BENCHMARK: "audit/input/performance-campaign.v1.json",
+    AuditPackageKind.REFERENCE_REPORT: "audit/input/release-reference-archive.v1.json",
+    AuditPackageKind.RISK_AND_LIMITATIONS: "audit/input/risk-limitations-review.v1.json",
 }
+
+_PRE_AUDIT_GATES: Final = tuple(
+    sorted(
+        gate.value
+        for gate in ReleaseReadinessGate
+        if gate not in {ReleaseReadinessGate.INDEPENDENT_AUDIT, ReleaseReadinessGate.PUBLICATION}
+    )
+)
+
+
+def _record_identity(row: Mapping[str, object], *, identity_field: str, code: str) -> None:
+    payload = {key: value for key, value in row.items() if key != identity_field}
+    if row[identity_field] != canonical_sha256_id(payload):
+        raise _error(code, identity_field)
+
+
+def _strict_text(value: object, *, field: str) -> str:
+    if (
+        type(value) is not str
+        or not value.strip()
+        or value != value.strip()
+        or len(value) > 20_000
+        or any(character == "\x00" for character in value)
+    ):
+        raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", field)
+    return value
+
+
+def _string_list(
+    value: object,
+    *,
+    field: str,
+    identifier: bool = True,
+    allow_empty: bool = False,
+) -> tuple[str, ...]:
+    if type(value) is not list:
+        raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", field)
+    rows = tuple(
+        _identifier(item, field=field) if identifier else _safe_path(item, field=field)
+        for item in cast(list[object], value)
+    )
+    if (not allow_empty and not rows) or rows != tuple(sorted(set(rows))):
+        raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", field)
+    return rows
+
+
+def _parse_original_request(content: bytes) -> str:
+    row = _strict_canonical_mapping(
+        content,
+        {"contract_id", "record_id", "request_text"},
+        code="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID",
+        field=AuditPackageKind.ORIGINAL_REQUEST.value,
+    )
+    if row["contract_id"] != AUDIT_ORIGINAL_REQUEST_V1:
+        raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", "original_request.contract_id")
+    request = _strict_text(row["request_text"], field="original_request.request_text")
+    _record_identity(
+        row,
+        identity_field="record_id",
+        code="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID",
+    )
+    return request
+
+
+def _parse_foundation_decisions(content: bytes) -> str:
+    row = _strict_canonical_mapping(
+        content,
+        {"accepted", "contract_id", "decision_ids", "foundation_id", "record_id"},
+        code="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID",
+        field=AuditPackageKind.FOUNDATION_AND_DECISIONS.value,
+    )
+    if row["contract_id"] != AUDIT_FOUNDATION_DECISIONS_V1 or row["accepted"] is not True:
+        raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", "foundation.accepted")
+    foundation_id = _identifier(row["foundation_id"], field="foundation_id")
+    _string_list(row["decision_ids"], field="decision_ids")
+    _record_identity(
+        row,
+        identity_field="record_id",
+        code="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID",
+    )
+    return foundation_id
+
+
+def _parse_final_diff(content: bytes, *, source_commit: str) -> str:
+    row = _strict_canonical_mapping(
+        content,
+        {
+            "base_commit",
+            "changed_paths",
+            "contract_id",
+            "diff_digest",
+            "record_id",
+            "source_commit",
+        },
+        code="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID",
+        field=AuditPackageKind.FINAL_DIFF.value,
+    )
+    if (
+        row["contract_id"] != AUDIT_FINAL_DIFF_V1
+        or type(row["base_commit"]) is not str
+        or _COMMIT.fullmatch(row["base_commit"]) is None
+        or row["source_commit"] != source_commit
+    ):
+        raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", "final_diff.source_commit")
+    _string_list(row["changed_paths"], field="changed_paths", identifier=False)
+    diff_digest = _digest(row["diff_digest"], field="diff_digest")
+    _record_identity(
+        row,
+        identity_field="record_id",
+        code="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID",
+    )
+    return diff_digest
+
+
+def _parse_machine_suite(content: bytes, *, source_commit: str) -> str:
+    row = _strict_canonical_mapping(
+        content,
+        {
+            "collection_digest",
+            "collected_count",
+            "command_id",
+            "contract_id",
+            "eligible",
+            "error_count",
+            "exit_code",
+            "failed_count",
+            "full_suite_check_evidence_id",
+            "junit_digest",
+            "passed_count",
+            "reason_code",
+            "semantic_pass",
+            "skipped_count",
+            "source_commit",
+            "suite_id",
+        },
+        code="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID",
+        field=AuditPackageKind.FULL_SUITE_OUTPUT.value,
+    )
+    counts = tuple(
+        row[field]
+        for field in (
+            "collected_count",
+            "passed_count",
+            "skipped_count",
+            "failed_count",
+            "error_count",
+        )
+    )
+    if (
+        row["contract_id"] != AUDIT_MACHINE_SUITE_V1
+        or row["command_id"] != "PYTEST_FULL_PROJECT_SUITE_V1"
+        or row["source_commit"] != source_commit
+        or any(type(value) is not int or value < 0 for value in counts)
+        or row["collected_count"] < 1
+        or row["passed_count"] + row["skipped_count"] != row["collected_count"]
+        or row["failed_count"] != 0
+        or row["error_count"] != 0
+        or row["exit_code"] != 0
+        or row["semantic_pass"] is not False
+        or row["eligible"] is not False
+        or row["reason_code"] != FULL_SUITE_COLLECTION_AUTHORITY_UNAVAILABLE
+    ):
+        raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", "full_suite")
+    _digest(row["collection_digest"], field="collection_digest")
+    _digest(row["junit_digest"], field="junit_digest")
+    _digest(row["full_suite_check_evidence_id"], field="full_suite_check_evidence_id")
+    _record_identity(
+        row,
+        identity_field="suite_id",
+        code="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID",
+    )
+    return cast(str, row["suite_id"])
+
+
+def _parse_pre_audit_snapshot(content: bytes, *, binding: ReleaseCandidateBinding) -> str:
+    row = _strict_canonical_mapping(
+        content,
+        {
+            "contract_id",
+            "included_gates",
+            "release_tag",
+            "release_version",
+            "snapshot_id",
+            "source_commit",
+        },
+        code="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID",
+        field=AuditPackageKind.RELEASE_EVIDENCE.value,
+    )
+    if (
+        row["contract_id"] != PRE_AUDIT_READINESS_SNAPSHOT_V1
+        or row["source_commit"] != binding.source_commit
+        or row["release_version"] != binding.python_version
+        or row["release_tag"] != binding.release_tag
+        or type(row["included_gates"]) is not list
+        or tuple(cast(list[object], row["included_gates"])) != _PRE_AUDIT_GATES
+    ):
+        raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", "pre_audit_readiness")
+    _record_identity(
+        row,
+        identity_field="snapshot_id",
+        code="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID",
+    )
+    return cast(str, row["snapshot_id"])
+
+
+def _validate_audit_item_content(
+    kind: AuditPackageKind,
+    content: bytes,
+    *,
+    binding: ReleaseCandidateBinding,
+) -> object:
+    if kind is AuditPackageKind.ORIGINAL_REQUEST:
+        return _parse_original_request(content)
+    if kind is AuditPackageKind.FOUNDATION_AND_DECISIONS:
+        return _parse_foundation_decisions(content)
+    if kind is AuditPackageKind.FINAL_DIFF:
+        return _parse_final_diff(content, source_commit=binding.source_commit)
+    if kind is AuditPackageKind.FULL_SUITE_OUTPUT:
+        return _parse_machine_suite(content, source_commit=binding.source_commit)
+    if kind is AuditPackageKind.RELEASE_EVIDENCE:
+        return _parse_pre_audit_snapshot(content, binding=binding)
+    if kind is AuditPackageKind.BENCHMARK:
+        from equity_risk_engine.release.performance import (
+            PerformanceEvidenceError,
+            parse_performance_campaign,
+        )
+
+        try:
+            return parse_performance_campaign(content)
+        except PerformanceEvidenceError:
+            raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", kind.value) from None
+    if kind is AuditPackageKind.REFERENCE_REPORT:
+        from equity_risk_engine.release import reference as reference_module
+
+        parser = getattr(reference_module, "parse_release_reference_archive", None)
+        if not callable(parser):
+            raise _error("RELEASE_AUDIT_PACKAGE_OWNER_PARSER_MISSING", kind.value)
+        try:
+            parsed: object = parser(content)
+        except reference_module.ReleaseReferenceError:
+            raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", kind.value) from None
+        return parsed
+    if kind is AuditPackageKind.RISK_AND_LIMITATIONS:
+        return parse_risk_limitations_review(content)
+    raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", "kind")
 
 
 @dataclass(frozen=True, slots=True, init=False)
 class AuditPackage:
     preflight: ReleasePreflight = dataclass_field(repr=False)
     candidate_binding: ReleaseCandidateBinding = dataclass_field(repr=False)
-    audit_gate: BoundGateEvidence = dataclass_field(repr=False)
+    content_by_reference: Mapping[str, bytes] = dataclass_field(repr=False)
+    risk_review: RiskLimitationsReview = dataclass_field(repr=False)
     candidate_binding_id: str
-    bound_audit_evidence_id: str
+    pre_audit_snapshot_id: str
     items: tuple[AuditPackageItem, ...]
     audit_package_id: str
 
-    def __init__(self, *, preflight: object, items: object) -> None:
+    def __init__(
+        self,
+        *,
+        preflight: object,
+        items: object,
+        content_by_reference: object = None,
+    ) -> None:
         if type(preflight) is not ReleasePreflight:
             raise _error("RELEASE_AUDIT_PACKAGE_BINDING_INVALID", "preflight")
         checked_preflight = preflight
@@ -1141,39 +1764,64 @@ class AuditPackage:
             raise _error("RELEASE_AUDIT_PACKAGE_INCOMPLETE", "items")
         if len({item.evidence_reference for item in typed}) != len(typed):
             raise _error("RELEASE_AUDIT_PACKAGE_INCOMPLETE", "evidence_reference")
+        if not isinstance(content_by_reference, Mapping):
+            raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_MISSING", "content_by_reference")
+        raw_content = dict(cast(Mapping[object, object], content_by_reference))
+        expected_paths = {_AUDIT_PACKAGE_PATH[kind] for kind in AuditPackageKind}
+        if set(raw_content) != expected_paths or any(
+            type(path) is not str or type(content) is not bytes or not content
+            for path, content in raw_content.items()
+        ):
+            raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_MISSING", "content_by_reference")
+        contents = cast(dict[str, bytes], raw_content)
         binding = checked_preflight.candidate_binding
-        audit_gate = checked_preflight.evidence.record(ReleaseReadinessGate.INDEPENDENT_AUDIT)
         binding.validate()
         inventory = {item.relative_path: item.content_digest for item in binding.file_inventory}
+        parsed: dict[AuditPackageKind, object] = {}
         for item in typed:
+            if item.evidence_reference != _AUDIT_PACKAGE_PATH[item.kind]:
+                raise _error("RELEASE_AUDIT_PACKAGE_BINDING_INVALID", item.kind.value)
+            content = contents[item.evidence_reference]
             if (
-                item.evidence_reference != _AUDIT_PACKAGE_PATH[item.kind]
-                or inventory.get(item.evidence_reference) != item.evidence_digest
+                inventory.get(item.evidence_reference) != item.evidence_digest
+                or item.evidence_digest != f"sha256-{sha256(content).hexdigest()}"
             ):
                 raise _error("RELEASE_AUDIT_PACKAGE_BINDING_INVALID", item.kind.value)
+            parsed[item.kind] = _validate_audit_item_content(item.kind, content, binding=binding)
+        risk_review = parsed[AuditPackageKind.RISK_AND_LIMITATIONS]
+        pre_audit_snapshot_id = parsed[AuditPackageKind.RELEASE_EVIDENCE]
+        if type(risk_review) is not RiskLimitationsReview or type(pre_audit_snapshot_id) is not str:
+            raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", "parsed_content")
         object.__setattr__(self, "preflight", checked_preflight)
         object.__setattr__(self, "candidate_binding", binding)
-        object.__setattr__(self, "audit_gate", audit_gate)
+        object.__setattr__(self, "content_by_reference", MappingProxyType(dict(contents)))
+        object.__setattr__(self, "risk_review", risk_review)
         object.__setattr__(self, "candidate_binding_id", binding.candidate_binding_id)
-        object.__setattr__(self, "bound_audit_evidence_id", audit_gate.bound_gate_evidence_id)
+        object.__setattr__(self, "pre_audit_snapshot_id", pre_audit_snapshot_id)
         object.__setattr__(self, "items", typed)
         object.__setattr__(self, "audit_package_id", canonical_sha256_id(self.identity_payload()))
 
     @property
     def eligible(self) -> bool:
         self.validate()
-        return self.audit_gate.eligible
+        # D166: the current retained snapshot proves exact input bytes, but does not
+        # yet reconstruct an eligible prior-candidate readiness graph.  Structural
+        # validity is not release eligibility.
+        return False
 
     def identity_payload(self) -> dict[str, object]:
         return {
-            "bound_audit_evidence_id": self.bound_audit_evidence_id,
             "candidate_binding_id": self.candidate_binding_id,
             "items": [item.canonical_payload() for item in self.items],
+            "pre_audit_snapshot_id": self.pre_audit_snapshot_id,
         }
 
     def canonical_payload(self) -> dict[str, object]:
         self.validate()
         return {"audit_package_id": self.audit_package_id, **self.identity_payload()}
+
+    def canonical_bytes(self) -> bytes:
+        return canonical_json_bytes(self.canonical_payload())
 
     def validate(self) -> None:
         self.preflight.validate()
@@ -1182,18 +1830,23 @@ class AuditPackage:
             self.preflight.candidate_binding is None
             or self.preflight.evidence is None
             or self.candidate_binding is not self.preflight.candidate_binding
-            or self.audit_gate
-            is not self.preflight.evidence.record(ReleaseReadinessGate.INDEPENDENT_AUDIT)
             or self.candidate_binding_id != self.candidate_binding.candidate_binding_id
-            or self.bound_audit_evidence_id != self.audit_gate.bound_gate_evidence_id
         ):
             raise _error("RELEASE_AUDIT_PACKAGE_BINDING_INVALID", "candidate_binding_id")
         if tuple(item.kind for item in self.items) != tuple(AuditPackageKind):
             raise _error("RELEASE_AUDIT_PACKAGE_INCOMPLETE", "items")
+        expected_paths = {_AUDIT_PACKAGE_PATH[kind] for kind in AuditPackageKind}
+        if (
+            not isinstance(self.content_by_reference, Mapping)
+            or set(self.content_by_reference) != expected_paths
+        ):
+            raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_MISSING", "content_by_reference")
         inventory = {
             item.relative_path: item.content_digest
             for item in self.candidate_binding.file_inventory
         }
+        parsed_risk: RiskLimitationsReview | None = None
+        parsed_snapshot_id: str | None = None
         for item in self.items:
             expected_id = canonical_sha256_id(
                 {
@@ -1207,10 +1860,204 @@ class AuditPackage:
                 item.evidence_id != expected_id
                 or item.evidence_reference != _AUDIT_PACKAGE_PATH[item.kind]
                 or inventory.get(item.evidence_reference) != item.evidence_digest
+                or self.content_by_reference.get(item.evidence_reference) is None
+                or item.evidence_digest
+                != (
+                    "sha256-"
+                    + sha256(self.content_by_reference[item.evidence_reference]).hexdigest()
+                )
             ):
                 raise _error("RELEASE_AUDIT_PACKAGE_BINDING_INVALID", item.kind.value)
+            parsed = _validate_audit_item_content(
+                item.kind,
+                self.content_by_reference[item.evidence_reference],
+                binding=self.candidate_binding,
+            )
+            if item.kind is AuditPackageKind.RISK_AND_LIMITATIONS:
+                parsed_risk = cast(RiskLimitationsReview, parsed)
+            elif item.kind is AuditPackageKind.RELEASE_EVIDENCE:
+                parsed_snapshot_id = cast(str, parsed)
+        if parsed_risk != self.risk_review or parsed_snapshot_id != self.pre_audit_snapshot_id:
+            raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", "parsed_content")
         if self.audit_package_id != canonical_sha256_id(self.identity_payload()):
             raise _error("RELEASE_AUDIT_PACKAGE_IDENTITY_INVALID", "audit_package_id")
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class RetainedAuditPackage:
+    """Strict acyclic view of an AuditPackage retained by a later candidate."""
+
+    final_candidate_binding: ReleaseCandidateBinding = dataclass_field(repr=False)
+    content_by_reference: Mapping[str, bytes] = dataclass_field(repr=False)
+    risk_review: RiskLimitationsReview = dataclass_field(repr=False)
+    candidate_binding_id: str
+    pre_audit_snapshot_id: str
+    items: tuple[AuditPackageItem, ...]
+    audit_package_id: str
+
+    def __init__(
+        self,
+        *,
+        final_candidate_binding: object,
+        candidate_binding_id: object,
+        pre_audit_snapshot_id: object,
+        items: object,
+        audit_package_id: object,
+        content_by_reference: object,
+    ) -> None:
+        if type(final_candidate_binding) is not ReleaseCandidateBinding:
+            raise _error("RELEASE_AUDIT_PACKAGE_BINDING_INVALID", "candidate_binding")
+        binding = final_candidate_binding
+        binding.validate()
+        retained_binding_id = _digest(candidate_binding_id, field="candidate_binding_id")
+        snapshot_id = _digest(pre_audit_snapshot_id, field="pre_audit_snapshot_id")
+        package_id = _digest(audit_package_id, field="audit_package_id")
+        if type(items) not in {tuple, list}:
+            raise _error("RELEASE_AUDIT_PACKAGE_INCOMPLETE", "items")
+        values = tuple(cast(Sequence[object], items))
+        if any(type(item) is not AuditPackageItem for item in values):
+            raise _error("RELEASE_AUDIT_PACKAGE_INCOMPLETE", "items")
+        typed = cast(tuple[AuditPackageItem, ...], values)
+        if tuple(item.kind for item in typed) != tuple(AuditPackageKind):
+            raise _error("RELEASE_AUDIT_PACKAGE_INCOMPLETE", "items")
+        if not isinstance(content_by_reference, Mapping):
+            raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_MISSING", "content_by_reference")
+        raw_content = dict(cast(Mapping[object, object], content_by_reference))
+        expected_paths = {_AUDIT_PACKAGE_PATH[kind] for kind in AuditPackageKind}
+        if set(raw_content) != expected_paths or any(
+            type(path) is not str or type(content) is not bytes or not content
+            for path, content in raw_content.items()
+        ):
+            raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_MISSING", "content_by_reference")
+        contents = cast(dict[str, bytes], raw_content)
+        parsed_risk: RiskLimitationsReview | None = None
+        parsed_snapshot_id: str | None = None
+        for item in typed:
+            expected_item_id = canonical_sha256_id(
+                {
+                    "evidence_digest": item.evidence_digest,
+                    "evidence_reference": item.evidence_reference,
+                    "kind": item.kind.value,
+                }
+            )
+            if (
+                item.evidence_id != expected_item_id
+                or item.evidence_reference != _AUDIT_PACKAGE_PATH[item.kind]
+            ):
+                raise _error("RELEASE_AUDIT_PACKAGE_BINDING_INVALID", item.kind.value)
+            content = contents[item.evidence_reference]
+            if item.evidence_digest != f"sha256-{sha256(content).hexdigest()}":
+                raise _error("RELEASE_AUDIT_PACKAGE_BINDING_INVALID", item.kind.value)
+            parsed = _validate_audit_item_content(item.kind, content, binding=binding)
+            if item.kind is AuditPackageKind.RISK_AND_LIMITATIONS:
+                parsed_risk = cast(RiskLimitationsReview, parsed)
+            elif item.kind is AuditPackageKind.RELEASE_EVIDENCE:
+                parsed_snapshot_id = cast(str, parsed)
+        if parsed_risk is None or parsed_snapshot_id != snapshot_id:
+            raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", "parsed_content")
+        identity = {
+            "candidate_binding_id": retained_binding_id,
+            "items": [item.canonical_payload() for item in typed],
+            "pre_audit_snapshot_id": snapshot_id,
+        }
+        if package_id != canonical_sha256_id(identity):
+            raise _error("RELEASE_AUDIT_PACKAGE_IDENTITY_INVALID", "audit_package_id")
+        object.__setattr__(self, "final_candidate_binding", binding)
+        object.__setattr__(self, "content_by_reference", MappingProxyType(dict(contents)))
+        object.__setattr__(self, "risk_review", parsed_risk)
+        object.__setattr__(self, "candidate_binding_id", retained_binding_id)
+        object.__setattr__(self, "pre_audit_snapshot_id", snapshot_id)
+        object.__setattr__(self, "items", typed)
+        object.__setattr__(self, "audit_package_id", package_id)
+
+    def identity_payload(self) -> dict[str, object]:
+        return {
+            "candidate_binding_id": self.candidate_binding_id,
+            "items": [item.canonical_payload() for item in self.items],
+            "pre_audit_snapshot_id": self.pre_audit_snapshot_id,
+        }
+
+    def canonical_payload(self) -> dict[str, object]:
+        self.validate()
+        return {"audit_package_id": self.audit_package_id, **self.identity_payload()}
+
+    def canonical_bytes(self) -> bytes:
+        return canonical_json_bytes(self.canonical_payload())
+
+    def validate(self) -> None:
+        expected = RetainedAuditPackage(
+            final_candidate_binding=self.final_candidate_binding,
+            candidate_binding_id=self.candidate_binding_id,
+            pre_audit_snapshot_id=self.pre_audit_snapshot_id,
+            items=self.items,
+            audit_package_id=self.audit_package_id,
+            content_by_reference=self.content_by_reference,
+        )
+        if expected.risk_review != self.risk_review:
+            raise _error("RELEASE_AUDIT_PACKAGE_CONTENT_INVALID", "risk_review")
+
+
+def parse_retained_audit_package(
+    package_bytes: object,
+    *,
+    content_by_reference: object,
+    candidate_binding: object,
+) -> RetainedAuditPackage:
+    """Parse exact retained pre-audit bytes against a final candidate's identity."""
+
+    row = _strict_canonical_mapping(
+        package_bytes,
+        {
+            "audit_package_id",
+            "candidate_binding_id",
+            "items",
+            "pre_audit_snapshot_id",
+        },
+        code="RELEASE_AUDIT_PACKAGE_PARSE_INVALID",
+        field="audit_package",
+    )
+    if type(row["items"]) is not list:
+        raise _error("RELEASE_AUDIT_PACKAGE_PARSE_INVALID", "items")
+    item_rows = cast(list[object], row["items"])
+    if len(item_rows) != len(AuditPackageKind):
+        raise _error("RELEASE_AUDIT_PACKAGE_INCOMPLETE", "items")
+    items: list[AuditPackageItem] = []
+    for index, (raw_item, expected_kind) in enumerate(
+        zip(item_rows, AuditPackageKind, strict=True)
+    ):
+        if type(raw_item) is not dict:
+            raise _error("RELEASE_AUDIT_PACKAGE_PARSE_INVALID", f"items[{index}]")
+        item_row = cast(dict[object, object], raw_item)
+        if (
+            set(item_row)
+            != {
+                "evidence_digest",
+                "evidence_id",
+                "evidence_reference",
+                "kind",
+            }
+            or item_row["kind"] != expected_kind.value
+        ):
+            raise _error("RELEASE_AUDIT_PACKAGE_PARSE_INVALID", f"items[{index}]")
+        item = AuditPackageItem(
+            kind=expected_kind,
+            evidence_reference=item_row["evidence_reference"],
+            evidence_digest=item_row["evidence_digest"],
+        )
+        if item_row != item.canonical_payload():
+            raise _error("RELEASE_AUDIT_PACKAGE_IDENTITY_INVALID", f"items[{index}]")
+        items.append(item)
+    retained = RetainedAuditPackage(
+        final_candidate_binding=candidate_binding,
+        candidate_binding_id=row["candidate_binding_id"],
+        pre_audit_snapshot_id=row["pre_audit_snapshot_id"],
+        items=tuple(items),
+        audit_package_id=row["audit_package_id"],
+        content_by_reference=content_by_reference,
+    )
+    if retained.canonical_bytes() != package_bytes:
+        raise _error("RELEASE_AUDIT_PACKAGE_PARSE_INVALID", "audit_package")
+    return retained
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -1284,8 +2131,11 @@ class ClosureEvidence:
 
 @dataclass(frozen=True, slots=True, init=False)
 class MilestoneAuditEvidence:
-    preflight: ReleasePreflight = dataclass_field(repr=False)
-    closure: ClosureEvidence
+    audit_package: AuditPackage = dataclass_field(repr=False)
+    report_bytes: bytes = dataclass_field(repr=False)
+    report: MilestoneAuditReport
+    candidate_binding_id: str
+    audit_package_id: str
     recommendation: AuditRecommendation
     critical_finding_count: int
     high_finding_count: int
@@ -1294,29 +2144,38 @@ class MilestoneAuditEvidence:
     def __init__(
         self,
         *,
-        preflight: object,
+        audit_package: object,
+        report_bytes: object,
     ) -> None:
-        if type(preflight) is not ReleasePreflight:
+        if type(audit_package) is not AuditPackage or type(report_bytes) is not bytes:
             raise _error("RELEASE_MILESTONE_AUDIT_INVALID", "audit")
-        checked = preflight
-        closure = ClosureEvidence(preflight=checked, gate=ReleaseReadinessGate.INDEPENDENT_AUDIT)
-        recommendation = closure.gate_evidence.artifact.audit_recommendation
-        critical_finding_count = closure.gate_evidence.artifact.critical_finding_count
-        high_finding_count = closure.gate_evidence.artifact.high_finding_count
-        if recommendation is None or critical_finding_count is None or high_finding_count is None:
-            raise _error("RELEASE_MILESTONE_AUDIT_INVALID", "audit_artifact")
-        object.__setattr__(self, "preflight", checked)
-        object.__setattr__(self, "closure", closure)
-        object.__setattr__(self, "recommendation", recommendation)
-        object.__setattr__(self, "critical_finding_count", critical_finding_count)
-        object.__setattr__(self, "high_finding_count", high_finding_count)
+        package = audit_package
+        package.validate()
+        report = parse_milestone_audit_report(report_bytes)
+        if (
+            report.candidate_binding_id != package.candidate_binding_id
+            or report.audit_package_id != package.audit_package_id
+        ):
+            raise _error("RELEASE_MILESTONE_AUDIT_BINDING_INVALID", "report")
+        object.__setattr__(self, "audit_package", package)
+        object.__setattr__(self, "report_bytes", report_bytes)
+        object.__setattr__(self, "report", report)
+        object.__setattr__(self, "candidate_binding_id", package.candidate_binding_id)
+        object.__setattr__(self, "audit_package_id", package.audit_package_id)
+        object.__setattr__(self, "recommendation", report.recommendation)
+        object.__setattr__(
+            self,
+            "critical_finding_count",
+            report.open_critical_finding_count,
+        )
+        object.__setattr__(self, "high_finding_count", report.open_high_finding_count)
         object.__setattr__(self, "audit_evidence_id", canonical_sha256_id(self.identity_payload()))
 
     @property
     def eligible(self) -> bool:
         self.validate()
         return (
-            self.closure.eligible
+            self.audit_package.eligible
             and self.recommendation
             in {AuditRecommendation.PASS, AuditRecommendation.PASS_WITH_LIMITATIONS}
             and self.critical_finding_count == 0
@@ -1325,10 +2184,12 @@ class MilestoneAuditEvidence:
 
     def identity_payload(self) -> dict[str, object]:
         return {
-            "closure": self.closure.canonical_payload(),
+            "audit_package_id": self.audit_package_id,
+            "candidate_binding_id": self.candidate_binding_id,
             "critical_finding_count": self.critical_finding_count,
             "high_finding_count": self.high_finding_count,
             "recommendation": self.recommendation.value,
+            "report": self.report.canonical_payload(),
         }
 
     def canonical_payload(self) -> dict[str, object]:
@@ -1336,13 +2197,17 @@ class MilestoneAuditEvidence:
         return {"audit_evidence_id": self.audit_evidence_id, **self.identity_payload()}
 
     def validate(self) -> None:
-        self.closure.validate()
-        expected = self.closure.gate_evidence.artifact
+        self.audit_package.validate()
+        expected = parse_milestone_audit_report(self.report_bytes)
         if (
-            self.preflight is not self.closure.preflight
-            or self.recommendation is not expected.audit_recommendation
-            or self.critical_finding_count != expected.critical_finding_count
-            or self.high_finding_count != expected.high_finding_count
+            self.report != expected
+            or self.candidate_binding_id != self.audit_package.candidate_binding_id
+            or self.audit_package_id != self.audit_package.audit_package_id
+            or expected.candidate_binding_id != self.candidate_binding_id
+            or expected.audit_package_id != self.audit_package_id
+            or self.recommendation is not expected.recommendation
+            or self.critical_finding_count != expected.open_critical_finding_count
+            or self.high_finding_count != expected.open_high_finding_count
         ):
             raise _error("RELEASE_MILESTONE_AUDIT_INVALID", "audit")
         if self.audit_evidence_id != canonical_sha256_id(self.identity_payload()):
@@ -1366,6 +2231,7 @@ class M7ReleaseDisposition:
     source_preservation: PreservationProof | None = dataclass_field(repr=False)
     source_risk_review: RiskLimitationsReview = dataclass_field(repr=False)
     source_audit_package: AuditPackage | None = dataclass_field(repr=False)
+    source_milestone_audit_report_bytes: bytes | None = dataclass_field(repr=False)
     full_suite: ClosureEvidence | None = dataclass_field(repr=False)
     milestone_audit: MilestoneAuditEvidence | None = dataclass_field(repr=False)
     preflight_id: str
@@ -1390,6 +2256,7 @@ class M7ReleaseDisposition:
         preservation: PreservationProof | None,
         risk_review: RiskLimitationsReview,
         audit_package: AuditPackage | None,
+        milestone_audit_report_bytes: bytes | None = None,
     ) -> None:
         if (
             type(preflight) is not ReleasePreflight
@@ -1397,6 +2264,11 @@ class M7ReleaseDisposition:
             or type(risk_review) is not RiskLimitationsReview
             or (preservation is not None and type(preservation) is not PreservationProof)
             or (audit_package is not None and type(audit_package) is not AuditPackage)
+            or (
+                milestone_audit_report_bytes is not None
+                and type(milestone_audit_report_bytes) is not bytes
+            )
+            or (milestone_audit_report_bytes is not None and audit_package is None)
         ):
             raise _error("RELEASE_DISPOSITION_SOURCE_INVALID", "source")
         preflight.validate()
@@ -1410,13 +2282,18 @@ class M7ReleaseDisposition:
                 preflight.candidate_binding is None
                 or audit_package.candidate_binding_id
                 != preflight.candidate_binding.candidate_binding_id
+                or audit_package.risk_review.review_id != risk_review.review_id
             ):
                 raise _error("RELEASE_AUDIT_PACKAGE_BINDING_INVALID", "candidate_binding")
         full_suite: ClosureEvidence | None = None
         milestone_audit: MilestoneAuditEvidence | None = None
         if preflight.candidate_binding is not None and preflight.evidence is not None:
             full_suite = ClosureEvidence(preflight=preflight, gate=ReleaseReadinessGate.COMPONENTS)
-            milestone_audit = MilestoneAuditEvidence(preflight=preflight)
+        if audit_package is not None and milestone_audit_report_bytes is not None:
+            milestone_audit = MilestoneAuditEvidence(
+                audit_package=audit_package,
+                report_bytes=milestone_audit_report_bytes,
+            )
         exact_blockers, candidate, publication = _m7_disposition_state(
             preflight=preflight,
             reproduction=reproduction,
@@ -1432,6 +2309,11 @@ class M7ReleaseDisposition:
         object.__setattr__(self, "source_preservation", preservation)
         object.__setattr__(self, "source_risk_review", risk_review)
         object.__setattr__(self, "source_audit_package", audit_package)
+        object.__setattr__(
+            self,
+            "source_milestone_audit_report_bytes",
+            milestone_audit_report_bytes,
+        )
         object.__setattr__(self, "full_suite", full_suite)
         object.__setattr__(self, "milestone_audit", milestone_audit)
         object.__setattr__(self, "preflight_id", preflight.preflight_id)
@@ -1494,6 +2376,14 @@ class M7ReleaseDisposition:
         self.source_risk_review.validate()
         if self.source_audit_package is not None:
             self.source_audit_package.validate()
+            if (
+                self.source_preflight.candidate_binding is None
+                or self.source_audit_package.candidate_binding_id
+                != self.source_preflight.candidate_binding.candidate_binding_id
+                or self.source_audit_package.risk_review.review_id
+                != self.source_risk_review.review_id
+            ):
+                raise _error("RELEASE_AUDIT_PACKAGE_BINDING_INVALID", "candidate_binding")
         expected_full_suite: ClosureEvidence | None = None
         expected_audit: MilestoneAuditEvidence | None = None
         if (
@@ -1503,7 +2393,14 @@ class M7ReleaseDisposition:
             expected_full_suite = ClosureEvidence(
                 preflight=self.source_preflight, gate=ReleaseReadinessGate.COMPONENTS
             )
-            expected_audit = MilestoneAuditEvidence(preflight=self.source_preflight)
+        if (
+            self.source_audit_package is not None
+            and self.source_milestone_audit_report_bytes is not None
+        ):
+            expected_audit = MilestoneAuditEvidence(
+                audit_package=self.source_audit_package,
+                report_bytes=self.source_milestone_audit_report_bytes,
+            )
         blockers, candidate, publication = _m7_disposition_state(
             preflight=self.source_preflight,
             reproduction=self.source_reproduction,
@@ -1575,15 +2472,27 @@ def _m7_disposition_state(
 
 
 __all__ = [
+    "AUDIT_FINAL_DIFF_V1",
+    "AUDIT_FOUNDATION_DECISIONS_V1",
+    "AUDIT_MACHINE_SUITE_V1",
+    "AUDIT_ORIGINAL_REQUEST_V1",
     "CLEAN_REPRODUCTION_CONTRACT_V1",
     "HOTFIX_PLAN_CONTRACT_V1",
     "IMMUTABLE_PRESERVATION_CONTRACT_V1",
     "M7_DISPOSITION_CONTRACT_V1",
+    "MILESTONE_AUDIT_REPORT_V1",
+    "MILESTONE_AUDIT_REPORT_PATH",
+    "FULL_SUITE_COLLECTION_AUTHORITY_UNAVAILABLE",
+    "PRE_AUDIT_READINESS_SNAPSHOT_V1",
     "RELEASE_DRILL_CONTRACT_V1",
+    "RISK_LIMITATIONS_REVIEW_V1",
+    "RISK_LIMITATIONS_REVIEW_PATH",
+    "RETAINED_AUDIT_PACKAGE_PATH",
     "ROLLBACK_PLAN_CONTRACT_V1",
     "AuditPackage",
     "AuditPackageItem",
     "AuditPackageKind",
+    "AuditFindingDisposition",
     "CleanReproductionEvidence",
     "CleanReproductionSnapshot",
     "ClosureEvidence",
@@ -1593,11 +2502,14 @@ __all__ = [
     "ImmutableBytes",
     "M7ClosureBlocker",
     "M7ReleaseDisposition",
+    "MilestoneAuditFinding",
     "MilestoneAuditEvidence",
+    "MilestoneAuditReport",
     "PreservationProof",
     "PriorReleaseSnapshot",
     "RegeneratedResult",
     "ReleaseDrillError",
+    "RetainedAuditPackage",
     "ReproductionObjectKind",
     "RiskDisposition",
     "RiskLimitationsReview",
@@ -1605,4 +2517,7 @@ __all__ = [
     "RiskSeverity",
     "RollbackPlan",
     "WithdrawalDecision",
+    "parse_milestone_audit_report",
+    "parse_retained_audit_package",
+    "parse_risk_limitations_review",
 ]

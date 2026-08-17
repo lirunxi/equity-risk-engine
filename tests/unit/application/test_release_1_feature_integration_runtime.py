@@ -365,6 +365,19 @@ def test_terminal_result_registration_is_atomic_with_late_cancellation(
 
             Thread(target=run, daemon=True).start()
 
+        def resume_stale_cache_background(
+            self,
+            _resolved: ResolvedPortfolioIntent,
+            _workflow: AnalysisWorkflow,
+            *,
+            publish: Any,
+            commit: Any,
+            fail: Any,
+            is_active: Any,
+        ) -> None:
+            del publish, commit, fail, is_active
+            raise AssertionError("stale-cache resume is not part of this atomic-commit test")
+
         def cancel_background(self, _workflow_id: str) -> None:
             return
 

@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 import equity_risk_engine.release.bundle as bundle_module
-from equity_risk_engine.domain.canonical import canonical_json_bytes
+from equity_risk_engine.domain.canonical import canonical_json_bytes, canonical_sha256_id
 from equity_risk_engine.release.bundle import (
     RELEASE_READINESS_EVIDENCE_PATH,
     BoundReleaseReadinessEvidence,
@@ -60,7 +60,27 @@ from equity_risk_engine.release.contracts import (
     ReleaseManifest,
     ReleaseSourceIdentity,
 )
+from equity_risk_engine.release.drills import (
+    AUDIT_FINAL_DIFF_V1,
+    AUDIT_FOUNDATION_DECISIONS_V1,
+    AUDIT_MACHINE_SUITE_V1,
+    AUDIT_ORIGINAL_REQUEST_V1,
+    FULL_SUITE_COLLECTION_AUTHORITY_UNAVAILABLE,
+    MILESTONE_AUDIT_REPORT_PATH,
+    PRE_AUDIT_READINESS_SNAPSHOT_V1,
+    RETAINED_AUDIT_PACKAGE_PATH,
+    RISK_LIMITATIONS_REVIEW_PATH,
+    AuditPackageItem,
+    AuditPackageKind,
+    MilestoneAuditReport,
+    RiskDisposition,
+    RiskLimitationsReview,
+    RiskRecord,
+    RiskSeverity,
+)
 from equity_risk_engine.release.security import EvidenceExecution
+
+SHA_A = "sha256-" + "a" * 64
 
 
 def _digest(content: bytes) -> str:
@@ -103,7 +123,7 @@ def _candidate() -> tuple[ReleaseManifest, tuple[BundlePayload, ...]]:
         f"{name}/evidence.json": canonical_json_bytes({"component": name, "synthetic": True})
         for name in REQUIRED_COMPONENT_NAMES
     }
-    contents["audit/evidence.json"] = canonical_json_bytes(
+    contents[MILESTONE_AUDIT_REPORT_PATH] = canonical_json_bytes(
         {"recommendation": "PASS", "synthetic": True}
     )
     contents["limitations/evidence.json"] = canonical_json_bytes(
@@ -132,11 +152,13 @@ def _candidate() -> tuple[ReleaseManifest, tuple[BundlePayload, ...]]:
             sealed=True,
             compatible=True,
             classification=EvidenceClassification.SHAREABLE,
-            files=(
+            files=tuple(
                 ReleaseFile(
-                    relative_path=f"{name}/evidence.json",
-                    content_digest=_digest(contents[f"{name}/evidence.json"]),
-                ),
+                    relative_path=path,
+                    content_digest=_digest(content),
+                )
+                for path, content in sorted(contents.items())
+                if path.startswith(f"{name}/")
             ),
             limitation_ids=(limitation.limitation_id,) if name == "limitations" else (),
         )
@@ -145,8 +167,8 @@ def _candidate() -> tuple[ReleaseManifest, tuple[BundlePayload, ...]]:
     audit = ReleaseAudit(
         recommendation=AuditRecommendation.PASS,
         status=EvidenceStatus.PASSED,
-        report_path="audit/evidence.json",
-        report_digest=_digest(contents["audit/evidence.json"]),
+        report_path=MILESTONE_AUDIT_REPORT_PATH,
+        report_digest=_digest(contents[MILESTONE_AUDIT_REPORT_PATH]),
         critical_finding_count=0,
         high_finding_count=0,
         limitation_ids=(),
@@ -559,6 +581,11 @@ _CHECK_PATHS: dict[ReleaseReadinessGate, dict[str, str]] = {
         "SCHEMA_VALIDATION": "quality-gates/schema-validation.json",
         "SECURITY_SCRUB": "quality-gates/security-scrub.json",
         "FRONTEND": "quality-gates/frontend.json",
+        "STATISTICAL_EVIDENCE": "quality-gates/statistical-evidence.json",
+        "SECURITY_QUALIFICATION": "quality-gates/security-qualification.json",
+        "PERFORMANCE_CAMPAIGN": "quality-gates/performance-campaign.json",
+        "WALK_FORWARD_EVIDENCE": "quality-gates/walk-forward-evidence.json",
+        "REFERENCE_REPORT": "quality-gates/reference-report.json",
     },
     ReleaseReadinessGate.SUPPORTED_MATRIX: {
         cell: f"quality-gates/matrix-{cell}.json"
@@ -575,8 +602,8 @@ _CHECK_PATHS: dict[ReleaseReadinessGate, dict[str, str]] = {
         "LEGAL_REVIEW": "provider-and-licensing/legal-review.json",
     },
     ReleaseReadinessGate.INDEPENDENT_AUDIT: {
-        "AUDIT_PACKAGE": "audit/audit-package.json",
-        "AUDIT_REPORT": "audit/evidence.json",
+        "AUDIT_PACKAGE": "audit/audit-package-check.v1.json",
+        "AUDIT_REPORT": "audit/audit-report-check.v1.json",
     },
     ReleaseReadinessGate.LIMITATIONS: {
         "LIMITATION_REVIEW": "limitations/limitation-review.json",
@@ -609,6 +636,11 @@ _CHECK_SUBJECTS: dict[str, tuple[str, ...]] = {
     "SCHEMA_VALIDATION": (),
     "SECURITY_SCRUB": (),
     "FRONTEND": (),
+    "STATISTICAL_EVIDENCE": ("statistical-evidence/evidence.json",),
+    "SECURITY_QUALIFICATION": ("local-api-security/evidence.json",),
+    "PERFORMANCE_CAMPAIGN": ("benchmark/evidence.json",),
+    "WALK_FORWARD_EVIDENCE": ("walk-forward/evidence.json",),
+    "REFERENCE_REPORT": ("walk-forward/evidence.json",),
     **{cell: (_WHEEL_PATH,) for cell in bundle_module.SUPPORTED_RELEASE_MATRIX_CELLS},
     "PROVIDER_CONTRACT": (),
     "CREDENTIAL_CUSTODY": (),
@@ -623,6 +655,145 @@ _CHECK_SUBJECTS: dict[str, tuple[str, ...]] = {
     "WHEEL_PUBLICATION": (_WHEEL_PATH,),
     "SDIST_PUBLICATION": (_SDIST_PATH,),
 }
+
+_AUDIT_INPUT_PATHS = {
+    AuditPackageKind.ORIGINAL_REQUEST: "audit/input/original-request.v1.json",
+    AuditPackageKind.FOUNDATION_AND_DECISIONS: "audit/input/foundation-decisions.v1.json",
+    AuditPackageKind.FINAL_DIFF: "audit/input/final-diff.v1.json",
+    AuditPackageKind.FULL_SUITE_OUTPUT: "audit/input/full-suite-output.v1.json",
+    AuditPackageKind.RELEASE_EVIDENCE: "audit/input/pre-audit-readiness.v1.json",
+    AuditPackageKind.BENCHMARK: "audit/input/performance-campaign.v1.json",
+    AuditPackageKind.REFERENCE_REPORT: "audit/input/release-reference-archive.v1.json",
+    AuditPackageKind.RISK_AND_LIMITATIONS: "audit/input/risk-limitations-review.v1.json",
+}
+
+
+def _identified_content(payload: dict[str, object], *, identity_field: str) -> bytes:
+    return canonical_json_bytes({identity_field: canonical_sha256_id(payload), **payload})
+
+
+def _strict_audit_subject_contents(*, source_commit: str, limitation_id: str) -> dict[str, bytes]:
+    request = _identified_content(
+        {
+            "contract_id": AUDIT_ORIGINAL_REQUEST_V1,
+            "request_text": "Independently audit the exact Milestone 7 candidate.",
+        },
+        identity_field="record_id",
+    )
+    foundation = _identified_content(
+        {
+            "accepted": True,
+            "contract_id": AUDIT_FOUNDATION_DECISIONS_V1,
+            "decision_ids": ["D164", "D165", "D166"],
+            "foundation_id": "M7_HARDENING_AND_RELEASE_1",
+        },
+        identity_field="record_id",
+    )
+    final_diff = _identified_content(
+        {
+            "base_commit": "1" * 40,
+            "changed_paths": ["src/equity_risk_engine/release/bundle.py"],
+            "contract_id": AUDIT_FINAL_DIFF_V1,
+            "diff_digest": SHA_A,
+            "source_commit": source_commit,
+        },
+        identity_field="record_id",
+    )
+    full_suite = _identified_content(
+        {
+            "collection_digest": SHA_A,
+            "collected_count": 2,
+            "command_id": "PYTEST_FULL_PROJECT_SUITE_V1",
+            "contract_id": AUDIT_MACHINE_SUITE_V1,
+            "eligible": False,
+            "error_count": 0,
+            "exit_code": 0,
+            "failed_count": 0,
+            "full_suite_check_evidence_id": SHA_A,
+            "junit_digest": SHA_A,
+            "passed_count": 2,
+            "reason_code": FULL_SUITE_COLLECTION_AUTHORITY_UNAVAILABLE,
+            "semantic_pass": False,
+            "skipped_count": 0,
+            "source_commit": source_commit,
+        },
+        identity_field="suite_id",
+    )
+    pre_audit = _identified_content(
+        {
+            "contract_id": PRE_AUDIT_READINESS_SNAPSHOT_V1,
+            "included_gates": sorted(
+                gate.value
+                for gate in ReleaseReadinessGate
+                if gate
+                not in {
+                    ReleaseReadinessGate.INDEPENDENT_AUDIT,
+                    ReleaseReadinessGate.PUBLICATION,
+                }
+            ),
+            "release_tag": "v1.0.0-rc.1",
+            "release_version": "1.0.0rc1",
+            "source_commit": source_commit,
+        },
+        identity_field="snapshot_id",
+    )
+    performance = canonical_json_bytes(
+        {"contract_id": "TEST_PERFORMANCE_CAMPAIGN_V1", "retained": True}
+    )
+    reference = canonical_json_bytes(
+        {"contract_id": "TEST_RELEASE_REFERENCE_ARCHIVE_V1", "retained": True}
+    )
+    risk_review = RiskLimitationsReview(
+        records=(
+            RiskRecord(
+                risk_id="M7_TEST_RISK",
+                severity=RiskSeverity.LOW,
+                disposition=RiskDisposition.RESOLVED,
+                evidence_digest=SHA_A,
+            ),
+        ),
+        limitation_ids=(limitation_id,),
+    ).canonical_bytes()
+    content_by_reference = {
+        _AUDIT_INPUT_PATHS[AuditPackageKind.ORIGINAL_REQUEST]: request,
+        _AUDIT_INPUT_PATHS[AuditPackageKind.FOUNDATION_AND_DECISIONS]: foundation,
+        _AUDIT_INPUT_PATHS[AuditPackageKind.FINAL_DIFF]: final_diff,
+        _AUDIT_INPUT_PATHS[AuditPackageKind.FULL_SUITE_OUTPUT]: full_suite,
+        _AUDIT_INPUT_PATHS[AuditPackageKind.RELEASE_EVIDENCE]: pre_audit,
+        _AUDIT_INPUT_PATHS[AuditPackageKind.BENCHMARK]: performance,
+        _AUDIT_INPUT_PATHS[AuditPackageKind.REFERENCE_REPORT]: reference,
+        _AUDIT_INPUT_PATHS[AuditPackageKind.RISK_AND_LIMITATIONS]: risk_review,
+    }
+    items = tuple(
+        AuditPackageItem(
+            kind=kind,
+            evidence_reference=_AUDIT_INPUT_PATHS[kind],
+            evidence_digest=_digest(content_by_reference[_AUDIT_INPUT_PATHS[kind]]),
+        )
+        for kind in AuditPackageKind
+    )
+    snapshot_payload = json.loads(pre_audit)
+    identity = {
+        "candidate_binding_id": SHA_A,
+        "items": [item.canonical_payload() for item in items],
+        "pre_audit_snapshot_id": snapshot_payload["snapshot_id"],
+    }
+    package_id = canonical_sha256_id(identity)
+    package = canonical_json_bytes({"audit_package_id": package_id, **identity})
+    report = MilestoneAuditReport(
+        candidate_binding_id=SHA_A,
+        audit_package_id=package_id,
+        auditor_id="independent-auditor",
+        auditor_identity_digest=SHA_A,
+        recommendation=AuditRecommendation.PASS,
+        findings=(),
+    ).canonical_bytes()
+    return {
+        **content_by_reference,
+        RETAINED_AUDIT_PACKAGE_PATH: package,
+        MILESTONE_AUDIT_REPORT_PATH: report,
+        RISK_LIMITATIONS_REVIEW_PATH: risk_review,
+    }
 
 
 def _rebuild_manifest(
@@ -747,6 +918,7 @@ def _check_facts(
         facts = {
             "collected_count": 100,
             "passed_count": 100,
+            "skipped_count": 0,
             "failed_count": 0,
             "error_count": 0,
             "exit_code": 0,
@@ -771,6 +943,53 @@ def _check_facts(
             "build_exit_code": 0,
             "browser_engine_count": 3,
             "accessibility_violation_count": 0,
+        }
+    elif code == "STATISTICAL_EVIDENCE":
+        facts = {
+            "content_digest": _digest(contents["statistical-evidence/evidence.json"]),
+            "statistical_evidence_id": SHA_A,
+            "reference_case_count": 10,
+            "worker_execution_count": 3,
+        }
+    elif code == "SECURITY_QUALIFICATION":
+        facts = {
+            "content_digest": _digest(contents["local-api-security/evidence.json"]),
+            "security_qualification_id": SHA_A,
+            "provider_control_count": 10,
+            "loopback_control_count": 11,
+            "network_phase_count": 5,
+            "browser_engine_count": 3,
+            "browser_control_count": 30,
+            "inventory_scrub_count": 2,
+        }
+    elif code == "PERFORMANCE_CAMPAIGN":
+        facts = {
+            "content_digest": _digest(contents["benchmark/evidence.json"]),
+            "campaign_id": SHA_A,
+            "measurement_count": 30,
+            "workflow_pair_count": 3,
+        }
+    elif code == "WALK_FORWARD_EVIDENCE":
+        facts = {
+            "content_digest": _digest(contents["walk-forward/evidence.json"]),
+            "reference_evidence_id": SHA_A,
+            "origin_count": 41,
+            "schedule_row_count": 82,
+            "forecast_package_count": 246,
+            "realization_package_count": 82,
+            "included_observation_count": 656,
+            "complete_ten_session_origin_count": 41,
+            "short_segment_exclusion_count": 0,
+            "package_record_count": 334,
+            "promotion_state_count": 6,
+        }
+    elif code == "REFERENCE_REPORT":
+        facts = {
+            "content_digest": _digest(contents["walk-forward/evidence.json"]),
+            "report_html_digest": SHA_A,
+            "report_context_digest": SHA_A,
+            "report_reconciliation_digest": SHA_A,
+            "source_cell_count": 430,
         }
     elif code in bundle_module.SUPPORTED_RELEASE_MATRIX_CELLS:
         if code == "node-browser-linux-x86_64":
@@ -857,6 +1076,11 @@ def _check_facts(
             "SCHEMA_VALIDATION": ("invalid_schema_count", 1),
             "SECURITY_SCRUB": ("finding_count", 1),
             "FRONTEND": ("unit_failed_count", 1),
+            "STATISTICAL_EVIDENCE": ("reference_case_count", 0),
+            "SECURITY_QUALIFICATION": ("provider_control_count", 0),
+            "PERFORMANCE_CAMPAIGN": ("measurement_count", 0),
+            "WALK_FORWARD_EVIDENCE": ("origin_count", 0),
+            "REFERENCE_REPORT": ("source_cell_count", 0),
             "PROVIDER_CONTRACT": ("unresolved_control_count", 1),
             "CREDENTIAL_CUSTODY": ("token_exposure_count", 1),
             "LIVE_PROVIDER": ("observed_request_count", 0),
@@ -1202,7 +1426,7 @@ def test_preflight_independently_validates_and_cross_binds_bundle_evidence(
     assert result.evidence.candidate_binding.bundle_id == assembled.bundle_id
     assert {
         gate for gate in ReleaseReadinessGate if not result.evidence.record(gate).semantic_pass
-    } == {ReleaseReadinessGate.SUPPORTED_MATRIX, ReleaseReadinessGate.PUBLICATION}
+    } == set(ReleaseReadinessGate)
     assert set(result.blockers) == _GATE_BLOCKERS
     assert ReleaseReadinessBlocker.BUNDLE_MANIFEST_INELIGIBLE not in result.blockers
     assert ReleaseReadinessBlocker.BUNDLE_SOURCE_MISMATCH not in result.blockers
@@ -1240,7 +1464,7 @@ def test_semantically_valid_synthetic_fixture_never_authorizes_release_or_public
     assert candidate.evidence is not None
     assert {
         gate for gate in ReleaseReadinessGate if not candidate.evidence.record(gate).semantic_pass
-    } == {ReleaseReadinessGate.SUPPORTED_MATRIX, ReleaseReadinessGate.PUBLICATION}
+    } == set(ReleaseReadinessGate)
     assert not any(candidate.evidence.record(gate).eligible for gate in ReleaseReadinessGate)
 
 
@@ -1422,6 +1646,310 @@ def test_passing_full_suite_result_cannot_bind_opaque_failed_support(
     assert not components.eligible
 
 
+def test_recomputed_retained_fact_only_claims_never_become_semantic_truth(
+    tmp_path: Path,
+) -> None:
+    root, commit = _clean_release_checkout(tmp_path)
+    affected = {
+        ReleaseReadinessGate.COMPONENTS,
+        ReleaseReadinessGate.INDEPENDENT_AUDIT,
+        ReleaseReadinessGate.LIMITATIONS,
+    }
+    manifest, payloads, _, _, _ = _candidate_with_readiness(
+        commit,
+        retained_artifact_gates=affected,
+    )
+    result = _materialize_preflight(
+        tmp_path,
+        root=root,
+        commit=commit,
+        manifest=manifest,
+        payloads=payloads,
+        name="recomputed-fact-only-claims",
+    )
+    assert result.evidence is not None
+    for gate, codes in {
+        ReleaseReadinessGate.COMPONENTS: {
+            "MILESTONE_ITEMS_COMPLETE",
+            "FULL_SUITE",
+            "FRONTEND",
+        },
+        ReleaseReadinessGate.INDEPENDENT_AUDIT: {"AUDIT_PACKAGE", "AUDIT_REPORT"},
+        ReleaseReadinessGate.LIMITATIONS: {"LIMITATION_REVIEW"},
+    }.items():
+        bound = result.evidence.record(gate)
+        assert bound.artifact.origin is GateEvidenceOrigin.RETAINED_EXECUTED_EVIDENCE
+        assert all(not check.subjects for check in bound.checks if check.check_code in codes)
+        assert not bound.semantic_pass
+        assert not bound.eligible
+
+
+def test_audit_and_limitation_gates_parse_exact_retained_owner_evidence(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from equity_risk_engine.release import performance as performance_module
+    from equity_risk_engine.release import reference as reference_module
+
+    root, commit = _clean_release_checkout(tmp_path)
+    base, _ = _candidate()
+    strict = _strict_audit_subject_contents(
+        source_commit=commit,
+        limitation_id=base.limitations[0].limitation_id,
+    )
+    input_paths = tuple(_AUDIT_INPUT_PATHS.values())
+    package_subjects = (RETAINED_AUDIT_PACKAGE_PATH, *input_paths)
+    report_subjects = (
+        MILESTONE_AUDIT_REPORT_PATH,
+        RETAINED_AUDIT_PACKAGE_PATH,
+        *input_paths,
+    )
+    monkeypatch.setattr(
+        performance_module,
+        "parse_performance_campaign",
+        lambda _: object(),
+    )
+    monkeypatch.setattr(
+        reference_module,
+        "parse_release_reference_archive",
+        lambda _: object(),
+        raising=False,
+    )
+    manifest, payloads, _, _, _ = _candidate_with_readiness(
+        commit,
+        retained_artifact_gates={
+            ReleaseReadinessGate.INDEPENDENT_AUDIT,
+            ReleaseReadinessGate.LIMITATIONS,
+        },
+        extra_contents=strict,
+        check_subject_overrides={
+            "AUDIT_PACKAGE": package_subjects,
+            "AUDIT_REPORT": report_subjects,
+            "LIMITATION_REVIEW": (RISK_LIMITATIONS_REVIEW_PATH,),
+        },
+    )
+    result = _materialize_preflight(
+        tmp_path,
+        root=root,
+        commit=commit,
+        manifest=manifest,
+        payloads=payloads,
+        name="strict-audit-and-limitations",
+    )
+    assert result.evidence is not None
+    audit = result.evidence.record(ReleaseReadinessGate.INDEPENDENT_AUDIT)
+    limitations = result.evidence.record(ReleaseReadinessGate.LIMITATIONS)
+    # D166 keeps structurally parsed audit bytes ineligible until the prior readiness
+    # graph and auditor authority are independently verifiable.
+    assert not audit.semantic_pass
+    assert not audit.eligible
+    assert limitations.semantic_pass and limitations.eligible
+    assert manifest.audit.report_path == MILESTONE_AUDIT_REPORT_PATH
+    assert manifest.audit.report_digest == _digest(strict[MILESTONE_AUDIT_REPORT_PATH])
+
+
+def test_arbitrary_pass_report_cannot_replace_the_owner_audit_report(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from equity_risk_engine.release import performance as performance_module
+    from equity_risk_engine.release import reference as reference_module
+
+    root, commit = _clean_release_checkout(tmp_path)
+    base, _ = _candidate()
+    strict = _strict_audit_subject_contents(
+        source_commit=commit,
+        limitation_id=base.limitations[0].limitation_id,
+    )
+    strict[MILESTONE_AUDIT_REPORT_PATH] = canonical_json_bytes(
+        {"recommendation": "PASS", "synthetic": True}
+    )
+    input_paths = tuple(_AUDIT_INPUT_PATHS.values())
+    monkeypatch.setattr(performance_module, "parse_performance_campaign", lambda _: object())
+    monkeypatch.setattr(
+        reference_module,
+        "parse_release_reference_archive",
+        lambda _: object(),
+        raising=False,
+    )
+    manifest, payloads, _, _, _ = _candidate_with_readiness(
+        commit,
+        retained_artifact_gates={ReleaseReadinessGate.INDEPENDENT_AUDIT},
+        extra_contents=strict,
+        check_subject_overrides={
+            "AUDIT_PACKAGE": (RETAINED_AUDIT_PACKAGE_PATH, *input_paths),
+            "AUDIT_REPORT": (
+                MILESTONE_AUDIT_REPORT_PATH,
+                RETAINED_AUDIT_PACKAGE_PATH,
+                *input_paths,
+            ),
+        },
+    )
+    result = _materialize_preflight(
+        tmp_path,
+        root=root,
+        commit=commit,
+        manifest=manifest,
+        payloads=payloads,
+        name="arbitrary-owner-audit-report",
+    )
+    assert result.evidence is not None
+    audit = result.evidence.record(ReleaseReadinessGate.INDEPENDENT_AUDIT)
+    assert not audit.semantic_pass
+    assert not audit.eligible
+
+
+def test_full_suite_check_requires_exact_collection_but_stays_false_without_authority(
+    tmp_path: Path,
+) -> None:
+    root, commit = _clean_release_checkout(tmp_path)
+    junit_path = "quality-gates/full-suite.junit.xml"
+    collection_path = "quality-gates/full-suite-collection.v1.json"
+    envelope_path = "quality-gates/full-suite-machine.v1.json"
+    node_ids = ("unit::one", "unit::two", "unit::platform")
+    junit = (
+        b'<testsuites tests="3" failures="0" errors="0" skipped="1">'
+        b'<testsuite name="pytest" tests="3" failures="0" errors="0" skipped="1">'
+        b'<testcase classname="unit" name="one"/>'
+        b'<testcase classname="unit" name="two"/>'
+        b'<testcase classname="unit" name="platform"><skipped message="qualified CI"/>'
+        b"</testcase>"
+        b"</testsuite></testsuites>"
+    )
+
+    def collection(*, nodes: tuple[str, ...], source_commit: str = commit) -> bytes:
+        return _identified_content(
+            {
+                "collection_command_id": "PYTEST_EXACT_PROJECT_COLLECTION_V1",
+                "contract_id": "FULL_SUITE_COLLECTION_EVIDENCE_V1",
+                "node_ids": list(nodes),
+                "source_commit": source_commit,
+                "test_source_inventory_digest": SHA_A,
+            },
+            identity_field="collection_id",
+        )
+
+    collection_content = collection(nodes=node_ids)
+    envelope = canonical_json_bytes(
+        {
+            "collection_digest": _digest(collection_content),
+            "command_id": "PYTEST_FULL_PROJECT_SUITE_V1",
+            "contract_id": "FULL_SUITE_MACHINE_EVIDENCE_V1",
+            "exit_code": 0,
+            "junit_digest": _digest(junit),
+            "source_commit": commit,
+            "test_source_inventory_digest": SHA_A,
+        }
+    )
+    manifest, payloads, _, _, _ = _candidate_with_readiness(
+        commit,
+        retained_artifact_gates={ReleaseReadinessGate.COMPONENTS},
+        extra_contents={
+            collection_path: collection_content,
+            junit_path: junit,
+            envelope_path: envelope,
+        },
+        check_subject_overrides={"FULL_SUITE": (collection_path, junit_path, envelope_path)},
+        check_fact_overrides={
+            "FULL_SUITE": {
+                "collected_count": 3,
+                "passed_count": 2,
+                "skipped_count": 1,
+            }
+        },
+    )
+    result = _materialize_preflight(
+        tmp_path,
+        root=root,
+        commit=commit,
+        manifest=manifest,
+        payloads=payloads,
+        name="machine-full-suite",
+    )
+    assert result.evidence is not None
+    assert result.candidate_binding is not None
+    components = result.evidence.record(ReleaseReadinessGate.COMPONENTS)
+    index = next(
+        index for index, item in enumerate(components.checks) if item.check_code == "FULL_SUITE"
+    )
+    check = components.checks[index]
+    supports = components.supports[index]
+    assert bundle_module._junit_summary(junit)[-1] == node_ids
+    assert bundle_module._full_suite_collection(
+        collection_content,
+        binding=result.candidate_binding,
+    ) == (node_ids, SHA_A)
+    assert not bundle_module._check_semantic_pass(
+        check,
+        supports=supports,
+        binding=result.candidate_binding,
+        manifest=manifest,
+    )
+
+    contradictory = ReleaseGateCheckEvidence(
+        check_code="FULL_SUITE",
+        subjects=check.subjects,
+        facts=check.facts | {"passed_count": 3, "skipped_count": 0},
+    )
+    assert not bundle_module._check_semantic_pass(
+        contradictory,
+        supports=supports,
+        binding=result.candidate_binding,
+        manifest=manifest,
+    )
+
+    subset_junit = junit.replace(
+        b'<testcase classname="unit" name="two"/>',
+        b"",
+    ).replace(b'tests="3"', b'tests="2"')
+    subset_envelope = canonical_json_bytes(
+        {
+            **json.loads(envelope),
+            "junit_digest": _digest(subset_junit),
+        }
+    )
+    assert not bundle_module._full_suite_semantic_pass(
+        check,
+        supports=(
+            BundlePayload(relative_path=collection_path, content=collection_content),
+            BundlePayload(relative_path=junit_path, content=subset_junit),
+            BundlePayload(relative_path=envelope_path, content=subset_envelope),
+        ),
+        binding=result.candidate_binding,
+    )
+
+    altered_collection = collection(nodes=("unit::one", "unit::two", "unit::changed"))
+    altered_envelope = canonical_json_bytes(
+        {
+            **json.loads(envelope),
+            "collection_digest": _digest(altered_collection),
+        }
+    )
+    assert not bundle_module._full_suite_semantic_pass(
+        check,
+        supports=(
+            BundlePayload(relative_path=collection_path, content=altered_collection),
+            BundlePayload(relative_path=junit_path, content=junit),
+            BundlePayload(relative_path=envelope_path, content=altered_envelope),
+        ),
+        binding=result.candidate_binding,
+    )
+
+    duplicate_junit = junit.replace(
+        b'<testcase classname="unit" name="two"/>',
+        b'<testcase classname="unit" name="one"/>',
+    )
+    with pytest.raises(ReleaseBundleError, match="RELEASE_FULL_SUITE_INVALID"):
+        bundle_module._junit_summary(duplicate_junit)
+
+    wrong_source_collection = collection(nodes=node_ids, source_commit="f" * 40)
+    with pytest.raises(ReleaseBundleError, match="RELEASE_FULL_SUITE_INVALID"):
+        bundle_module._full_suite_collection(
+            wrong_source_collection,
+            binding=result.candidate_binding,
+        )
+
+
 def test_matrix_pass_assertions_cannot_qualify_from_failed_opaque_output(
     tmp_path: Path,
 ) -> None:
@@ -1518,7 +2046,7 @@ def test_valid_unrelated_or_wrong_version_archive_cannot_satisfy_candidate(
     assert not distribution.eligible
 
 
-def test_manifest_bound_arbitrary_pass_audit_report_is_rejected(
+def test_arbitrary_pass_audit_gate_wrapper_is_rejected(
     tmp_path: Path,
 ) -> None:
     root, commit = _clean_release_checkout(tmp_path)
@@ -1527,10 +2055,7 @@ def test_manifest_bound_arbitrary_pass_audit_report_is_rejected(
         commit,
         check_content_overrides={"AUDIT_REPORT": arbitrary},
     )
-    assert (
-        manifest.audit.report_path
-        == _CHECK_PATHS[ReleaseReadinessGate.INDEPENDENT_AUDIT]["AUDIT_REPORT"]
-    )
+    assert manifest.audit.report_path == MILESTONE_AUDIT_REPORT_PATH
     assert manifest.audit.report_digest == _digest(arbitrary)
     with pytest.raises(ReleaseBundleError, match="RELEASE_GATE_CHECK_INVALID"):
         _materialize_preflight(
@@ -1638,7 +2163,7 @@ def test_approved_external_authority_enum_cannot_authorize_provider_use(
     )
     assert result.evidence is not None
     provider = result.evidence.record(ReleaseReadinessGate.PROVIDER)
-    assert provider.semantic_pass
+    assert not provider.semantic_pass
     assert provider.authority is not None
     assert provider.authority.decision is GateAuthorityDecision.APPROVED
     assert provider.authority.origin is GateAuthorityOrigin.AUTHORIZED_EXTERNAL_RECORD

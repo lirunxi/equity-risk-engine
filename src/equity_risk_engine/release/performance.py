@@ -7,6 +7,7 @@ or report implementation.
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import re
@@ -1534,6 +1535,543 @@ class PerformanceCampaign:
         return self
 
 
+_EnumT = TypeVar("_EnumT", bound=StrEnum)
+
+_CAMPAIGN_FIELDS: Final = {
+    "campaign_id",
+    "contract_id",
+    "measurement_policy_id",
+    "measurements",
+    "observer_id",
+    "quota_preflight",
+    "warmup",
+    "workflow_pairs",
+}
+_WARMUP_FIELDS: Final = {
+    "execution",
+    "execution_id",
+    "measured",
+    "phase_output_digests",
+    "retained",
+    "status",
+    "warmup_id",
+}
+_PREFLIGHT_FIELDS: Final = {
+    "available_openfigi_calls",
+    "available_tiingo_calls",
+    "disposition",
+    "duration_seconds",
+    "evidence_reference",
+    "execution",
+    "failure_code",
+    "network_attempt_count",
+    "partial_acquisition_count",
+    "position_count",
+    "predicted_completion_seconds",
+    "preflight_id",
+    "required_openfigi_calls",
+    "required_tiingo_calls",
+    "retained",
+}
+_MEASUREMENT_FIELDS: Final = {
+    "browser_engine",
+    "evidence_reference",
+    "execution",
+    "execution_id",
+    "lineage",
+    "measurement_id",
+    "observation",
+    "output",
+    "phase",
+    "repetition",
+    "retained",
+    "role",
+    "status",
+}
+_LINEAGE_FIELDS: Final = {
+    "code_source_digest",
+    "code_source_id",
+    "command_arguments",
+    "command_digest",
+    "command_id",
+    "configuration_digest",
+    "configuration_id",
+    "dependency_lock_digest",
+    "dependency_lock_id",
+    "environment",
+    "environment_digest",
+    "environment_id",
+    "fixture_digest",
+    "fixture_id",
+    "lineage_id",
+    "numerical_profile_digest",
+    "numerical_profile_id",
+}
+_OBSERVATION_FIELDS: Final = {
+    "coverage_observer_state",
+    "cpu_seconds",
+    "duration_seconds",
+    "escaped_worker_pids",
+    "exit_code",
+    "exit_state",
+    "network_attempt_count",
+    "network_observation",
+    "observation_id",
+    "out_of_memory",
+    "peak_process_tree_rss_bytes",
+    "peak_swap_growth_bytes",
+    "pressure_sample_interval_seconds",
+    "pressure_samples",
+    "process_containment",
+    "process_containment_attestation",
+    "rss_sample_interval_seconds",
+    "rss_samples",
+}
+_ATTESTATION_FIELDS: Final = {
+    "attestation_id",
+    "authority_digest",
+    "authority_id",
+    "backend",
+    "evidence_reference",
+    "execution",
+    "observed_processes_digest",
+    "retained",
+    "scope_digest",
+    "scope_id",
+    "status",
+    "terminal_processes_digest",
+}
+_OUTPUT_FIELDS: Final = {
+    "completeness",
+    "numerical_precision_passed",
+    "output_digest",
+    "output_id",
+    "sealed",
+    "source_output_digest",
+}
+_PAIR_FIELDS: Final = {
+    "calculation_measurement_id",
+    "combined_duration_seconds",
+    "pair_id",
+    "repetition",
+    "report_measurement_id",
+}
+
+
+def _campaign_json(content: bytes) -> object:
+    if type(content) is not bytes:
+        raise _error("PERFORMANCE_CAMPAIGN_JSON_INVALID", "content")
+
+    def pairs(rows: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in rows:
+            if key in result:
+                raise ValueError("duplicate key")
+            result[key] = value
+        return result
+
+    def constant(value: str) -> object:
+        raise ValueError(value)
+
+    try:
+        decoded: object = json.loads(
+            content,
+            object_pairs_hook=pairs,
+            parse_constant=constant,
+        )
+    except (UnicodeError, json.JSONDecodeError, ValueError):
+        raise _error("PERFORMANCE_CAMPAIGN_JSON_INVALID", "content") from None
+    return decoded
+
+
+def _campaign_mapping(value: object, fields: set[str], *, field: str) -> dict[str, object]:
+    if type(value) is not dict or set(cast(dict[object, object], value)) != fields:
+        raise _error("PERFORMANCE_CAMPAIGN_SCHEMA_INVALID", field)
+    if any(type(key) is not str for key in cast(dict[object, object], value)):
+        raise _error("PERFORMANCE_CAMPAIGN_SCHEMA_INVALID", field)
+    return cast(dict[str, object], value)
+
+
+def _campaign_sequence(value: object, *, field: str) -> tuple[object, ...]:
+    if type(value) is not list:
+        raise _error("PERFORMANCE_CAMPAIGN_SCHEMA_INVALID", field)
+    return tuple(cast(list[object], value))
+
+
+def _campaign_enum(enum_type: type[_EnumT], value: object, *, field: str) -> _EnumT:
+    if type(value) is not str:
+        raise _error("PERFORMANCE_CAMPAIGN_SCHEMA_INVALID", field)
+    try:
+        return enum_type(value)
+    except ValueError:
+        raise _error("PERFORMANCE_CAMPAIGN_SCHEMA_INVALID", field) from None
+
+
+def _require_campaign_payload(
+    actual: Mapping[str, object], expected: Mapping[str, object], *, field: str
+) -> None:
+    if actual != expected:
+        raise _error("PERFORMANCE_CAMPAIGN_IDENTITY_MISMATCH", field)
+
+
+def _parse_environment_setting(value: object) -> EnvironmentSetting:
+    row = _campaign_mapping(value, {"name", "value"}, field="environment")
+    result = EnvironmentSetting(row["name"], row["value"])
+    _require_campaign_payload(row, result.canonical_payload(), field="environment")
+    return result
+
+
+def _parse_performance_lineage(value: object) -> PerformanceLineage:
+    row = _campaign_mapping(value, _LINEAGE_FIELDS, field="lineage")
+    result = PerformanceLineage(
+        code_source_id=row["code_source_id"],
+        code_source_digest=row["code_source_digest"],
+        dependency_lock_id=row["dependency_lock_id"],
+        dependency_lock_digest=row["dependency_lock_digest"],
+        configuration_id=row["configuration_id"],
+        configuration_digest=row["configuration_digest"],
+        fixture_id=row["fixture_id"],
+        fixture_digest=row["fixture_digest"],
+        numerical_profile_id=row["numerical_profile_id"],
+        numerical_profile_digest=row["numerical_profile_digest"],
+        command_id=row["command_id"],
+        command_digest=row["command_digest"],
+        environment_id=row["environment_id"],
+        environment_digest=row["environment_digest"],
+        command_arguments=_campaign_sequence(
+            row["command_arguments"], field="lineage.command_arguments"
+        ),
+        environment=tuple(
+            _parse_environment_setting(item)
+            for item in _campaign_sequence(row["environment"], field="lineage.environment")
+        ),
+    )
+    _require_campaign_payload(row, result.canonical_payload(), field="lineage")
+    return result
+
+
+def _parse_process_resource(value: object) -> ProcessResource:
+    row = _campaign_mapping(
+        value,
+        {
+            "create_time_ns",
+            "pid",
+            "rss_bytes",
+            "system_cpu_seconds",
+            "user_cpu_seconds",
+        },
+        field="process_resource",
+    )
+    result = ProcessResource(
+        pid=row["pid"],
+        create_time_ns=row["create_time_ns"],
+        rss_bytes=row["rss_bytes"],
+        user_cpu_seconds=row["user_cpu_seconds"],
+        system_cpu_seconds=row["system_cpu_seconds"],
+    )
+    _require_campaign_payload(row, result.canonical_payload(), field="process_resource")
+    return result
+
+
+def _parse_rss_sample(value: object) -> ProcessTreeRssSample:
+    row = _campaign_mapping(
+        value,
+        {"aggregate_rss_bytes", "elapsed_monotonic_ns", "processes"},
+        field="rss_sample",
+    )
+    result = ProcessTreeRssSample(
+        elapsed_monotonic_ns=row["elapsed_monotonic_ns"],
+        processes=tuple(
+            _parse_process_resource(item)
+            for item in _campaign_sequence(row["processes"], field="rss_sample.processes")
+        ),
+    )
+    _require_campaign_payload(row, result.canonical_payload(), field="rss_sample")
+    return result
+
+
+def _parse_pressure_sample(value: object) -> PressureSwapSample:
+    row = _campaign_mapping(
+        value,
+        {
+            "elapsed_monotonic_ns",
+            "pressure_observable",
+            "pressure_state",
+            "role",
+            "swap_used_bytes",
+        },
+        field="pressure_sample",
+    )
+    result = PressureSwapSample(
+        elapsed_monotonic_ns=row["elapsed_monotonic_ns"],
+        role=_campaign_enum(PressureSampleRole, row["role"], field="pressure_sample.role"),
+        pressure_state=_campaign_enum(
+            PressureState,
+            row["pressure_state"],
+            field="pressure_sample.pressure_state",
+        ),
+        swap_used_bytes=row["swap_used_bytes"],
+        pressure_observable=row["pressure_observable"],
+    )
+    _require_campaign_payload(row, result.canonical_payload(), field="pressure_sample")
+    return result
+
+
+def _parse_containment_attestation(value: object) -> ProcessContainmentAttestation | None:
+    if value is None:
+        return None
+    row = _campaign_mapping(value, _ATTESTATION_FIELDS, field="containment_attestation")
+    result = ProcessContainmentAttestation(
+        authority_id=row["authority_id"],
+        authority_digest=row["authority_digest"],
+        backend=_campaign_enum(
+            ProcessContainmentBackend,
+            row["backend"],
+            field="containment_attestation.backend",
+        ),
+        scope_id=row["scope_id"],
+        scope_digest=row["scope_digest"],
+        observed_processes_digest=row["observed_processes_digest"],
+        terminal_processes_digest=row["terminal_processes_digest"],
+        evidence_reference=row["evidence_reference"],
+        status=_campaign_enum(
+            EvidenceStatus,
+            row["status"],
+            field="containment_attestation.status",
+        ),
+        execution=_campaign_enum(
+            PerformanceExecution,
+            row["execution"],
+            field="containment_attestation.execution",
+        ),
+        retained=row["retained"],
+    )
+    _require_campaign_payload(row, result.canonical_payload(), field="containment_attestation")
+    return result
+
+
+def _parse_resource_observation(value: object) -> ResourceObservation:
+    row = _campaign_mapping(value, _OBSERVATION_FIELDS, field="observation")
+    result = ResourceObservation(
+        duration_seconds=row["duration_seconds"],
+        cpu_seconds=row["cpu_seconds"],
+        rss_sample_interval_seconds=row["rss_sample_interval_seconds"],
+        pressure_sample_interval_seconds=row["pressure_sample_interval_seconds"],
+        rss_samples=tuple(
+            _parse_rss_sample(item)
+            for item in _campaign_sequence(row["rss_samples"], field="observation.rss_samples")
+        ),
+        pressure_samples=tuple(
+            _parse_pressure_sample(item)
+            for item in _campaign_sequence(
+                row["pressure_samples"], field="observation.pressure_samples"
+            )
+        ),
+        exit_state=_campaign_enum(
+            ProcessExitState,
+            row["exit_state"],
+            field="observation.exit_state",
+        ),
+        exit_code=row["exit_code"],
+        out_of_memory=row["out_of_memory"],
+        escaped_worker_pids=_campaign_sequence(
+            row["escaped_worker_pids"], field="observation.escaped_worker_pids"
+        ),
+        process_containment=_campaign_enum(
+            ProcessContainmentQualification,
+            row["process_containment"],
+            field="observation.process_containment",
+        ),
+        process_containment_attestation=_parse_containment_attestation(
+            row["process_containment_attestation"]
+        ),
+        network_observation=_campaign_enum(
+            NetworkObservation,
+            row["network_observation"],
+            field="observation.network_observation",
+        ),
+        network_attempt_count=row["network_attempt_count"],
+        coverage_observer_state=_campaign_enum(
+            CoverageObserverState,
+            row["coverage_observer_state"],
+            field="observation.coverage_observer_state",
+        ),
+    )
+    _require_campaign_payload(row, result.canonical_payload(), field="observation")
+    return result
+
+
+def _parse_validated_output(value: object) -> ValidatedOutput:
+    row = _campaign_mapping(value, _OUTPUT_FIELDS, field="output")
+    result = ValidatedOutput(
+        output_id=row["output_id"],
+        output_digest=row["output_digest"],
+        source_output_digest=row["source_output_digest"],
+        completeness=_campaign_enum(
+            PerformanceCompleteness,
+            row["completeness"],
+            field="output.completeness",
+        ),
+        sealed=row["sealed"],
+        numerical_precision_passed=row["numerical_precision_passed"],
+    )
+    _require_campaign_payload(row, result.canonical_payload(), field="output")
+    return result
+
+
+def _parse_performance_measurement(value: object) -> PerformanceMeasurement:
+    row = _campaign_mapping(value, _MEASUREMENT_FIELDS, field="measurement")
+    browser_value = row["browser_engine"]
+    browser_engine = (
+        None
+        if browser_value is None
+        else _campaign_enum(BrowserEngine, browser_value, field="measurement.browser_engine")
+    )
+    result = PerformanceMeasurement(
+        phase=_campaign_enum(PerformancePhase, row["phase"], field="measurement.phase"),
+        role=_campaign_enum(MeasurementRole, row["role"], field="measurement.role"),
+        repetition=row["repetition"],
+        browser_engine=browser_engine,
+        execution_id=row["execution_id"],
+        evidence_reference=row["evidence_reference"],
+        lineage=_parse_performance_lineage(row["lineage"]),
+        output=_parse_validated_output(row["output"]),
+        observation=_parse_resource_observation(row["observation"]),
+        status=_campaign_enum(EvidenceStatus, row["status"], field="measurement.status"),
+        execution=_campaign_enum(
+            PerformanceExecution,
+            row["execution"],
+            field="measurement.execution",
+        ),
+        retained=row["retained"],
+    )
+    _require_campaign_payload(row, result.canonical_payload(), field="measurement")
+    return result
+
+
+def _parse_warmup(value: object) -> FunctionalWarmupEvidence:
+    row = _campaign_mapping(value, _WARMUP_FIELDS, field="warmup")
+    phase_output_digests: list[tuple[PerformancePhase, object]] = []
+    for value_row in _campaign_sequence(
+        row["phase_output_digests"], field="warmup.phase_output_digests"
+    ):
+        digest_row = _campaign_mapping(
+            value_row,
+            {"output_digest", "phase"},
+            field="warmup.phase_output_digest",
+        )
+        phase_output_digests.append(
+            (
+                _campaign_enum(
+                    PerformancePhase,
+                    digest_row["phase"],
+                    field="warmup.phase_output_digest.phase",
+                ),
+                digest_row["output_digest"],
+            )
+        )
+    result = FunctionalWarmupEvidence(
+        execution_id=row["execution_id"],
+        phase_output_digests=phase_output_digests,
+        status=_campaign_enum(EvidenceStatus, row["status"], field="warmup.status"),
+        execution=_campaign_enum(
+            PerformanceExecution,
+            row["execution"],
+            field="warmup.execution",
+        ),
+        retained=row["retained"],
+        measured=row["measured"],
+    )
+    _require_campaign_payload(row, result.canonical_payload(), field="warmup")
+    return result
+
+
+def _parse_quota_preflight(value: object) -> QuotaPreflightEvidence:
+    row = _campaign_mapping(value, _PREFLIGHT_FIELDS, field="quota_preflight")
+    result = QuotaPreflightEvidence(
+        position_count=row["position_count"],
+        required_openfigi_calls=row["required_openfigi_calls"],
+        required_tiingo_calls=row["required_tiingo_calls"],
+        available_openfigi_calls=row["available_openfigi_calls"],
+        available_tiingo_calls=row["available_tiingo_calls"],
+        predicted_completion_seconds=row["predicted_completion_seconds"],
+        disposition=_campaign_enum(
+            QuotaPreflightDisposition,
+            row["disposition"],
+            field="quota_preflight.disposition",
+        ),
+        failure_code=row["failure_code"],
+        partial_acquisition_count=row["partial_acquisition_count"],
+        network_attempt_count=row["network_attempt_count"],
+        duration_seconds=row["duration_seconds"],
+        execution=_campaign_enum(
+            PerformanceExecution,
+            row["execution"],
+            field="quota_preflight.execution",
+        ),
+        retained=row["retained"],
+        evidence_reference=row["evidence_reference"],
+    )
+    _require_campaign_payload(row, result.canonical_payload(), field="quota_preflight")
+    return result
+
+
+def _parse_workflow_pair(value: object) -> WorkflowPair:
+    row = _campaign_mapping(value, _PAIR_FIELDS, field="workflow_pair")
+    result = WorkflowPair(
+        repetition=row["repetition"],
+        calculation_measurement_id=row["calculation_measurement_id"],
+        report_measurement_id=row["report_measurement_id"],
+        combined_duration_seconds=row["combined_duration_seconds"],
+    )
+    _require_campaign_payload(row, result.canonical_payload(), field="workflow_pair")
+    return result
+
+
+def parse_performance_campaign(content: bytes) -> PerformanceCampaign:
+    """Strictly reconstruct and reaccept one canonical retained campaign.
+
+    Parsing never upgrades a self-declared containment attestation.  In production the
+    final acceptance check therefore remains closed until an authenticated containment
+    verifier is implemented.
+    """
+
+    row = _campaign_mapping(_campaign_json(content), _CAMPAIGN_FIELDS, field="campaign")
+    try:
+        canonical_content = canonical_json_bytes(row)
+    except ValueError:
+        raise _error("PERFORMANCE_CAMPAIGN_JSON_INVALID", "content") from None
+    if canonical_content != content:
+        raise _error("PERFORMANCE_CAMPAIGN_NOT_CANONICAL", "content")
+    if (
+        row["contract_id"] != RETAIL_PERFORMANCE_CAMPAIGN_V1
+        or row["measurement_policy_id"] != RETAIL_PERFORMANCE_BUDGET_V1
+        or row["observer_id"] != PROCESS_OBSERVER_V1
+    ):
+        raise _error("PERFORMANCE_CAMPAIGN_CONTRACT_INVALID", "campaign")
+
+    identity_payload = {key: value for key, value in row.items() if key != "campaign_id"}
+    if row["campaign_id"] != canonical_sha256_id(identity_payload):
+        raise _error("PERFORMANCE_CAMPAIGN_IDENTITY_MISMATCH", "campaign_id")
+
+    campaign = PerformanceCampaign(
+        warmup=_parse_warmup(row["warmup"]),
+        quota_preflight=_parse_quota_preflight(row["quota_preflight"]),
+        measurements=tuple(
+            _parse_performance_measurement(item)
+            for item in _campaign_sequence(row["measurements"], field="measurements")
+        ),
+        workflow_pairs=tuple(
+            _parse_workflow_pair(item)
+            for item in _campaign_sequence(row["workflow_pairs"], field="workflow_pairs")
+        ),
+    )
+    _require_campaign_payload(row, campaign.canonical_payload(), field="campaign")
+    if campaign.canonical_bytes() != content:
+        raise _error("PERFORMANCE_CAMPAIGN_IDENTITY_MISMATCH", "campaign")
+    return campaign.require_accepted()
+
+
 class CoverageController(Protocol):
     """Narrow D148 coverage observer interface."""
 
@@ -1962,6 +2500,7 @@ __all__ = [
     "current_coverage_observer",
     "observe_callback",
     "observe_command",
+    "parse_performance_campaign",
     "quota_completion_is_possible",
     "sample_current_process_tree",
     "sample_system_pressure",

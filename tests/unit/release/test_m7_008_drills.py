@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import ast
+import json
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 
-from equity_risk_engine.domain.canonical import canonical_sha256_id
+import equity_risk_engine.release.drills as drills_module
+from equity_risk_engine.domain.canonical import canonical_json_bytes, canonical_sha256_id
+from equity_risk_engine.release import reference as reference_module
 from equity_risk_engine.release.bundle import (
     GitSourceObservation,
     ReleasePreflight,
@@ -22,6 +25,13 @@ from equity_risk_engine.release.contracts import (
     EvidenceClassification,
 )
 from equity_risk_engine.release.drills import (
+    AUDIT_FINAL_DIFF_V1,
+    AUDIT_FOUNDATION_DECISIONS_V1,
+    AUDIT_MACHINE_SUITE_V1,
+    AUDIT_ORIGINAL_REQUEST_V1,
+    FULL_SUITE_COLLECTION_AUTHORITY_UNAVAILABLE,
+    PRE_AUDIT_READINESS_SNAPSHOT_V1,
+    AuditFindingDisposition,
     AuditPackage,
     AuditPackageItem,
     AuditPackageKind,
@@ -35,23 +45,61 @@ from equity_risk_engine.release.drills import (
     M7ClosureBlocker,
     M7ReleaseDisposition,
     MilestoneAuditEvidence,
+    MilestoneAuditFinding,
+    MilestoneAuditReport,
     PreservationProof,
     PriorReleaseSnapshot,
     RegeneratedResult,
     ReleaseDrillError,
     ReproductionObjectKind,
+    RetainedAuditPackage,
     RiskDisposition,
     RiskLimitationsReview,
     RiskRecord,
     RiskSeverity,
     RollbackPlan,
     WithdrawalDecision,
+    parse_milestone_audit_report,
+    parse_retained_audit_package,
+    parse_risk_limitations_review,
 )
+from equity_risk_engine.release.performance import ProcessContainmentAttestation
 from equity_risk_engine.release.security import EvidenceExecution
+from tests.unit.release import test_m7_005_performance as performance_fixtures
 from tests.unit.release import test_m7_007_bundle as bundle_fixtures
 
 SHA_A = "sha256-" + "a" * 64
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+_AUDIT_CONTENTS: dict[str, dict[str, bytes]] = {}
+_OWNER_REFERENCE_ARCHIVE = canonical_json_bytes(
+    {"contract_id": "SYNTHETIC_OWNER_REFERENCE_ARCHIVE_TEST_FIXTURE_V1"}
+)
+
+
+@pytest.fixture(autouse=True)
+def _authenticated_performance_containment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Model a verified retained campaign only inside this synthetic audit fixture."""
+
+    monkeypatch.setattr(
+        ProcessContainmentAttestation,
+        "qualifies",
+        property(lambda _: True),
+    )
+
+    def parse_test_reference_archive(content: bytes) -> object:
+        if content != _OWNER_REFERENCE_ARCHIVE:
+            raise reference_module.ReleaseReferenceError(
+                "RELEASE_REFERENCE_ARCHIVE_INVALID",
+                field="content",
+            )
+        return {"owner_parsed": True}
+
+    monkeypatch.setattr(
+        reference_module,
+        "parse_release_reference_archive",
+        parse_test_reference_archive,
+        raising=False,
+    )
 
 
 def _immutable(name: str, suffix: str = "v1") -> ImmutableBytes:
@@ -139,13 +187,116 @@ def _risk_review(
     )
 
 
+def _canonical_record(payload: dict[str, object], identity_field: str) -> bytes:
+    return canonical_json_bytes({identity_field: canonical_sha256_id(payload), **payload})
+
+
+_AUDIT_PATHS = {
+    AuditPackageKind.ORIGINAL_REQUEST: "audit/input/original-request.v1.json",
+    AuditPackageKind.FOUNDATION_AND_DECISIONS: "audit/input/foundation-decisions.v1.json",
+    AuditPackageKind.FINAL_DIFF: "audit/input/final-diff.v1.json",
+    AuditPackageKind.FULL_SUITE_OUTPUT: "audit/input/full-suite-output.v1.json",
+    AuditPackageKind.RELEASE_EVIDENCE: "audit/input/pre-audit-readiness.v1.json",
+    AuditPackageKind.BENCHMARK: "audit/input/performance-campaign.v1.json",
+    AuditPackageKind.REFERENCE_REPORT: "audit/input/release-reference-archive.v1.json",
+    AuditPackageKind.RISK_AND_LIMITATIONS: "audit/input/risk-limitations-review.v1.json",
+}
+
+
+def _audit_contents(source_commit: str, variant: bytes) -> dict[str, bytes]:
+    request = _canonical_record(
+        {
+            "contract_id": AUDIT_ORIGINAL_REQUEST_V1,
+            "request_text": "Complete Milestone 7 under the accepted Release 1 scope.",
+        },
+        "record_id",
+    )
+    foundation = _canonical_record(
+        {
+            "accepted": True,
+            "contract_id": AUDIT_FOUNDATION_DECISIONS_V1,
+            "decision_ids": ["D154", "D164"],
+            "foundation_id": "milestone-07-hardening-and-release-1",
+        },
+        "record_id",
+    )
+    final_diff = _canonical_record(
+        {
+            "base_commit": "0" * 40,
+            "changed_paths": ["src/equity_risk_engine/release/drills.py"],
+            "contract_id": AUDIT_FINAL_DIFF_V1,
+            "diff_digest": canonical_sha256_id({"variant": variant.decode("ascii")}),
+            "source_commit": source_commit,
+        },
+        "record_id",
+    )
+    full_suite = _canonical_record(
+        {
+            "collection_digest": SHA_A,
+            "collected_count": 100,
+            "command_id": "PYTEST_FULL_PROJECT_SUITE_V1",
+            "contract_id": AUDIT_MACHINE_SUITE_V1,
+            "eligible": False,
+            "error_count": 0,
+            "exit_code": 0,
+            "failed_count": 0,
+            "full_suite_check_evidence_id": SHA_A,
+            "junit_digest": SHA_A,
+            "passed_count": 98,
+            "reason_code": FULL_SUITE_COLLECTION_AUTHORITY_UNAVAILABLE,
+            "semantic_pass": False,
+            "skipped_count": 2,
+            "source_commit": source_commit,
+        },
+        "suite_id",
+    )
+    included_gates = sorted(
+        gate.value
+        for gate in ReleaseReadinessGate
+        if gate not in {ReleaseReadinessGate.INDEPENDENT_AUDIT, ReleaseReadinessGate.PUBLICATION}
+    )
+    pre_audit = _canonical_record(
+        {
+            "contract_id": PRE_AUDIT_READINESS_SNAPSHOT_V1,
+            "included_gates": included_gates,
+            "release_tag": "v1.0.0-rc.1",
+            "release_version": "1.0.0rc1",
+            "source_commit": source_commit,
+        },
+        "snapshot_id",
+    )
+    return {
+        _AUDIT_PATHS[AuditPackageKind.ORIGINAL_REQUEST]: request,
+        _AUDIT_PATHS[AuditPackageKind.FOUNDATION_AND_DECISIONS]: foundation,
+        _AUDIT_PATHS[AuditPackageKind.FINAL_DIFF]: final_diff,
+        _AUDIT_PATHS[AuditPackageKind.FULL_SUITE_OUTPUT]: full_suite,
+        _AUDIT_PATHS[AuditPackageKind.RELEASE_EVIDENCE]: pre_audit,
+        _AUDIT_PATHS[
+            AuditPackageKind.BENCHMARK
+        ]: performance_fixtures._campaign().canonical_bytes(),
+        _AUDIT_PATHS[AuditPackageKind.REFERENCE_REPORT]: _OWNER_REFERENCE_ARCHIVE,
+        _AUDIT_PATHS[AuditPackageKind.RISK_AND_LIMITATIONS]: _risk_review().canonical_bytes(),
+    }
+
+
 def _bound_preflight(
-    tmp_path: Path, *, name: str = "candidate", variant: bytes = b"a"
+    tmp_path: Path,
+    *,
+    name: str = "candidate",
+    variant: bytes = b"a",
+    audit_overrides: dict[str, bytes] | None = None,
 ) -> ReleasePreflight:
     workspace = tmp_path / name
     workspace.mkdir()
     root, commit = bundle_fixtures._clean_release_checkout(workspace)
-    manifest, payloads, _, _, _ = bundle_fixtures._candidate_with_readiness(commit, variant=variant)
+    audit_contents = _audit_contents(commit, variant)
+    if audit_overrides is not None:
+        audit_contents.update(audit_overrides)
+    manifest, payloads, _, _, _ = bundle_fixtures._candidate_with_readiness(
+        commit,
+        variant=variant,
+        extra_contents=audit_contents,
+    )
     staging = workspace / "staging"
     output = workspace / "output"
     staging.mkdir()
@@ -158,25 +309,16 @@ def _bound_preflight(
         manifest=manifest,
         payloads=payloads,
     )
-    return release_preflight(
+    preflight = release_preflight(
         project_root=root,
         requested_version="1.0.0rc1",
         release_tag="v1.0.0-rc.1",
         source_commit=commit,
         bundle_root=destination.resolve(),
     )
-
-
-_AUDIT_PATHS = {
-    AuditPackageKind.ORIGINAL_REQUEST: "source-and-lock/evidence.json",
-    AuditPackageKind.FOUNDATION_AND_DECISIONS: "source-and-lock/lock-consistency.json",
-    AuditPackageKind.FINAL_DIFF: "source-and-lock/frozen-install.json",
-    AuditPackageKind.FULL_SUITE_OUTPUT: "quality-gates/full-suite.json",
-    AuditPackageKind.RELEASE_EVIDENCE: "quality-gates/release-readiness-evidence.v1.json",
-    AuditPackageKind.BENCHMARK: "benchmark/evidence.json",
-    AuditPackageKind.REFERENCE_REPORT: "reference-report/evidence.json",
-    AuditPackageKind.RISK_AND_LIMITATIONS: "limitations/evidence.json",
-}
+    assert preflight.candidate_binding is not None
+    _AUDIT_CONTENTS[preflight.candidate_binding.candidate_binding_id] = audit_contents
+    return preflight
 
 
 def _audit_package(preflight: ReleasePreflight) -> AuditPackage:
@@ -195,6 +337,23 @@ def _audit_package(preflight: ReleasePreflight) -> AuditPackage:
             )
             for kind in AuditPackageKind
         ),
+        content_by_reference=_AUDIT_CONTENTS[preflight.candidate_binding.candidate_binding_id],
+    )
+
+
+def _audit_report(
+    package: AuditPackage,
+    *,
+    recommendation: AuditRecommendation = AuditRecommendation.PASS,
+    findings: tuple[MilestoneAuditFinding, ...] = (),
+) -> MilestoneAuditReport:
+    return MilestoneAuditReport(
+        candidate_binding_id=package.candidate_binding_id,
+        audit_package_id=package.audit_package_id,
+        auditor_id="independent-auditor-v1",
+        auditor_identity_digest=canonical_sha256_id({"auditor": "independent-auditor-v1"}),
+        recommendation=recommendation,
+        findings=findings,
     )
 
 
@@ -435,6 +594,137 @@ def test_hotfix_rejects_missing_gate_same_version_and_unmapped_result() -> None:
         HotfixPlan(**cast(Any, cross_minor))
 
 
+def test_risk_limitations_review_bytes_are_strict_canonical_and_identity_bound() -> None:
+    review = RiskLimitationsReview(
+        records=(
+            RiskRecord(
+                risk_id="a-risk",
+                severity=RiskSeverity.LOW,
+                disposition=RiskDisposition.RESOLVED,
+                evidence_digest=SHA_A,
+            ),
+            RiskRecord(
+                risk_id="b-risk",
+                severity=RiskSeverity.MEDIUM,
+                disposition=RiskDisposition.ACCEPTED_UNDER_D123,
+                evidence_digest=SHA_A,
+            ),
+        ),
+        limitation_ids=("B-M7-01", "B-M7-08"),
+    )
+    content = review.canonical_bytes()
+    assert parse_risk_limitations_review(content) == review
+
+    duplicate = content.replace(b'{"contract_id":', b'{"contract_id":"duplicate","contract_id":', 1)
+    nonfinite = content.replace(b'"limitation_ids":', b'"unexpected":NaN,"limitation_ids":', 1)
+    unknown = json.loads(content)
+    unknown["unexpected"] = True
+    reordered = json.loads(content)
+    reordered["records"].reverse()
+    reordered_identity = dict(reordered)
+    reordered_identity.pop("review_id")
+    reordered["review_id"] = canonical_sha256_id(reordered_identity)
+    unknown_enum = json.loads(content)
+    unknown_enum["records"][0]["severity"] = "URGENT"
+    enum_identity = dict(unknown_enum)
+    enum_identity.pop("review_id")
+    unknown_enum["review_id"] = canonical_sha256_id(enum_identity)
+    tampered_identity = json.loads(content)
+    tampered_identity["review_id"] = SHA_A
+
+    for attacked in (
+        duplicate,
+        nonfinite,
+        canonical_json_bytes(unknown),
+        canonical_json_bytes(reordered),
+        canonical_json_bytes(unknown_enum),
+        canonical_json_bytes(tampered_identity),
+    ):
+        with pytest.raises(ReleaseDrillError):
+            parse_risk_limitations_review(attacked)
+
+
+def test_milestone_audit_report_parses_findings_and_derives_open_counts() -> None:
+    package_id = canonical_sha256_id({"package": "pre-audit"})
+    candidate_id = canonical_sha256_id({"candidate": "exact"})
+    findings = (
+        MilestoneAuditFinding(
+            sequence_number=1,
+            finding_id="critical-resolved",
+            severity=RiskSeverity.CRITICAL,
+            disposition=AuditFindingDisposition.RESOLVED,
+            evidence_digest=SHA_A,
+        ),
+        MilestoneAuditFinding(
+            sequence_number=2,
+            finding_id="high-open",
+            severity=RiskSeverity.HIGH,
+            disposition=AuditFindingDisposition.OPEN,
+            evidence_digest=SHA_A,
+        ),
+    )
+    report = MilestoneAuditReport(
+        candidate_binding_id=candidate_id,
+        audit_package_id=package_id,
+        auditor_id="independent-auditor-v1",
+        auditor_identity_digest=SHA_A,
+        recommendation=AuditRecommendation.FAIL,
+        findings=findings,
+    )
+    parsed = parse_milestone_audit_report(report.canonical_bytes())
+    assert parsed == report
+    assert parsed.open_critical_finding_count == 0
+    assert parsed.open_high_finding_count == 1
+
+
+def test_milestone_audit_report_rejects_counts_bad_order_enums_and_identity_claims() -> None:
+    finding = MilestoneAuditFinding(
+        sequence_number=1,
+        finding_id="accepted-limitation",
+        severity=RiskSeverity.MEDIUM,
+        disposition=AuditFindingDisposition.ACCEPTED_UNDER_D123,
+        evidence_digest=SHA_A,
+    )
+    report = MilestoneAuditReport(
+        candidate_binding_id=canonical_sha256_id({"candidate": "exact"}),
+        audit_package_id=canonical_sha256_id({"package": "pre-audit"}),
+        auditor_id="independent-auditor-v1",
+        auditor_identity_digest=SHA_A,
+        recommendation=AuditRecommendation.PASS_WITH_LIMITATIONS,
+        findings=(finding,),
+    )
+    content = report.canonical_bytes()
+    duplicate = content.replace(
+        b'{"audit_package_id":', b'{"audit_package_id":"x","audit_package_id":', 1
+    )
+    nonfinite = content.replace(b'"findings":', b'"open_high_finding_count":NaN,"findings":', 1)
+    claimed_count = json.loads(content)
+    claimed_count["high_finding_count"] = 0
+    bad_sequence = json.loads(content)
+    bad_sequence["findings"][0]["sequence_number"] = 2
+    sequence_identity = dict(bad_sequence)
+    sequence_identity.pop("report_id")
+    bad_sequence["report_id"] = canonical_sha256_id(sequence_identity)
+    bad_enum = json.loads(content)
+    bad_enum["findings"][0]["disposition"] = "IGNORED"
+    enum_identity = dict(bad_enum)
+    enum_identity.pop("report_id")
+    bad_enum["report_id"] = canonical_sha256_id(enum_identity)
+    bad_identity = json.loads(content)
+    bad_identity["report_id"] = SHA_A
+
+    for attacked in (
+        duplicate,
+        nonfinite,
+        canonical_json_bytes(claimed_count),
+        canonical_json_bytes(bad_sequence),
+        canonical_json_bytes(bad_enum),
+        canonical_json_bytes(bad_identity),
+    ):
+        with pytest.raises(ReleaseDrillError):
+            parse_milestone_audit_report(attacked)
+
+
 def test_audit_package_is_exact_candidate_bound_complete_and_synthetic_ineligible(
     tmp_path: Path,
 ) -> None:
@@ -453,7 +743,11 @@ def test_audit_package_is_exact_candidate_bound_complete_and_synthetic_ineligibl
         evidence_digest="sha256-" + "f" * 64,
     )
     with pytest.raises(ReleaseDrillError, match="RELEASE_AUDIT_PACKAGE_BINDING_INVALID"):
-        AuditPackage(preflight=preflight, items=(wrong, *package.items[1:]))
+        AuditPackage(
+            preflight=preflight,
+            items=(wrong, *package.items[1:]),
+            content_by_reference=package.content_by_reference,
+        )
     inventory = {
         item.relative_path: item.content_digest
         for item in preflight.candidate_binding.file_inventory
@@ -465,7 +759,254 @@ def test_audit_package_is_exact_candidate_bound_complete_and_synthetic_ineligibl
         evidence_digest=inventory[wrong_path],
     )
     with pytest.raises(ReleaseDrillError, match="RELEASE_AUDIT_PACKAGE_BINDING_INVALID"):
-        AuditPackage(preflight=preflight, items=(substituted, *package.items[1:]))
+        AuditPackage(
+            preflight=preflight,
+            items=(substituted, *package.items[1:]),
+            content_by_reference=package.content_by_reference,
+        )
+
+
+def test_retained_audit_package_roundtrips_exact_original_without_preflight(
+    tmp_path: Path,
+) -> None:
+    preflight = _bound_preflight(tmp_path)
+    assert preflight.candidate_binding is not None
+    package = _audit_package(preflight)
+
+    retained = parse_retained_audit_package(
+        package.canonical_bytes(),
+        content_by_reference=package.content_by_reference,
+        candidate_binding=preflight.candidate_binding,
+    )
+
+    assert type(retained) is RetainedAuditPackage
+    assert retained.canonical_bytes() == package.canonical_bytes()
+    assert retained.items == package.items
+    assert retained.audit_package_id == package.audit_package_id
+    assert retained.pre_audit_snapshot_id == package.pre_audit_snapshot_id
+    assert retained.risk_review == package.risk_review
+    assert retained.final_candidate_binding is preflight.candidate_binding
+
+    different_retained_binding = json.loads(package.canonical_bytes())
+    different_retained_binding["candidate_binding_id"] = canonical_sha256_id(
+        {"retained": "pre-audit"}
+    )
+    different_identity = dict(different_retained_binding)
+    different_identity.pop("audit_package_id")
+    different_retained_binding["audit_package_id"] = canonical_sha256_id(different_identity)
+    parsed_different = parse_retained_audit_package(
+        canonical_json_bytes(different_retained_binding),
+        content_by_reference=package.content_by_reference,
+        candidate_binding=preflight.candidate_binding,
+    )
+    assert parsed_different.candidate_binding_id != preflight.candidate_binding.candidate_binding_id
+
+
+def test_machine_suite_audit_input_is_explicitly_blocked_and_source_bound() -> None:
+    source_commit = "a" * 40
+    content = _audit_contents(source_commit, b"a")[_AUDIT_PATHS[AuditPackageKind.FULL_SUITE_OUTPUT]]
+    assert drills_module._parse_machine_suite(
+        content,
+        source_commit=source_commit,
+    ).startswith("sha256-")
+
+    for field, value in (
+        ("semantic_pass", True),
+        ("eligible", True),
+        ("reason_code", "PASSED"),
+        ("source_commit", "b" * 40),
+        ("command_id", "PYTEST_CALLER_SELECTED_SUBSET"),
+    ):
+        attacked = json.loads(content)
+        attacked[field] = value
+        identity = dict(attacked)
+        identity.pop("suite_id")
+        attacked["suite_id"] = canonical_sha256_id(identity)
+        with pytest.raises(ReleaseDrillError, match="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID"):
+            drills_module._parse_machine_suite(
+                canonical_json_bytes(attacked),
+                source_commit=source_commit,
+            )
+
+
+def test_retained_audit_package_rejects_nonexact_record_items_content_and_ids(
+    tmp_path: Path,
+) -> None:
+    preflight = _bound_preflight(tmp_path)
+    assert preflight.candidate_binding is not None
+    package = _audit_package(preflight)
+    content = package.canonical_bytes()
+
+    def sealed(mutated: dict[str, Any]) -> bytes:
+        identity = dict(mutated)
+        identity.pop("audit_package_id", None)
+        mutated["audit_package_id"] = canonical_sha256_id(identity)
+        return canonical_json_bytes(mutated)
+
+    duplicate = content.replace(
+        b'{"audit_package_id":',
+        b'{"audit_package_id":"x","audit_package_id":',
+        1,
+    )
+    noncanonical = json.dumps(json.loads(content), indent=2).encode()
+
+    wrong_item = json.loads(content)
+    wrong_item["items"][0], wrong_item["items"][1] = (
+        wrong_item["items"][1],
+        wrong_item["items"][0],
+    )
+
+    wrong_path = json.loads(content)
+    wrong_path["items"][0]["evidence_reference"] = "audit/input/substitute.v1.json"
+    path_identity = dict(wrong_path["items"][0])
+    path_identity.pop("evidence_id")
+    wrong_path["items"][0]["evidence_id"] = canonical_sha256_id(path_identity)
+
+    wrong_digest = json.loads(content)
+    wrong_digest["items"][0]["evidence_digest"] = SHA_A
+    digest_identity = dict(wrong_digest["items"][0])
+    digest_identity.pop("evidence_id")
+    wrong_digest["items"][0]["evidence_id"] = canonical_sha256_id(digest_identity)
+
+    wrong_snapshot = json.loads(content)
+    wrong_snapshot["pre_audit_snapshot_id"] = SHA_A
+
+    wrong_package_id = json.loads(content)
+    wrong_package_id["audit_package_id"] = SHA_A
+
+    for attacked in (
+        duplicate,
+        noncanonical,
+        sealed(wrong_item),
+        sealed(wrong_path),
+        sealed(wrong_digest),
+        sealed(wrong_snapshot),
+        canonical_json_bytes(wrong_package_id),
+    ):
+        with pytest.raises(ReleaseDrillError):
+            parse_retained_audit_package(
+                attacked,
+                content_by_reference=package.content_by_reference,
+                candidate_binding=preflight.candidate_binding,
+            )
+
+    wrong_content = dict(package.content_by_reference)
+    wrong_content[_AUDIT_PATHS[AuditPackageKind.ORIGINAL_REQUEST]] = canonical_json_bytes(
+        {"contract_id": AUDIT_ORIGINAL_REQUEST_V1}
+    )
+    with pytest.raises(ReleaseDrillError):
+        parse_retained_audit_package(
+            content,
+            content_by_reference=wrong_content,
+            candidate_binding=preflight.candidate_binding,
+        )
+
+
+def test_audit_package_requires_exact_bytes_and_rejects_wrong_kind_or_tampered_content(
+    tmp_path: Path,
+) -> None:
+    preflight = _bound_preflight(tmp_path, name="valid")
+    package = _audit_package(preflight)
+    with pytest.raises(ReleaseDrillError, match="RELEASE_AUDIT_PACKAGE_CONTENT_MISSING"):
+        AuditPackage(preflight=preflight, items=package.items)
+
+    extra = dict(package.content_by_reference)
+    extra["audit/input/unexpected.json"] = canonical_json_bytes({"unexpected": True})
+    with pytest.raises(ReleaseDrillError, match="RELEASE_AUDIT_PACKAGE_CONTENT_MISSING"):
+        AuditPackage(preflight=preflight, items=package.items, content_by_reference=extra)
+
+    wrong_kind = _canonical_record(
+        {
+            "accepted": True,
+            "contract_id": AUDIT_FOUNDATION_DECISIONS_V1,
+            "decision_ids": ["D164"],
+            "foundation_id": "not-an-original-request",
+        },
+        "record_id",
+    )
+    wrong_preflight = _bound_preflight(
+        tmp_path,
+        name="wrong-kind",
+        audit_overrides={_AUDIT_PATHS[AuditPackageKind.ORIGINAL_REQUEST]: wrong_kind},
+    )
+    with pytest.raises(ReleaseDrillError, match="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID"):
+        _audit_package(wrong_preflight)
+
+    tampered = canonical_json_bytes(
+        {
+            "contract_id": AUDIT_ORIGINAL_REQUEST_V1,
+            "record_id": SHA_A,
+            "request_text": "Tampered but manifest-bound request.",
+        }
+    )
+    tampered_preflight = _bound_preflight(
+        tmp_path,
+        name="tampered",
+        audit_overrides={_AUDIT_PATHS[AuditPackageKind.ORIGINAL_REQUEST]: tampered},
+    )
+    with pytest.raises(ReleaseDrillError, match="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID"):
+        _audit_package(tampered_preflight)
+
+    false_suite = _canonical_record(
+        {
+            "collection_digest": SHA_A,
+            "collected_count": 100,
+            "command_id": "PYTEST_FULL_PROJECT_SUITE_V1",
+            "contract_id": AUDIT_MACHINE_SUITE_V1,
+            "eligible": False,
+            "error_count": 0,
+            "exit_code": 0,
+            "failed_count": 0,
+            "full_suite_check_evidence_id": SHA_A,
+            "junit_digest": SHA_A,
+            "passed_count": 100,
+            "reason_code": FULL_SUITE_COLLECTION_AUTHORITY_UNAVAILABLE,
+            "semantic_pass": False,
+            "skipped_count": 2,
+            "source_commit": "0" * 40,
+        },
+        "suite_id",
+    )
+    false_suite_preflight = _bound_preflight(
+        tmp_path,
+        name="false-suite",
+        audit_overrides={_AUDIT_PATHS[AuditPackageKind.FULL_SUITE_OUTPUT]: false_suite},
+    )
+    with pytest.raises(ReleaseDrillError, match="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID"):
+        _audit_package(false_suite_preflight)
+
+    wrong_reference_preflight = _bound_preflight(
+        tmp_path,
+        name="wrong-reference",
+        audit_overrides={
+            _AUDIT_PATHS[AuditPackageKind.REFERENCE_REPORT]: canonical_json_bytes(
+                {"wrong_kind": True}
+            )
+        },
+    )
+    with pytest.raises(ReleaseDrillError, match="RELEASE_AUDIT_PACKAGE_CONTENT_INVALID"):
+        _audit_package(wrong_reference_preflight)
+
+
+def test_milestone_audit_evidence_rejects_cross_candidate_or_pre_audit_package_report(
+    tmp_path: Path,
+) -> None:
+    first = _audit_package(_bound_preflight(tmp_path, name="first", variant=b"a"))
+    second = _audit_package(_bound_preflight(tmp_path, name="second", variant=b"b"))
+    report = _audit_report(first)
+
+    with pytest.raises(ReleaseDrillError, match="RELEASE_MILESTONE_AUDIT_BINDING_INVALID"):
+        MilestoneAuditEvidence(audit_package=second, report_bytes=report.canonical_bytes())
+
+
+def test_audit_package_fails_closed_without_reference_owner_parser(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    preflight = _bound_preflight(tmp_path)
+    monkeypatch.delattr(reference_module, "parse_release_reference_archive")
+    with pytest.raises(ReleaseDrillError, match="RELEASE_AUDIT_PACKAGE_OWNER_PARSER_MISSING"):
+        _audit_package(preflight)
 
 
 def test_full_suite_and_audit_closure_are_derived_only_from_bound_preflight(
@@ -473,15 +1014,21 @@ def test_full_suite_and_audit_closure_are_derived_only_from_bound_preflight(
 ) -> None:
     preflight = _bound_preflight(tmp_path)
     assert preflight.evidence is not None
+    assert preflight.candidate_binding is not None
     full_suite = ClosureEvidence(preflight=preflight, gate=ReleaseReadinessGate.COMPONENTS)
-    audit = MilestoneAuditEvidence(preflight=preflight)
+    package = _audit_package(preflight)
+    audit = MilestoneAuditEvidence(
+        audit_package=package,
+        report_bytes=_audit_report(package).canonical_bytes(),
+    )
     assert (
         full_suite.bound_gate_evidence_id
         == preflight.evidence.record(ReleaseReadinessGate.COMPONENTS).bound_gate_evidence_id
     )
     assert (
-        audit.closure.bound_gate_evidence_id
-        == preflight.evidence.record(ReleaseReadinessGate.INDEPENDENT_AUDIT).bound_gate_evidence_id
+        audit.candidate_binding_id
+        == preflight.candidate_binding.candidate_binding_id
+        == package.candidate_binding_id
     )
     assert audit.recommendation is AuditRecommendation.PASS
     assert audit.critical_finding_count == 0
@@ -507,7 +1054,7 @@ def test_synthetic_bound_candidate_retains_preflight_and_derived_closure_blocker
         M7ClosureBlocker.MILESTONE_AUDIT_EVIDENCE_MISSING.value,
     )
     assert disposition.full_suite is not None
-    assert disposition.milestone_audit is not None
+    assert disposition.milestone_audit is None
     assert not disposition.candidate_eligible
     assert not disposition.milestone_closed
     assert not disposition.checkpoint_authorized
@@ -556,12 +1103,18 @@ def test_resolved_high_risk_removes_only_the_risk_blocker(
     tmp_path: Path,
     severity: RiskSeverity,
 ) -> None:
-    preflight = _bound_preflight(tmp_path)
+    risk_review = _risk_review(severity=severity, disposition=RiskDisposition.RESOLVED)
+    preflight = _bound_preflight(
+        tmp_path,
+        audit_overrides={
+            _AUDIT_PATHS[AuditPackageKind.RISK_AND_LIMITATIONS]: risk_review.canonical_bytes()
+        },
+    )
     result = M7ReleaseDisposition(
         preflight=preflight,
         reproduction=_reproduction(),
         preservation=PreservationProof(before=_prior(), after=_prior()),
-        risk_review=_risk_review(severity=severity, disposition=RiskDisposition.RESOLVED),
+        risk_review=risk_review,
         audit_package=_audit_package(preflight),
     )
     assert M7ClosureBlocker.CRITICAL_OR_HIGH_FINDINGS.value not in result.blockers
@@ -578,12 +1131,18 @@ def test_accepted_or_unresolved_high_risk_blocks_checkpoint(
     severity: RiskSeverity,
     risk_disposition: RiskDisposition,
 ) -> None:
-    preflight = _bound_preflight(tmp_path)
+    risk_review = _risk_review(severity=severity, disposition=risk_disposition)
+    preflight = _bound_preflight(
+        tmp_path,
+        audit_overrides={
+            _AUDIT_PATHS[AuditPackageKind.RISK_AND_LIMITATIONS]: risk_review.canonical_bytes()
+        },
+    )
     result = M7ReleaseDisposition(
         preflight=preflight,
         reproduction=_reproduction(),
         preservation=PreservationProof(before=_prior(), after=_prior()),
-        risk_review=_risk_review(severity=severity, disposition=risk_disposition),
+        risk_review=risk_review,
         audit_package=_audit_package(preflight),
     )
     assert M7ClosureBlocker.CRITICAL_OR_HIGH_FINDINGS.value in result.blockers
@@ -654,7 +1213,10 @@ def test_every_aggregate_identity_and_binding_fails_closed_after_direct_mutation
     preflight = _bound_preflight(tmp_path)
     package = _audit_package(preflight)
     closure = ClosureEvidence(preflight=preflight, gate=ReleaseReadinessGate.COMPONENTS)
-    audit = MilestoneAuditEvidence(preflight=preflight)
+    audit = MilestoneAuditEvidence(
+        audit_package=package,
+        report_bytes=_audit_report(package).canonical_bytes(),
+    )
     final = M7ReleaseDisposition(
         preflight=preflight,
         reproduction=_reproduction(),
