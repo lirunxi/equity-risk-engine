@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any, cast
@@ -9,7 +10,8 @@ from typing import Any, cast
 import pytest
 from ruamel.yaml import YAML
 
-WORKFLOW_DIRECTORY = Path(__file__).resolve().parents[3] / ".github/workflows"
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+WORKFLOW_DIRECTORY = PROJECT_ROOT / ".github/workflows"
 WORKFLOW_PATHS = (
     WORKFLOW_DIRECTORY / "quality.yml",
     WORKFLOW_DIRECTORY / "release-evidence.yml",
@@ -81,3 +83,41 @@ def test_runner_local_paths_are_exported_before_any_action(path: Path) -> None:
     assert set(jobs) == set(expected)
     for job_name, expected_exports in expected.items():
         assert _runner_path_exports(jobs[job_name]) == expected_exports
+
+
+def test_python_full_suite_time_budget_preserves_both_exact_workflows() -> None:
+    quality = _workflow(WORKFLOW_DIRECTORY / "quality.yml")
+    release = _workflow(WORKFLOW_DIRECTORY / "release-evidence.yml")
+
+    assert quality["jobs"]["python"]["timeout-minutes"] == 240
+    quality_test = next(
+        step for step in quality["jobs"]["python"]["steps"] if step["name"] == "Test with coverage"
+    )
+    assert quality_test["run"] == (
+        "uv run --locked --no-sync pytest --cov=equity_risk_engine --cov-report=term-missing"
+    )
+
+    release_python = release["jobs"]["python-matrix"]
+    assert release_python["timeout-minutes"] == 240
+    assert release_python["strategy"] == {
+        "fail-fast": False,
+        "matrix": {
+            "os": ["macos-15", "ubuntu-24.04"],
+            "python-version": ["3.11", "3.12", "3.13", "3.14"],
+        },
+    }
+
+
+def test_nanoid_security_override_is_exact_and_lock_bound() -> None:
+    manifest = json.loads((PROJECT_ROOT / "package.json").read_text(encoding="utf-8"))
+    lock = json.loads((PROJECT_ROOT / "package-lock.json").read_text(encoding="utf-8"))
+    locked = lock["packages"]["node_modules/nanoid"]
+
+    assert manifest["overrides"] == {"nanoid": "3.3.18"}
+    assert locked["version"] == "3.3.18"
+    assert locked["resolved"] == "https://registry.npmjs.org/nanoid/-/nanoid-3.3.18.tgz"
+    assert locked["integrity"] == (
+        "sha512-DTg4MJbGMWkfi6VZFdNt2/caMbQy4Ou+Op/hJQvGEWcnVfoA1QA+"
+        "xzRKAzw9jD6+GVOOeYr/mIcuDSdug6F6+w=="
+    )
+    assert locked["license"] == "MIT"

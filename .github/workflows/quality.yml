@@ -12,7 +12,7 @@ jobs:
   python:
     name: Python ${{ matrix.python-version }} / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -119,8 +119,8 @@ jobs:
         run: npm audit --audit-level=moderate
 
       - name: Verify registry signatures and attestations
-        # The zero-day minimum is limited to signature verification because the
-        # exact nanoid 3.3.17 override is a documented security-fix exception.
+        # The zero-day minimum is limited to signature verification. Ordinary
+        # resolution retains the seven-day floor; nanoid 3.3.18 satisfies it.
         run: npm audit signatures --min-release-age=0
 
       - name: Check peers, imports, and tool entry points

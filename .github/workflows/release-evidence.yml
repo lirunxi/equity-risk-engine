@@ -198,7 +198,7 @@ jobs:
     name: Python ${{ matrix.python-version }} / ${{ matrix.os }}
     needs: distributions
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:

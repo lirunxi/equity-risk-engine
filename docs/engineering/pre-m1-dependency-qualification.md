@@ -67,10 +67,15 @@ resolution.
 | Runtime | `react@19.2.8`; `react-dom@19.2.8` |
 | Development | `@axe-core/playwright@4.12.1`; `@eslint/js@10.0.1`; `@playwright/test@1.62.1`; `@testing-library/dom@10.4.1`; `@testing-library/jest-dom@7.0.0`; `@testing-library/react@16.3.2`; `@testing-library/user-event@14.6.1`; `@types/node@24.13.3`; `@types/react@19.2.18`; `@types/react-dom@19.2.4`; `@vitejs/plugin-react@6.0.5`; `@vitest/coverage-v8@4.1.10`; `eslint@10.8.0`; `eslint-plugin-react-hooks@7.1.1`; `eslint-plugin-react-refresh@0.5.3`; `globals@17.8.0`; `jsdom@30.0.1`; `playwright-core@1.62.1`; `typescript@6.0.3`; `typescript-eslint@8.65.0`; `vite@8.2.0`; `vitest@4.1.10` |
 
-The ordinary seven-day package release cooldown remains active. The only exact
-security override is `nanoid@3.3.17`, selected to address
-`GHSA-2v37-7h3g-55p8` despite that cooldown. The zero-day value used by the signature
-verification command does not relax ordinary dependency resolution.
+At the original pre-M1 qualification, the only exact security override was
+`nanoid@3.3.17`. D169 supersedes that historical override in the current candidate with
+`nanoid@3.3.18`, the first patched 3.x release after the updated
+`GHSA-2v37-7h3g-55p8` / `CVE-2026-67213` range classified every version below 3.3.18
+as vulnerable. The ordinary seven-day package release cooldown remains active;
+3.3.18 was published on 2026-08-07 and had aged beyond it before selection. The
+zero-day value used by the signature-verification command does not relax ordinary
+dependency resolution. The original qualification digests below remain historical
+evidence for their exact baseline and are not current-lock digests.
 
 ## Direct license and maintenance disposition
 
