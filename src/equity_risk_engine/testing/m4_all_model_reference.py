@@ -1182,6 +1182,7 @@ class M4AvailableEvaluations:
     def ten_session_available(self) -> bool:
         return self.historical_ten_session is not None
 
+
 def _analytical_request(
     *,
     fixture: M4ReferenceFixture,

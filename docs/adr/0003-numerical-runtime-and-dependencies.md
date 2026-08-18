@@ -150,10 +150,25 @@ The exact Node direct graph is:
 | Browser/accessibility | `@playwright/test` and `playwright-core` 1.62.1; `@axe-core/playwright` 4.12.1; `@testing-library/dom` 10.4.1, `@testing-library/jest-dom` 7.0.0, `@testing-library/react` 16.3.2, and `@testing-library/user-event` 14.6.1 |
 | Lint/types | `eslint` 10.8.0; `@eslint/js` 10.0.1; `typescript-eslint` 8.65.0; `eslint-plugin-react-hooks` 7.1.1; `eslint-plugin-react-refresh` 0.5.3; `globals` 17.8.0; `@types/node` 24.13.3; `@types/react` 19.2.18; `@types/react-dom` 19.2.4 |
 
-The lock forces `nanoid` 3.3.17 as the documented security override. There is no chart
-dependency: later bounded implementation will use a project-owned accessible SVG with
-table/text equivalents. Exact Playwright browser payloads are Chromium 151 revision
-1234, Firefox 153 revision 1538, and WebKit 26.5 revision 2336.
+The current lock forces `nanoid` 3.3.18 as the documented security override. D169
+supersedes the originally qualified 3.3.17 override after the updated
+`GHSA-2v37-7h3g-55p8` / `CVE-2026-67213` range made every version below 3.3.18 a High
+severity blocker. Version 3.3.18 is the first patched 3.x release, remains MIT, retains
+the same Node engine range and transitive responsibility, carries npm-registry
+signature/provenance metadata, and had exceeded the ordinary seven-day release floor
+before selection. No direct Node dependency or browser payload changes. There is no
+chart dependency: later bounded implementation will use a project-owned accessible SVG
+with table/text equivalents. Exact Playwright browser payloads are Chromium 151
+revision 1234, Firefox 153 revision 1538, and WebKit 26.5 revision 2336.
+
+D169 also raises only the Python full-suite job time budget in the pinned quality and
+manual release-evidence workflows to 240 minutes. Real run `32130597222` proved that
+all eight supported cells reached the unchanged 1,353-test coverage command and were
+cancelled at the former 30-minute limit; the accepted local M7 suite required about two
+hours and fifty minutes. The eight-cell matrix, exact commands, coverage, fail-fast
+policy, platforms, runtimes, dependencies, and acceptance semantics are unchanged.
+The larger budget is execution capacity, never evidence of a pass; actual hosted results
+remain mandatory.
 
 ## Numerical and serialization constraints
 

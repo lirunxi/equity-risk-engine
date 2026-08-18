@@ -13,7 +13,7 @@ from typing import cast
 
 import pytest
 
-from equity_risk_engine.domain.canonical import canonical_sha256_id
+from equity_risk_engine.domain.canonical import canonical_json_bytes, canonical_sha256_id
 from equity_risk_engine.release.contracts import EvidenceStatus
 from equity_risk_engine.release.performance import (
     BROWSER_PHASES,
@@ -54,6 +54,7 @@ from equity_risk_engine.release.performance import (
     WorkflowPair,
     observe_callback,
     observe_command,
+    parse_performance_campaign,
     quota_completion_is_possible,
     workflow_pair_within_budget,
 )
@@ -380,6 +381,35 @@ def _replace_measurement(
     )
 
 
+def _decoded_campaign(content: bytes) -> dict[str, object]:
+    return cast(dict[str, object], json.loads(content))
+
+
+def _replace_nested(
+    payload: object,
+    path: tuple[str | int, ...],
+    replacement: object,
+) -> None:
+    current = payload
+    for part in path[:-1]:
+        if isinstance(part, str):
+            current = cast(dict[str, object], current)[part]
+        else:
+            current = cast(list[object], current)[part]
+    final = path[-1]
+    if isinstance(final, str):
+        cast(dict[str, object], current)[final] = replacement
+    else:
+        cast(list[object], current)[final] = replacement
+
+
+def _rebind_campaign(payload: dict[str, object]) -> bytes:
+    identity = dict(payload)
+    identity.pop("campaign_id")
+    payload["campaign_id"] = canonical_sha256_id(identity)
+    return canonical_json_bytes(payload)
+
+
 def test_exact_budget_constants_and_complete_campaign_are_canonical(
     verified_containment_policy: None,
 ) -> None:
@@ -408,6 +438,167 @@ def test_exact_budget_constants_and_complete_campaign_are_canonical(
     assert campaign.campaign_id == reordered.campaign_id
     assert campaign.canonical_bytes() == reordered.canonical_bytes()
     assert json.loads(campaign.canonical_bytes())["campaign_id"] == campaign.campaign_id
+
+
+def test_strict_campaign_parser_reconstructs_every_retained_node(
+    verified_containment_policy: None,
+) -> None:
+    campaign = _campaign()
+    parsed = parse_performance_campaign(campaign.canonical_bytes())
+
+    assert parsed == campaign
+    assert parsed.canonical_bytes() == campaign.canonical_bytes()
+    assert type(parsed.warmup) is FunctionalWarmupEvidence
+    assert type(parsed.quota_preflight) is QuotaPreflightEvidence
+    assert all(type(row) is PerformanceMeasurement for row in parsed.measurements)
+    assert all(type(row.lineage) is PerformanceLineage for row in parsed.measurements)
+    assert all(type(row.observation) is ResourceObservation for row in parsed.measurements)
+    assert all(type(row.output) is ValidatedOutput for row in parsed.measurements)
+    assert all(type(row) is WorkflowPair for row in parsed.workflow_pairs)
+
+
+def test_strict_campaign_parser_rejects_wrong_type_malformed_duplicate_and_nonfinite_json(
+    verified_containment_policy: None,
+) -> None:
+    content = _campaign().canonical_bytes()
+    duplicate = content.replace(
+        b'{"campaign_id":',
+        b'{"campaign_id":"duplicate","campaign_id":',
+        1,
+    )
+    nonfinite = content.replace(b'"duration_seconds":15.0', b'"duration_seconds":NaN', 1)
+    assert duplicate != content
+    assert nonfinite != content
+
+    for invalid in (
+        cast(bytes, content.decode("utf-8")),
+        cast(bytes, bytearray(content)),
+        b"\xff",
+        b'{"campaign_id":',
+        duplicate,
+        nonfinite,
+    ):
+        with pytest.raises(PerformanceEvidenceError) as caught:
+            parse_performance_campaign(invalid)
+        assert caught.value.code == "PERFORMANCE_CAMPAIGN_JSON_INVALID"
+
+    with pytest.raises(PerformanceEvidenceError) as caught:
+        parse_performance_campaign(content + b"\n")
+    assert caught.value.code == "PERFORMANCE_CAMPAIGN_NOT_CANONICAL"
+
+
+def test_strict_campaign_parser_rejects_unknown_missing_and_summary_only_fields(
+    verified_containment_policy: None,
+) -> None:
+    content = _campaign().canonical_bytes()
+
+    root_extra = _decoded_campaign(content)
+    root_extra["caller_passed"] = True
+
+    output_extra = _decoded_campaign(content)
+    _replace_nested(
+        output_extra,
+        ("measurements", 0, "output", "caller_verified"),
+        True,
+    )
+
+    missing_process_field = _decoded_campaign(content)
+    _replace_nested(
+        missing_process_field,
+        ("measurements", 0, "observation", "rss_samples", 0, "processes", 0),
+        {"pid": 101, "rss_bytes": 1},
+    )
+
+    summary_only = _decoded_campaign(content)
+    _replace_nested(
+        summary_only,
+        ("measurements", 0, "observation", "rss_samples", 0),
+        {"aggregate_rss_bytes": 64 * 1024**2, "elapsed_monotonic_ns": 0},
+    )
+
+    for payload in (root_extra, output_extra, missing_process_field, summary_only):
+        with pytest.raises(PerformanceEvidenceError) as caught:
+            parse_performance_campaign(_rebind_campaign(payload))
+        assert caught.value.code == "PERFORMANCE_CAMPAIGN_SCHEMA_INVALID"
+
+
+@pytest.mark.parametrize(
+    "path",
+    (
+        ("warmup", "warmup_id"),
+        ("quota_preflight", "preflight_id"),
+        ("measurements", 0, "measurement_id"),
+        ("measurements", 0, "lineage", "lineage_id"),
+        ("measurements", 0, "observation", "observation_id"),
+        (
+            "measurements",
+            0,
+            "observation",
+            "process_containment_attestation",
+            "attestation_id",
+        ),
+        ("workflow_pairs", 0, "pair_id"),
+    ),
+)
+def test_strict_campaign_parser_rejects_every_tampered_nested_identity(
+    verified_containment_policy: None,
+    path: tuple[str | int, ...],
+) -> None:
+    payload = _decoded_campaign(_campaign().canonical_bytes())
+    _replace_nested(payload, path, "sha256-" + "0" * 64)
+
+    with pytest.raises(PerformanceEvidenceError) as caught:
+        parse_performance_campaign(_rebind_campaign(payload))
+    assert caught.value.code == "PERFORMANCE_CAMPAIGN_IDENTITY_MISMATCH"
+
+
+@pytest.mark.parametrize(
+    ("path", "replacement"),
+    (
+        (("measurements", 0, "observation", "peak_process_tree_rss_bytes"), 0),
+        (("measurements", 0, "observation", "peak_swap_growth_bytes"), 1),
+        (("measurements", 0, "observation", "rss_samples", 0, "aggregate_rss_bytes"), 0),
+    ),
+)
+def test_strict_campaign_parser_rejects_tampered_computed_summaries(
+    verified_containment_policy: None,
+    path: tuple[str | int, ...],
+    replacement: int,
+) -> None:
+    payload = _decoded_campaign(_campaign().canonical_bytes())
+    _replace_nested(payload, path, replacement)
+
+    with pytest.raises(PerformanceEvidenceError) as caught:
+        parse_performance_campaign(_rebind_campaign(payload))
+    assert caught.value.code == "PERFORMANCE_CAMPAIGN_IDENTITY_MISMATCH"
+
+
+def test_strict_campaign_parser_rejects_tampered_root_identity(
+    verified_containment_policy: None,
+) -> None:
+    payload = _decoded_campaign(_campaign().canonical_bytes())
+    payload["campaign_id"] = "sha256-" + "0" * 64
+
+    with pytest.raises(PerformanceEvidenceError) as caught:
+        parse_performance_campaign(canonical_json_bytes(payload))
+    assert caught.value.code == "PERFORMANCE_CAMPAIGN_IDENTITY_MISMATCH"
+
+
+def test_campaign_parser_keeps_self_declared_containment_ineligible(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with monkeypatch.context() as scoped:
+        scoped.setattr(
+            ProcessContainmentAttestation,
+            "qualifies",
+            property(lambda _: True),
+        )
+        content = _campaign().canonical_bytes()
+
+    assert not _containment_attestation().qualifies
+    with pytest.raises(PerformanceEvidenceError) as caught:
+        parse_performance_campaign(content)
+    assert caught.value.code == "PROCESS_CONTAINMENT_UNQUALIFIED"
 
 
 @pytest.mark.parametrize("phase", tuple(PerformancePhase))

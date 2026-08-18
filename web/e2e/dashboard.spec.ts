@@ -90,6 +90,7 @@ function workflow(overrides: Record<string, unknown> = {}) {
     child_attempts: [],
     pending_stale_cache: null,
     stale_cache_consent_snapshot_id: null,
+    terminal_failure: null,
     ...overrides,
   };
 }
@@ -419,6 +420,93 @@ test("requires exact stale-cache consent and preserves cancel/retry lineage", as
       },
     },
   ]);
+});
+
+test("recovers active workflow and exact stale consent after a page reload", async ({ page }) => {
+  const stale = workflow({
+    workflow_id: "workflow-reload-stale",
+    state: "AWAITING_STALE_CACHE_CONSENT",
+    progress_percent: 15,
+    pending_stale_cache: {
+      snapshot_id: SNAPSHOT_ID,
+      snapshot_session_date: "2026-08-05",
+      latest_finalized_session_date: "2026-08-08",
+      completed_session_age: 3,
+      calendar_day_age: 3,
+      consent_expires_at: "2026-08-10T00:00:00-04:00",
+      provider_policy_id: "TIINGO_EOD_V1",
+      fresh_failure_attempt_id: "fresh-attempt-reload",
+      fresh_failure_code: "PROVIDER_NETWORK_UNAVAILABLE",
+      fresh_failure_remediation_code: "CHECK_NETWORK_AND_RETRY",
+    },
+  });
+  await page.route("**/api/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/v1/analysis-workflows/workflow-reload-active") {
+      await route.fulfill({
+        json: workflow({
+          workflow_id: "workflow-reload-active",
+          state: "BACKTESTING",
+          progress_percent: 55,
+        }),
+      });
+      return;
+    }
+    if (path === "/api/v1/analysis-workflows/workflow-reload-stale") {
+      await route.fulfill({ json: stale });
+      return;
+    }
+    await route.fulfill({ json: credentialStatus });
+  });
+
+  await page.goto("/#workflow=workflow-reload-active");
+  await expect(page.getByText("Running backtests")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Running backtests")).toBeVisible();
+  await expect(page).toHaveURL(/#workflow=workflow-reload-active$/);
+
+  await page.goto("/#workflow=workflow-reload-stale");
+  await page.reload();
+  await expect(page.getByText(/one cached snapshot is eligible/)).toBeVisible();
+  await expect(page.getByText(SNAPSHOT_ID)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Use this exact cached snapshot" }),
+  ).toBeEnabled();
+});
+
+test("presents a safe asynchronous provider diagnosis in the browser", async ({ page }) => {
+  await page.route("**/api/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/v1/analysis-workflows/workflow-failed") {
+      await route.fulfill({
+        json: workflow({
+          workflow_id: "workflow-failed",
+          state: "ACQUIRING",
+          outcome: "FAILED",
+          outcome_code: "PROVIDER_NETWORK_UNAVAILABLE",
+          terminal_at: "2026-08-16T18:00:00Z",
+          terminal_failure: {
+            schema_version: "LOCAL_API_ERROR_V1",
+            error_code: "PROVIDER_NETWORK_UNAVAILABLE",
+            remediation_code: "CHECK_NETWORK_AND_RETRY",
+            field: "provider.tiingo_prices",
+            retryable: true,
+          },
+        }),
+      });
+      return;
+    }
+    await route.fulfill({ json: credentialStatus });
+  });
+
+  await page.goto("/#workflow=workflow-failed");
+  await expect(
+    page.getByRole("heading", { name: "The analysis did not produce a result" }),
+  ).toBeVisible();
+  await expect(page.getByText(/Tiingo prices and corporate actions:/)).toBeVisible();
+  await expect(page.getByText("PROVIDER_NETWORK_UNAVAILABLE")).toBeVisible();
+  await expect(page.getByText("CHECK_NETWORK_AND_RETRY")).toBeVisible();
+  await expect(page.getByText("Available", { exact: true })).toBeVisible();
 });
 
 test("preserves the V1 exact sealed result with accessible equivalent views and report identity", async ({

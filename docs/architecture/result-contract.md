@@ -877,9 +877,12 @@ RENDERING
 
 Terminal outcomes are `COMPLETED`, `COMPLETED_WITH_WARNINGS`, `PARTIAL`, `FAILED`, and
 `CANCELLED`. Optional progress percentages are operational estimates and never enter
-financial identity. Cancellation prevents unstarted work and records the
-affected child disposition; it cannot delete, append to, downgrade, or otherwise
-mutate a sealed child calculation/attempt.
+financial identity. Cancellation prevents uncommitted work; it cannot delete, append
+to, downgrade, or otherwise mutate a previously committed sealed child
+calculation/attempt. Under D163, the complete package set and successful terminal
+workflow successor publish through one serialized application commit. Therefore
+cancellation and completion cannot both win, and a cancellation that wins exposes
+neither a result package nor child reference.
 
 The accepted versioned API shape is:
 
@@ -891,7 +894,7 @@ The accepted versioned API shape is:
 | `DELETE /api/v1/provider-connections/tiingo/credential` | explicit local credential removal |
 | `POST /api/v1/portfolio-intents:resolve` | validate and resolve all rows before analysis is enabled |
 | `POST /api/v1/analysis-workflows` | reference one resolved intent and start orchestration |
-| `GET /api/v1/analysis-workflows/{workflow_id}` | typed state, child references, progress, findings |
+| `GET /api/v1/analysis-workflows/{workflow_id}` | typed state, child references, progress, and optional safe terminal failure |
 | `GET /api/v1/analysis-workflows/{workflow_id}/events` | same-origin progress events |
 | `POST /api/v1/analysis-workflows/{workflow_id}:use-stale-cache` | consent to one exact eligible pending cache snapshot |
 | `POST /api/v1/analysis-workflows/{workflow_id}:cancel` | cancel unstarted work without mutating sealed children |
@@ -912,6 +915,15 @@ no-CORS/query/docs/access-log/proxy-trust, restrictive security headers, and bou
 controls fail closed. At M2-007, the attempt-metadata route revalidates one exact seal;
 dashboard and report routes return typed `NOT_AVAILABLE` failures after seal validation
 until compatible stored projections/renderers exist.
+
+D163 appends nullable `terminal_failure` to the first-unreleased
+`ANALYSIS_WORKFLOW_RESPONSE_V1`. When present, it is exactly the existing closed
+`LOCAL_API_ERROR_V1` shape, the workflow outcome is `FAILED`, and its error code equals
+`outcome_code`. The safe provider-stage vocabulary includes OpenFIGI mapping, Tiingo
+catalog, authenticated metadata, and Tiingo prices. The application retains no raw
+exception/provider content. The browser may retain only the workflow ID in a URL
+fragment for exact process-local reload; successful completion replaces it with the
+exact result-attempt fragment.
 
 Successful or partial workflows return each exact sealed result `attempt_id`. Every
 dashboard/report read names an exact attempt and validates its seal, checksums, schema,

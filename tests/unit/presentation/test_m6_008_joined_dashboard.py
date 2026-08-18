@@ -284,6 +284,21 @@ def test_real_sealed_graph_reader_preserves_d145_scope_and_d146_partial_truth() 
     assert target.value.source.source_relative_path == (
         "backtest/tables/observation.v2/horizon_sessions=1/target_year=2026/part-00000.parquet"
     )
+    cohorts = response.sections[4].backtest_blocks[6].tables[0]
+    assert cohorts.column_ids == [
+        "cohort_index",
+        "confidence_level",
+        "scheduled_origin_count",
+        "complete_origin_count",
+        "gap_count",
+        "evidence_tier",
+        "tier_cap_reason_code",
+    ]
+    assert all(
+        next(cell for cell in row.cells if cell.column_id == "confidence_level").value.source
+        is not None
+        for row in cohorts.rows
+    )
     assert [section.section_id for section in response.sections] == [
         "PORTFOLIO_BUILDER",
         "ANALYSIS_OVERVIEW",

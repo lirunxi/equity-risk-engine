@@ -12,6 +12,7 @@ from hashlib import sha256
 
 from equity_risk_engine.acquisition.contracts import (
     ProviderCallAttempt,
+    ProviderRequestFailure,
     SafeResponseMetadata,
     provider_finalization_instant,
     sha256_bytes_id,
@@ -24,6 +25,7 @@ from equity_risk_engine.acquisition.providers import (
 )
 from equity_risk_engine.application.local_mvp_analysis import provider_policy
 from equity_risk_engine.domain.market_time import USEquitiesCalendar
+from equity_risk_engine.domain.vocabulary import FailureCode
 
 _SECURITIES = {
     "AAPL": ("Apple Inc.", "FIG000000001", "CMP000000001", "SHR000000001"),
@@ -150,6 +152,7 @@ class SyntheticLocalMvpWireClient:
             raise ValueError("synthetic price session count must be positive")
         self._ordinal = 0
         self._price_session_count = price_session_count
+        self.fail_prices = False
         self.call_counts: dict[ProviderEndpoint, int] = {}
 
     def _result(
@@ -207,11 +210,7 @@ class SyntheticLocalMvpWireClient:
             raise AssertionError("synthetic authenticated provider request is invalid")
         ticker = path_values["ticker"]
         if endpoint is ProviderEndpoint.TIINGO_METADATA:
-            name = (
-                "Synthetic Broad Market Benchmark"
-                if ticker == "SPY"
-                else _SECURITIES[ticker][0]
-            )
+            name = "Synthetic Broad Market Benchmark" if ticker == "SPY" else _SECURITIES[ticker][0]
             exchange = "NYSE ARCA" if ticker == "SPY" else "NASDAQ"
             metadata_body = json.dumps(
                 {
@@ -225,6 +224,23 @@ class SyntheticLocalMvpWireClient:
             ).encode("utf-8")
             return self._result(endpoint, metadata_body)
         if endpoint is ProviderEndpoint.TIINGO_PRICES:
+            if self.fail_prices:
+                failed_at = datetime.now(UTC) + timedelta(microseconds=self._ordinal + 1)
+                raise ProviderRequestFailure(
+                    code=FailureCode("PROVIDER_CONNECTION_FAILED"),
+                    remediation_code=FailureCode("RETRY_UNDER_POLICY"),
+                    attempts=(
+                        ProviderCallAttempt(
+                            provider_call_id=f"SYNTHETIC-LOCAL-MVP-FAIL-{self._ordinal + 1:03d}",
+                            endpoint_id=endpoint.value,
+                            retry_ordinal=0,
+                            retrieval_instant=failed_at,
+                            success=False,
+                            failure_code=FailureCode("PROVIDER_CONNECTION_FAILED"),
+                            remediation_code=FailureCode("RETRY_UNDER_POLICY"),
+                        ),
+                    ),
+                )
             if params is None:
                 raise AssertionError("synthetic EOD request is invalid")
             start = date.fromisoformat(params["startDate"])

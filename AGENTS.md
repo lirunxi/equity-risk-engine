@@ -4,23 +4,38 @@
 
 Build a reproducible, explainable equity market-risk engine. Statistical sophistication must never outrun data integrity, contract clarity, or verification evidence.
 
-## Current local MVP / pre-release goal
+## Current Release 1 completion goal
 
-- D155 changes the active delivery goal from formally certified Release 1 to a
-  personal, local MVP/pre-release checkpoint. Completed M6 checkpoint
-  `f1fc3545db14b953448dca9079a94a541302d9ea` is the MVP feature baseline.
-- Preserve coherent M7 hardening already present, but stop M7 release-evidence and
-  certification expansion. Do not add new evidence parsers, trust frameworks, or
-  release architecture unless the owner later changes this goal explicitly.
-- M7 is incomplete and Release 1 is uncertified. Record unresolved audit and external
-  CI/platform, provider, legal, containment-authority, version/tag, bundle, audit, and
-  publication gates as deferred—not passed or waived.
-- The owner authorizes one clearly labelled local MVP/pre-release checkpoint commit.
-  It is not an M7 milestone checkpoint, Release 1 candidate, certification, tag, or
-  publication.
-- D155 supersedes automatic continuation into further milestone/release work. After
-  the local MVP/pre-release checkpoint and concise handoff, stop until the owner gives
-  a new instruction.
+- D161 records the owner's 2026-08-16 supersession of D155 and restores the original
+  Release 1 completion objective. D155 remains historical evidence for the local-MVP
+  checkpoint; it no longer controls current delivery.
+- Before resuming M7, complete the Release 1 Feature Integration Gap Gate against all
+  accepted M1--M6 requirements. A completed engine component is not treated as an
+  integrated product feature without an actual application/API/dashboard path and
+  corresponding end-to-end evidence.
+- Current gate state: **CLOSED**. The four bounded integration items, focused
+  no-look-ahead evidence, one full-suite/remedy cycle, and real online AAPL
+  browser/report journey are complete. The first independent audit returned FAIL;
+  D163's atomic result, reload-recovery, and safe async-failure remedies pass affected
+  focused checks. The required focused independent re-audit returned **PASS WITH
+  LIMITATIONS** with no remaining findings. The single pre-M7 checkpoint containing
+  this closure record is the M7 predecessor; its exact hash is reported after Git
+  creates it.
+- D156's one-origin demonstration is historical and must be replaced at the
+  composition layer by the existing M6 multi-origin walk-forward protocol. Do not
+  change or rebuild the accepted M6 financial, statistical, identity, or evidence
+  framework.
+- The integrated retail dashboard must expose the complete applicable current-risk,
+  model/horizon, walk-forward, calibration, exclusion, data-quality, lineage,
+  limitation, and reporting surfaces. Release/governance, holdout, promotion,
+  compatibility, and certification machinery remains internal.
+- Close the gate only after focused deterministic no-look-ahead evidence, one full
+  project suite, a real online-data browser journey, and an independent read-only
+  audit. Then resume the accepted M7 foundation automatically under D123.
+- External provider qualification, legal/licensing authority, CI/platform cells,
+  authenticated containment, version/tag identity, publication, and certification
+  gates remain not passed until their exact required evidence exists. Never infer a
+  pass from implementation or workflow presence.
 
 ## Working rules
 

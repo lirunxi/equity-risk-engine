@@ -289,6 +289,20 @@ def test_eligible_ten_session_factory_uses_actual_adaptive_bootstrap_and_holm() 
     )
 
 
+def test_ten_session_comparisons_below_250_origins_are_explicitly_not_applicable() -> None:
+    result = evaluation(protocol(origin_count=41)).result
+    comparisons = [
+        row
+        for row in result.table(EvaluationResultTableName.SCORE_COMPARISON).rows
+        if row["horizon_sessions"] == 10
+    ]
+
+    assert comparisons
+    assert all(row["availability"] == "NOT_APPLICABLE" for row in comparisons)
+    assert all(row["reason_code"] == "BACKTEST_PAIRED_SCORE_MINIMUM_NOT_MET" for row in comparisons)
+    assert all(row["observation_count"] == 0 for row in comparisons)
+
+
 def test_d142_blocks_are_exact_for_descriptive_and_warning_evidence() -> None:
     snapshot = evaluation(protocol())
     green = _green_screen()

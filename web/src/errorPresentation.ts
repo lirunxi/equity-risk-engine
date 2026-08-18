@@ -1,5 +1,5 @@
 import { ApiFailure } from "./api";
-import type { FieldIssue } from "./types";
+import type { ApiErrorBody, FieldIssue } from "./types";
 
 const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   API_REQUEST_INVALID: "Review the highlighted input and try again.",
@@ -37,19 +37,28 @@ const PROVIDER_STEPS: Readonly<Record<string, string>> = {
   "provider.openfigi_mapping": "OpenFIGI listing mapping",
   "provider.tiingo_catalog": "Tiingo ticker catalog",
   "provider.tiingo_metadata": "Tiingo authentication and listing metadata",
+  "provider.tiingo_prices": "Tiingo prices and corporate actions",
 };
+
+export function failureFieldLabel(field: string): string {
+  return PROVIDER_STEPS[field] ?? field.replaceAll("_", " ").replaceAll(".", " · ");
+}
+
+export function failureBodyIssue(body: ApiErrorBody): FieldIssue {
+  const message =
+    ERROR_MESSAGES[body.error_code] ??
+    "The local risk service could not complete this request.";
+  const providerStep = PROVIDER_STEPS[body.field];
+  return {
+    field: body.field,
+    message: providerStep === undefined ? message : `${providerStep}: ${message}`,
+    code: `${body.error_code} · ${body.remediation_code}`,
+  };
+}
 
 export function failureIssue(error: unknown): FieldIssue {
   if (error instanceof ApiFailure) {
-    const message =
-      ERROR_MESSAGES[error.body.error_code] ??
-      "The local risk service could not complete this request.";
-    const providerStep = PROVIDER_STEPS[error.body.field];
-    return {
-      field: error.body.field,
-      message: providerStep === undefined ? message : `${providerStep}: ${message}`,
-      code: `${error.body.error_code} · ${error.body.remediation_code}`,
-    };
+    return failureBodyIssue(error.body);
   }
   return {
     field: "application",

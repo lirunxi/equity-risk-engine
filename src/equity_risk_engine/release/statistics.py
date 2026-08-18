@@ -6,9 +6,10 @@ fit a model, generate a scenario, value a position, or calculate a risk measure.
 
 from __future__ import annotations
 
+import json
 import math
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import PurePosixPath
@@ -68,7 +69,10 @@ def _safe_reference(value: object, *, field: str) -> str:
 def _duration(value: object) -> float:
     if type(value) not in {int, float}:
         raise _error("STATISTICAL_DURATION_INVALID", "duration_seconds")
-    checked = float(cast(int | float, value))
+    try:
+        checked = float(cast(int | float, value))
+    except OverflowError:
+        raise _error("STATISTICAL_DURATION_INVALID", "duration_seconds") from None
     if not math.isfinite(checked) or not 0 <= checked < 1e9:
         raise _error("STATISTICAL_DURATION_INVALID", "duration_seconds")
     return checked
@@ -964,6 +968,415 @@ class StatisticalEvidencePackage:
         return self
 
 
+_ENUMERATION_FIELDS: Final = frozenset(
+    {
+        "block_length",
+        "chronological",
+        "complete_rows",
+        "enumerated_count",
+        "enumeration_id",
+        "equal_weight",
+        "input_kind",
+        "non_circular",
+        "ordered_session_digest",
+        "overlapping",
+        "source_observation_count",
+        "source_window_id",
+    }
+)
+_NORMAL_MC_FIELDS: Final = frozenset(
+    {
+        "analytical_reference_digest",
+        "normal_mc_execution_id",
+        "precision_evidence_digest",
+        "replication_count",
+        "root_seed",
+        "scenario_counts",
+        "semantic_stream_digest",
+        "semantic_stream_schema_id",
+    }
+)
+_REFERENCE_FIELDS: Final = frozenset(
+    {
+        "algorithm_ids",
+        "attempt_id",
+        "case",
+        "code_source_digest",
+        "code_source_id",
+        "command_digest",
+        "command_id",
+        "comparison_result_digest",
+        "comparison_rule",
+        "dependency_lock_digest",
+        "dependency_lock_id",
+        "duration_seconds",
+        "evidence_id",
+        "evidence_reference",
+        "execution",
+        "fixture_digest",
+        "fixture_id",
+        "independent_reference_digest",
+        "limitation_ids",
+        "logical_output_digest",
+        "numerical_profile_digest",
+        "numerical_profile_id",
+        "observed_result_digest",
+        "result_completeness",
+        "retained",
+        "sealed",
+        "status",
+        "tolerance_digest",
+        "tolerance_id",
+    }
+)
+_WORKER_FIELDS: Final = frozenset(
+    {
+        "attempt_id",
+        "code_source_digest",
+        "code_source_id",
+        "command_digest",
+        "command_id",
+        "dependency_lock_digest",
+        "dependency_lock_id",
+        "duration_seconds",
+        "evidence_reference",
+        "execution",
+        "fixture_digest",
+        "fixture_id",
+        "limitation_ids",
+        "logical_output_digest",
+        "numerical_profile_digest",
+        "numerical_profile_id",
+        "physical_execution_digest",
+        "physical_execution_id",
+        "result_completeness",
+        "retained",
+        "sealed",
+        "sealed_result_digest",
+        "status",
+        "tolerance_digest",
+        "tolerance_id",
+        "worker_count",
+        "worker_evidence_id",
+    }
+)
+_PACKAGE_FIELDS: Final = frozenset(
+    {
+        "contract_id",
+        "references",
+        "statistical_evidence_id",
+        "worker_executions",
+    }
+)
+
+_StatisticalEnumT = TypeVar("_StatisticalEnumT", bound=StrEnum)
+
+
+def _strict_statistical_json(content: bytes) -> object:
+    if type(content) is not bytes:
+        raise _error("STATISTICAL_PACKAGE_JSON_INVALID", "content")
+
+    def reject_duplicate_pairs(rows: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in rows:
+            if key in result:
+                raise ValueError("duplicate key")
+            result[key] = value
+        return result
+
+    def reject_constant(value: str) -> None:
+        raise ValueError(value)
+
+    def finite_float(value: str) -> float:
+        result = float(value)
+        if not math.isfinite(result):
+            raise ValueError(value)
+        return result
+
+    try:
+        decoded = content.decode("utf-8", errors="strict")
+        return json.loads(
+            decoded,
+            object_pairs_hook=reject_duplicate_pairs,
+            parse_constant=reject_constant,
+            parse_float=finite_float,
+        )
+    except (UnicodeError, json.JSONDecodeError, ValueError, RecursionError):
+        raise _error("STATISTICAL_PACKAGE_JSON_INVALID", "content") from None
+
+
+def _statistical_mapping(value: object, *, field: str) -> dict[str, object]:
+    if type(value) is not dict or any(
+        type(key) is not str for key in cast(dict[object, object], value)
+    ):
+        raise _error("STATISTICAL_PACKAGE_SCHEMA_INVALID", field)
+    return cast(dict[str, object], value)
+
+
+def _closed_statistical_mapping(
+    value: object,
+    fields: frozenset[str],
+    *,
+    field: str,
+) -> dict[str, object]:
+    result = _statistical_mapping(value, field=field)
+    if set(result) != fields:
+        raise _error("STATISTICAL_PACKAGE_SCHEMA_INVALID", field)
+    return result
+
+
+def _statistical_sequence(value: object, *, field: str) -> tuple[object, ...]:
+    if type(value) is not list:
+        raise _error("STATISTICAL_PACKAGE_SCHEMA_INVALID", field)
+    return tuple(cast(list[object], value))
+
+
+def _statistical_enum(
+    enum_type: type[_StatisticalEnumT],
+    value: object,
+    *,
+    field: str,
+) -> _StatisticalEnumT:
+    if type(value) is not str:
+        raise _error("STATISTICAL_PACKAGE_SCHEMA_INVALID", field)
+    try:
+        return enum_type(value)
+    except ValueError:
+        raise _error("STATISTICAL_PACKAGE_SCHEMA_INVALID", field) from None
+
+
+def _require_statistical_payload(
+    actual: Mapping[str, object],
+    expected: Mapping[str, object],
+    *,
+    field: str,
+) -> None:
+    if actual != expected:
+        raise _error("STATISTICAL_PACKAGE_IDENTITY_MISMATCH", field)
+
+
+def _parse_enumeration(value: object) -> DeterministicEnumerationEvidence:
+    row = _closed_statistical_mapping(
+        value,
+        _ENUMERATION_FIELDS,
+        field="references.enumeration",
+    )
+    result = DeterministicEnumerationEvidence(
+        input_kind=_statistical_enum(
+            EnumerationInputKind,
+            row["input_kind"],
+            field="references.enumeration.input_kind",
+        ),
+        source_window_id=row["source_window_id"],
+        ordered_session_digest=row["ordered_session_digest"],
+        source_observation_count=row["source_observation_count"],
+        block_length=row["block_length"],
+        enumerated_count=row["enumerated_count"],
+        chronological=row["chronological"],
+        overlapping=row["overlapping"],
+        non_circular=row["non_circular"],
+        complete_rows=row["complete_rows"],
+        equal_weight=row["equal_weight"],
+    )
+    _require_statistical_payload(
+        row,
+        result.canonical_payload(),
+        field="references.enumeration",
+    )
+    return result
+
+
+def _parse_normal_mc(value: object) -> NormalMCExecutionEvidence:
+    row = _closed_statistical_mapping(
+        value,
+        _NORMAL_MC_FIELDS,
+        field="references.normal_mc",
+    )
+    result = NormalMCExecutionEvidence(
+        root_seed=row["root_seed"],
+        semantic_stream_schema_id=row["semantic_stream_schema_id"],
+        semantic_stream_digest=row["semantic_stream_digest"],
+        scenario_counts=_statistical_sequence(
+            row["scenario_counts"],
+            field="references.normal_mc.scenario_counts",
+        ),
+        replication_count=row["replication_count"],
+        precision_evidence_digest=row["precision_evidence_digest"],
+        analytical_reference_digest=row["analytical_reference_digest"],
+    )
+    _require_statistical_payload(
+        row,
+        result.canonical_payload(),
+        field="references.normal_mc",
+    )
+    return result
+
+
+def _parse_statistical_reference(value: object) -> StatisticalReferenceEvidence:
+    unclosed = _statistical_mapping(value, field="references")
+    case = _statistical_enum(
+        StatisticalReferenceCase,
+        unclosed.get("case"),
+        field="references.case",
+    )
+    contract = _CASE_CONTRACTS[case]
+    fields = _REFERENCE_FIELDS
+    if contract.enumeration is not None:
+        fields |= {"enumeration"}
+    if contract.normal_mc_counts is not None:
+        fields |= {"normal_mc"}
+    row = _closed_statistical_mapping(value, fields, field="references")
+    result = StatisticalReferenceEvidence(
+        case=case,
+        algorithm_ids=_statistical_sequence(
+            row["algorithm_ids"],
+            field="references.algorithm_ids",
+        ),
+        attempt_id=row["attempt_id"],
+        evidence_reference=row["evidence_reference"],
+        fixture_id=row["fixture_id"],
+        fixture_digest=row["fixture_digest"],
+        code_source_id=row["code_source_id"],
+        code_source_digest=row["code_source_digest"],
+        dependency_lock_id=row["dependency_lock_id"],
+        dependency_lock_digest=row["dependency_lock_digest"],
+        numerical_profile_id=row["numerical_profile_id"],
+        numerical_profile_digest=row["numerical_profile_digest"],
+        command_id=row["command_id"],
+        command_digest=row["command_digest"],
+        comparison_rule=_statistical_enum(
+            ComparisonRule,
+            row["comparison_rule"],
+            field="references.comparison_rule",
+        ),
+        tolerance_id=row["tolerance_id"],
+        tolerance_digest=row["tolerance_digest"],
+        independent_reference_digest=row["independent_reference_digest"],
+        observed_result_digest=row["observed_result_digest"],
+        comparison_result_digest=row["comparison_result_digest"],
+        logical_output_digest=row["logical_output_digest"],
+        status=_statistical_enum(
+            EvidenceStatus,
+            row["status"],
+            field="references.status",
+        ),
+        execution=_statistical_enum(
+            StatisticalExecution,
+            row["execution"],
+            field="references.execution",
+        ),
+        duration_seconds=row["duration_seconds"],
+        retained=row["retained"],
+        sealed=row["sealed"],
+        result_completeness=_statistical_enum(
+            ReferenceResultCompleteness,
+            row["result_completeness"],
+            field="references.result_completeness",
+        ),
+        limitation_ids=_statistical_sequence(
+            row["limitation_ids"],
+            field="references.limitation_ids",
+        ),
+        enumeration=(
+            _parse_enumeration(row["enumeration"]) if contract.enumeration is not None else None
+        ),
+        normal_mc=(
+            _parse_normal_mc(row["normal_mc"]) if contract.normal_mc_counts is not None else None
+        ),
+    )
+    _require_statistical_payload(row, result.canonical_payload(), field="references")
+    return result
+
+
+def _parse_worker_execution(value: object) -> WorkerExecutionEvidence:
+    row = _closed_statistical_mapping(value, _WORKER_FIELDS, field="worker_executions")
+    result = WorkerExecutionEvidence(
+        worker_count=row["worker_count"],
+        physical_execution_id=row["physical_execution_id"],
+        physical_execution_digest=row["physical_execution_digest"],
+        attempt_id=row["attempt_id"],
+        evidence_reference=row["evidence_reference"],
+        fixture_id=row["fixture_id"],
+        fixture_digest=row["fixture_digest"],
+        code_source_id=row["code_source_id"],
+        code_source_digest=row["code_source_digest"],
+        dependency_lock_id=row["dependency_lock_id"],
+        dependency_lock_digest=row["dependency_lock_digest"],
+        numerical_profile_id=row["numerical_profile_id"],
+        numerical_profile_digest=row["numerical_profile_digest"],
+        command_id=row["command_id"],
+        command_digest=row["command_digest"],
+        tolerance_id=row["tolerance_id"],
+        tolerance_digest=row["tolerance_digest"],
+        sealed_result_digest=row["sealed_result_digest"],
+        logical_output_digest=row["logical_output_digest"],
+        status=_statistical_enum(
+            EvidenceStatus,
+            row["status"],
+            field="worker_executions.status",
+        ),
+        execution=_statistical_enum(
+            StatisticalExecution,
+            row["execution"],
+            field="worker_executions.execution",
+        ),
+        duration_seconds=row["duration_seconds"],
+        retained=row["retained"],
+        sealed=row["sealed"],
+        result_completeness=_statistical_enum(
+            ReferenceResultCompleteness,
+            row["result_completeness"],
+            field="worker_executions.result_completeness",
+        ),
+        limitation_ids=_statistical_sequence(
+            row["limitation_ids"],
+            field="worker_executions.limitation_ids",
+        ),
+    )
+    _require_statistical_payload(
+        row,
+        result.canonical_payload(),
+        field="worker_executions",
+    )
+    return result
+
+
+def parse_statistical_evidence_package(content: bytes) -> StatisticalEvidencePackage:
+    """Strictly reconstruct one exact canonical, complete M7-004 package."""
+
+    decoded = _strict_statistical_json(content)
+    try:
+        canonical_content = canonical_json_bytes(decoded)
+    except (TypeError, ValueError, RecursionError):
+        raise _error("STATISTICAL_PACKAGE_JSON_INVALID", "content") from None
+    if canonical_content != content:
+        raise _error("STATISTICAL_PACKAGE_NOT_CANONICAL", "content")
+
+    row = _closed_statistical_mapping(decoded, _PACKAGE_FIELDS, field="package")
+    if (
+        type(row["contract_id"]) is not str
+        or row["contract_id"] != STATISTICAL_EVIDENCE_CONTRACT_V1
+    ):
+        raise _error("STATISTICAL_PACKAGE_CONTRACT_INVALID", "contract_id")
+    result = StatisticalEvidencePackage(
+        references=tuple(
+            _parse_statistical_reference(item)
+            for item in _statistical_sequence(row["references"], field="references")
+        ),
+        worker_executions=tuple(
+            _parse_worker_execution(item)
+            for item in _statistical_sequence(
+                row["worker_executions"],
+                field="worker_executions",
+            )
+        ),
+    )
+    _require_statistical_payload(row, result.canonical_payload(), field="package")
+    if result.canonical_bytes() != content:
+        raise _error("STATISTICAL_PACKAGE_IDENTITY_MISMATCH", "package")
+    return result.require_complete()
+
+
 __all__ = [
     "REQUIRED_STATISTICAL_REFERENCE_CASES",
     "REQUIRED_WORKER_COUNTS",
@@ -979,6 +1392,7 @@ __all__ = [
     "StatisticalReferenceCase",
     "StatisticalReferenceEvidence",
     "WorkerExecutionEvidence",
+    "parse_statistical_evidence_package",
     "required_algorithm_ids",
     "required_comparison_rule",
 ]

@@ -325,6 +325,26 @@ class PendingStaleCacheResponse(StrictApiModel):
     fresh_failure_remediation_code: CodeString
 
 
+class WorkflowFailureResponse(StrictApiModel):
+    """The existing LOCAL_API_ERROR_V1 shape retained on a failed async workflow."""
+
+    schema_version: Annotated[
+        Literal["LOCAL_API_ERROR_V1"],
+        Field(min_length=1, max_length=80),
+    ] = "LOCAL_API_ERROR_V1"
+    error_code: CodeString
+    remediation_code: CodeString
+    field: Annotated[
+        str,
+        Field(
+            min_length=1,
+            max_length=MAX_PUBLIC_CODE_LENGTH,
+            pattern=r"^[A-Za-z][A-Za-z0-9_.\[\]-]{0,99}$",
+        ),
+    ]
+    retryable: bool
+
+
 class WorkflowResponse(StrictApiModel):
     schema_version: Annotated[
         Literal["ANALYSIS_WORKFLOW_RESPONSE_V1"],
@@ -348,6 +368,15 @@ class WorkflowResponse(StrictApiModel):
     ]
     pending_stale_cache: PendingStaleCacheResponse | None
     stale_cache_consent_snapshot_id: DigestString | None
+    terminal_failure: WorkflowFailureResponse | None
+
+    @model_validator(mode="after")
+    def validate_terminal_failure(self) -> Self:
+        if self.terminal_failure is not None and (
+            self.outcome != "FAILED" or self.outcome_code != self.terminal_failure.error_code
+        ):
+            raise ValueError("terminal workflow failure does not match workflow outcome")
+        return self
 
 
 class WorkflowEventResponse(StrictApiModel):
@@ -1470,6 +1499,7 @@ __all__ = [
     "WorkflowCancelRequest",
     "WorkflowChildResponse",
     "WorkflowEventResponse",
+    "WorkflowFailureResponse",
     "WorkflowResponse",
     "WorkflowStateToken",
     "WorkflowStartRequest",

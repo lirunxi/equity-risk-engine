@@ -96,6 +96,7 @@ function workflow(overrides: Partial<WorkflowResponse> = {}): WorkflowResponse {
     child_attempts: [],
     pending_stale_cache: null,
     stale_cache_consent_snapshot_id: null,
+    terminal_failure: null,
     ...overrides,
   };
 }
@@ -132,6 +133,7 @@ async function enterPortfolio(user: ReturnType<typeof userEvent.setup>) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  window.history.replaceState(null, "", window.location.pathname);
 });
 
 describe("dashboard input flow", () => {
@@ -334,9 +336,61 @@ describe("dashboard input flow", () => {
     await user.click(screen.getByRole("button", { name: "Run risk analysis" }));
 
     expect(
-      await screen.findByRole("heading", { name: "Your joined risk and backtest snapshot" }),
+      await screen.findByRole(
+        "heading",
+        { name: "Your joined risk and backtest snapshot" },
+        { timeout: 3000 },
+      ),
     ).toHaveFocus();
     expect(window.location.hash).toBe(`#attempt=${BACKTEST_ATTEMPT_ID}`);
+  });
+
+  it("polls an active workflow and opens its exact terminal dashboard automatically", async () => {
+    const user = userEvent.setup();
+    const joined = joinedDashboardFixture();
+    let readCount = 0;
+    installFetch((path) => {
+      if (path === "/api/v1/portfolio-intents:resolve") {
+        return jsonResponse(RESOLVED);
+      }
+      if (path === "/api/v1/analysis-workflows") {
+        return jsonResponse(workflow({ state: "VALIDATING", progress_percent: 0 }));
+      }
+      if (path === "/api/v1/analysis-workflows/workflow-1") {
+        readCount += 1;
+        return jsonResponse(
+          readCount === 1
+            ? workflow({ state: "BACKTESTING", progress_percent: 55 })
+            : workflow({
+                state: "RENDERING",
+                progress_percent: 99,
+                outcome: "COMPLETED_WITH_WARNINGS",
+                terminal_at: "2026-08-15T12:00:00-04:00",
+                result_attempt_ids: [BACKTEST_ATTEMPT_ID],
+              }),
+        );
+      }
+      if (path === `/api/v1/attempts/${BACKTEST_ATTEMPT_ID}/dashboard`) {
+        return jsonResponse(joined);
+      }
+      return jsonResponse(NOT_CONFIGURED);
+    });
+    render(<App />);
+    await screen.findByText("not configured");
+    await enterPortfolio(user);
+    await user.click(screen.getByRole("button", { name: "Review resolved listings" }));
+    await screen.findByText("Apple Inc.");
+    await user.click(screen.getByLabelText(/I reviewed each company/));
+    await user.click(screen.getByRole("button", { name: "Run risk analysis" }));
+
+    expect(
+      await screen.findByRole(
+        "heading",
+        { name: "Your joined risk and backtest snapshot" },
+        { timeout: 3000 },
+      ),
+    ).toHaveFocus();
+    expect(readCount).toBe(2);
   });
 
   it("binds stale consent, cancellation, and retry to exact workflow identities", async () => {
@@ -437,5 +491,100 @@ describe("dashboard input flow", () => {
       },
     ]);
     expect(screen.getByText(/No compatible sealed result is attached yet/)).toBeInTheDocument();
+  });
+
+  it("recovers an active workflow from its non-secret URL identity after reload", async () => {
+    window.history.replaceState(null, "", "#workflow=workflow-reload-active");
+    const active = workflow({
+      workflow_id: "workflow-reload-active",
+      state: "BACKTESTING",
+      progress_percent: 55,
+    });
+    const paths: string[] = [];
+    installFetch((path) => {
+      paths.push(path);
+      if (path === "/api/v1/analysis-workflows/workflow-reload-active") {
+        return jsonResponse(active);
+      }
+      return jsonResponse(NOT_CONFIGURED);
+    });
+
+    render(<App />);
+
+    expect(await screen.findByText("Running backtests")).toBeVisible();
+    expect(screen.getByText("workflow-reload-active")).toBeVisible();
+    expect(window.location.hash).toBe("#workflow=workflow-reload-active");
+    expect(paths).toContain("/api/v1/analysis-workflows/workflow-reload-active");
+  });
+
+  it("recovers an exact pending stale-cache decision after reload", async () => {
+    window.history.replaceState(null, "", "#workflow=workflow-reload-stale");
+    const stale = workflow({
+      workflow_id: "workflow-reload-stale",
+      state: "AWAITING_STALE_CACHE_CONSENT",
+      progress_percent: 15,
+      pending_stale_cache: {
+        snapshot_id: SNAPSHOT_ID,
+        snapshot_session_date: "2026-08-05",
+        latest_finalized_session_date: "2026-08-08",
+        completed_session_age: 3,
+        calendar_day_age: 3,
+        consent_expires_at: "2026-08-10T00:00:00-04:00",
+        provider_policy_id: "TIINGO_EOD_V1",
+        fresh_failure_attempt_id: "fresh-attempt-reload",
+        fresh_failure_code: "PROVIDER_NETWORK_UNAVAILABLE",
+        fresh_failure_remediation_code: "CHECK_NETWORK_AND_RETRY",
+      },
+    });
+    installFetch((path) =>
+      jsonResponse(
+        path === "/api/v1/analysis-workflows/workflow-reload-stale"
+          ? stale
+          : NOT_CONFIGURED,
+      ),
+    );
+
+    render(<App />);
+
+    expect(await screen.findByText(/one cached snapshot is eligible/)).toBeVisible();
+    expect(screen.getByText(SNAPSHOT_ID)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Use this exact cached snapshot" })).toBeEnabled();
+  });
+
+  it("presents an asynchronous provider failure with safe actionable details", async () => {
+    window.history.replaceState(null, "", "#workflow=workflow-failed");
+    const failed = workflow({
+      workflow_id: "workflow-failed",
+      state: "ACQUIRING",
+      outcome: "FAILED",
+      outcome_code: "PROVIDER_NETWORK_UNAVAILABLE",
+      terminal_at: "2026-08-16T18:00:00Z",
+      terminal_failure: {
+        schema_version: "LOCAL_API_ERROR_V1",
+        error_code: "PROVIDER_NETWORK_UNAVAILABLE",
+        remediation_code: "CHECK_NETWORK_AND_RETRY",
+        field: "provider.tiingo_prices",
+        retryable: true,
+      },
+    });
+    installFetch((path) =>
+      jsonResponse(
+        path === "/api/v1/analysis-workflows/workflow-failed"
+          ? failed
+          : NOT_CONFIGURED,
+      ),
+    );
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "The analysis did not produce a result",
+      }),
+    ).toBeVisible();
+    expect(screen.getByText(/Tiingo prices and corporate actions:/)).toBeVisible();
+    expect(screen.getByText("PROVIDER_NETWORK_UNAVAILABLE")).toBeVisible();
+    expect(screen.getByText("CHECK_NETWORK_AND_RETRY")).toBeVisible();
+    expect(screen.getByText("Available")).toBeVisible();
   });
 });

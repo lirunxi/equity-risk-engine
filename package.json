@@ -21,7 +21,7 @@
     "fsevents@2.3.3": false
   },
   "overrides": {
-    "nanoid": "3.3.17"
+    "nanoid": "3.3.18"
   },
   "dependencies": {
     "react": "19.2.8",

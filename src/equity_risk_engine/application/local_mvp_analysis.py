@@ -1,4 +1,4 @@
-"""Bounded D156 composition of governed market data and the existing M4/M5 engine."""
+"""D161 composition of governed market data and the existing M4/M5 engine."""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from equity_risk_engine.acquisition.contracts import (
     select_provider_finalized_session,
 )
 from equity_risk_engine.acquisition.credentials import TiingoCredentialCustody
+from equity_risk_engine.acquisition.freshness import SealedSnapshotCacheEntry
 from equity_risk_engine.acquisition.market_data import (
     SealedTiingoEodResponse,
     build_tiingo_market_data_seal,
@@ -54,7 +55,9 @@ from equity_risk_engine.domain.market_time import (
 from equity_risk_engine.domain.portfolio_intent import RetailPortfolioIntent
 from equity_risk_engine.domain.vocabulary import AttemptStatus, FailureCode
 from equity_risk_engine.models.contracts import (
+    AnalyticalRiskOutput,
     EvaluationMethod,
+    EvaluationOutcomeStatus,
     Horizon,
     ModelDescriptor,
     ModelFamily,
@@ -65,6 +68,8 @@ from equity_risk_engine.persistence.advanced_risk_artifacts import (
     build_advanced_risk_sealed_package,
 )
 from equity_risk_engine.persistence.contracts import SealedPackage
+from equity_risk_engine.risk.filtered_historical import FhsOneSessionRiskResult
+from equity_risk_engine.risk.historical import HistoricalV2RiskResult
 from equity_risk_engine.risk.retail_analytics import (
     RETAIL_ANALYTICS_POLICY_ID,
     RetailReturnPanel,
@@ -76,16 +81,29 @@ from equity_risk_engine.testing.m4_all_model_reference import (
     M4_REFERENCE_NUMERICAL_PROFILE_ID,
     M4ReferenceFixture,
     evaluate_m4_available_models,
+    evaluate_m4_reference_delta_normal,
+    evaluate_m4_reference_fhs_one_session,
+    evaluate_m4_reference_fhs_ten_session,
+    evaluate_m4_reference_historical_one_session,
+    evaluate_m4_reference_historical_ten_session,
+    evaluate_m4_reference_student_t,
     fit_m4_reference_models,
 )
 from equity_risk_engine.testing.m4_reference_artifacts import project_m4_available_artifacts
 from equity_risk_engine.valuation.analytical import AnalyticalExposureInput
 from equity_risk_engine.valuation.retail import RetailValuationOrigin, build_retail_valuation_origin
 
-LOCAL_MVP_INTEGRATION_ID: Final = "LOCAL_MVP_INTEGRATION_V1"
-LOCAL_MVP_CONFIGURATION_ID: Final = "LOCAL_MVP_CONFIGURATION_V1"
+LOCAL_MVP_INTEGRATION_ID: Final = "RELEASE_1_FEATURE_INTEGRATION_V1"
+LOCAL_MVP_CONFIGURATION_ID: Final = "RELEASE_1_FULL_WALK_FORWARD_CONFIGURATION_V1"
 LOCAL_MVP_ROOT_SEED: Final = 0x4C4F43414C4D5650
 LOCAL_MVP_PRICE_SESSION_COUNT: Final = 1301
+LOCAL_MVP_ESTIMATION_RETURN_COUNT: Final = 1250
+LOCAL_MVP_REALIZATION_HORIZON: Final = 10
+LOCAL_MVP_COMPLETE_ORIGIN_COUNT: Final = (
+    LOCAL_MVP_PRICE_SESSION_COUNT
+    - LOCAL_MVP_ESTIMATION_RETURN_COUNT
+    - LOCAL_MVP_REALIZATION_HORIZON
+)
 LOCAL_MVP_WORKER_COUNT: Final = 1
 LOCAL_MVP_DEPENDENCY_LOCK_ID: Final = "uv-lock-2026-08-02"
 
@@ -148,6 +166,9 @@ class LocalMvpAcquisition:
     finalized_session: date
     origin_session: date
     one_session_target: date
+    backtest_origin_sessions: tuple[date, ...]
+    backtest_one_session_targets: tuple[date, ...]
+    backtest_ten_session_targets: tuple[date, ...]
     user_resolution_records: tuple[ProviderResolutionRecord, ...]
     benchmark_resolution: ProviderResolutionRecord
     user_current_snapshot: MarketSnapshot
@@ -157,6 +178,24 @@ class LocalMvpAcquisition:
     user_one_session_snapshot: MarketSnapshot
     user_ten_session_snapshot: MarketSnapshot
     provider_vintage_id: str
+    request: AcquisitionRequest
+    cache_entry: SealedSnapshotCacheEntry
+    snapshot_payload: bytes
+    freshness_state: str
+
+
+@dataclass(frozen=True, slots=True)
+class LocalMvpAcquisitionPlan:
+    """Exact fresh request and schedule fixed before any Tiingo price call."""
+
+    finalized_session: date
+    origin_session: date
+    one_session_target: date
+    backtest_origin_sessions: tuple[date, ...]
+    backtest_one_session_targets: tuple[date, ...]
+    backtest_ten_session_targets: tuple[date, ...]
+    benchmark_resolution: ProviderResolutionRecord
+    request: AcquisitionRequest
 
 
 @dataclass(frozen=True, slots=True)
@@ -172,11 +211,43 @@ class LocalMvpRiskBuild:
 
 @dataclass(frozen=True, slots=True)
 class LocalMvpFullRiskBuild(LocalMvpRiskBuild):
-    """Current result with the complete replay-origin sources required by M6."""
+    """Current result with every complete replay-origin source required by M6."""
 
-    origin_m4: SealedPackage
-    backtest_origin: RetailValuationOrigin
-    origin_returns: RetailReturnPanel
+    backtest_origins: tuple[LocalMvpBacktestOriginBuild, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class LocalMvpForecastCell:
+    """One unchanged M4 candidate VaR/ES forecast retained for M6 composition."""
+
+    evaluation_method: EvaluationMethod
+    horizon: Horizon
+    confidence_level: float
+    raw_var: float
+    public_var: float
+    raw_es: float | None
+    public_es: float | None
+    predictive_mass_above: float
+    predictive_mass_at: float
+    predictive_boundary_weight: float | None
+    fitted_model_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class LocalMvpBacktestOriginBuild:
+    """One no-look-ahead origin plus its separate horizon realization sources."""
+
+    expected_schedule_index: int
+    origin_session: date
+    one_session_target: date
+    ten_session_target: date
+    origin_snapshot: MarketSnapshot
+    one_session_snapshot: MarketSnapshot
+    ten_session_snapshot: MarketSnapshot
+    valuation_origin: RetailValuationOrigin
+    return_snapshot_id: str
+    ordered_risk_factor_ids: tuple[str, ...]
+    forecast_cells: tuple[LocalMvpForecastCell, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -225,14 +296,14 @@ def _snapshot_subset(
     )
 
 
-def acquire_local_mvp_market_data(
+def plan_local_mvp_market_data(
     *,
     resolved: ResolvedPortfolioIntent,
     resolver: OpenFigiTiingoResolver,
     observed_at: datetime,
-    attempt_id_factory: Callable[[], str] = lambda: str(uuid4()),
-) -> LocalMvpAcquisition:
-    """Fetch one fresh, complete source grid and derive cutoff-bounded snapshots."""
+    benchmark_resolution: ProviderResolutionRecord | None = None,
+) -> LocalMvpAcquisitionPlan:
+    """Fix the exact current request before any authenticated price retrieval."""
 
     policy = resolver.provider_policy
     finalized = select_provider_finalized_session(
@@ -245,16 +316,47 @@ def acquire_local_mvp_market_data(
         raise ValueError("LOCAL_MVP_HISTORY_RANGE_INSUFFICIENT")
     requested_sessions = supported[-LOCAL_MVP_PRICE_SESSION_COUNT:]
     start_session = requested_sessions[0].session_date
-    origin = requested_sessions[-11].session_date
-    one_target = requested_sessions[-10].session_date
-
-    benchmark_request = ResolutionRequest(
-        source_intent_id=resolved.intent.source_intent_id,
-        entered_ticker="SPY",
-        lookup_ticker="SPY",
-        provider_policy=policy,
+    first_origin_position = LOCAL_MVP_ESTIMATION_RETURN_COUNT
+    final_origin_position = len(requested_sessions) - LOCAL_MVP_REALIZATION_HORIZON - 1
+    backtest_origins = tuple(
+        requested_sessions[position].session_date
+        for position in range(first_origin_position, final_origin_position + 1)
     )
-    benchmark = resolver.resolve_system_benchmark(benchmark_request)
+    one_targets = tuple(
+        requested_sessions[position + 1].session_date
+        for position in range(first_origin_position, final_origin_position + 1)
+    )
+    ten_targets = tuple(
+        requested_sessions[position + LOCAL_MVP_REALIZATION_HORIZON].session_date
+        for position in range(first_origin_position, final_origin_position + 1)
+    )
+    if (
+        len(backtest_origins) != LOCAL_MVP_COMPLETE_ORIGIN_COUNT
+        or len(one_targets) != len(backtest_origins)
+        or len(ten_targets) != len(backtest_origins)
+    ):
+        raise ValueError("LOCAL_MVP_BACKTEST_SCHEDULE_INVALID")
+    origin = backtest_origins[-1]
+    one_target = one_targets[-1]
+
+    if benchmark_resolution is None:
+        benchmark_request = ResolutionRequest(
+            source_intent_id=resolved.intent.source_intent_id,
+            entered_ticker="SPY",
+            lookup_ticker="SPY",
+            provider_policy=policy,
+        )
+        benchmark = resolver.resolve_system_benchmark(benchmark_request)
+    else:
+        benchmark = benchmark_resolution
+        if (
+            benchmark.source_intent_id != resolved.intent.source_intent_id
+            or benchmark.user_ticker != "SPY"
+            or benchmark.lookup_ticker != "SPY"
+            or benchmark.provider != policy.provider
+            or benchmark.provider_policy_id != policy.provider_policy_id
+        ):
+            raise ValueError("LOCAL_MVP_BENCHMARK_RESOLUTION_MISMATCH")
     all_resolutions = (*resolved.resolution_records, benchmark)
     request = AcquisitionRequest(
         provider_policy=policy,
@@ -265,6 +367,40 @@ def acquire_local_mvp_market_data(
         calendar_id=US_EQUITIES_CALENDAR_ID,
         calendar_version=US_EQUITIES_CALENDAR_VERSION,
     )
+    return LocalMvpAcquisitionPlan(
+        finalized_session=finalized,
+        origin_session=origin,
+        one_session_target=one_target,
+        backtest_origin_sessions=backtest_origins,
+        backtest_one_session_targets=one_targets,
+        backtest_ten_session_targets=ten_targets,
+        benchmark_resolution=benchmark,
+        request=request,
+    )
+
+
+def acquire_local_mvp_market_data(
+    *,
+    resolved: ResolvedPortfolioIntent,
+    resolver: OpenFigiTiingoResolver,
+    observed_at: datetime,
+    attempt_id_factory: Callable[[], str] = lambda: str(uuid4()),
+    plan: LocalMvpAcquisitionPlan | None = None,
+) -> LocalMvpAcquisition:
+    """Fetch one fresh, complete source grid and derive cutoff-bounded snapshots."""
+
+    acquisition_plan = plan or plan_local_mvp_market_data(
+        resolved=resolved,
+        resolver=resolver,
+        observed_at=observed_at,
+    )
+    request = acquisition_plan.request
+    finalized = acquisition_plan.finalized_session
+    origin = acquisition_plan.origin_session
+    one_target = acquisition_plan.one_session_target
+    benchmark = acquisition_plan.benchmark_resolution
+    start_session = request.start_date
+    all_resolutions = request.resolution_records
     sealed_responses = tuple(
         SealedTiingoEodResponse(
             resolution,
@@ -289,6 +425,9 @@ def acquire_local_mvp_market_data(
         finalized_session=finalized,
         origin_session=origin,
         one_session_target=one_target,
+        backtest_origin_sessions=acquisition_plan.backtest_origin_sessions,
+        backtest_one_session_targets=acquisition_plan.backtest_one_session_targets,
+        backtest_ten_session_targets=acquisition_plan.backtest_ten_session_targets,
         user_resolution_records=resolved.resolution_records,
         benchmark_resolution=benchmark,
         user_current_snapshot=_snapshot_subset(
@@ -322,6 +461,10 @@ def acquire_local_mvp_market_data(
             cutoff_session=finalized,
         ),
         provider_vintage_id=acquisition.data_vintage_id,
+        request=request,
+        cache_entry=acquisition.cache_entry,
+        snapshot_payload=acquisition.snapshot_payload,
+        freshness_state="FRESH_PROVIDER",
     )
 
 
@@ -455,6 +598,7 @@ def _calculation_parameters(
     benchmark_history: AlignedReturnHistory,
     benchmark_resolution: ProviderResolutionRecord,
     provider_vintage_id: str,
+    freshness_state: str,
 ) -> dict[str, object]:
     models, evaluations = _inventories(
         ten_session_available=(
@@ -480,7 +624,7 @@ def _calculation_parameters(
         "calendar_version": US_EQUITIES_CALENDAR_VERSION,
         "evaluation_inventory": evaluations,
         "forecast_issue_time": history.forecast_issued_at,
-        "freshness_state": "FRESH_PROVIDER",
+        "freshness_state": freshness_state,
         "historical_mode": history.historical_mode.value,
         "history_origin": history.history_origin.value,
         "market_data_cutoff": history.market_data_cutoff,
@@ -518,6 +662,7 @@ def _m4_fixture(
     benchmark_snapshot: MarketSnapshot,
     benchmark_resolution: ProviderResolutionRecord,
     provider_vintage_id: str,
+    freshness_state: str,
 ) -> tuple[M4ReferenceFixture, RetailReturnPanel, RetailValuationOrigin]:
     history = build_aligned_return_history(user_snapshot)
     benchmark_history = build_aligned_return_history(benchmark_snapshot)
@@ -549,6 +694,7 @@ def _m4_fixture(
             benchmark_history=benchmark_history,
             benchmark_resolution=benchmark_resolution,
             provider_vintage_id=provider_vintage_id,
+            freshness_state=freshness_state,
         ),
         code_source_id=M4_REFERENCE_CODE_SOURCE_ID,
         configuration_id=canonical_sha256_id(
@@ -613,6 +759,177 @@ def _ten_session_source_available(fixture: M4ReferenceFixture) -> bool:
     )
 
 
+def _analytical_forecast_cells(
+    outcome: object,
+    *,
+    method: EvaluationMethod,
+) -> tuple[LocalMvpForecastCell, ...]:
+    """Project an accepted analytical result into the common backtest forecast grid."""
+
+    status = getattr(outcome, "status", None)
+    output = getattr(outcome, "output", None)
+    if (
+        status is EvaluationOutcomeStatus.EVALUATION_FAILED
+        or type(output) is not AnalyticalRiskOutput
+    ):
+        raise ValueError("LOCAL_MVP_ANALYTICAL_FORECAST_INVALID")
+    payload = output.analytical_payload.canonical_payload()
+    raw_measures = payload.get("measures")
+    if not isinstance(raw_measures, list) or any(not isinstance(row, dict) for row in raw_measures):
+        raise ValueError("LOCAL_MVP_ANALYTICAL_FORECAST_INVALID")
+    measures = cast(list[dict[str, object]], raw_measures)
+    by_key = {
+        (cast(str, row.get("measure_type")), cast(float, row.get("confidence"))): row
+        for row in measures
+    }
+    cells: list[LocalMvpForecastCell] = []
+    for confidence in (0.95, 0.975, 0.99):
+        var = by_key.get(("VAR", confidence))
+        es = by_key.get(("ES", confidence))
+        if var is None or (confidence in {0.975, 0.99} and es is None):
+            raise ValueError("LOCAL_MVP_ANALYTICAL_FORECAST_INVALID")
+        cells.append(
+            LocalMvpForecastCell(
+                evaluation_method=method,
+                horizon=Horizon.ONE_US_SESSION,
+                confidence_level=confidence,
+                raw_var=cast(float, var["raw_value"]),
+                public_var=cast(float, var["public_value"]),
+                raw_es=None if es is None else cast(float, es["raw_value"]),
+                public_es=None if es is None else cast(float, es["public_value"]),
+                predictive_mass_above=1.0 - confidence,
+                predictive_mass_at=0.0,
+                predictive_boundary_weight=None,
+                fitted_model_id=output.fitted_model_id,
+            )
+        )
+    return tuple(cells)
+
+
+def _scenario_forecast_cells(
+    risk: HistoricalV2RiskResult | FhsOneSessionRiskResult,
+) -> tuple[LocalMvpForecastCell, ...]:
+    """Project unchanged HS/FHS tail objects with their exact discrete boundary mass."""
+
+    es_by_confidence = {row.result.confidence_level: row.result for row in risk.es_measures}
+    cells: list[LocalMvpForecastCell] = []
+    for measure in risk.var_measures:
+        result = measure.result
+        confidence = result.confidence_level
+        es = es_by_confidence.get(confidence)
+        boundary = result.boundary
+        mass_above = max(0.0, 1.0 - boundary.cumulative_mass_after)
+        mass_at = boundary.group_weight
+        if mass_at <= 0.0:
+            raise ValueError("LOCAL_MVP_SCENARIO_FORECAST_INVALID")
+        boundary_weight = (1.0 - confidence - mass_above) / mass_at
+        cells.append(
+            LocalMvpForecastCell(
+                evaluation_method=risk.evaluation_method,
+                horizon=risk.horizon,
+                confidence_level=confidence,
+                raw_var=result.raw_var,
+                public_var=result.public_var,
+                raw_es=None if es is None else es.raw_es,
+                public_es=None if es is None else es.public_es,
+                predictive_mass_above=mass_above,
+                predictive_mass_at=mass_at,
+                predictive_boundary_weight=min(1.0, max(0.0, boundary_weight)),
+                fitted_model_id=risk.fitted_model_id,
+            )
+        )
+    return tuple(cells)
+
+
+def _build_backtest_origin(
+    *,
+    expected_schedule_index: int,
+    origin_session: date,
+    one_session_target: date,
+    ten_session_target: date,
+    resolved: ResolvedPortfolioIntent,
+    acquisition: LocalMvpAcquisition,
+) -> LocalMvpBacktestOriginBuild:
+    """Fit every accepted M6 candidate from one exact trailing origin window."""
+
+    user_ids = tuple(row.security_id for row in resolved.resolution_records)
+    benchmark_ids = (acquisition.benchmark_resolution.security_id,)
+    origin_snapshot = _snapshot_subset(
+        acquisition.user_current_snapshot,
+        security_ids=user_ids,
+        cutoff_session=origin_session,
+    )
+    benchmark_snapshot = _snapshot_subset(
+        acquisition.benchmark_current_snapshot,
+        security_ids=benchmark_ids,
+        cutoff_session=origin_session,
+    )
+    one_snapshot = _snapshot_subset(
+        acquisition.user_current_snapshot,
+        security_ids=user_ids,
+        cutoff_session=one_session_target,
+    )
+    ten_snapshot = _snapshot_subset(
+        acquisition.user_current_snapshot,
+        security_ids=user_ids,
+        cutoff_session=ten_session_target,
+    )
+    fixture, returns, valuation_origin = _m4_fixture(
+        intent=resolved.intent,
+        resolutions=resolved.resolution_records,
+        user_snapshot=origin_snapshot,
+        benchmark_snapshot=benchmark_snapshot,
+        benchmark_resolution=acquisition.benchmark_resolution,
+        provider_vintage_id=acquisition.provider_vintage_id,
+        freshness_state=acquisition.freshness_state,
+    )
+    if not _ten_session_source_available(fixture):
+        raise ValueError("LOCAL_MVP_BACKTEST_ORIGIN_HISTORY_INVALID")
+    fits = fit_m4_reference_models(fixture, worker_count=LOCAL_MVP_WORKER_COUNT)
+    delta = evaluate_m4_reference_delta_normal(fixture, fits.delta_normal)
+    historical_one = evaluate_m4_reference_historical_one_session(fixture, fits.historical)
+    historical_ten = evaluate_m4_reference_historical_ten_session(fixture, fits.historical)
+    fhs_one = evaluate_m4_reference_fhs_one_session(
+        fixture,
+        fits.filtered_historical.fitted_model,
+    )
+    fhs_ten = evaluate_m4_reference_fhs_ten_session(
+        fixture,
+        fits.filtered_historical.fitted_model,
+    )
+    student = evaluate_m4_reference_student_t(fixture, fits.student_t)
+    cells = (
+        *_analytical_forecast_cells(delta, method=EvaluationMethod.ANALYTICAL),
+        *_scenario_forecast_cells(historical_one.risk),
+        *_scenario_forecast_cells(historical_ten.risk),
+        *_scenario_forecast_cells(fhs_one.risk),
+        *_scenario_forecast_cells(fhs_ten.risk),
+        *_analytical_forecast_cells(student, method=EvaluationMethod.ANALYTICAL_DELTA_T),
+    )
+    return LocalMvpBacktestOriginBuild(
+        expected_schedule_index=expected_schedule_index,
+        origin_session=origin_session,
+        one_session_target=one_session_target,
+        ten_session_target=ten_session_target,
+        origin_snapshot=origin_snapshot,
+        one_session_snapshot=one_snapshot,
+        ten_session_snapshot=ten_snapshot,
+        valuation_origin=valuation_origin,
+        return_snapshot_id=returns.holding_return_snapshot_id,
+        ordered_risk_factor_ids=fixture.ordered_risk_factor_ids,
+        forecast_cells=tuple(
+            sorted(
+                cells,
+                key=lambda row: (
+                    row.horizon.value,
+                    row.evaluation_method.value,
+                    row.confidence_level,
+                ),
+            )
+        ),
+    )
+
+
 def _build_m4_package(
     fixture: M4ReferenceFixture,
     *,
@@ -666,9 +983,7 @@ def _build_m4_package(
         result_envelope=FinancialResultEnvelope(
             attempt,
             {"local_mvp_result_id": result_id},
-            failure_code=(
-                FailureCode("TEN_SESSION_REQUIRED_PAIR_INCOMPLETE") if partial else None
-            ),
+            failure_code=(FailureCode("TEN_SESSION_REQUIRED_PAIR_INCOMPLETE") if partial else None),
         ),
         fits=artifacts.fits,
         evaluations=artifacts.evaluations,
@@ -683,8 +998,9 @@ def build_local_mvp_current_risk(
     acquisition: LocalMvpAcquisition,
     clock: Callable[[], datetime] = _utc_now,
     attempt_id_factory: Callable[[], str] = lambda: str(uuid4()),
+    backtest_progress: Callable[[int, int], None] | None = None,
 ) -> LocalMvpRiskBuild:
-    """Run the unchanged full M4 matrix at current and replay-origin cutoffs."""
+    """Run current M4/M5 and every no-look-ahead M6 candidate origin."""
 
     current_fixture, current_returns, current_origin = _m4_fixture(
         intent=resolved.intent,
@@ -693,6 +1009,7 @@ def build_local_mvp_current_risk(
         benchmark_snapshot=acquisition.benchmark_current_snapshot,
         benchmark_resolution=acquisition.benchmark_resolution,
         provider_vintage_id=acquisition.provider_vintage_id,
+        freshness_state=acquisition.freshness_state,
     )
     current_m4, current_attempt = _build_m4_package(
         current_fixture,
@@ -727,7 +1044,7 @@ def build_local_mvp_current_risk(
             benchmark_resolution_id=acquisition.benchmark_resolution.provider_resolution_id,
             capability_states=capability_states,
             exclusion_codes=("NO_FEES", "NO_INTRADAY_MOVES"),
-            freshness_state="FRESH_PROVIDER",
+            freshness_state=acquisition.freshness_state,
             limitation_codes=(
                 "PROVIDER_CURRENT_RECONSTRUCTION",
                 "STATIC_TARGET_WEIGHT_RESEARCH",
@@ -747,30 +1064,37 @@ def build_local_mvp_current_risk(
     if current_m4.attempt_status is AttemptStatus.PARTIAL:
         return current_build
 
-    origin_fixture, origin_returns, backtest_origin = _m4_fixture(
-        intent=resolved.intent,
-        resolutions=resolved.resolution_records,
-        user_snapshot=acquisition.user_origin_snapshot,
-        benchmark_snapshot=acquisition.benchmark_origin_snapshot,
-        benchmark_resolution=acquisition.benchmark_resolution,
-        provider_vintage_id=acquisition.provider_vintage_id,
+    schedule = tuple(
+        zip(
+            acquisition.backtest_origin_sessions,
+            acquisition.backtest_one_session_targets,
+            acquisition.backtest_ten_session_targets,
+            strict=True,
+        )
     )
-    if not _ten_session_source_available(origin_fixture):
-        return current_build
-    origin_m4, _origin_attempt = _build_m4_package(
-        origin_fixture,
-        clock=clock,
-        attempt_id_factory=attempt_id_factory,
-    )
+    origins: list[LocalMvpBacktestOriginBuild] = []
+    for index, (origin_session, one_target, ten_target) in enumerate(schedule):
+        origins.append(
+            _build_backtest_origin(
+                expected_schedule_index=index,
+                origin_session=origin_session,
+                one_session_target=one_target,
+                ten_session_target=ten_target,
+                resolved=resolved,
+                acquisition=acquisition,
+            )
+        )
+        if backtest_progress is not None:
+            backtest_progress(index + 1, len(schedule))
+    if len(origins) != LOCAL_MVP_COMPLETE_ORIGIN_COUNT:
+        raise ValueError("LOCAL_MVP_BACKTEST_SCHEDULE_INVALID")
     return LocalMvpFullRiskBuild(
         current=current_build.current,
         current_attempt=current_build.current_attempt,
         current_origin=current_build.current_origin,
         current_returns=current_build.current_returns,
         acquisition=current_build.acquisition,
-        origin_m4=origin_m4,
-        backtest_origin=backtest_origin,
-        origin_returns=origin_returns,
+        backtest_origins=tuple(origins),
     )
 
 
@@ -789,13 +1113,18 @@ def build_production_provider_stack(
 
 __all__ = [
     "LOCAL_MVP_DEPENDENCY_LOCK_ID",
+    "LOCAL_MVP_COMPLETE_ORIGIN_COUNT",
     "LOCAL_MVP_INTEGRATION_ID",
     "BatchRetailPortfolioResolver",
     "LocalMvpAcquisition",
+    "LocalMvpAcquisitionPlan",
+    "LocalMvpBacktestOriginBuild",
+    "LocalMvpForecastCell",
     "LocalMvpFullRiskBuild",
     "LocalMvpRiskBuild",
     "acquire_local_mvp_market_data",
     "build_local_mvp_current_risk",
     "build_production_provider_stack",
     "provider_policy",
+    "plan_local_mvp_market_data",
 ]

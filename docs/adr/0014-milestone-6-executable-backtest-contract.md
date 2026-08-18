@@ -928,6 +928,27 @@ one-session target schedule fixed by D135, while ten-session targets retain thei
 later realization dates and cannot redefine the protocol bound. These corrections
 change no target session, cache semantics, or schema version.
 
+## D162 confidence-qualified cohort projection
+
+The D161 full composition produces 40 valid ten-session cohort rows: two accepted
+methods by two confidence levels by ten immutable cohort indices. The sealed rows and
+their source locators already contain `confidence_level`, but the joined dashboard
+projection originally omitted that field. Consequently, two different confidence
+scopes for the same method/cohort appeared identical to a user even though their
+sealed primary keys differed.
+
+Under D123, the existing `DASHBOARD_RESPONSE_V2` cohort table therefore projects the
+stored `confidence_level` immediately after `cohort_index` and before schedule counts.
+The browser labels the field `Confidence`, and the joined reviewer report consumes the
+same exact projection. This changes neither response/schema version nor table-row
+identity/order. It adds no presentation math and changes no origin, confidence,
+exception, score, tier, financial value, statistical formula, source locator, V1
+artifact, persistence schema, or migration rule.
+
+The D161 focused independent re-audit accepted this D162 projection with **PASS WITH
+LIMITATIONS** and no findings; the retained limitations are recorded in the Feature
+Integration Gap Gate and do not alter M6 financial semantics.
+
 ## Consequences
 
 - The generation-2 boundary makes the accepted post-DR-09 semantics explicit without

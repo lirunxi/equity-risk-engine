@@ -38,9 +38,12 @@ jobs:
     timeout-minutes: 30
     outputs:
       distribution-basename: ${{ steps.release-identity.outputs.distribution_basename }}
-    env:
-      UV_CACHE_DIR: ${{ runner.temp }}/uv-cache
     steps:
+      - name: Configure runner-local paths
+        shell: bash
+        run: |
+          echo "UV_CACHE_DIR=${RUNNER_TEMP}/uv-cache" >> "${GITHUB_ENV}"
+
       - name: Check out the exact requested source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -195,7 +198,7 @@ jobs:
     name: Python ${{ matrix.python-version }} / ${{ matrix.os }}
     needs: distributions
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -203,10 +206,14 @@ jobs:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
     env:
       DISTRIBUTION_BASENAME: ${{ needs.distributions.outputs.distribution-basename }}
-      MPLCONFIGDIR: ${{ runner.temp }}/matplotlib
-      UV_CACHE_DIR: ${{ runner.temp }}/uv-cache
       UV_PYTHON: ${{ matrix.python-version }}
     steps:
+      - name: Configure runner-local paths
+        shell: bash
+        run: |
+          echo "MPLCONFIGDIR=${RUNNER_TEMP}/matplotlib" >> "${GITHUB_ENV}"
+          echo "UV_CACHE_DIR=${RUNNER_TEMP}/uv-cache" >> "${GITHUB_ENV}"
+
       - name: Check out the exact requested source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -287,9 +294,13 @@ jobs:
     timeout-minutes: 45
     env:
       DISTRIBUTION_BASENAME: ${{ needs.distributions.outputs.distribution-basename }}
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
-      UV_CACHE_DIR: ${{ runner.temp }}/uv-cache
     steps:
+      - name: Configure runner-local paths
+        shell: bash
+        run: |
+          echo "PLAYWRIGHT_BROWSERS_PATH=${RUNNER_TEMP}/playwright-browsers" >> "${GITHUB_ENV}"
+          echo "UV_CACHE_DIR=${RUNNER_TEMP}/uv-cache" >> "${GITHUB_ENV}"
+
       - name: Check out the exact requested source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -375,9 +386,12 @@ jobs:
     needs: distributions
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      UV_CACHE_DIR: ${{ runner.temp }}/uv-cache
     steps:
+      - name: Configure runner-local paths
+        shell: bash
+        run: |
+          echo "UV_CACHE_DIR=${RUNNER_TEMP}/uv-cache" >> "${GITHUB_ENV}"
+
       - name: Check out the exact requested source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -441,9 +455,12 @@ jobs:
     needs: [distributions, python-matrix, node-browser, supply-chain]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env:
-      UV_CACHE_DIR: ${{ runner.temp }}/uv-cache
     steps:
+      - name: Configure runner-local paths
+        shell: bash
+        run: |
+          echo "UV_CACHE_DIR=${RUNNER_TEMP}/uv-cache" >> "${GITHUB_ENV}"
+
       - name: Check out the exact requested source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

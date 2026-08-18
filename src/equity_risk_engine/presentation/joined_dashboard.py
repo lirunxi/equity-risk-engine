@@ -792,6 +792,7 @@ def _cohort_projection(
 ) -> JoinedProjectionTable:
     fields = (
         "cohort_index",
+        "confidence_level",
         "scheduled_origin_count",
         "complete_origin_count",
         "gap_count",

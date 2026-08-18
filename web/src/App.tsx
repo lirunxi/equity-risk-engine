@@ -19,6 +19,8 @@ import {
 } from "./api";
 import {
   canonicalFieldPath,
+  failureBodyIssue,
+  failureFieldLabel,
   failureIssue,
   fieldElementId,
 } from "./errorPresentation";
@@ -53,12 +55,13 @@ const WORKFLOW_LABELS: Readonly<Record<WorkflowResponse["state"], string>> = {
 };
 
 const RESULT_FRAGMENT_PREFIX = "#attempt=";
+const WORKFLOW_FRAGMENT_PREFIX = "#workflow=";
 
-function attemptFromFragment(): string | null {
-  if (!window.location.hash.startsWith(RESULT_FRAGMENT_PREFIX)) {
+function idFromFragment(prefix: string): string | null {
+  if (!window.location.hash.startsWith(prefix)) {
     return null;
   }
-  const encoded = window.location.hash.slice(RESULT_FRAGMENT_PREFIX.length);
+  const encoded = window.location.hash.slice(prefix.length);
   if (encoded.length === 0 || encoded.length > 600) {
     return null;
   }
@@ -70,9 +73,27 @@ function attemptFromFragment(): string | null {
   }
 }
 
-function setAttemptFragment(attemptId: string | null) {
-  const next = attemptId === null ? window.location.pathname : `${RESULT_FRAGMENT_PREFIX}${encodeURIComponent(attemptId)}`;
+function attemptFromFragment(): string | null {
+  return idFromFragment(RESULT_FRAGMENT_PREFIX);
+}
+
+function workflowFromFragment(): string | null {
+  return idFromFragment(WORKFLOW_FRAGMENT_PREFIX);
+}
+
+function setResourceFragment(prefix: string | null, resourceId: string | null) {
+  const next = prefix === null || resourceId === null
+    ? window.location.pathname
+    : `${prefix}${encodeURIComponent(resourceId)}`;
   window.history.replaceState(null, "", next);
+}
+
+function setAttemptFragment(attemptId: string | null) {
+  setResourceFragment(RESULT_FRAGMENT_PREFIX, attemptId);
+}
+
+function setWorkflowFragment(workflowId: string | null) {
+  setResourceFragment(WORKFLOW_FRAGMENT_PREFIX, workflowId);
 }
 
 function issueFor(issues: readonly FieldIssue[], field: string): FieldIssue | undefined {
@@ -495,7 +516,7 @@ function ResolutionReview({
 
 interface WorkflowPanelProps {
   workflow: WorkflowResponse;
-  resolved: ResolvedPortfolioIntent;
+  resolved: ResolvedPortfolioIntent | null;
   busy: boolean;
   onRefresh: () => void;
   onStale: () => void;
@@ -514,6 +535,9 @@ function WorkflowPanel({
 }: WorkflowPanelProps) {
   const terminal = workflow.outcome !== null;
   const retryable = workflow.outcome === "FAILED" || workflow.outcome === "CANCELLED";
+  const terminalIssue = workflow.terminal_failure === null
+    ? null
+    : failureBodyIssue(workflow.terminal_failure);
   return (
     <section className="surface workflow-surface" aria-labelledby="workflow-title">
       <div className="section-heading-row">
@@ -566,6 +590,32 @@ function WorkflowPanel({
         </div>
       )}
 
+      {terminalIssue === null ? null : (
+        <div className="decision-card" role="alert" aria-labelledby="failure-title">
+          <p className="eyebrow">Safe failure diagnosis</p>
+          <h3 id="failure-title">The analysis did not produce a result</h3>
+          <p>{terminalIssue.message}</p>
+          <dl className="compact-details">
+            <div>
+              <dt>Failed stage</dt>
+              <dd>{failureFieldLabel(workflow.terminal_failure?.field ?? "workflow")}</dd>
+            </div>
+            <div>
+              <dt>Category</dt>
+              <dd><code>{workflow.terminal_failure?.error_code}</code></dd>
+            </div>
+            <div>
+              <dt>Recommended action</dt>
+              <dd><code>{workflow.terminal_failure?.remediation_code}</code></dd>
+            </div>
+            <div>
+              <dt>Retry</dt>
+              <dd>{workflow.terminal_failure?.retryable === true ? "Available" : "Resolve the issue first"}</dd>
+            </div>
+          </dl>
+        </div>
+      )}
+
       <div className="sealed-input-card">
         <div>
           <p className="eyebrow">Exact input lineage</p>
@@ -578,12 +628,14 @@ function WorkflowPanel({
           </div>
           <div>
             <dt>Resolved intent ID</dt>
-            <dd><code>{resolved.resolved_intent_id}</code></dd>
+            <dd><code>{workflow.resolved_intent_id}</code></dd>
           </div>
-          <div>
-            <dt>Portfolio amount</dt>
-            <dd>{formatMoney(resolved.portfolio_amount)}</dd>
-          </div>
+          {resolved === null ? null : (
+            <div>
+              <dt>Portfolio amount</dt>
+              <dd>{formatMoney(resolved.portfolio_amount)}</dd>
+            </div>
+          )}
           <div>
             <dt>Result attempts</dt>
             <dd>{workflow.result_attempt_ids.length === 0 ? "None sealed yet" : workflow.result_attempt_ids.join(", ")}</dd>
@@ -635,7 +687,9 @@ export function App() {
   const [dashboard, setDashboard] = useState<AnyDashboardResponse | null>(null);
   const [issues, setIssues] = useState<FieldIssue[]>([]);
   const [busyAction, setBusyAction] = useState<string | null>(
-    () => attemptFromFragment() === null ? null : "dashboard",
+    () => attemptFromFragment() === null && workflowFromFragment() === null
+      ? null
+      : "restore",
   );
 
   useEffect(() => {
@@ -659,26 +713,55 @@ export function App() {
 
   useEffect(() => {
     const attemptId = attemptFromFragment();
-    if (attemptId === null) {
+    const workflowId = workflowFromFragment();
+    if (attemptId === null && workflowId === null) {
       return;
     }
     let active = true;
-    void readDashboard(attemptId)
+    const restore = attemptId === null
+      ? readWorkflow(workflowId as string).then(async (nextWorkflow) => {
+          const [resultAttemptId] = nextWorkflow.result_attempt_ids;
+          if (
+            nextWorkflow.outcome !== null
+            && nextWorkflow.outcome !== "FAILED"
+            && nextWorkflow.outcome !== "CANCELLED"
+            && nextWorkflow.result_attempt_ids.length === 1
+            && resultAttemptId !== undefined
+          ) {
+            const result = await readDashboard(resultAttemptId);
+            const returnedAttemptId = result.schema_version === "DASHBOARD_RESPONSE_V1"
+              ? result.source_attempt_id
+              : result.backtest_attempt_id;
+            if (returnedAttemptId !== resultAttemptId) {
+              throw new Error("The local dashboard returned a different result attempt.");
+            }
+            return { dashboard: result, workflow: nextWorkflow };
+          }
+          return { dashboard: null, workflow: nextWorkflow };
+        })
+      : readDashboard(attemptId).then((result) => {
+          const returnedAttemptId = result.schema_version === "DASHBOARD_RESPONSE_V1"
+            ? result.source_attempt_id
+            : result.backtest_attempt_id;
+          if (returnedAttemptId !== attemptId) {
+            throw new Error("The local dashboard returned a different result attempt.");
+          }
+          return { dashboard: result, workflow: null };
+        });
+    void restore
       .then((result) => {
-        const returnedAttemptId = result.schema_version === "DASHBOARD_RESPONSE_V1"
-          ? result.source_attempt_id
-          : result.backtest_attempt_id;
-        if (returnedAttemptId !== attemptId) {
-          throw new Error("The local dashboard returned a different result attempt.");
-        }
         if (active) {
-          setDashboard(result);
+          setWorkflow(result.workflow);
+          setDashboard(result.dashboard);
+          if (result.dashboard !== null && result.workflow !== null) {
+            setAttemptFragment(result.workflow.result_attempt_ids[0] ?? null);
+          }
         }
       })
       .catch((error: unknown) => {
         if (active) {
           setIssues([failureIssue(error)]);
-          setAttemptFragment(null);
+          setResourceFragment(null, null);
         }
       })
       .finally(() => {
@@ -739,6 +822,7 @@ export function App() {
 
   async function acceptWorkflowResponse(nextWorkflow: WorkflowResponse) {
     setWorkflow(nextWorkflow);
+    setWorkflowFragment(nextWorkflow.workflow_id);
     const [attemptId] = nextWorkflow.result_attempt_ids;
     if (
       nextWorkflow.outcome !== null &&
@@ -750,6 +834,69 @@ export function App() {
       await loadExactDashboard(attemptId);
     }
   }
+
+  const pollingWorkflowId = workflow !== null && workflow.outcome === null
+    && workflow.state !== "AWAITING_STALE_CACHE_CONSENT"
+    ? workflow.workflow_id
+    : null;
+
+  useEffect(() => {
+    if (pollingWorkflowId === null) {
+      return undefined;
+    }
+    let active = true;
+    let timer: number | undefined;
+
+    const poll = async () => {
+      try {
+        const next = await readWorkflow(pollingWorkflowId);
+        if (!active) {
+          return;
+        }
+        const [attemptId] = next.result_attempt_ids;
+        if (
+          next.outcome !== null
+          && next.outcome !== "FAILED"
+          && next.outcome !== "CANCELLED"
+          && next.result_attempt_ids.length === 1
+          && attemptId !== undefined
+        ) {
+          const result = await readDashboard(attemptId);
+          const returnedAttemptId = result.schema_version === "DASHBOARD_RESPONSE_V1"
+            ? result.source_attempt_id
+            : result.backtest_attempt_id;
+          if (returnedAttemptId !== attemptId) {
+            throw new Error("The local dashboard returned a different result attempt.");
+          }
+          if (active) {
+            setWorkflow(next);
+            setDashboard(result);
+            setAttemptFragment(attemptId);
+          }
+          return;
+        }
+        setWorkflow(next);
+        if (
+          next.outcome === null
+          && next.state !== "AWAITING_STALE_CACHE_CONSENT"
+        ) {
+          timer = window.setTimeout(() => void poll(), 1000);
+        }
+      } catch (error: unknown) {
+        if (active) {
+          setIssues([failureIssue(error)]);
+        }
+      }
+    };
+
+    timer = window.setTimeout(() => void poll(), 250);
+    return () => {
+      active = false;
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [pollingWorkflowId]);
 
   if (dashboard !== null) {
     return (
@@ -800,17 +947,17 @@ export function App() {
             <li className="stage-active">
               <span>2</span> Portfolio entry
             </li>
-            <li className={resolved === null ? "" : "stage-active"}>
+            <li className={resolved === null && workflow === null ? "" : "stage-active"}>
               <span>3</span> Resolved input &amp; workflow review
             </li>
           </ol>
         </section>
 
         <ErrorSummary issues={issues} />
-        {busyAction === "dashboard" ? (
+        {busyAction === "restore" ? (
           <div className="surface result-loading" role="status">
-            <strong>Loading exact sealed result…</strong>
-            <span>No financial value is recalculated in the browser.</span>
+            <strong>Restoring local analysis state…</strong>
+            <span>Only the non-secret workflow or sealed-attempt identity is read from this URL.</span>
           </div>
         ) : null}
         <ProviderConnection
@@ -882,7 +1029,7 @@ export function App() {
             }}
           />
         )}
-        {workflow === null || resolved === null ? null : (
+        {workflow === null ? null : (
           <WorkflowPanel
             workflow={workflow}
             resolved={resolved}
@@ -904,13 +1051,13 @@ export function App() {
             }}
             onCancel={() => {
               void runAction("workflow", async () => {
-                setWorkflow(await cancelWorkflow(workflow.workflow_id));
+                await acceptWorkflowResponse(await cancelWorkflow(workflow.workflow_id));
               });
             }}
             onRetry={() => {
               void runAction("workflow", async () => {
                 await acceptWorkflowResponse(
-                  await startWorkflow(resolved.resolved_intent_id, workflow.workflow_id),
+                  await startWorkflow(workflow.resolved_intent_id, workflow.workflow_id),
                 );
               });
             }}

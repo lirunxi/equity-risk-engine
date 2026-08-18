@@ -19,6 +19,7 @@ import type {
 
 const COLUMN_LABELS: Readonly<Record<string, string>> = {
   allocation: "Allocation",
+  confidence_level: "Confidence",
   contribution_fraction: "Share of ES",
   contribution_usd: "ES contribution",
   current_mark: "Current mark",
